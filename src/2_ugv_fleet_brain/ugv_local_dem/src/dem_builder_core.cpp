@@ -68,9 +68,9 @@ void DEMBuilderCore::enqueue_cloud(const Eigen::MatrixXf& points)
     }
 }
 
-Eigen::MatrixXf DEMBuilderCore::filter_self_hits(const Eigen::MatrixXf& points) const
+Eigen::MatrixXf DEMBuilderCore::filter_self_hits(const Eigen::MatrixXf& points, std::vector<int>& valid_indices) const
 {
-    std::vector<int> valid_indices;
+    valid_indices.clear();
     valid_indices.reserve(points.rows());
 
     // Chassis Box
@@ -263,9 +263,10 @@ Eigen::MatrixXf DEMBuilderCore::gravity_align_points(const Eigen::MatrixXf& poin
     const float sr = std::sin(static_cast<float>(imu_roll_));
 
     Eigen::Matrix3f R;
-    R << cp,   sp * sr,   -sp * cr,
-         0.0f, cr,        sr,
-         sp,   -cp * sr,  cp * cr;
+    // Body to level frame is Ry(pitch) * Rx(roll), not its sign-reversed rotation.
+    R << cp,   sp * sr,   sp * cr,
+         0.0f, cr,       -sr,
+         -sp,  cp * sr,   cp * cr;
 
     Eigen::MatrixXf aligned = (R * points.transpose()).transpose();
     return aligned;
@@ -427,7 +428,7 @@ bool DEMBuilderCore::accumulate_ground_cloud(
     const Eigen::MatrixXf& points_base, 
     const Eigen::Vector3f& sensor_origin, 
     const Eigen::Vector3f& robot_pose_odom, 
-    double odom_travel)
+    double odom_travel, double robot_elevation)
 {
     std::lock_guard<std::mutex> lock(mtx_);
     if (points_base.rows() < 20) {
@@ -442,7 +443,8 @@ bool DEMBuilderCore::accumulate_ground_cloud(
     }
 
     // 2. Filter Self Hits
-    Eigen::MatrixXf clean_pts = filter_self_hits(deskewed);
+    std::vector<int> clean_indices;
+    Eigen::MatrixXf clean_pts = filter_self_hits(deskewed, clean_indices);
     if (clean_pts.rows() < 20) {
         return false;
     }
@@ -464,7 +466,7 @@ bool DEMBuilderCore::accumulate_ground_cloud(
     Eigen::VectorXf ranged_times(range_indices.size());
     for (size_t i = 0; i < range_indices.size(); ++i) {
         ranged_pts.row(i) = clean_pts.row(range_indices[i]);
-        ranged_times(i) = rel_times(range_indices[i]);
+        ranged_times(i) = rel_times(clean_indices[range_indices[i]]);
     }
 
     // 4. Kinematic-Prior Terrain Splatting (KPTS) Prep: Pure Height-Gating
@@ -509,7 +511,7 @@ bool DEMBuilderCore::accumulate_ground_cloud(
 
         ground_odom(i, 0) = robot_pose_odom.x() + x * cy - y * sy;
         ground_odom(i, 1) = robot_pose_odom.y() + x * sy + y * cy;
-        ground_odom(i, 2) = z + robot_pose_odom.z(); // Project height
+        ground_odom(i, 2) = z + static_cast<float>(robot_elevation); // Heading is not an elevation.
 
         if (std::abs(config_.spawn_elevation) > 0.01) {
             ground_odom(i, 2) += static_cast<float>(config_.spawn_elevation);

@@ -57,7 +57,9 @@ float ObstacleCore::dem_at(double x, double y) const {
     return kNaN;
   }
   const double col = (x - origin_x_) / res_;  // X index
-  const double row = (y - origin_y_) / res_;  // Y index
+  const double iy = (y - origin_y_) / res_;
+  const double row = cfg_.dem_flip_y ? rows_ - 1 - iy : iy;
+  if (!std::isfinite(col) || !std::isfinite(row)) return kNaN;
   if (col < 0.0 || row < 0.0 || col > cols_ - 1 || row > rows_ - 1) {
     return kNaN;
   }

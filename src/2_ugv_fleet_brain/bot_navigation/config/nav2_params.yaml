@@ -148,8 +148,10 @@ controller_server:
       plugin: "nav2_controller::SimpleGoalChecker"
       # Ackermann patrol: reaching the waypoint position matters, final
       # heading does not, so the yaw tolerance is deliberately loose.
-      xy_goal_tolerance: 0.75
-      yaw_goal_tolerance: 3.14
+      # Match SBLP's 2 m patrol waypoint tolerance. The 0.75 m radius
+      # missed a short goal that the 3.36 m turning-radius robot approached.
+      xy_goal_tolerance: 2.0
+      yaw_goal_tolerance: 3.141592653589793
     FollowPath:
       # ---- APF Controller (replaces RPP + costmap collision detection) ----
       # Reactive obstacle avoidance via Artificial Potential Fields.
@@ -171,6 +173,14 @@ controller_server:
       max_linear_vel: 0.5
       min_turning_radius: 3.36      # R_min (m)
       wheelbase: 0.9                # L (m)
+      approach_distance: 4.0       # slow down over the final meters
+      creep_speed: 0.08
+      sensor_timeout: 2.0
+      input_is_obstacle_cloud: true  # ugv_obstacle already removed ground
+      avoidance_horizon: 6.0       # inspect swept Ackermann arcs before getting close
+      avoidance_speed: 0.25
+      reverse_speed: 0.15          # only with a clear rear swept footprint
+      reverse_max_time: 10.0       # bounded escape when all forward arcs are blocked
 
       # Sensor geometry — from URDF TF chain:
       #   base_footprint → base_link (+0.175z)
@@ -245,9 +255,8 @@ global_costmap:
       robot_base_frame: base_footprint
       use_sim_time: true
       footprint: "[[-0.7, -0.4], [0.7, -0.4], [0.7, 0.4], [-0.7, 0.4]]"
-      # ROLLING WINDOW: 320x320 m @0.4 m = 800x800 = ~640k cells. Half-window
-      # (160 m) now exceeds SBLP l_max (80 m) with margin, so goals always land
-      # inside the reachable window.
+      # This block is retained for a future planner. The current launch does
+      # not start a planner_server or a global_costmap node.
       rolling_window: true
       width: 320
       height: 320
@@ -397,5 +406,7 @@ velocity_smoother:
     max_decel: [-1.8, 0.0, -2.2]     # More gradual deceleration for comfort
     odom_topic: "/odometry/filtered"  # Use enhanced localization
     odom_duration: 0.15              # Slightly longer for stability
-    deadband_velocity: [0.02, 0.0, 0.05]  # Small deadband to reduce jitter
+    # APF's 0.08 m/s creep produces only 0.024 rad/s at R_min=3.36 m.
+    # An angular deadband of 0.05 erased the turn and sent the robot straight.
+    deadband_velocity: [0.02, 0.0, 0.0]
     velocity_timeout: 1.0

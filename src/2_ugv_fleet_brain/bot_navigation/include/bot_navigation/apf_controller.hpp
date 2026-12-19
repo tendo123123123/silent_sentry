@@ -8,8 +8,9 @@
 //   2. Repulsive: inverse-square push from nearby obstacle points (2D projected)
 //   3. Slope: IMU pitch-based repulsion to avoid non-traversable dunes
 //
-// Resultant force is converted to Ackermann-compatible (v, δ) with min turning
-// radius constraint. No costmap is consulted.
+// Resultant force guides selection of footprint-checked Ackermann arcs.
+// Only the next (v, delta) command is executed before recomputing.
+// Minimum turning radius is enforced; no costmap is consulted.
 //
 // SENSOR FRAME GEOMETRY (from URDF):
 //   laser_link is at (x=0.60, z=0.84) relative to base_footprint.
@@ -26,6 +27,7 @@
 #include <mutex>
 #include <string>
 #include <vector>
+#include <unordered_map>
 
 #include <rclcpp/rclcpp.hpp>
 #include <nav2_core/controller.hpp>
@@ -36,6 +38,7 @@
 #include <sensor_msgs/msg/point_cloud2.hpp>
 #include <sensor_msgs/msg/imu.hpp>
 #include <tf2_ros/buffer.h>
+#include <bot_navigation/ackermann_avoidance.hpp>
 
 namespace bot_navigation {
 
@@ -70,7 +73,7 @@ class APFController : public nav2_core::Controller {
   void imuCallback(const sensor_msgs::msg::Imu::SharedPtr msg);
 
   // Force computation
-  struct Vec2 { double x = 0, y = 0; };
+  using Vec2 = ObstaclePoint;
   Vec2 computeAttractive(double robot_x, double robot_y, double goal_x, double goal_y) const;
   Vec2 computeRepulsive(double robot_x, double robot_y, double robot_yaw,
                          const std::vector<Vec2> & obstacles_robot_frame) const;
@@ -94,6 +97,8 @@ class APFController : public nav2_core::Controller {
   sensor_msgs::msg::PointCloud2::SharedPtr latest_scan_;
   std::mutex scan_mutex_;
   double latest_pitch_{0.0};
+  rclcpp::Time latest_imu_stamp_{0, 0, RCL_ROS_TIME};
+  bool imu_received_{false};
   std::mutex imu_mutex_;
 
   // Goal (endpoint of the path from GoalToPath)
@@ -117,6 +122,20 @@ class APFController : public nav2_core::Controller {
   double min_turning_radius_{3.36};
   double wheelbase_{0.9};
   double max_steer_angle_;             // computed from wheelbase / min_turning_radius
+  double approach_distance_{4.0};
+  double creep_speed_{0.08};
+  double sensor_timeout_{2.0};
+  double avoidance_horizon_{6.0};
+  double avoidance_speed_{0.25};
+  double reverse_speed_{0.15};
+  double reverse_max_time_{10.0};
+  AckermannAvoidance avoidance_;
+  rclcpp::Time reverse_started_{0, 0, RCL_ROS_TIME};
+  bool reversing_{false};
+  struct RememberedObstacle { double x, y, stamp; };
+  std::unordered_map<uint64_t, RememberedObstacle> nearby_obstacles_;
+  std::string obstacle_memory_frame_;
+  bool input_is_obstacle_cloud_{true};
 
   // Sensor geometry — height of laser_link above ground level.
   // From URDF: base_footprint → base_link (+0.175) → lidar_mast (+0.2075)

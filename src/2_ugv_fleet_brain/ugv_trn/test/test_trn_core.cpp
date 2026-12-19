@@ -1,0 +1,131 @@
+#include <gtest/gtest.h>
+#include "ugv_trn/trn_core.hpp"
+#include <fstream>
+#include <filesystem>
+#include <unistd.h>
+
+namespace ugv_trn {
+class TRNCoreTestPeer {
+public:
+    static void particles(TRNCore& core, std::vector<Particle> p) {
+        core.particles_ = std::move(p); core.is_initialized_ = true;
+    }
+    static double score(TRNCore& core, Particle p, const Eigen::MatrixXf& local,
+                        double& z) {
+        return core.evaluate_particle_likelihood(p, local, gtsam::Pose3(), z);
+    }
+};
+namespace {
+TRNConfig config() {
+    TRNConfig c{};
+    c.num_particles=2; c.min_peak_quality=.5; c.flatness_std_threshold=.01;
+    c.entropy_threshold=0; c.ess_threshold=.99;
+    c.base_search_radius=5; c.max_search_radius=30; c.initial_search_radius=5;
+    c.motion_noise_xy_frac=.15; c.motion_noise_yaw_frac=.1;
+    c.amcl_random_fraction=.5;
+    return c;
+}
+class TerrainTest : public testing::Test {
+protected:
+    std::string path;
+    Eigen::MatrixXf grid;
+    void SetUp() override {
+        path = "/tmp/trn_test_"+std::to_string(getpid())+".bin";
+        grid.resize(40, 40);
+        for (int r=0; r<40; ++r) for(int c=0;c<40;++c)
+            grid(r,c)=std::sin(c*.41)+std::cos(r*.29)+.003*c*r;
+    }
+    void write(bool flip=false) {
+        Eigen::MatrixXf data=grid;
+        if(flip) data=grid.colwise().reverse().eval();
+        std::ofstream f(path,std::ios::binary);
+        uint32_t n=40; f.write(reinterpret_cast<char*>(&n),4); f.write(reinterpret_cast<char*>(&n),4);
+        f.write(reinterpret_cast<char*>(data.data()),data.size()*sizeof(float));
+    }
+    Eigen::MatrixXf patch() {
+        Eigen::MatrixXf local(12,12);
+        for(int r=0;r<12;++r) for(int c=0;c<12;++c)
+            local(r,c)=.25*(grid(r+10,c+10)+grid(r+11,c+10)+grid(r+10,c+11)+grid(r+11,c+11))-7;
+        return local;
+    }
+    void TearDown() override {std::filesystem::remove(path);}
+};
+TEST_F(TerrainTest, MirroredFileAndCellCentersRecoverExactTerrain) {
+    write(true); auto c=config(); c.global_dem_flip_y=true; TRNCore core(c);
+    ASSERT_TRUE(core.load_global_dem(path,1,0,0));
+    auto local=patch(); core.update_local_dem(local,1,10,10); double z=0;
+    EXPECT_NEAR(TRNCoreTestPeer::score(core,{0,0,0,1},local,z),1,1e-6);
+    EXPECT_NEAR(z,7,1e-6);
+    c.global_dem_flip_y=false; TRNCore mirrored(c);
+    ASSERT_TRUE(mirrored.load_global_dem(path,1,0,0)); mirrored.update_local_dem(local,1,10,10);
+    EXPECT_LT(TRNCoreTestPeer::score(mirrored,{0,0,0,1},local,z),.95);
+}
+TEST_F(TerrainTest, MissingAndTruncatedMapsFailClosed) {
+    TRNCore core(config()); EXPECT_FALSE(core.load_global_dem(path,1,0,0));
+    {std::ofstream f(path,std::ios::binary); uint32_t n=40;
+     f.write(reinterpret_cast<char*>(&n),4);f.write(reinterpret_cast<char*>(&n),4);}
+    EXPECT_FALSE(core.load_global_dem(path,1,0,0));
+}
+TEST(TRNMotion, StationaryCallbacksDoNotDiffuseParticles) {
+    TRNCore core(config()); TRNCoreTestPeer::particles(core,{{1,2,.3,1}});
+    for(int i=0;i<5000;++i) core.propagate_particles(0,0,0);
+    auto p=core.get_particles()[0]; EXPECT_DOUBLE_EQ(p.x,1); EXPECT_DOUBLE_EQ(p.y,2); EXPECT_DOUBLE_EQ(p.yaw,.3);
+}
+TEST(TRNMotion, IntegratedTurningChordIsComposedExactlyOnce) {
+    auto c=config(); c.motion_noise_xy_frac=0;c.motion_noise_yaw_frac=0;
+    TRNCore core(c); TRNCoreTestPeer::particles(core,{{0,0,0,1}});
+    core.propagate_particles(2,2,M_PI/2);
+    auto p=core.get_particles()[0]; EXPECT_DOUBLE_EQ(p.x,2); EXPECT_DOUBLE_EQ(p.y,2); EXPECT_DOUBLE_EQ(p.yaw,M_PI/2);
+}
+TEST_F(TerrainTest, OutputPrecedesRecoveryAndGridIsConsumedOnce) {
+    write(); auto c=config(); TRNCore core(c); ASSERT_TRUE(core.load_global_dem(path,1,0,0));
+    auto local=patch(); core.update_local_dem(local,1,10,10);
+    TRNCoreTestPeer::particles(core,{{0,0,0,.5},{1000,1000,0,.5}});
+    gtsam::Pose3 out; Eigen::Matrix<double,6,6> cov; double quality;
+    ASSERT_TRUE(core.execute_match_cycle(gtsam::Pose3(),gtsam::Pose3(),out,cov,quality));
+    EXPECT_NEAR(out.x(),0,1e-6); EXPECT_NEAR(out.y(),0,1e-6); EXPECT_NEAR(out.z(),7,1e-6);
+    EXPECT_NEAR(cov(3,3),.04,1e-6);
+    EXPECT_FALSE(core.execute_match_cycle(gtsam::Pose3(),gtsam::Pose3(),out,cov,quality));
+    EXPECT_TRUE(std::isnan(quality));
+}
+TEST_F(TerrainTest, MotionSpacedObservationsRetainPosteriorEvidence) {
+    write(); auto c=config(); c.ess_threshold=0; c.amcl_random_fraction=0;
+    c.motion_noise_xy_frac=0; c.motion_noise_yaw_frac=0;
+    c.terrain_residual_sigma_m=.3; c.max_match_residual_m=10;
+    c.min_mode_mass=0;
+    TRNCore core(c); ASSERT_TRUE(core.load_global_dem(path,1,0,0));
+    const auto local=patch();
+    TRNCoreTestPeer::particles(core,{{0,0,0,.2},{2,0,0,.8}});
+    gtsam::Pose3 out; Eigen::Matrix<double,6,6> cov; double quality;
+    core.update_local_dem(local,1,10,10);
+    ASSERT_TRUE(core.execute_match_cycle(gtsam::Pose3(),gtsam::Pose3(),out,cov,quality));
+    const double first_ratio=core.get_particles()[0].weight/core.get_particles()[1].weight;
+    EXPECT_GT(first_ratio,.2/.8);
+
+    core.update_local_dem(local,1,10,10);
+    EXPECT_FALSE(core.execute_match_cycle(gtsam::Pose3(),gtsam::Pose3(),out,cov,quality));
+    EXPECT_TRUE(std::isnan(quality));
+    EXPECT_DOUBLE_EQ(core.get_particles()[0].weight/core.get_particles()[1].weight,first_ratio);
+
+    core.propagate_particles(.6,0,0);
+    core.update_local_dem(local,1,10,10);
+    const gtsam::Pose3 moved(gtsam::Rot3::Yaw(0),gtsam::Point3(.6,0,0));
+    ASSERT_TRUE(core.execute_match_cycle(moved,gtsam::Pose3(),out,cov,quality));
+    EXPECT_GT(core.get_particles()[0].weight/core.get_particles()[1].weight,first_ratio);
+}
+TEST_F(TerrainTest, EquallyPlausibleDistantModesDoNotPublishMean) {
+    for(int r=0;r<40;++r) for(int c=0;c<40;++c)
+        grid(r,c)=std::sin(2*M_PI*c/10)+std::cos(r*.29);
+    write(); auto c=config(); c.ess_threshold=0; c.amcl_random_fraction=0;
+    TRNCore core(c); ASSERT_TRUE(core.load_global_dem(path,1,0,0));
+    auto local=patch(); core.update_local_dem(local,1,10,10);
+    TRNCoreTestPeer::particles(core,{{0,0,0,.5},{10,0,0,.5}});
+    gtsam::Pose3 out; Eigen::Matrix<double,6,6> cov; double quality;
+    EXPECT_FALSE(core.execute_match_cycle(gtsam::Pose3(),gtsam::Pose3(),out,cov,quality));
+    EXPECT_GT(quality,.99);
+    auto particles=core.get_particles();
+    EXPECT_NEAR(particles[0].weight,.5,1e-5);
+    EXPECT_NEAR(particles[1].weight,.5,1e-5);
+}
+} // namespace
+} // namespace ugv_trn

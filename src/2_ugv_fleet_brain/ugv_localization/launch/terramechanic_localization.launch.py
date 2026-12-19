@@ -181,7 +181,7 @@ def generate_launch_description():
             'grid_size_y': 20.0,
             'publish_rate': 2.0,
             'cloud_queue_size': 20,
-            'deskew_scan_period': 0.1,          # 10 Hz LiDAR => 100 ms sweep
+            'deskew_scan_period': 0.0,          # Gazebo GPU lidar produces instantaneous scans
             'deskew_clockwise': False,
             'rolling_submap_distance': 50.0,    # captures dune-scale context while keeping rolling buffer bounded
             'submap_spatial_bin_size': 5.0,

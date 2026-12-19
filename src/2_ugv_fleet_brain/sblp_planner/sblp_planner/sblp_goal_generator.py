@@ -5,14 +5,13 @@ SBLP Nav2 Goal Generator
 Runs the Spatially-Bounded Lévy Patrol as a *behavior layer on top of Nav2*.
 Instead of publishing raw /cmd_vel (no obstacle awareness), it generates
 heavy-tailed, geo-fenced, terrain-gated Lévy waypoints and dispatches each one
-as a nav2_msgs/NavigateToPose goal. Nav2 then performs the actual obstacle
-avoidance, terrain-aware global planning (Smac Hybrid-A* over the terrain +
-LiDAR costmaps), and control. When a goal succeeds, aborts, or times out, the
-next Lévy waypoint is generated — so patrol continues unpredictably and safely.
+as a nav2_msgs/NavigateToPose goal. The current Nav2 launch uses a direct
+GoalToPath behavior and a reactive APF controller; it has no global planner.
+When a goal succeeds, aborts, or times out, the next Lévy waypoint is generated.
 
 This keeps concerns cleanly separated:
-  * SBLP  -> WHERE to go (unpredictable, sector-bounded, avoids lethal slopes)
-  * Nav2  -> HOW to get there safely (path planning + obstacle avoidance)
+  * SBLP  -> WHERE to go (unpredictable, sector-bounded, terrain-gated endpoint)
+  * Nav2  -> HOW to drive there (reactive obstacle and slope avoidance)
 
 Subscribes:
   /sblp/micro_burst  (std_msgs/String) — Base Station elastic geo-fence stretch
@@ -37,7 +36,7 @@ from geometry_msgs.msg import PoseStamped
 import tf2_ros
 from nav2_msgs.action import NavigateToPose
 
-from sblp_planner.sblp_core import SBLPConfig, SBLPCore, reshape_flat_polygon
+from sblp_planner.sblp_core import NoValidWaypoint, SBLPConfig, SBLPCore, reshape_flat_polygon
 from sblp_planner.sblp_terrain import load_terrain_costmap
 
 
@@ -50,9 +49,7 @@ class SBLPGoalGenerator(Node):
         self.declare_parameter('max_angular_vel', 0.6)
         self.declare_parameter('levy_beta', 1.8)
         self.declare_parameter('l_min', 6.0)
-        # l_max MUST stay < 0.6 * global costmap half-window (140m -> 70m half
-        # -> 42m cap) so Lévy goals land well inside the reachable rolling
-        # window; 60m == half-window caused constant "no valid path found".
+        # The launch config bounds steps to 80 m within the 300 m sector.
         self.declare_parameter('l_max', 35.0)
         self.declare_parameter('turn_sigma_rad', 1.4)
         self.declare_parameter('reorient_probability', 0.05)
@@ -61,6 +58,10 @@ class SBLPGoalGenerator(Node):
         self.declare_parameter('goal_frame', 'map')
         self.declare_parameter('base_frame', 'base_footprint')
         self.declare_parameter('goal_timeout_s', 45.0)
+        self.declare_parameter('pose_max_age_s', 2.0)
+        self.declare_parameter('goal_progress_timeout_s', 180.0)
+        self.declare_parameter('goal_progress_distance_m', 0.5)
+        self.declare_parameter('terrain_path_resolution_m', 1.0)
         self.declare_parameter('geofence_polygon',
                                [-100.0, -75.0, 100.0, -75.0, 100.0, 75.0, -100.0, 75.0])
         # Terrain gating (optional): reject waypoints on lethal-slope terrain.
@@ -81,6 +82,9 @@ class SBLPGoalGenerator(Node):
         self.goal_frame = gp('goal_frame').value
         self.base_frame = gp('base_frame').value
         self.goal_timeout_s = gp('goal_timeout_s').value
+        self.pose_max_age_s = gp('pose_max_age_s').value
+        self.progress_timeout_s = gp('goal_progress_timeout_s').value
+        self.progress_distance_m = gp('goal_progress_distance_m').value
 
         config = SBLPConfig(
             max_linear_vel=gp('max_linear_vel').value,
@@ -92,6 +96,7 @@ class SBLPGoalGenerator(Node):
             reorient_probability=gp('reorient_probability').value,
             max_rejection_attempts=gp('max_rejection_attempts').value,
             terrain_cost_threshold=gp('terrain_cost_threshold').value,
+            terrain_path_resolution_m=gp('terrain_path_resolution_m').value,
             geofence_polygon=reshape_flat_polygon(list(gp('geofence_polygon').value)),
         )
 
@@ -116,6 +121,14 @@ class SBLPGoalGenerator(Node):
         self.busy = False
         self._goal_start = None
         self._goal_handle = None
+        self._cancel_requested = False
+        self._last_distance_remaining = None
+        self._best_distance_remaining = None
+        self._last_recoveries = 0
+        self._feedback_last_log = None
+        self._active_goal_xy = None
+        self._progress_distance = None
+        self._progress_time = None
 
         # ── TF for current map-frame pose ─────────────────────────────────
         self.tf_buffer = tf2_ros.Buffer()
@@ -138,23 +151,48 @@ class SBLPGoalGenerator(Node):
         except (tf2_ros.LookupException, tf2_ros.ConnectivityException,
                 tf2_ros.ExtrapolationException):
             return None
+        age = (self.get_clock().now() - rclpy.time.Time.from_msg(tf.header.stamp)).nanoseconds / 1e9
+        if age < -self.pose_max_age_s or age > self.pose_max_age_s:
+            return None
         t = tf.transform.translation
         q = tf.transform.rotation
         yaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y),
                          1.0 - 2.0 * (q.y * q.y + q.z * q.z))
         return t.x, t.y, yaw
 
+    def _map_distance_to_goal(self):
+        pose = self._current_pose()
+        if pose is None or self._active_goal_xy is None:
+            return None
+        return round(math.hypot(
+            self._active_goal_xy[0] - pose[0],
+            self._active_goal_xy[1] - pose[1]), 2)
+
     # ── Main loop ────────────────────────────────────────────────────────
     def _tick(self):
         # Enforce a per-goal timeout so a hard-to-reach waypoint never stalls patrol.
         if self.busy and self._goal_start is not None:
             age = (self.get_clock().now() - self._goal_start).nanoseconds / 1e9
-            if age > self.goal_timeout_s:
+            distance = self._map_distance_to_goal()
+            now = self.get_clock().now()
+            if distance is not None and (self._progress_distance is None or
+                    distance <= self._progress_distance - self.progress_distance_m):
+                self._progress_distance = distance
+                self._progress_time = now
+            stalled = (self._progress_time is not None and
+                       (now - self._progress_time).nanoseconds / 1e9 > self.progress_timeout_s)
+            reason = ('pose unavailable or stale' if distance is None else
+                      'no map-frame goal progress' if stalled else
+                      'goal timeout' if age > self.goal_timeout_s else None)
+            if reason and not self._cancel_requested and self._goal_handle is not None:
                 self.get_logger().warn(
-                    f'SBLP: goal timed out after {age:.0f}s; canceling and reselecting.')
-                if self._goal_handle is not None:
-                    self._goal_handle.cancel_goal_async()
-                self.busy = False
+                    f'SBLP: canceling: {reason} after {age:.0f}s '
+                    f'(last remaining={self._last_distance_remaining}, '
+                    f'best remaining={self._best_distance_remaining}, '
+                    f'map distance={self._map_distance_to_goal()}, '
+                    f'recoveries={self._last_recoveries}); canceling and reselecting.')
+                self._goal_handle.cancel_goal_async()
+                self._cancel_requested = True
             return
         if self.busy:
             return
@@ -171,7 +209,11 @@ class SBLPGoalGenerator(Node):
             return
 
         x, y, yaw = pose
-        wp = self.core.generate_waypoint(x, y, yaw)
+        try:
+            wp = self.core.generate_waypoint(x, y, yaw)
+        except NoValidWaypoint as exc:
+            self.get_logger().warn(f'SBLP: holding: {exc}', throttle_duration_sec=10.0)
+            return
         self._send_goal(wp)
 
     def _send_goal(self, wp):
@@ -194,17 +236,48 @@ class SBLPGoalGenerator(Node):
 
         self.busy = True
         self._goal_start = self.get_clock().now()
+        self._last_distance_remaining = None
+        self._best_distance_remaining = None
+        self._last_recoveries = 0
+        self._feedback_last_log = None
+        self._cancel_requested = False
+        self._active_goal_xy = (wp.x, wp.y)
+        self._progress_distance = self._map_distance_to_goal()
+        self._progress_time = self._goal_start
         self.get_logger().info(
             f'SBLP: dispatching Lévy goal ({wp.x:.1f}, {wp.y:.1f}) '
             f'[{wp.source}, l={wp.step_len:.1f}m] to Nav2')
-        self._nav.send_goal_async(goal).add_done_callback(self._goal_response_cb)
+        self._nav.send_goal_async(
+            goal, feedback_callback=self._feedback_cb).add_done_callback(
+                self._goal_response_cb)
+
+    def _feedback_cb(self, msg):
+        feedback = msg.feedback
+        self._last_distance_remaining = round(feedback.distance_remaining, 2)
+        if self._best_distance_remaining is None:
+            self._best_distance_remaining = self._last_distance_remaining
+        else:
+            self._best_distance_remaining = min(
+                self._best_distance_remaining, self._last_distance_remaining)
+        self._last_recoveries = feedback.number_of_recoveries
+        now = self.get_clock().now()
+        if (self._feedback_last_log is None or
+                (now - self._feedback_last_log).nanoseconds >= 10_000_000_000):
+            self.get_logger().info(
+                f'SBLP: Nav2 progress: remaining={self._last_distance_remaining}m, '
+                f'best={self._best_distance_remaining}m, '
+                f'map distance={self._map_distance_to_goal()}m, '
+                f'recoveries={self._last_recoveries}')
+            self._feedback_last_log = now
 
     def _goal_response_cb(self, future):
         handle = future.result()
         if not handle.accepted:
             self.get_logger().warn('SBLP: Nav2 rejected goal; reselecting next tick.')
             self.busy = False
+            self._active_goal_xy = None
             return
+        self.get_logger().info('SBLP: Nav2 accepted goal.')
         self._goal_handle = handle
         handle.get_result_async().add_done_callback(self._result_cb)
 
@@ -212,9 +285,16 @@ class SBLPGoalGenerator(Node):
         status = future.result().status
         # 4=SUCCEEDED, 5=CANCELED, 6=ABORTED (action_msgs/GoalStatus)
         label = {4: 'SUCCEEDED', 5: 'CANCELED', 6: 'ABORTED'}.get(status, str(status))
-        self.get_logger().info(f'SBLP: goal finished [{label}]; generating next Lévy waypoint.')
+        self.get_logger().info(
+            f'SBLP: goal finished [{label}] '
+            f'(last remaining={self._last_distance_remaining}, '
+            f'best remaining={self._best_distance_remaining}, '
+            f'map distance={self._map_distance_to_goal()}, '
+            f'recoveries={self._last_recoveries}); generating next Lévy waypoint.')
         self.busy = False
         self._goal_handle = None
+        self._cancel_requested = False
+        self._active_goal_xy = None
 
     def _micro_burst_cb(self, msg: String):
         try:

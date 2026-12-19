@@ -116,6 +116,10 @@ private:
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_;
     std::unique_ptr<tf2_ros::TransformListener> tf_listener_;
 
+    Eigen::Vector3f body_linear_velocity_ = Eigen::Vector3f::Zero();
+    Eigen::Vector3f body_angular_velocity_ = Eigen::Vector3f::Zero();
+    double robot_elevation_ = 0.0;
+
     // Tracker States
     Eigen::Vector3f robot_pose_odom_;                                                                 ///< Active (x, y, yaw) pose in odom frame
     double odom_travel_;                                                                              ///< Cumulative travel distance (meters)

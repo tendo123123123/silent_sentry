@@ -27,6 +27,7 @@ TRNNode::TRNNode(const rclcpp::NodeOptions& options)
       base_frame_("base_footprint")
 {
     // Declare Configuration Parameters with defaults
+    this->declare_parameter<bool>("global_dem_flip_y", false);
     this->declare_parameter<int>("num_particles", 800);
     this->declare_parameter<double>("min_peak_quality", 0.40);
     this->declare_parameter<double>("flatness_std_threshold", 0.05);
@@ -34,6 +35,12 @@ TRNNode::TRNNode(const rclcpp::NodeOptions& options)
     this->declare_parameter<double>("ess_threshold", 0.40);
     this->declare_parameter<double>("motion_noise_xy_frac", 0.15);
     this->declare_parameter<double>("motion_noise_yaw_frac", 0.05);
+    this->declare_parameter<double>("terrain_residual_sigma_m", 0.6);
+    this->declare_parameter<double>("max_match_residual_m", 0.9);
+    this->declare_parameter<double>("min_observation_translation_m", 0.5);
+    this->declare_parameter<double>("min_observation_yaw_rad", 0.1);
+    this->declare_parameter<double>("mode_radius_m", 3.0);
+    this->declare_parameter<double>("min_mode_mass", 0.55);
 
     this->declare_parameter<double>("base_search_radius", 15.0);
     this->declare_parameter<double>("max_search_radius", 30.0);
@@ -62,6 +69,7 @@ TRNNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
 
     // Retrieve Parameters
     TRNConfig config;
+    this->get_parameter("global_dem_flip_y", config.global_dem_flip_y);
     this->get_parameter("num_particles", config.num_particles);
     this->get_parameter("min_peak_quality", config.min_peak_quality);
     this->get_parameter("flatness_std_threshold", config.flatness_std_threshold);
@@ -69,6 +77,12 @@ TRNNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("ess_threshold", config.ess_threshold);
     this->get_parameter("motion_noise_xy_frac", config.motion_noise_xy_frac);
     this->get_parameter("motion_noise_yaw_frac", config.motion_noise_yaw_frac);
+    this->get_parameter("terrain_residual_sigma_m", config.terrain_residual_sigma_m);
+    this->get_parameter("max_match_residual_m", config.max_match_residual_m);
+    this->get_parameter("min_observation_translation_m", config.min_observation_translation_m);
+    this->get_parameter("min_observation_yaw_rad", config.min_observation_yaw_rad);
+    this->get_parameter("mode_radius_m", config.mode_radius_m);
+    this->get_parameter("min_mode_mass", config.min_mode_mass);
     this->get_parameter("base_search_radius", config.base_search_radius);
     this->get_parameter("max_search_radius", config.max_search_radius);
     this->get_parameter("initial_search_radius", config.initial_search_radius);
@@ -233,10 +247,14 @@ void TRNNode::odom_callback(const nav_msgs::msg::Odometry::ConstSharedPtr msg)
 
 void TRNNode::local_dem_callback(const silent_sentry_interfaces::msg::LocalDEM::ConstSharedPtr msg)
 {
+    if (msg->header.frame_id != odom_frame_) {
+        RCLCPP_WARN(get_logger(), "Ignoring local DEM in frame %s", msg->header.frame_id.c_str());
+        return;
+    }
     const int cols = msg->width;
     const int rows = msg->height;
 
-    if (msg->data.size() != static_cast<size_t>(cols * rows)) {
+    if (cols <= 0 || rows <= 0 || msg->data.size() != static_cast<size_t>(cols) * rows) {
         RCLCPP_WARN(this->get_logger(), "TRN: LocalDEM data flat size (%zu) mismatch with dimensions %dx%d!", msg->data.size(), cols, rows);
         return;
     }
@@ -290,7 +308,8 @@ void TRNNode::match_timer_callback()
         );
         map_to_odom_current = gtsam::Pose3(rot, pos);
     } catch (const tf2::TransformException& ex) {
-        RCLCPP_WARN(this->get_logger(), "TRN: map_to_odom transform lookup failed: %s. Defaulting to identity.", ex.what());
+        RCLCPP_WARN(this->get_logger(), "TRN: map_to_odom transform lookup failed: %s. Skipping match.", ex.what());
+        return;
     }
 
     // Setup latest EKF odometry pose prior in the local odom frame
@@ -309,10 +328,21 @@ void TRNNode::match_timer_callback()
         match_quality
     );
 
-    // Publish Match Quality
-    std_msgs::msg::Float64 quality_msg;
-    quality_msg.data = match_quality;
-    quality_pub_->publish(quality_msg);
+    // A skipped timer tick has no terrain measurement. Publishing zero here
+    // creates a false oscillation because this timer runs faster than DEM input.
+    if (std::isfinite(match_quality)) {
+        std_msgs::msg::Float64 quality_msg;
+        quality_msg.data = match_quality;
+        quality_pub_->publish(quality_msg);
+        if (!matched) {
+            const auto diagnostic = trn_core_->get_last_match_diagnostics();
+            RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+                "TRN match withheld: peak NCC=%.3f, best height residual=%.3f m, "
+                "mode mass=%.3f, ESS=%.3f",
+                match_quality, diagnostic.best_residual_m,
+                diagnostic.mode_mass, diagnostic.ess_ratio);
+        }
+    }
 
     if (matched) {
         RCLCPP_INFO(get_logger(), "TRN: Global DEM match success. Quality: %.4f. Publishing correction.", match_quality);

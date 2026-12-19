@@ -51,6 +51,21 @@ TEST(ObstacleCore, BilinearDemLookup) {
   EXPECT_TRUE(std::isnan(core.dem_at(-5.0, 5.0)));       // out of bounds
 }
 
+TEST(ObstacleCore, FlippedRasterMatchesMapYAndInterpolates) {
+  Eigen::MatrixXf dem(3, 3);
+  dem << 20, 21, 22, 10, 11, 12, 0, 1, 2;
+  ObstacleConfig cfg;
+  cfg.dem_flip_y = true;
+  ObstacleCore core(cfg);
+  core.set_global_dem(dem, 1.0, -1.0, -1.0);
+  EXPECT_FLOAT_EQ(core.dem_at(-1, -1), 0);
+  EXPECT_FLOAT_EQ(core.dem_at(1, 1), 22);
+  EXPECT_FLOAT_EQ(core.dem_at(-0.5, -0.5), 5.5);
+  EXPECT_TRUE(std::isnan(core.dem_at(0, -1.01)));
+  EXPECT_TRUE(std::isnan(core.dem_at(0, 1.01)));
+  EXPECT_TRUE(std::isnan(core.dem_at(NAN, 0)));
+}
+
 TEST(ObstacleCore, SteepSlopeNotFlagged) {
   // 35-degree slope: DEM-diff must stay ~0 (points lie on the DEM surface),
   // proving slope-invariance where the old grid-min-z method failed.

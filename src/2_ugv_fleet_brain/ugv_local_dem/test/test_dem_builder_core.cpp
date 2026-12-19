@@ -1,0 +1,58 @@
+#include <gtest/gtest.h>
+#include "ugv_local_dem/dem_builder_core.hpp"
+namespace ugv_local_dem {
+class DEMBuilderCoreTestPeer {
+public:
+    static Eigen::MatrixXf level(DEMBuilderCore& core,const Eigen::MatrixXf& points) {
+        return core.gravity_align_points(points);
+    }
+};
+namespace {
+DEMBuilderConfig config() {
+    DEMBuilderConfig c{};
+    c.grid_resolution=1;c.grid_size_x=20;c.grid_size_y=20;
+    c.uamc_drift_variance=.01;c.rolling_submap_distance=50;c.submap_spatial_bin_size=5;
+    c.ground_height_min=-10;c.ground_height_max=10;
+    c.obstacle_height_threshold=10;c.min_points_per_cell=1;
+    c.min_range=1;c.max_range=30;
+    return c;
+}
+TEST(DEMGeometry, TiltedBodyPointsReturnToGravityAlignedPlane) {
+    DEMBuilderCore core(config()); const float roll=.17,pitch=-.24;
+    core.update_imu_orientation(roll,pitch);
+    Eigen::Matrix3f rotation=(Eigen::AngleAxisf(pitch,Eigen::Vector3f::UnitY())*
+                            Eigen::AngleAxisf(roll,Eigen::Vector3f::UnitX())).toRotationMatrix();
+    Eigen::MatrixXf level(100,3);
+    for(int i=0;i<100;++i) level.row(i)<<i%10-5,i/10-5,-.2;
+    Eigen::MatrixXf body=level*rotation;
+    EXPECT_LT((DEMBuilderCoreTestPeer::level(core,body)-level).norm(),1e-5);
+}
+TEST(DEMGeometry, HeadingNeverAddsElevationAndExplicitHeightDoes) {
+    for(double yaw: {0.0,1.0,-2.5}) {
+        DEMBuilderCore core(config()); Eigen::MatrixXf cloud(400,3);
+        for(int i=0;i<400;++i) cloud.row(i)<<2+(i%20)*.1,2+(i/20)*.1,-.2;
+        Eigen::Vector3f pose(0,0,yaw);
+        ASSERT_TRUE(core.accumulate_ground_cloud(cloud,Eigen::Vector3f::Zero(),pose,0,3));
+        Eigen::MatrixXf grid;double x,y; ASSERT_TRUE(core.build_dem(pose,grid,x,y));
+        int count=0;
+        for(int i=0;i<grid.size();++i) if(std::isfinite(grid.data()[i])) {
+            EXPECT_NEAR(grid.data()[i],2.8,1e-5);++count;
+        }
+        EXPECT_GT(count,10);
+    }
+}
+TEST(DEMGeometry, SnapshotScanIgnoresDeskewMotion) {
+    DEMBuilderCore first(config()),second(config());
+    second.update_body_velocity(Eigen::Vector3f(10,5,9),Eigen::Vector3f(1,2,3));
+    Eigen::MatrixXf cloud(400,3);
+    for(int i=0;i<400;++i) cloud.row(i)<<2+(i%20)*.1,2+(i/20)*.1,.01*(i%20);
+    auto pose=Eigen::Vector3f::Zero();
+    ASSERT_TRUE(first.accumulate_ground_cloud(cloud,pose,pose,0));
+    ASSERT_TRUE(second.accumulate_ground_cloud(cloud,pose,pose,0));
+    Eigen::MatrixXf a,b;double x,y;ASSERT_TRUE(first.build_dem(pose,a,x,y));ASSERT_TRUE(second.build_dem(pose,b,x,y));
+    int count=0;
+    for(int i=0;i<a.size();++i) { if(std::isfinite(a.data()[i])) { EXPECT_FLOAT_EQ(a.data()[i],b.data()[i]); ++count; } }
+    EXPECT_GT(count,10);
+}
+}
+}

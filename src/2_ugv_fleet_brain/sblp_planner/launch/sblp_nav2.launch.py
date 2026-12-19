@@ -25,8 +25,8 @@ def generate_launch_description():
     config = os.path.join(
         get_package_share_directory('sblp_planner'),
         'config', 'sblp_params.yaml')
-    # Same a-priori traversability raster the Nav2 global static layer uses, so
-    # SBLP and the planner agree on which terrain is lethal.
+    # A-priori traversability raster for checking goals and direct segments.
+    # The current Nav2 launch has no global planner or static terrain layer.
     terrain_map = os.path.join(
         get_package_share_directory('bot_navigation'),
         'maps', 'continuous_planner_map.pgm')
@@ -35,10 +35,8 @@ def generate_launch_description():
 
     return LaunchDescription([
         DeclareLaunchArgument('use_sim_time', default_value='true'),
-        # Default ON: with gating off, Lévy waypoints landed on lethal dune
-        # slopes (~21% of the patrol region) and the Smac planner correctly
-        # reported "no valid path found", stalling patrol for the full goal
-        # timeout. Gating rejects those waypoints at selection time.
+        # Default ON: reject goals whose endpoint or sampled direct segment
+        # crosses lethal terrain. APF can still deviate from that segment.
         DeclareLaunchArgument('use_terrain_gating', default_value='true',
                               description='Reject Lévy waypoints on lethal terrain '
                                           '(requires an aligned terrain costmap)'),

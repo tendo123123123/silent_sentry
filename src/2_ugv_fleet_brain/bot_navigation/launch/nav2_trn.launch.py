@@ -1,14 +1,10 @@
 """
 Nav2 bring-up for the TRN-localized Silent Sentry stack.
 ========================================================
-Runs the Nav2 planner/controller/behaviors WITHOUT AMCL and WITHOUT a static
+Runs the Nav2 controller/behaviors WITHOUT AMCL and WITHOUT a static
 map->odom publisher, because the Terrain-Referenced Navigation stack already
-owns the map->odom transform. Nav2 here provides obstacle avoidance and
-terrain-aware global planning only; localization comes from TRN.
-
-The global costmap's static layer is fed the a-priori terrain traversability
-map (slope-derived), so the Smac Hybrid-A* planner routes around lethal slopes
-in addition to LiDAR-sensed obstacles.
+owns the map->odom transform. A direct GoalToPath behavior sends each goal to
+the reactive APF controller. No global path planner is launched.
 
 Prerequisites (launch first): world, robot, and
   ros2 launch ugv_localization terramechanic_localization.launch.py

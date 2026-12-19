@@ -261,14 +261,18 @@ gtsam::Pose3 SE3FuserCore::get_current_pose(const gtsam::Pose3& wheel_delta) con
     if (!is_initialized_) {
         return gtsam::Pose3();
     }
-    // High-frequency propagation: predict from last keyframe using active IMU buffer to get good pitch/roll
+    // Use IMU preintegration for the changing terrain attitude. Wheel odometry
+    // supplies the continuous displacement and yaw between graph keyframes;
+    // integrating noisy acceleration as position made a stationary robot drift
+    // whenever terrain matching withheld an update.
     gtsam::NavState anchor_state(current_pose_, current_velocity_);
     gtsam::NavState predicted_state = pim_->predict(anchor_state, current_bias_);
-    
-    // As requested: In dead reckoning, both Rotation and Translation should be taken from IMU data.
-    // The continuous smooth trajectory relies 100% on the preintegrated IMU, while the 
-    // Factor Graph fuses the IMU and Encoders periodically to correct the IMU biases.
-    return predicted_state.pose();
+
+    const gtsam::Pose3 wheel_pose = current_pose_.compose(wheel_delta);
+    const gtsam::Rot3 rotation = gtsam::Rot3::Ypr(
+        wheel_pose.rotation().yaw(), predicted_state.pose().rotation().pitch(),
+        predicted_state.pose().rotation().roll());
+    return gtsam::Pose3(rotation, wheel_pose.translation());
 }
 
 Eigen::Vector3d SE3FuserCore::get_current_velocity(double wheel_vx) const

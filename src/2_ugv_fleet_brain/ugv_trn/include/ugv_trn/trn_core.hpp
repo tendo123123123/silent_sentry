@@ -16,6 +16,7 @@
 #include <vector>
 #include <memory>
 #include <mutex>
+#include <limits>
 #include <random>
 
 namespace ugv_trn {
@@ -31,19 +32,32 @@ struct Particle {
     double weight; ///< Normalized likelihood weight [0.0, 1.0]
 };
 
+struct TRNMatchDiagnostics {
+    double best_residual_m = std::numeric_limits<double>::quiet_NaN();
+    double mode_mass = std::numeric_limits<double>::quiet_NaN();
+    double ess_ratio = std::numeric_limits<double>::quiet_NaN();
+};
+
 /**
  * @struct TRNConfig
  * @brief Parameters governing the TRN particle filter.
  */
 struct TRNConfig {
+    bool global_dem_flip_y = false; ///< Input row zero is maximum map Y.
     int num_particles;             ///< Number of active particles (e.g., 800)
     double min_peak_quality;       ///< Minimum maximum likelihood score to accept match [0.0, 1.0]
     double flatness_std_threshold; ///< Standard deviation elevation floor to avoid flat matching (meters)
     double entropy_threshold;      ///< Local DEM spatial entropy threshold
     double ess_threshold;          ///< Effective Sample Size (ESS) ratio trigger for resampling
 
-    double motion_noise_xy_frac;   ///< Accrued translation noise fraction per meter
-    double motion_noise_yaw_frac;  ///< Accrued rotation noise fraction per radian
+    double motion_noise_xy_frac;   ///< Translation stddev per sqrt(meter)
+    double motion_noise_yaw_frac;  ///< Yaw stddev per sqrt(radian)
+    double terrain_residual_sigma_m = 0.6; ///< Scale of offset-adjusted height residuals
+    double max_match_residual_m = 0.9;     ///< Reject matches with no plausible terrain fit
+    double min_observation_translation_m = 0.5; ///< Independent horizontal motion between updates
+    double min_observation_yaw_rad = 0.1;  ///< Independent heading change between updates
+    double mode_radius_m = 3.0;           ///< Radius for posterior mode agreement
+    double min_mode_mass = 0.55;          ///< Required weight near the best particle
 
     double base_search_radius;     ///< Nominal search boundary radius (meters)
     double max_search_radius;      ///< Maximum expanded search boundary (meters)
@@ -158,12 +172,15 @@ public:
      * @brief Retrieve copy of active particles (for visualization/diagnostics).
      */
     std::vector<Particle> get_particles() const;
+    TRNMatchDiagnostics get_last_match_diagnostics() const;
 
 private:
+    friend class TRNCoreTestPeer;
     /**
-     * @brief Compute the Mean Absolute Difference (MAD) score of a particle.
+     * @brief Compute the normalized cross-correlation terrain score of a particle.
      */
-    double evaluate_particle_likelihood(const Particle& p, const Eigen::MatrixXf& local_dem_filtered, const gtsam::Pose3& odom_prior, double& out_z_offset) const;
+    double evaluate_particle_likelihood(const Particle& p, const Eigen::MatrixXf& local_dem_filtered,
+        const gtsam::Pose3& odom_prior, double& out_z_offset, double* out_residual_rms = nullptr) const;
 
     /**
      * @brief Perform systematic resampling of the particles.
@@ -197,6 +214,11 @@ private:
     double local_origin_x_;                  ///< Origin X of local DEM (m)
     double local_origin_y_;                  ///< Origin Y of local DEM (m)
     bool local_dem_ready_;                   ///< Flag tracking active local scanning
+    bool observation_anchor_ready_ = false;
+    TRNMatchDiagnostics last_match_diagnostics_;
+    double last_observation_x_ = 0.0;
+    double last_observation_y_ = 0.0;
+    double last_observation_yaw_ = 0.0;
 
     // Random Number Engine
     mutable std::mt19937 rand_engine_;       ///< Deterministic pseudorandom engine

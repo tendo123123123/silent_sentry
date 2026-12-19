@@ -12,15 +12,23 @@
     max_angular_vel: 0.6
     # Heavy-tailed step length P(l) ~ l^(-beta), 1 < beta <= 3.
     levy_beta: 1.8
-    # l_min MUST exceed 2 * r_min (r_min = max_linear/max_angular) so that
-    # every Lévy step lands outside the UGV's minimum turning circle.
-    # With the defaults here, r_min = 2.5 m, so l_min >= 5 m; 6 m is safe.
-    l_min: 6.0
-    # l_max MUST stay below 0.6 * global costmap half-window (320 m window -> 160 m
-    # half -> 96 m cap). Set to 80.0 m for Sector B (300 x 300 m).
+    # The active APF controller has a 3.36 m minimum turning radius. Keep
+    # steps beyond its 6.72 m turning diameter, with some margin.
+    l_min: 8.0
+    # Maximum step for Sector B. The current APF launch has no global planner.
     l_max: 80.0
     waypoint_tolerance: 2.0
+    # Used by the raw cmd_vel SBLP node, not the Nav2 goal generator.
     waypoint_timeout_s: 90.0
+    # 80 m at the APF controller's 0.5 m/s cap takes at least 160 s.
+    # A 180-degree turn at its 0.08 m/s creep speed takes about 132 s.
+    goal_timeout_s: 360.0
+    # Allow the slow Ackermann turn, but retire goals with no estimated map
+    # distance improvement. Nav2 path-length feedback does not prove arrival.
+    goal_progress_timeout_s: 180.0
+    goal_progress_distance_m: 0.5
+    pose_max_age_s: 2.0
+    terrain_path_resolution_m: 1.0
     max_rejection_attempts: 50
     # Correlated random walk: turn angles drawn from a wrapped normal
     # centered at 0 (kinematically friendly), with an occasional isotropic
