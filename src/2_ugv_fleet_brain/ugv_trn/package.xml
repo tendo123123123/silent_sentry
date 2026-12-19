@@ -26,6 +26,8 @@
   <!-- OpenCV for high-speed bilateral and diffusion filtering on height grids -->
   <depend>opencv</depend>
 
+  <test_depend>ament_cmake_gtest</test_depend>
+
   <export>
     <build_type>ament_cmake</build_type>
   </export>

@@ -101,6 +101,7 @@ class SBLPConfig:
     # (in [0, 1], 1 = lethal) exceeds this threshold. Only applied when a
     # terrain-cost function is provided to SBLPCore.
     terrain_cost_threshold: float = 0.7
+    terrain_path_resolution_m: float = 1.0
     # Default patrol sector: 200 x 150 m rectangle centered on the odom origin.
     geofence_polygon: list = field(
         default_factory=lambda: [(-100.0, -75.0), (100.0, -75.0),
@@ -119,6 +120,10 @@ class Waypoint:
 
 
 # ── SBLP core ───────────────────────────────────────────────────────────────
+class NoValidWaypoint(RuntimeError):
+    """No checked waypoint is available; the caller should hold and retry."""
+
+
 class SBLPCore:
     def __init__(self, config: SBLPConfig | None = None,
                  rng: random.Random | None = None,
@@ -148,6 +153,27 @@ class SBLPCore:
             # A costmap lookup failure should not crash patrol; treat as lethal
             # so we conservatively reject the candidate.
             return False
+
+    def _route_ok(self, x, y, tx, ty):
+        """Check the endpoint and sampled direct segment used by plannerless Nav2.
+
+        This is a conservative selection filter, not a collision-free route
+        guarantee: APF can deviate from the segment and live obstacles can move.
+        """
+        if not point_in_polygon(tx, ty, self.polygon) or not self._terrain_ok(tx, ty):
+            return False
+        spacing = self.cfg.terrain_path_resolution_m
+        if spacing <= 0:
+            return True
+        n = max(1, math.ceil(math.hypot(tx - x, ty - y) / spacing))
+        started_inside = point_in_polygon(x, y, self.polygon)
+        for i in range(1, n):
+            px, py = x + (tx - x) * i / n, y + (ty - y) * i / n
+            if not self._terrain_ok(px, py):
+                return False
+            if started_inside and not point_in_polygon(px, py, self.polygon):
+                return False
+        return True
 
     # ── Lévy sampling ────────────────────────────────────────────────────
     def sample_levy_step(self) -> float:
@@ -182,9 +208,8 @@ class SBLPCore:
     def generate_waypoint(self, x: float, y: float, yaw: float) -> Waypoint:
         """Rejection-sample the next geo-fenced Lévy waypoint.
 
-        Guarantees the returned waypoint lies inside the polygon when a valid
-        candidate is found; otherwise returns a boundary-recovery waypoint
-        aimed at the polygon centroid.
+        Candidates and centroid recovery use the same terrain/sector checks.
+        Raise NoValidWaypoint if sampling and recovery both fail.
         """
         attempts = 0
         for attempts in range(1, self.cfg.max_rejection_attempts + 1):
@@ -193,7 +218,7 @@ class SBLPCore:
             heading = yaw + turn
             cx = x + step * math.cos(heading)
             cy = y + step * math.sin(heading)
-            if point_in_polygon(cx, cy, self.polygon) and self._terrain_ok(cx, cy):
+            if self._route_ok(x, y, cx, cy):
                 return Waypoint(cx, cy, heading, 'levy_flight',
                                 attempts, step, turn)
 
@@ -203,6 +228,8 @@ class SBLPCore:
         rec_step = min(self.cfg.l_min * 2.0, math.hypot(cent_x - x, cent_y - y))
         rec_x = x + rec_step * math.cos(rec_heading)
         rec_y = y + rec_step * math.sin(rec_heading)
+        if rec_step < 0.1 or not self._route_ok(x, y, rec_x, rec_y):
+            raise NoValidWaypoint('No traversable sector waypoint or recovery segment')
         return Waypoint(rec_x, rec_y, rec_heading, 'recovery',
                         attempts, rec_step, 0.0)
 

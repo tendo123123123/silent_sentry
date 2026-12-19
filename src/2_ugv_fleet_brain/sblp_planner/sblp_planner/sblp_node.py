@@ -33,7 +33,7 @@ from std_msgs.msg import String
 from geometry_msgs.msg import Twist, PoseStamped
 from nav_msgs.msg import Odometry
 
-from sblp_planner.sblp_core import SBLPConfig, SBLPCore, reshape_flat_polygon
+from sblp_planner.sblp_core import NoValidWaypoint, SBLPConfig, SBLPCore, reshape_flat_polygon
 
 
 def _yaw_from_quat(q) -> float:
@@ -162,7 +162,13 @@ class SBLPPlanner(Node):
         self._waypoint_pub.publish(wp)
 
     def _new_levy_target(self):
-        wp = self.core.generate_waypoint(self.current_x, self.current_y, self.current_yaw)
+        try:
+            wp = self.core.generate_waypoint(self.current_x, self.current_y, self.current_yaw)
+        except NoValidWaypoint as exc:
+            self.target = None
+            self.get_logger().warn(f'SBLP: holding: {exc}', throttle_duration_sec=10.0)
+            self._publish_cmd(0.0, 0.0, 'no_valid_waypoint')
+            return None
         self._set_target(wp.x, wp.y, wp.yaw, wp.source)
         return wp
 
@@ -172,10 +178,12 @@ class SBLPPlanner(Node):
             return
 
         if self.target is None:
-            self._new_levy_target()
+            if self._new_levy_target() is None:
+                return
 
         if self.core.reached(self.current_x, self.current_y, self.target):
-            self._new_levy_target()
+            if self._new_levy_target() is None:
+                return
 
         # Watchdog: retire waypoints that have gone stale (unreachable, or
         # slower than expected due to slip). Prevents indefinite orbiting.
@@ -184,7 +192,8 @@ class SBLPPlanner(Node):
             if age_s > self.core.cfg.waypoint_timeout_s:
                 self.get_logger().warn(
                     f'SBLP: waypoint stale after {age_s:.1f}s; regenerating.')
-                self._new_levy_target()
+                if self._new_levy_target() is None:
+                    return
 
         speed, angular = self.core.pure_pursuit(
             self.current_x, self.current_y, self.current_yaw, self.target)

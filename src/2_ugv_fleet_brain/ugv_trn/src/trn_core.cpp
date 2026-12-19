@@ -12,6 +12,7 @@
 #include <opencv2/imgproc.hpp>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <cmath>
 #include <algorithm>
 
@@ -47,33 +48,11 @@ bool TRNCore::load_global_dem(const std::string& filepath, double resolution, do
 
     std::ifstream file(filepath, std::ios::binary);
     if (!file.is_open()) {
-        std::cerr << "TRN: Global DEM file not found at: " << filepath 
-                  << ". Generating synthetic desert dune topography for simulation safety!" << std::endl;
-        
-        // Generate a 500x500 synthetic sand dune elevation grid
-        const int rows = 500;
-        const int cols = 500;
-        global_dem_ = Eigen::MatrixXf::Zero(rows, cols);
-
-        // If origins are default 0.0, center the synthetic map around the origin
-        if (std::abs(origin_x) < 1e-4 && std::abs(origin_y) < 1e-4) {
-            global_origin_x_ = -(cols * resolution) / 2.0;
-            global_origin_y_ = -(rows * resolution) / 2.0;
-        }
-
-        for (int r = 0; r < rows; ++r) {
-            for (int c = 0; c < cols; ++c) {
-                double gx = global_origin_x_ + c * resolution;
-                double gy = global_origin_y_ + r * resolution;
-                // Double-sine wave representing linear wind-swept sand dunes
-                global_dem_(r, c) = static_cast<float>(
-                    10.0 * std::sin(gx / 60.0) * std::cos(gy / 60.0) +
-                     2.0 * std::sin(gx / 15.0)
-                );
-            }
-        }
-        return true;
+        std::cerr << "TRN: Global DEM file not found: " << filepath << std::endl;
+        global_dem_.resize(0, 0);
+        return false;
     }
+    if (!std::isfinite(resolution) || resolution <= 0.0) return false;
 
     // Binary height format: expects 2D raw float array
     // Read width, height, then raw data
@@ -88,7 +67,14 @@ bool TRNCore::load_global_dem(const std::string& filepath, double resolution, do
 
     global_dem_ = Eigen::MatrixXf(rows, cols);
     file.read(reinterpret_cast<char*>(global_dem_.data()), rows * cols * sizeof(float));
+    if (!file) {
+        global_dem_.resize(0, 0);
+        std::cerr << "TRN: Truncated DEM payload." << std::endl;
+        return false;
+    }
     file.close();
+    // Binary heightmaps are column-major; row zero can represent maximum Y.
+    if (config_.global_dem_flip_y) global_dem_ = global_dem_.colwise().reverse().eval();
 
     std::cout << "TRN: Successfully loaded Global DEM grid (" << cols << "x" << rows << ") from binary file." << std::endl;
     return true;
@@ -101,7 +87,7 @@ void TRNCore::update_local_dem(const Eigen::MatrixXf& local_grid, double resolut
     local_res_ = resolution;
     local_origin_x_ = origin_x;
     local_origin_y_ = origin_y;
-    local_dem_ready_ = true;
+    local_dem_ready_ = local_grid.size() > 0 && std::isfinite(resolution) && resolution > 0.0;
 }
 
 void TRNCore::propagate_particles(double local_dx, double local_dy, double dyaw)
@@ -112,24 +98,17 @@ void TRNCore::propagate_particles(double local_dx, double local_dy, double dyaw)
     }
 
     const double dist = std::hypot(local_dx, local_dy);
-    const double std_dev_xy = dist * config_.motion_noise_xy_frac + 0.05;
-    const double std_dev_yaw = std::abs(dyaw) * config_.motion_noise_yaw_frac + 0.005;
+    const double std_dev_xy = std::sqrt(dist) * config_.motion_noise_xy_frac;
+    const double std_dev_yaw = std::sqrt(std::abs(dyaw)) * config_.motion_noise_yaw_frac;
 
     std::normal_distribution<double> noise_x(0.0, std_dev_xy);
     std::normal_distribution<double> noise_y(0.0, std_dev_xy);
     std::normal_distribution<double> noise_yaw(0.0, std_dev_yaw);
 
-    // SE(2) left-Jacobian integration: compute the effective translation
-    // so particles follow proper arcs during turns instead of chords.
-    double dx_eff = local_dx;
-    double dy_eff = local_dy;
-
-    if (std::abs(dyaw) > 1e-5) {
-        double sin_th = std::sin(dyaw);
-        double cos_th = std::cos(dyaw);
-        dx_eff = (local_dx * sin_th + local_dy * (cos_th - 1.0)) / dyaw;
-        dy_eff = (local_dx * (1.0 - cos_th) + local_dy * sin_th) / dyaw;
-    }
+    // The node supplies an integrated relative pose displacement, not a twist.
+    // Compose that chord once; applying Expmap again bends it a second time.
+    const double dx_eff = local_dx;
+    const double dy_eff = local_dy;
 
     // local_dx, local_dy are in the robot's base frame.
     // We project them into the map frame using each particle's own map->base yaw.
@@ -229,7 +208,8 @@ double TRNCore::compute_spatial_entropy(const Eigen::MatrixXf& grid) const
     return entropy;
 }
 
-double TRNCore::evaluate_particle_likelihood(const Particle& p, const Eigen::MatrixXf& local_dem_filtered, const gtsam::Pose3& odom_prior, double& out_z_offset) const
+double TRNCore::evaluate_particle_likelihood(const Particle& p, const Eigen::MatrixXf& local_dem_filtered,
+    const gtsam::Pose3& odom_prior, double& out_z_offset, double* out_residual_rms) const
 {
     const int local_rows = local_dem_filtered.rows();
     const int local_cols = local_dem_filtered.cols();
@@ -263,17 +243,21 @@ double TRNCore::evaluate_particle_likelihood(const Particle& p, const Eigen::Mat
 
             total_valid_local++;
 
-            double u = local_origin_x_ + c * local_res_;
-            double v = local_origin_y_ + r * local_res_;
+            double u = local_origin_x_ + (c + 0.5) * local_res_;
+            double v = local_origin_y_ + (r + 0.5) * local_res_;
 
             double gx = tx + u * cos_yaw - v * sin_yaw;
             double gy = ty + u * sin_yaw + v * cos_yaw;
 
-            int gc = static_cast<int>(std::round((gx - global_origin_x_) / global_res_));
-            int gr = static_cast<int>(std::round((gy - global_origin_y_) / global_res_));
-
-            if (gc >= 0 && gc < global_dem_.cols() && gr >= 0 && gr < global_dem_.rows()) {
-                float global_height = global_dem_(gr, gc);
+            const double fc = (gx - global_origin_x_) / global_res_;
+            const double fr = (gy - global_origin_y_) / global_res_;
+            if (fc >= 0 && fr >= 0 && fc < global_dem_.cols() - 1 && fr < global_dem_.rows() - 1) {
+                const int gc = static_cast<int>(std::floor(fc));
+                const int gr = static_cast<int>(std::floor(fr));
+                const double ax = fc - gc, ay = fr - gr;
+                const double global_height =
+                    (1-ax)*(1-ay)*global_dem_(gr,gc) + ax*(1-ay)*global_dem_(gr,gc+1) +
+                    (1-ax)*ay*global_dem_(gr+1,gc) + ax*ay*global_dem_(gr+1,gc+1);
                 if (std::isfinite(global_height)) {
                     double L = local_height;
                     double G = global_height;
@@ -304,6 +288,14 @@ double TRNCore::evaluate_particle_likelihood(const Particle& p, const Eigen::Mat
     double local_mean = sum_L / N;
     double global_mean = sum_G / N;
     out_z_offset = global_mean - local_mean;
+
+    // Compare the terrain shapes after fitting the one free vertical offset.
+    // This keeps a height bias from masquerading as an XY mismatch.
+    const double residual_variance = (sum_L2 + sum_G2 - 2.0 * sum_LG) / N
+        - (local_mean - global_mean) * (local_mean - global_mean);
+    if (out_residual_rms) {
+        *out_residual_rms = std::sqrt(std::max(0.0, residual_variance));
+    }
 
     // Compute NCC analytically from running sums:
     // NCC = (N·ΣLG - ΣL·ΣG) / sqrt((N·ΣL² - (ΣL)²) · (N·ΣG² - (ΣG)²))
@@ -389,9 +381,22 @@ bool TRNCore::execute_match_cycle(
     double& match_quality)
 {
     std::lock_guard<std::mutex> lock(mtx_);
-    match_quality = 0.0;
+    match_quality = std::numeric_limits<double>::quiet_NaN();
+    last_match_diagnostics_ = {};
 
     if (global_dem_.size() == 0 || !local_dem_ready_) {
+        return false;
+    }
+
+    local_dem_ready_ = false;  // Consume each delivered grid at most once.
+
+    // Successive rolling DEMs reuse most of the same LiDAR returns. Require
+    // motion before treating one as another independent likelihood update.
+    if (observation_anchor_ready_ &&
+        std::hypot(odom_prior.x() - last_observation_x_, odom_prior.y() - last_observation_y_)
+            < config_.min_observation_translation_m &&
+        std::abs(wrap_angle(odom_prior.rotation().yaw() - last_observation_yaw_))
+            < config_.min_observation_yaw_rad) {
         return false;
     }
 
@@ -447,40 +452,67 @@ bool TRNCore::execute_match_cycle(
     }
 
     // Evaluate scores for active particles
-    std::vector<double> scores(n, 0.0);
+    std::vector<double> log_weights(n, -std::numeric_limits<double>::infinity());
+    std::vector<double> residuals(n, std::numeric_limits<double>::infinity());
+    std::vector<double> correlations(n, -1.0);
     std::vector<double> z_offsets(n, 0.0);
-    double score_sum = 0.0;
     double max_score = 0.0;
     int valid_scores_count = 0;
+    const double sigma = std::max(config_.terrain_residual_sigma_m, 1e-3);
 
     for (int i = 0; i < n; ++i) {
         double z_offset = 0.0;
-        double likelihood = evaluate_particle_likelihood(particles_[i], local_filtered, odom_prior, z_offset);
-        if (likelihood >= 0.0) {
-            scores[i] = likelihood;
+        double residual = std::numeric_limits<double>::infinity();
+        double correlation = evaluate_particle_likelihood(
+            particles_[i], local_filtered, odom_prior, z_offset, &residual);
+        if (correlation >= 0.0 && std::isfinite(residual)) {
+            correlations[i] = correlation;
+            residuals[i] = residual;
             z_offsets[i] = z_offset;
-            score_sum += likelihood;
-            max_score = std::max(max_score, likelihood);
+            max_score = std::max(max_score, correlation);
+            // Gaussian residual likelihood; retain the prior particle weight.
+            // Log space avoids underflow after many observations.
+            log_weights[i] = std::log(std::max(particles_[i].weight, 1e-300))
+                - 0.5 * (residual / sigma) * (residual / sigma);
             valid_scores_count++;
-        } else {
-            scores[i] = 1e-12; // Out of bounds or invalid overlap
-            z_offsets[i] = 0.0;
         }
     }
 
     match_quality = max_score;
 
     // Kidney / Lost recovery check
-    if (valid_scores_count < static_cast<int>(n * 0.05) || score_sum < 1e-10) {
+    if (valid_scores_count < static_cast<int>(n * 0.05)) {
         std::cerr << "TRN: Insufficient valid particle coverage! Triggering global kidnapping recovery." << std::endl;
         inject_recovery_particles(map_prior, config_.max_search_radius);
         return false;
     }
 
-    // Normalize weights
-    for (int i = 0; i < n; ++i) {
-        particles_[i].weight = scores[i] / score_sum;
+    // A corrupted local grid or a globally poor match must not poison the
+    // posterior merely because its least-bad particle won the comparison.
+    const double smallest_residual = *std::min_element(residuals.begin(), residuals.end());
+    last_match_diagnostics_.best_residual_m = smallest_residual;
+    if (max_score < config_.min_peak_quality ||
+        smallest_residual > config_.max_match_residual_m) {
+        return false;
     }
+
+    observation_anchor_ready_ = true;
+    last_observation_x_ = odom_prior.x();
+    last_observation_y_ = odom_prior.y();
+    last_observation_yaw_ = odom_prior.rotation().yaw();
+
+    const double max_log_weight = *std::max_element(log_weights.begin(), log_weights.end());
+    double weight_sum = 0.0;
+    for (double log_weight : log_weights) {
+        if (std::isfinite(log_weight)) weight_sum += std::exp(log_weight - max_log_weight);
+    }
+    for (int i = 0; i < n; ++i) {
+        particles_[i].weight = std::isfinite(log_weights[i])
+            ? std::exp(log_weights[i] - max_log_weight) / weight_sum : 0.0;
+    }
+    const int best_index = static_cast<int>(std::max_element(
+        particles_.begin(), particles_.end(),
+        [](const Particle& a, const Particle& b) { return a.weight < b.weight; }) - particles_.begin());
 
     // Compute Effective Sample Size (ESS) to track degeneration
     double ess_denom = 0.0;
@@ -489,34 +521,9 @@ bool TRNCore::execute_match_cycle(
     }
     double ess = 1.0 / ess_denom;
     double ess_ratio = ess / static_cast<double>(n);
+    last_match_diagnostics_.ess_ratio = ess_ratio;
 
-    // Execute systematic resampling if ESS drops below threshold
-    if (ess_ratio < config_.ess_threshold) {
-        systematic_resample();
-        
-        // AMCL random recovery injection to prevent local convergence lock
-        if (config_.amcl_random_fraction > 0.0) {
-            int n_recovery = static_cast<int>(n * config_.amcl_random_fraction);
-            std::normal_distribution<double> rec_x(map_prior.x(), config_.base_search_radius * 0.5);
-            std::normal_distribution<double> rec_y(map_prior.y(), config_.base_search_radius * 0.5);
-            std::normal_distribution<double> rec_yaw(map_prior.rotation().yaw(), 0.15);
-
-            for (int i = 0; i < n_recovery; ++i) {
-                int index = std::uniform_int_distribution<int>(0, n - 1)(rand_engine_);
-                particles_[index].x = rec_x(rand_engine_);
-                particles_[index].y = rec_y(rand_engine_);
-                particles_[index].yaw = wrap_angle(rec_yaw(rand_engine_));
-                particles_[index].weight = 1.0 / static_cast<double>(n);
-            }
-        }
-    }
-
-    // Reject matches below peak quality threshold
-    if (max_score < config_.min_peak_quality) {
-        return false;
-    }
-
-    // Compute weighted mean pose (Global Output Pose on SE(2) manifold + Z offset)
+    // Compute weighted mean pose before resampling or injecting recovery particles.
     double mean_x = 0.0;
     double mean_y = 0.0;
     double mean_z_offset = 0.0;
@@ -532,6 +539,24 @@ bool TRNCore::execute_match_cycle(
         cos_yaw_sum += p.weight * std::cos(p.yaw);
     }
     double mean_yaw = std::atan2(sin_yaw_sum, cos_yaw_sum);
+
+    // A good single particle can coexist with an equally plausible distant
+    // mode. A valid single mode puts most mass near its posterior center.
+    double mode_mass = 0.0;
+    const double mode_radius_sq = config_.mode_radius_m * config_.mode_radius_m;
+    for (const auto& p : particles_) {
+        const double dx = p.x - mean_x;
+        const double dy = p.y - mean_y;
+        if (dx * dx + dy * dy <= mode_radius_sq &&
+            std::abs(wrap_angle(p.yaw - mean_yaw)) <= 0.25) {
+            mode_mass += p.weight;
+        }
+    }
+    last_match_diagnostics_.mode_mass = mode_mass;
+
+    const bool unambiguous = correlations[best_index] >= config_.min_peak_quality &&
+        residuals[best_index] <= config_.max_match_residual_m &&
+        mode_mass >= config_.min_mode_mass;
 
     // Compute weighted covariance matrix on SE(2) + Z
     double var_x = 0.0;
@@ -568,10 +593,32 @@ bool TRNCore::execute_match_cycle(
     out_covariance(4, 3) = cov_xy;
     out_covariance(5, 5) = std::max(var_z, 0.04); // Vertical Z variance
 
+    // Compute the output before resampling: z offsets belong to these particles.
     double absolute_z = odom_prior.z() + mean_z_offset;
     out_pose = gtsam::Pose3(gtsam::Rot3::Yaw(mean_yaw), gtsam::Point3(mean_x, mean_y, absolute_z));
 
-    return true;
+    // Execute systematic resampling if ESS drops below threshold
+    if (ess_ratio < config_.ess_threshold) {
+        systematic_resample();
+
+        // AMCL random recovery injection to prevent local convergence lock
+        if (config_.amcl_random_fraction > 0.0) {
+            int n_recovery = static_cast<int>(n * config_.amcl_random_fraction);
+            std::normal_distribution<double> rec_x(map_prior.x(), config_.base_search_radius * 0.5);
+            std::normal_distribution<double> rec_y(map_prior.y(), config_.base_search_radius * 0.5);
+            std::normal_distribution<double> rec_yaw(map_prior.rotation().yaw(), 0.15);
+
+            for (int i = 0; i < n_recovery; ++i) {
+                int index = std::uniform_int_distribution<int>(0, n - 1)(rand_engine_);
+                particles_[index].x = rec_x(rand_engine_);
+                particles_[index].y = rec_y(rand_engine_);
+                particles_[index].yaw = wrap_angle(rec_yaw(rand_engine_));
+                particles_[index].weight = 1.0 / static_cast<double>(n);
+            }
+        }
+    }
+
+    return unambiguous;
 }
 
 void TRNCore::update_config(const TRNConfig& config)
@@ -584,6 +631,12 @@ std::vector<Particle> TRNCore::get_particles() const
 {
     std::lock_guard<std::mutex> lock(mtx_);
     return particles_;
+}
+
+TRNMatchDiagnostics TRNCore::get_last_match_diagnostics() const
+{
+    std::lock_guard<std::mutex> lock(mtx_);
+    return last_match_diagnostics_;
 }
 
 } // namespace ugv_trn

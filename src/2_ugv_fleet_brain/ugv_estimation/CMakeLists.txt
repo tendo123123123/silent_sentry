@@ -95,4 +95,10 @@ ament_export_dependencies(
   GTSAM
 )
 
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_frame_geometry test/test_frame_geometry.cpp)
+  target_link_libraries(test_frame_geometry se3_fuser_core gtsam Eigen3::Eigen)
+endif()
+
 ament_package()

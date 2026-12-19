@@ -26,6 +26,7 @@ struct ObstacleConfig {
   double dem_res = 1.0;          // global DEM resolution (m/px)
   double dem_origin_x = -450.0;  // DEM bottom-left corner X (m, map frame)
   double dem_origin_y = -150.0;  // DEM bottom-left corner Y (m, map frame)
+  bool dem_flip_y = false;      // raster row zero is at maximum map Y
   double tau_prior = 0.4;        // height above DEM prior -> obstacle (m)
   double tau_local = 0.4;        // local neighbourhood jump -> obstacle (m)
   double self_radius = 1.2;      // drop returns within this of sensor (m)

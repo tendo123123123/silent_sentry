@@ -38,3 +38,7 @@ src/2_ugv_fleet_brain/bot_navigation/maps/continuous_costmap.tif
 .obsidian/
 paper_data/
 .pytest_cache/
+
+# Local project context and session handoff
+/docs/PROJECT_CONTEXT.md
+/antigravity_repository_status_and_audit_handoff.md

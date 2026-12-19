@@ -8,6 +8,7 @@ import pytest
 from sblp_planner.sblp_core import (
     SBLPConfig,
     SBLPCore,
+    NoValidWaypoint,
     point_in_polygon,
     polygon_centroid,
     reshape_flat_polygon,
@@ -97,12 +98,10 @@ def test_waypoint_deterministic_with_seed():
 
 
 def test_waypoint_recovery_when_outside():
-    """Robot far outside the polygon → recovery aimed toward the centroid."""
+    """Do not emit a recovery endpoint that is still outside the sector."""
     core = _core(seed=5, max_rejection_attempts=5)
-    wp = core.generate_waypoint(1000.0, 1000.0, 0.0)
-    assert wp.source == 'recovery'
-    # Recovery heading should point back toward the centroid (down-left).
-    assert math.cos(wp.yaw) < 0 and math.sin(wp.yaw) < 0
+    with pytest.raises(NoValidWaypoint):
+        core.generate_waypoint(1000.0, 1000.0, 0.0)
 
 
 def test_waypoint_never_lands_inside_turning_circle():
@@ -232,16 +231,38 @@ def test_terrain_cost_lookup_failure_is_conservative():
 
     cfg = SBLPConfig(geofence_polygon=SQUARE)
     core = SBLPCore(cfg, rng=random.Random(1), terrain_cost_fn=bad)
-    # Every candidate is rejected → falls through to recovery.
-    wp = core.generate_waypoint(0.0, 0.0, 0.0)
-    assert wp.source == 'recovery'
+    # Recovery must not bypass the failed terrain check.
+    with pytest.raises(NoValidWaypoint):
+        core.generate_waypoint(0.0, 0.0, 0.0)
 
 
 def test_micro_burst_polygon_takes_effect_on_sampling():
     """After stretching the polygon, waypoints respect the NEW bounds."""
     core = _core(seed=7)
-    core.apply_micro_burst({'polygon': [0, 0, 5, 0, 5, 5, 0, 5]})
+    core.apply_micro_burst({'polygon': [0, 0, 25, 0, 25, 25, 0, 25]})
     for _ in range(300):
-        wp = core.generate_waypoint(2.5, 2.5, 0.0)
+        wp = core.generate_waypoint(12.5, 12.5, 0.0)
         if wp.source == 'levy_flight':
             assert point_in_polygon(wp.x, wp.y, core.polygon)
+
+
+def test_safe_endpoint_across_terrain_barrier_is_rejected():
+    cfg = SBLPConfig(geofence_polygon=SQUARE, l_min=8, l_max=8,
+                     turn_sigma_rad=0, reorient_probability=0,
+                     max_rejection_attempts=3)
+    core = SBLPCore(cfg, rng=random.Random(1),
+                    terrain_cost_fn=lambda x, y: 1.0 if -1 < x < 1 else 0.0)
+    # Endpoint (4,0) is safe, but both it and centroid recovery cross the wall.
+    with pytest.raises(NoValidWaypoint):
+        core.generate_waypoint(-4, 0, 0)
+
+
+def test_recovery_is_checked_and_nonzero():
+    cfg = SBLPConfig(geofence_polygon=SQUARE, l_min=8, l_max=8,
+                     max_rejection_attempts=0)
+    core = SBLPCore(cfg, terrain_cost_fn=lambda x, y: 0)
+    wp = core.generate_waypoint(5, 0, 0)
+    assert wp.source == 'recovery'
+    assert (wp.x, wp.y) == pytest.approx((0, 0))
+    with pytest.raises(NoValidWaypoint):
+        core.generate_waypoint(0, 0, 0)

@@ -1,34 +1,18 @@
-
-<!--
-  This Behavior Tree replans the global path periodically at 1 Hz and it also has
-  recovery actions specific to planning / control as well as general system issues.
-  This will be continuous if a kinematically valid planner is selected.
--->
+<!-- Sensor-driven APF handles feasible forward arcs and checked reverse escape.
+     Costmap clearing cannot change its sensor input. Allow a short wait for a
+     transient blockage; do not invoke costmap-dependent BackUp in this pipeline. -->
 <root BTCPP_format="4" main_tree_to_execute="MainTree">
   <BehaviorTree ID="MainTree">
-    <RecoveryNode number_of_retries="3" name="NavigateRecovery">
+    <RecoveryNode number_of_retries="1" name="NavigateRecovery">
       <PipelineSequence name="DirectNavigate">
         <GoalToPath input_goal="{goal}" output_path="{path}"/>
         <ControllerSelector selected_controller="{selected_controller}" default_controller="FollowPath" topic_name="controller_selector"/>
-        <RecoveryNode number_of_retries="1" name="FollowPath">
-          <FollowPath path="{path}" controller_id="{selected_controller}" error_code_id="{follow_path_error_code}"/>
-          <Sequence>
-            <WouldAControllerRecoveryHelp error_code="{follow_path_error_code}"/>
-            <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
-          </Sequence>
-        </RecoveryNode>
+        <FollowPath path="{path}" controller_id="{selected_controller}" error_code_id="{follow_path_error_code}"/>
       </PipelineSequence>
-      <Sequence>
-        <WouldAControllerRecoveryHelp error_code="{follow_path_error_code}"/>
-        <ReactiveFallback name="RecoveryFallback">
-          <GoalUpdated/>
-          <RoundRobin name="RecoveryActions">
-            <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
-            <Wait wait_duration="3.0"/>
-            <BackUp backup_dist="0.30" backup_speed="0.15" error_code_id="{backup_code_id}"/>
-          </RoundRobin>
-        </ReactiveFallback>
-      </Sequence>
+      <ReactiveFallback name="WaitForClearance">
+        <GoalUpdated/>
+        <Wait wait_duration="3.0"/>
+      </ReactiveFallback>
     </RecoveryNode>
   </BehaviorTree>
 </root>

@@ -4,16 +4,16 @@
 // consulted — the controller reads sensors directly.
 //
 // Obstacle input: /scan/obstacles (pre-filtered by ugv_obstacle via DEM-prior
-// ground segmentation). This cloud already has dune/slope ground returns
-// removed; only genuine obstacles (rocks, bushes, vehicles) remain.
+// ground segmentation). Classification depends on terrain alignment and pose
+// accuracy; false ground returns can still reach this controller.
 //
 // CRITICAL: The point cloud is in sensor frame (laser_link), which is mounted
 // at (x=0.60, z=0.84) above base_footprint. All height thresholds are
 // specified in "meters above ground" and internally converted to sensor frame:
 //     z_sensor = z_ground - sensor_height_
 //
-// Secondary safety net: per-sector adaptive ground estimation catches leaked
-// ground points from ugv_obstacle edge cases (low TRN confidence, close range).
+// Per-sector ground estimation is available for raw-cloud inputs. It is
+// bypassed for obstacle-only input so isolated low obstacles are preserved.
 //
 // Force model:
 //   F_total = F_attractive(goal) + Σ F_repulsive(obstacles) + F_slope(IMU pitch)
@@ -28,6 +28,8 @@
 #include <pluginlib/class_list_macros.hpp>
 #include <nav2_util/geometry_utils.hpp>
 #include <nav2_util/node_utils.hpp>
+#include <nav2_util/robot_utils.hpp>
+#include <nav2_core/controller_exceptions.hpp>
 #include <sensor_msgs/point_cloud2_iterator.hpp>
 #include <tf2/utils.h>
 
@@ -108,8 +110,34 @@ void APFController::configure(
   node->get_parameter(name + ".imu_topic", imu_topic_);
   node->get_parameter(name + ".transform_tolerance", transform_tolerance_);
 
+  auto read_double = [&](const std::string & key, double & value) {
+    nav2_util::declare_parameter_if_not_declared(node, name + "." + key,
+      rclcpp::ParameterValue(value));
+    node->get_parameter(name + "." + key, value);
+  };
+  read_double("approach_distance", approach_distance_);
+  read_double("creep_speed", creep_speed_);
+  read_double("sensor_timeout", sensor_timeout_);
+  read_double("avoidance_horizon", avoidance_horizon_);
+  read_double("avoidance_speed", avoidance_speed_);
+  read_double("reverse_speed", reverse_speed_);
+  read_double("reverse_max_time", reverse_max_time_);
+  nav2_util::declare_parameter_if_not_declared(node, name + ".input_is_obstacle_cloud",
+    rclcpp::ParameterValue(true));
+  node->get_parameter(name + ".input_is_obstacle_cloud", input_is_obstacle_cloud_);
+  if (k_att_ <= 0 || wheelbase_ <= 0 || min_turning_radius_ <= 0 ||
+      approach_distance_ <= 0 || sensor_timeout_ <= 0 || creep_speed_ < 0 ||
+      max_linear_vel_ < creep_speed_ || avoidance_horizon_ < 2.0 ||
+      avoidance_speed_ <= 0 || reverse_speed_ <= 0 || reverse_max_time_ <= 0) {
+    throw std::invalid_argument("Invalid APF geometry, speed, or timeout parameters");
+  }
+
   // Compute max steering angle from Ackermann geometry: δ_max = atan(L / R_min)
   max_steer_angle_ = std::atan(wheelbase_ / min_turning_radius_);
+  AckermannAvoidance::Config avoidance_cfg;
+  avoidance_cfg.radius = min_turning_radius_;
+  avoidance_cfg.horizon = avoidance_horizon_;
+  avoidance_ = AckermannAvoidance(avoidance_cfg);
 
   RCLCPP_INFO(logger_, "APFController configured:");
   RCLCPP_INFO(logger_, "  Forces: k_att=%.2f k_rep=%.2f d0=%.1fm k_slope=%.2f pitch_thresh=%.1f°",
@@ -163,6 +191,10 @@ void APFController::setPlan(const nav_msgs::msg::Path & path) {
   }
   // Use the LAST pose in the path as the goal (straight-line from GoalToPath)
   goal_ = path.poses.back();
+  if (goal_.header.frame_id.empty()) goal_.header.frame_id = path.header.frame_id;
+  if (goal_.header.frame_id.empty()) {
+    throw nav2_core::InvalidPath("APF goal has no coordinate frame");
+  }
   goal_set_ = true;
 }
 
@@ -193,6 +225,8 @@ void APFController::imuCallback(const sensor_msgs::msg::Imu::SharedPtr msg) {
 
   std::lock_guard<std::mutex> lock(imu_mutex_);
   latest_pitch_ = pitch;
+  latest_imu_stamp_ = rclcpp::Time(msg->header.stamp);
+  imu_received_ = true;
 }
 
 // ---- Main Control Loop ----
@@ -211,39 +245,89 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
     return cmd;
   }
 
-  // Robot pose in map frame
+  // Nav2 supplies the robot pose in the local costmap frame (odom here).
+  // Re-transform the fixed map goal on every cycle as TRN updates map->odom.
+  auto stamped_goal = goal_;
+  // A fixed map point has no historical timestamp. Use the latest transform
+  // rather than the dispatch time or a newer odom stamp than TRN can supply.
+  stamped_goal.header.stamp = rclcpp::Time(0);
+  geometry_msgs::msg::PoseStamped local_goal;
+  if (!nav2_util::transformPoseInTargetFrame(
+      stamped_goal, local_goal, *tf_, pose.header.frame_id, transform_tolerance_)) {
+    throw nav2_core::ControllerTFError("Cannot transform APF goal into robot pose frame");
+  }
+
+  // Robot and goal coordinates now share a frame.
   const double rx = pose.pose.position.x;
   const double ry = pose.pose.position.y;
   const double ryaw = tf2::getYaw(pose.pose.orientation);
 
-  // Goal in map frame
-  const double gx = goal_.pose.position.x;
-  const double gy = goal_.pose.position.y;
+  const double gx = local_goal.pose.position.x;
+  const double gy = local_goal.pose.position.y;
+  const double goal_distance = std::hypot(gx - rx, gy - ry);
 
-  // ---- 1. Attractive force (in map frame) ----
+  // ---- 1. Attractive force (in robot pose frame) ----
   Vec2 f_att = computeAttractive(rx, ry, gx, gy);
 
   // ---- 2. Repulsive force (from obstacles, returned in base_footprint frame) ----
   std::vector<Vec2> obs_robot;
+  double scan_stamp = 0;
   {
     std::lock_guard<std::mutex> lock(scan_mutex_);
-    if (latest_scan_) {
-      obs_robot = extractObstacles2D(*latest_scan_);
+    if (!latest_scan_ ||
+        std::abs((node_.lock()->now() - rclcpp::Time(latest_scan_->header.stamp)).seconds()) >
+        sensor_timeout_) {
+      throw nav2_core::NoValidControl("APF obstacle cloud missing or stale");
     }
+    obs_robot = extractObstacles2D(*latest_scan_);
+    scan_stamp = rclcpp::Time(latest_scan_->header.stamp).seconds();
   }
+  // Preserve recently seen points while they cross the upstream sensor's
+  // 1 m self-filter blind zone. Use odom/body transforms, not drifting map XY.
+  // Voxel keys bound duplicate density; old points outside the blind zone
+  // are not used to invent obstacles that the latest scan has cleared.
+  if (obstacle_memory_frame_ != pose.header.frame_id) {
+    nearby_obstacles_.clear();
+    obstacle_memory_frame_ = pose.header.frame_id;
+  }
+  const double c_yaw = std::cos(ryaw), s_yaw = std::sin(ryaw);
+  for (const auto & p : obs_robot) {
+    const double x = rx + c_yaw * p.x - s_yaw * p.y;
+    const double y = ry + s_yaw * p.x + c_yaw * p.y;
+    const auto ix = static_cast<uint32_t>(static_cast<int32_t>(std::floor(x / 0.15)));
+    const auto iy = static_cast<uint32_t>(static_cast<int32_t>(std::floor(y / 0.15)));
+    nearby_obstacles_[(static_cast<uint64_t>(ix) << 32) | iy] = {x, y, scan_stamp};
+  }
+  std::vector<Vec2> remembered;
+  for (auto it = nearby_obstacles_.begin(); it != nearby_obstacles_.end();) {
+    const auto & p = it->second;
+    const double age = node_.lock()->now().seconds() - p.stamp;
+    if (age > 8.0 || age < 0) { it = nearby_obstacles_.erase(it); continue; }
+    const double dx = p.x - rx, dy = p.y - ry;
+    const Vec2 body{c_yaw * dx + s_yaw * dy, -s_yaw * dx + c_yaw * dy};
+    if (p.stamp == scan_stamp || std::hypot(body.x - sensor_x_offset_, body.y) < 1.25) {
+      remembered.push_back(body);
+    }
+    ++it;
+  }
+  obs_robot = std::move(remembered);
   Vec2 f_rep = computeRepulsive(rx, ry, ryaw, obs_robot);
 
   // ---- 3. Slope force (from IMU, in robot frame) ----
   double pitch;
   {
     std::lock_guard<std::mutex> lock(imu_mutex_);
+    if (!imu_received_ ||
+        std::abs((node_.lock()->now() - latest_imu_stamp_).seconds()) > sensor_timeout_) {
+      throw nav2_core::NoValidControl("APF IMU missing or stale");
+    }
     pitch = latest_pitch_;
   }
   Vec2 f_slope = computeSlopeForce(pitch);
 
   // ---- Sum forces ----
-  // f_att is in map frame; f_rep and f_slope are in robot frame.
-  // Convert f_rep and f_slope to map frame.
+  // f_att is in the robot pose frame; f_rep and f_slope are in body frame.
+  // Rotate the body-frame forces into the robot pose frame.
   Vec2 f_rep_map;
   f_rep_map.x = f_rep.x * std::cos(ryaw) - f_rep.y * std::sin(ryaw);
   f_rep_map.y = f_rep.x * std::sin(ryaw) + f_rep.y * std::cos(ryaw);
@@ -263,8 +347,22 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
   // ---- Force → Ackermann command ----
   double desired_heading = std::atan2(fy_robot, fx_robot);
 
-  // Clamp steering angle to Ackermann limits
-  double steer = std::clamp(desired_heading, -max_steer_angle_, max_steer_angle_);
+  // Check reachable arcs before the obstacle reaches the old stopping box.
+  // This gives a symmetric head-on obstacle a stable passing side and avoids
+  // asking an Ackermann vehicle to rotate while stopped.
+  const double goal_rx = (gx - rx) * std::cos(ryaw) + (gy - ry) * std::sin(ryaw);
+  const double goal_ry = -(gx - rx) * std::sin(ryaw) + (gy - ry) * std::cos(ryaw);
+  const auto now = node_.lock()->now();
+  const bool reverse_allowed = !reversing_ ||
+    (now - reverse_started_).seconds() < reverse_max_time_;
+  const auto arc = avoidance_.select(goal_rx, goal_ry, desired_heading,
+                                      obs_robot, reverse_allowed);
+  if (!arc.valid) {
+    throw nav2_core::NoValidControl("APF: no clear forward or permitted reverse arc");
+  }
+  if (arc.reverse && !reversing_) reverse_started_ = now;
+  reversing_ = arc.reverse;
+  const double steer = std::atan(wheelbase_ * arc.curvature);
 
   // Velocity scales with:
   //   - cos(heading_error): slow down for large heading corrections
@@ -274,30 +372,29 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
 
   double linear_vel = max_linear_vel_ * heading_factor;
 
-  // Apply speed limit override if set
-  if (speed_limit_ > 0.0) {
-    double limit = speed_limit_is_pct_
-      ? max_linear_vel_ * speed_limit_ / 100.0
-      : speed_limit_;
-    linear_vel = std::min(linear_vel, limit);
-  }
+  linear_vel *= std::min(1.0, goal_distance / approach_distance_);
 
   // Scale velocity down when force magnitude is very small (near equilibrium /
   // trapped between obstacles). This provides natural slow-down near obstacles.
   double vel_scale = std::min(1.0, f_mag / k_att_);
   linear_vel *= vel_scale;
 
-  // CRITICAL: Always maintain a minimum creep velocity when we have a goal.
-  // Without this, when the goal is behind the robot (heading error > 90°),
-  // cos(heading) < 0 → velocity = 0 → robot sits still forever → progress
-  // checker fires → abort loop. With a small creep velocity and max steering,
-  // the Ackermann arc slowly turns the robot toward the goal.
-  //
-  // This also prevents the progress checker from declaring "no progress" due
-  // to TRN localization drift where the goal direction fluctuates randomly.
-  constexpr double MIN_CREEP_VEL = 0.08;  // m/s — enough to satisfy progress checker
-  if (linear_vel < MIN_CREEP_VEL && f_mag > 0.05) {
-    linear_vel = MIN_CREEP_VEL;
+  // Ackermann steering needs forward motion to turn toward goals behind it.
+  // Creep is permitted only after fresh-sensor and swept-footprint checks;
+  // the SBLP map-distance watchdog handles prolonged failure to approach.
+  if (linear_vel < creep_speed_ && f_mag > 0.05) {
+    linear_vel = creep_speed_;
+  }
+  if (arc.avoiding) {
+    // A safe turning arc needs motion even if opposing APF forces cancel.
+    linear_vel = arc.reverse ? -reverse_speed_ :
+      std::min(max_linear_vel_, avoidance_speed_);
+  }
+  // Apply external caps last: creep must not override a requested speed cap.
+  if (speed_limit_ > 0.0) {
+    const double limit = speed_limit_is_pct_
+      ? max_linear_vel_ * speed_limit_ / 100.0 : speed_limit_;
+    linear_vel = std::copysign(std::min(std::abs(linear_vel), limit), linear_vel);
   }
 
   // Angular velocity from Ackermann: ω = v * tan(δ) / L
@@ -305,6 +402,12 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
 
   cmd.twist.linear.x = linear_vel;
   cmd.twist.angular.z = angular_vel;
+
+  RCLCPP_INFO_THROTTLE(logger_, *node_.lock()->get_clock(), 10000,
+    "APF: pose_frame=%s goal_frame=%s distance=%.2fm heading=%.1fdeg v=%.3f omega=%.4f obs=%zu mode=%s clearance=%.2fm",
+    pose.header.frame_id.c_str(), goal_.header.frame_id.c_str(), goal_distance,
+    desired_heading * 180.0 / M_PI, linear_vel, angular_vel, obs_robot.size(),
+    arc.reverse ? "reverse" : arc.avoiding ? "avoid" : "approach", arc.clearance);
 
   RCLCPP_DEBUG(logger_, "APF: att=(%.2f,%.2f) rep=(%.2f,%.2f) slope=(%.2f,%.2f) "
                "-> v=%.2f ω=%.2f δ=%.1f° obs=%zu pitch=%.1f°",
@@ -335,7 +438,20 @@ APFController::Vec2 APFController::computeRepulsive(
   Vec2 f_total{0.0, 0.0};
   const double d0 = influence_distance_;
 
+  // One nearest return per angular sector makes repulsion independent of
+  // point-cloud density (a dense rock should not overwhelm the goal force).
+  std::array<Vec2, NUM_SECTORS> nearest{};
+  std::array<double, NUM_SECTORS> ranges;
+  ranges.fill(std::numeric_limits<double>::infinity());
   for (const auto & obs : obstacles_robot_frame) {
+    const int sector = std::clamp(static_cast<int>(
+      (std::atan2(obs.y, obs.x) + M_PI) / SECTOR_WIDTH), 0, NUM_SECTORS - 1);
+    const double range = std::hypot(obs.x, obs.y);
+    if (range < ranges[sector]) { ranges[sector] = range; nearest[sector] = obs; }
+  }
+  for (int sector = 0; sector < NUM_SECTORS; ++sector) {
+    if (!std::isfinite(ranges[sector])) continue;
+    const auto & obs = nearest[sector];
     double dist = std::sqrt(obs.x * obs.x + obs.y * obs.y);
     if (dist < 0.01) dist = 0.01;  // avoid division by zero
     if (dist > d0) continue;        // outside influence
@@ -441,6 +557,12 @@ std::vector<APFController::Vec2> APFController::extractObstacles2D(
     const float bx = sx + static_cast<float>(sensor_x_offset_);
     const float by = sy;
 
+    // The forward-mounted sensor's radial self-filter misses the rear tray
+    // and wheels. Exclude the actual 1.4 x 0.8 m body footprint, without the
+    // larger clearance margin used for checking prospective motion. Add 2 cm
+    // sensor noise tolerance (measured tray-edge returns exceeded Y by 3 mm).
+    if (std::abs(bx) <= 0.72f && std::abs(by) <= 0.42f) continue;
+
     // Range filter from base_footprint center
     double r2 = static_cast<double>(bx) * bx + static_cast<double>(by) * by;
     if (r2 > range_max2 || r2 < range_min2) continue;
@@ -475,7 +597,9 @@ std::vector<APFController::Vec2> APFController::extractObstacles2D(
       : z_sensor_min;
 
     // Point must be ABOVE the adaptive ground + clearance threshold
-    if (pt.z < threshold) continue;
+    // The default input already has ground removed. Its lowest return may
+    // be a small rock, so it must not be reclassified as a ground surface.
+    if (!input_is_obstacle_cloud_ && pt.z < threshold) continue;
 
     // Also enforce the absolute minimum height (belt-and-suspenders)
     // This is in sensor frame: z_sensor_min = obstacle_height_min - sensor_height

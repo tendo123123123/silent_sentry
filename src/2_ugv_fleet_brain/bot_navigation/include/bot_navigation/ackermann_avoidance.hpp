@@ -1,0 +1,109 @@
+#pragma once
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <vector>
+
+namespace bot_navigation {
+
+struct ObstaclePoint { double x = 0, y = 0; };
+
+// Short sensor-space arc selection, without a map or global route search.
+// APF supplies the preferred direction; the swept vehicle footprint decides
+// which steering commands are feasible. Coordinates are in the body frame.
+class AckermannAvoidance {
+public:
+  struct Config {
+    double radius = 3.36;
+    double horizon = 6.0;
+    double half_length = 0.85;  // 0.70 m chassis + 0.15 m clearance
+    double half_width = 0.55;   // 0.40 m chassis + 0.15 m clearance
+    double reverse_distance = 1.5;
+  };
+  struct Arc {
+    bool valid = false;
+    bool reverse = false;
+    bool avoiding = false;
+    double curvature = 0;
+    double clearance = 0;
+  };
+
+  AckermannAvoidance() = default;
+  explicit AckermannAvoidance(const Config & cfg) : cfg_(cfg) {}
+  void reset() { side_ = 0; previous_curvature_ = 0; }
+
+  Arc select(double gx, double gy, double preferred_heading,
+             const std::vector<ObstaclePoint> & obstacles, bool allow_reverse = true) {
+    const double distance = std::hypot(gx, gy);
+    const double length = std::clamp(distance, 2.0, cfg_.horizon);
+    const double max_k = 1.0 / cfg_.radius;
+    const double goal_k = std::clamp(2.0 * gy / std::max(1.0, distance * distance),
+                                    -max_k, max_k);
+    const bool goal_blocked = clearance(goal_k, length, obstacles) <= 0;
+    if (!goal_blocked) side_ = 0;
+    Arc best;
+    double best_score = -std::numeric_limits<double>::infinity();
+    for (int i = 0; i <= 22; ++i) {
+      const double k = i == 22 ? previous_curvature_ :
+        i == 21 ? goal_k : max_k * (i - 10) / 10.0;
+      const double gap = clearance(k, length, obstacles);
+      if (gap <= 0) continue;
+      const double theta = k * length;
+      const double x = std::abs(k) < 1e-8 ? length : std::sin(theta) / k;
+      const double y = std::abs(k) < 1e-8 ? 0.0 : (1.0 - std::cos(theta)) / k;
+      // Favor progress and the APF direction, with clearance and side
+      // persistence to break a symmetric head-on force equilibrium.
+      double score = distance - std::hypot(gx - x, gy - y)
+        + 0.35 * std::cos(theta - preferred_heading)
+        - 0.8 / (gap + 0.1)
+        - 0.2 * std::abs(k - previous_curvature_);
+      if (goal_blocked && side_ != 0 && k * side_ > 0) score += 0.6;
+      if (score > best_score) {
+        best_score = score;
+        best = {true, false, goal_blocked, k, gap};
+      }
+    }
+    if (best.valid) {
+      if (goal_blocked && std::abs(best.curvature) > 1e-4) {
+        side_ = best.curvature > 0 ? 1 : -1;
+      }
+      previous_curvature_ = best.curvature;
+      return best;
+    }
+    // No forward arc is clear. Back up straight only after checking the
+    // entire rear swept footprint; the caller imposes a time/distance budget.
+    const double rear_gap = clearance(0, -cfg_.reverse_distance, obstacles);
+    if (allow_reverse && rear_gap > 0) return {true, true, true, 0, rear_gap};
+    return {};
+  }
+
+private:
+  double clearance(double k, double length,
+                   const std::vector<ObstaclePoint> & obstacles) const {
+    double gap = std::numeric_limits<double>::infinity();
+    const int steps = std::max(1, static_cast<int>(std::ceil(std::abs(length) / 0.1)));
+    for (int i = 0; i <= steps; ++i) {
+      const double s = length * i / steps;
+      const double theta = k * s;
+      const double x = std::abs(k) < 1e-8 ? s : std::sin(theta) / k;
+      const double y = std::abs(k) < 1e-8 ? 0.0 : (1 - std::cos(theta)) / k;
+      const double c = std::cos(theta), sn = std::sin(theta);
+      for (const auto & p : obstacles) {
+        const double dx = p.x - x, dy = p.y - y;
+        const double bx = std::abs(c * dx + sn * dy) - cfg_.half_length;
+        const double by = std::abs(-sn * dx + c * dy) - cfg_.half_width;
+        // Extra 5 cm covers the gap between consecutive 10 cm samples.
+        const double d = std::hypot(std::max(0.0, bx), std::max(0.0, by)) - 0.05;
+        if (d <= 0) return 0;
+        gap = std::min(gap, d);
+      }
+    }
+    return gap;
+  }
+
+  Config cfg_;
+  int side_ = 0;
+  double previous_curvature_ = 0;
+};
+}  // namespace bot_navigation

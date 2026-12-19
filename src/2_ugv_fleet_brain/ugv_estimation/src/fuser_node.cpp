@@ -6,6 +6,7 @@
  */
 
 #include "ugv_estimation/fuser_node.hpp"
+#include "ugv_estimation/frame_geometry.hpp"
 
 #include <tf2/LinearMath/Quaternion.h>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
@@ -457,12 +458,12 @@ void FuserNode::publish_odometry()
     // Get current high-frequency dead-reckoned state from math core using true wheel odometry
     // This returns the precise map->base pose (with exact TRN updates applied)
     gtsam::Pose3 map_to_base = fuser_->get_current_pose(wheel_delta);
-    Eigen::Vector3d velocity = fuser_->get_current_velocity(current_vx);
 
     // Dynamically compute the jump-correction TF (map -> odom)
     // T_{map->base} = T_{map->odom} * T_{odom->base}
     // T_{map->odom} = T_{map->base} * (T_{odom->base})^-1
-    gtsam::Pose3 map_to_odom = map_to_base.compose(local_pure_odom.inverse());
+    const auto frames = localization_frames(map_to_base, local_pure_odom);
+    const gtsam::Pose3& map_to_odom = frames.map_to_odom;
 
     rclcpp::Time now = this->get_clock()->now();
 
@@ -474,8 +475,7 @@ void FuserNode::publish_odometry()
 
     // Odometry is published in the pure odom frame, but to avoid the robot pitching 
     // down through the floor in Rviz, we fuse IMU pitch/roll into the published msg.
-    gtsam::Rot3 imu_rot = map_to_base.rotation();
-    gtsam::Rot3 odom_rot = gtsam::Rot3::Ypr(local_pure_odom.rotation().yaw(), imu_rot.pitch(), imu_rot.roll());
+    const gtsam::Rot3& odom_rot = frames.odom_to_base.rotation();
 
     const auto& t = local_pure_odom.translation();
     const auto& q = odom_rot.toQuaternion();
@@ -488,9 +488,9 @@ void FuserNode::publish_odometry()
     odom_msg.pose.pose.orientation.z = q.z();
     odom_msg.pose.pose.orientation.w = q.w();
 
-    odom_msg.twist.twist.linear.x = velocity.x();
-    odom_msg.twist.twist.linear.y = velocity.y();
-    odom_msg.twist.twist.linear.z = velocity.z();
+    // Odometry twist is expressed in child_frame_id (base), not map axes.
+    odom_msg.twist.twist.linear.x = current_vx;
+    odom_msg.twist.twist.angular.z = last_imu_omega_z_;
 
     odom_pub_->publish(odom_msg);
 

@@ -6,6 +6,8 @@ ugv_obstacle_node:
     dem_res: 1.0
     dem_origin_x: -450.0   # DEM bottom-left corner (map frame), matches TRN
     dem_origin_y: -150.0
+    # Gazebo heightmap rows run from maximum to minimum map Y.
+    dem_flip_y: true
     # Obstacle thresholds
     # 0.4 -> 0.3: a 0.4 m threshold ignored the desert shrubs the UGV actually
     # collides with. Wheel radius is 0.175 m, so anything above ~0.3 m is a

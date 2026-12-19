@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Optimization Flags for High-Performance Defense-Grade Code
-add_compile_options(-O3 -march=native -Wall -Wextra -Wpedantic)
+add_compile_options(-O3 -Wall -Wextra -Wpedantic)
 
 # Find Dependencies
 find_package(ament_cmake REQUIRED)
@@ -94,5 +94,11 @@ ament_export_dependencies(
   Eigen3
   silent_sentry_interfaces
 )
+
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_dem_builder_core test/test_dem_builder_core.cpp)
+  target_link_libraries(test_dem_builder_core dem_builder_core)
+endif()
 
 ament_package()

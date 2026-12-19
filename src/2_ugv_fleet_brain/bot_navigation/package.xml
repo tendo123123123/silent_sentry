@@ -28,6 +28,7 @@
   <depend>navigation2</depend>
   <depend>robot_localization</depend>
   <exec_depend>ugv_obstacle</exec_depend>
+  <test_depend>ament_cmake_gtest</test_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

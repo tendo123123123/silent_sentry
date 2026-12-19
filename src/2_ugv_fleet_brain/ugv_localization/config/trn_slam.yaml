@@ -1,14 +1,15 @@
 # =============================================================================
 # TRN SLAM v3 Configuration — MCL Backend
 # =============================================================================
-# Terrain-Referenced Navigation with Monte Carlo Localisation, MAD scoring,
-# bilateral filtering, and flat-sand variance gating.
+# Terrain-Referenced Navigation with Monte Carlo Localisation, NCC scoring,
+# DEM-builder smoothing, and flat-terrain variance gating.
 # =============================================================================
 
 trn_slam_node:
   ros__parameters:
     # --- Global DEM ---
     global_dem_path: ""                  # Set dynamically via launch file
+    global_dem_flip_y: true              # Gazebo heightmap: row zero = maximum Y
     global_dem_res: 1.0
     global_dem_origin_x: -450.0
     global_dem_origin_y: -150.0
@@ -19,20 +20,9 @@ trn_slam_node:
     bilateral_sigma_space: 75.0          # filter sigma in spatial domain (px)
 
     # --- Dynamic ROI Cropping ---
-    # DO NOT RAISE base/initial BACK TO 15.0. Commit 65bd054 deliberately
-    # lowered these 15.0 -> 5.0; they were briefly reverted to 15.0 and that
-    # measurably made drift worse. base_search_radius is NOT only an ROI gate --
-    # trn_core.cpp also uses it to scale the AMCL recovery injection:
-    #     rec_x(map_prior.x(), config_.base_search_radius * 0.5)
-    # so 5.0 -> sigma 2.5 m but 15.0 -> sigma 7.5 m, scattering 10% of the 800
-    # particles (amcl_random_fraction) at 3x the noise amplitude on EVERY
-    # resample. The published covariance is the posterior particle spread, so a
-    # 3x wider cloud inflates variance ~9x; after the fuser's 0.1 scaling the
-    # TRN prior becomes so loose (sigma ~4.9 m) that the factor graph
-    # effectively ignores it, and the fused estimate collapses onto raw wheel
-    # odometry. On self-similar dune terrain a wider search does not recover the
-    # true peak -- the NCC surface is nearly flat, so extra area only adds more
-    # equally-plausible wrong candidates.
+    # Retain the previously tested 5 m search radii. Wider recovery proposals
+    # did not improve localization on repetitive dunes in earlier trials.
+    # Output statistics now precede resampling/recovery injection.
     base_search_radius: 5.0
     max_search_radius: 30.0
     initial_search_radius: 5.0
@@ -44,8 +34,19 @@ trn_slam_node:
     amcl_random_fraction: 0.10           # AMCL style random recovery fraction
 
     # --- Persistent MCL Motion Model ---
-    motion_noise_xy_frac: 0.15           # position noise = displacement * frac (+ 5cm floor)
-    motion_noise_yaw_frac: 0.10          # yaw noise     = |dyaw| * frac (+ 0.005 rad floor)
+    motion_noise_xy_frac: 0.15           # position stddev = sqrt(distance) * coefficient; no stationary diffusion
+    motion_noise_yaw_frac: 0.10          # yaw stddev = sqrt(|dyaw|) * coefficient
+
+    # Independent terrain observations: the 2 Hz rolling DEM reuses most scans.
+    min_observation_translation_m: 0.5
+    min_observation_yaw_rad: 0.1
+
+    # Fit height after one free Z offset. Recorded GT-aligned residuals ranged
+    # from ~0.1 to 0.75 m at sampled points on the October 22 patrol.
+    terrain_residual_sigma_m: 0.6
+    max_match_residual_m: 0.9
+    mode_radius_m: 3.0
+    min_mode_mass: 0.55
 
     # --- Match Gating ---
     # Restored to the pre-session baseline (0.8 / 0.65). These were briefly

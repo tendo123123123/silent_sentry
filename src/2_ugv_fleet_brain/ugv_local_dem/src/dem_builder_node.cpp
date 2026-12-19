@@ -190,20 +190,10 @@ void LocalDEMBuilderNode::imu_callback(const sensor_msgs::msg::Imu::ConstSharedP
     // Call mathematical core to update gravity angle matrices (Layer 1 -> Layer 2 boundary)
     dem_core_->update_imu_orientation(roll, pitch);
 
-    // Also update body-frame linear and angular velocity vectors for motion deskewing
-    Eigen::Vector3f linear_vel(
-        static_cast<float>(msg->linear_acceleration.x), 
-        static_cast<float>(msg->linear_acceleration.y), 
-        static_cast<float>(msg->linear_acceleration.z)
-    );
-    Eigen::Vector3f angular_vel(
-        static_cast<float>(msg->angular_velocity.x), 
-        static_cast<float>(msg->angular_velocity.y), 
-        static_cast<float>(msg->angular_velocity.z)
-    );
-
-    // Fast-pass to core
-    dem_core_->update_body_velocity(linear_vel, angular_vel);
+    // Accelerometer readings are m/s^2 (including gravity), never deskew velocity.
+    body_angular_velocity_ = Eigen::Vector3f(msg->angular_velocity.x,
+        msg->angular_velocity.y, msg->angular_velocity.z);
+    dem_core_->update_body_velocity(body_linear_velocity_, body_angular_velocity_);
 }
 
 void LocalDEMBuilderNode::odom_callback(const nav_msgs::msg::Odometry::ConstSharedPtr msg)
@@ -218,6 +208,10 @@ void LocalDEMBuilderNode::odom_callback(const nav_msgs::msg::Odometry::ConstShar
     const float cyaw = static_cast<float>(std::atan2(siny_cosp, cosy_cosp));
 
     robot_pose_odom_ = Eigen::Vector3f(cx, cy, cyaw);
+    robot_elevation_ = msg->pose.pose.position.z;
+    body_linear_velocity_ = Eigen::Vector3f(msg->twist.twist.linear.x,
+        msg->twist.twist.linear.y, msg->twist.twist.linear.z);
+    dem_core_->update_body_velocity(body_linear_velocity_, body_angular_velocity_);
 
     if (!odom_initialized_) {
         odom_travel_ = 0.0;
@@ -289,7 +283,7 @@ void LocalDEMBuilderNode::cloud_callback(const sensor_msgs::msg::PointCloud2::Co
     }
 
     // Call mathematical core to process and queue (Layer 1 -> Layer 2 boundary)
-    dem_core_->accumulate_ground_cloud(points_base, sensor_origin, robot_pose_odom_, odom_travel_);
+    dem_core_->accumulate_ground_cloud(points_base, sensor_origin, robot_pose_odom_, odom_travel_, robot_elevation_);
 }
 
 void LocalDEMBuilderNode::publish_timer_callback()

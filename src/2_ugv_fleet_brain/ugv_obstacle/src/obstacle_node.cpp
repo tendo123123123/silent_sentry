@@ -37,6 +37,7 @@ class ObstacleNode : public rclcpp::Node {
     cfg.dem_res = declare_parameter<double>("dem_res", 1.0);
     cfg.dem_origin_x = declare_parameter<double>("dem_origin_x", -450.0);
     cfg.dem_origin_y = declare_parameter<double>("dem_origin_y", -150.0);
+    cfg.dem_flip_y = declare_parameter<bool>("dem_flip_y", false);
     cfg.tau_prior = declare_parameter<double>("tau_prior", 0.4);
     cfg.tau_local = declare_parameter<double>("tau_local", 0.4);
     cfg.self_radius = declare_parameter<double>("self_radius", 1.2);

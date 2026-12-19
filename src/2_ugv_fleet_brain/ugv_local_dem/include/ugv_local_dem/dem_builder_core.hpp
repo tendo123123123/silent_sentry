@@ -106,7 +106,8 @@ public:
         const Eigen::MatrixXf& points_base,
         const Eigen::Vector3f& sensor_origin,
         const Eigen::Vector3f& robot_pose_odom,
-        double odom_travel
+        double odom_travel,
+        double robot_elevation = 0.0
     );
 
     /**
@@ -148,10 +149,11 @@ public:
     void update_config(const DEMBuilderConfig& config);
 
 private:
+    friend class DEMBuilderCoreTestPeer;
     /**
      * @brief Mask out points striking the vehicle's body structures (chassis, deck, mast, flanges).
      */
-    Eigen::MatrixXf filter_self_hits(const Eigen::MatrixXf& points) const;
+    Eigen::MatrixXf filter_self_hits(const Eigen::MatrixXf& points, std::vector<int>& valid_indices) const;
 
     /**
      * @brief Interpolate relative timestamp offset [0, scan_period] based on point azimuth.
