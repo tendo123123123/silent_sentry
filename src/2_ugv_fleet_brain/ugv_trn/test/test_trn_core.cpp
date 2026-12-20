@@ -149,5 +149,51 @@ TEST_F(TerrainTest, EarlyResidualRejectionMarksLaterDiagnosticsNotEvaluated) {
     EXPECT_FALSE(diag.mode_mass_evaluated);
     EXPECT_FALSE(diag.ess_evaluated);
 }
+TEST_F(TerrainTest, RobustTrimmedResidualIgnoresLocalOutlierSpikes) {
+    write();
+    auto local = patch();
+    // Corrupt 12% of cells with +3.0 m obstacle/shadow spikes.
+    int corrupted = 0;
+    for (int r = 0; r < 2; ++r) {
+        for (int col = 0; col < 9; ++col) {
+            local(r, col) += 3.0f;
+            corrupted++;
+        }
+    }
+    ASSERT_EQ(corrupted, 18); // 18 / 144 = 12.5%
+
+    double z_l2 = 0.0, res_l2 = 0.0;
+    double z_trim = 0.0, res_trim = 0.0;
+    auto c_l2 = config();
+    c_l2.robust_trim_fraction = 1.0;
+    TRNCore core_l2(c_l2);
+    ASSERT_TRUE(core_l2.load_global_dem(path, 1, 0, 0));
+    core_l2.update_local_dem(local, 1, 10, 10);
+    // Use evaluate_particle_likelihood directly via execute_match_cycle diagnostics
+    TRNCoreTestPeer::particles(core_l2, {{0, 0, 0, 1.0}});
+    c_l2.max_match_residual_m = 10.0;
+    c_l2.min_peak_quality = 0.0;
+    c_l2.min_mode_mass = 0.0;
+    core_l2.update_config(c_l2);
+    gtsam::Pose3 out; Eigen::Matrix<double, 6, 6> cov; double q;
+    ASSERT_TRUE(core_l2.execute_match_cycle(gtsam::Pose3(), gtsam::Pose3(), out, cov, q));
+    res_l2 = core_l2.get_last_match_diagnostics().best_residual_m;
+    z_l2 = out.z();
+
+    auto c_trim = c_l2;
+    c_trim.robust_trim_fraction = 0.80;
+    TRNCore core_trim(c_trim);
+    ASSERT_TRUE(core_trim.load_global_dem(path, 1, 0, 0));
+    core_trim.update_local_dem(local, 1, 10, 10);
+    TRNCoreTestPeer::particles(core_trim, {{0, 0, 0, 1.0}});
+    ASSERT_TRUE(core_trim.execute_match_cycle(gtsam::Pose3(), gtsam::Pose3(), out, cov, q));
+    res_trim = core_trim.get_last_match_diagnostics().best_residual_m;
+    z_trim = out.z();
+
+    EXPECT_GT(res_l2, 0.9);        // L2 explodes on 12.5% +3.0 m spikes
+    EXPECT_LT(res_trim, 0.05);     // Trimmed 80% recovers exact surface
+    EXPECT_NEAR(z_trim, 7.0, 0.05);
+    EXPECT_GT(std::abs(z_l2 - 7.0), 0.3);
+}
 } // namespace
 } // namespace ugv_trn

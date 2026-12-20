@@ -712,8 +712,8 @@ bool DEMBuilderCore::build_dem(
         }
     }
 
-    // Apply spatial morphology gap-closing and obstacle rejection
-    out_grid = morph_close(out_grid, 3);
+    // Fill only isolated interior pinholes; do not extrapolate dune crests into shadowed valleys.
+    out_grid = morph_close(out_grid, 1);
     out_grid = reject_obstacle_cells(out_grid);
 
     // Apply lightweight Gaussian smoothing to reduce LiDAR noise before TRN matching.
@@ -749,7 +749,7 @@ Eigen::MatrixXf DEMBuilderCore::morph_close(const Eigen::MatrixXf& grid, int ite
                         }
                     }
 
-                    if (neighbors_count >= 1) {
+                    if (neighbors_count >= 5) {
                         next_result(r, c) = static_cast<float>(neighbors_sum / neighbors_count);
                     }
                 }

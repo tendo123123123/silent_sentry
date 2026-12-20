@@ -232,6 +232,11 @@ double TRNCore::evaluate_particle_likelihood(const Particle& p, const Eigen::Mat
     // === SINGLE-PASS NCC (Normalized Cross-Correlation) ===
     // Compute running sums: ΣL, ΣG, ΣL², ΣG², ΣLG, N, and total_valid_local
     // in one traversal. NCC is invariant to both Z-offset and amplitude scaling.
+    const bool use_robust_trim = (config_.robust_trim_fraction < 0.999);
+    std::vector<double> cell_diffs;
+    if (use_robust_trim) {
+        cell_diffs.reserve(local_rows * local_cols);
+    }
     double sum_L = 0.0, sum_G = 0.0;
     double sum_L2 = 0.0, sum_G2 = 0.0, sum_LG = 0.0;
     uint64_t valid_overlap_count = 0;
@@ -267,6 +272,9 @@ double TRNCore::evaluate_particle_likelihood(const Particle& p, const Eigen::Mat
                     sum_L2 += L * L;
                     sum_G2 += G * G;
                     sum_LG += L * G;
+                    if (use_robust_trim) {
+                        cell_diffs.push_back(G - L);
+                    }
                     valid_overlap_count++;
                 }
             }
@@ -285,17 +293,42 @@ double TRNCore::evaluate_particle_likelihood(const Particle& p, const Eigen::Mat
 
     const double N = static_cast<double>(valid_overlap_count);
 
-    // Compute Z-offset for absolute height correction (mean difference)
+    // Compute Z-offset and offset-adjusted residual (median-shifted trimmed RMS when robust_trim_fraction < 1.0)
     double local_mean = sum_L / N;
     double global_mean = sum_G / N;
-    out_z_offset = global_mean - local_mean;
+    if (use_robust_trim && cell_diffs.size() >= 10) {
+        const size_t mid = cell_diffs.size() / 2;
+        std::nth_element(cell_diffs.begin(), cell_diffs.begin() + mid, cell_diffs.end());
+        const double med_z = cell_diffs[mid];
+        out_z_offset = med_z;
+        if (out_residual_rms) {
+            std::vector<double> abs_res;
+            abs_res.reserve(cell_diffs.size());
+            for (double d : cell_diffs) {
+                abs_res.push_back(std::abs(d - med_z));
+            }
+            const double frac = std::max(0.50, std::min(1.0, config_.robust_trim_fraction));
+            const size_t keep = std::max(static_cast<size_t>(10),
+                                         static_cast<size_t>(std::floor(frac * static_cast<double>(abs_res.size()))));
+            if (keep < abs_res.size()) {
+                std::nth_element(abs_res.begin(), abs_res.begin() + keep, abs_res.end());
+            }
+            double sq_sum = 0.0;
+            for (size_t i = 0; i < keep; ++i) {
+                sq_sum += abs_res[i] * abs_res[i];
+            }
+            *out_residual_rms = std::sqrt(sq_sum / static_cast<double>(keep));
+        }
+    } else {
+        out_z_offset = global_mean - local_mean;
 
-    // Compare the terrain shapes after fitting the one free vertical offset.
-    // This keeps a height bias from masquerading as an XY mismatch.
-    const double residual_variance = (sum_L2 + sum_G2 - 2.0 * sum_LG) / N
-        - (local_mean - global_mean) * (local_mean - global_mean);
-    if (out_residual_rms) {
-        *out_residual_rms = std::sqrt(std::max(0.0, residual_variance));
+        // Compare the terrain shapes after fitting the one free vertical offset.
+        // This keeps a height bias from masquerading as an XY mismatch.
+        const double residual_variance = (sum_L2 + sum_G2 - 2.0 * sum_LG) / N
+            - (local_mean - global_mean) * (local_mean - global_mean);
+        if (out_residual_rms) {
+            *out_residual_rms = std::sqrt(std::max(0.0, residual_variance));
+        }
     }
 
     // Compute NCC analytically from running sums:

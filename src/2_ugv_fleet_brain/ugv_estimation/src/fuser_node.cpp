@@ -78,6 +78,9 @@ FuserNode::FuserNode(const rclcpp::NodeOptions& options)
 
     this->declare_parameter<double>("slip_accel_threshold", 1.5);
     this->declare_parameter<double>("slip_cov_multiplier", 100.0);
+    this->declare_parameter<double>("max_imu_preint_dt_s", 5.0);
+    this->declare_parameter<double>("trn_cov_scale", 1.0);
+    this->declare_parameter<double>("max_trn_innovation_mahal", 5.0);
 
     this->declare_parameter<std::vector<double>>("odom_sigmas", {0.05, 0.05, 0.01, 0.10, 0.25, 0.25});
 
@@ -104,6 +107,9 @@ FuserNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("initial_bias_sigma", config.initial_bias_sigma);
     this->get_parameter("slip_accel_threshold", config.slip_accel_threshold);
     this->get_parameter("slip_cov_multiplier", config.slip_cov_multiplier);
+    this->get_parameter("max_imu_preint_dt_s", config.max_imu_preint_dt_s);
+    this->get_parameter("trn_cov_scale", trn_cov_scale_);
+    this->get_parameter("max_trn_innovation_mahal", max_trn_innovation_mahal_);
 
     std::vector<double> sigmas;
     this->get_parameter("odom_sigmas", sigmas);
@@ -365,10 +371,17 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
 {
     std::cerr << "[DIAG] trn_callback ENTER" << std::endl;
 
-    // Convert ROS Pose definition to GTSAM Pose3
+    // Convert ROS Pose definition to GTSAM Pose3 (validate finite inputs and quaternion norm first)
     const auto& pos = msg->pose.pose.position;
     const auto& ori = msg->pose.pose.orientation;
-    
+    const double q_norm_sq = ori.w * ori.w + ori.x * ori.x + ori.y * ori.y + ori.z * ori.z;
+    if (!std::isfinite(pos.x) || !std::isfinite(pos.y) || !std::isfinite(pos.z) ||
+        !std::isfinite(q_norm_sq) || q_norm_sq < 0.5) {
+        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+            "FuserNode [trn_callback]: Dropping invalid/non-finite TRN correction.");
+        return;
+    }
+
     std::cerr << "[DIAG] trn_callback: TRN pos=(" << pos.x << "," << pos.y << "," << pos.z
               << ") ori=(" << ori.w << "," << ori.x << "," << ori.y << "," << ori.z << ")" << std::endl;
 
@@ -379,6 +392,11 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
 
     // Convert 6x6 Row-major covariance matrix to Eigen::Matrix (ROS order: [Trans, Rot])
     Eigen::Matrix<double, 6, 6> ros_cov = Eigen::Map<const Eigen::Matrix<double, 6, 6, Eigen::RowMajor>>(msg->pose.covariance.data());
+    if (!ros_cov.allFinite()) {
+        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+            "FuserNode [trn_callback]: Dropping TRN correction with non-finite covariance.");
+        return;
+    }
     std::cerr << "[DIAG] trn_callback: ros_cov mapped" << std::endl;
 
     // Swap 3x3 blocks to map ROS [Trans, Rot] to GTSAM [Rot, Trans]
@@ -388,10 +406,8 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
     trn_covariance.block<3,3>(0,3).noalias() = ros_cov.block<3,3>(3,0);
     trn_covariance.block<3,3>(3,0).noalias() = ros_cov.block<3,3>(0,3);
 
-    // Scale TRN Covariance for Factor Graph (Fix 5 from diagnosis)
-    // The particle filter search area inflates uncertainty. 
-    // Scaling by 0.1 trusts TRN 10x more relative to wheel odometry.
-    double trn_cov_scale = 0.1;
+    // Configurable TRN covariance scaling (default 1.0; avoids 10x overconfident snaps)
+    const double trn_cov_scale = std::max(0.01, trn_cov_scale_);
     trn_covariance *= trn_cov_scale;
 
     // FIX: TRN SLAM only does 2D position and 1D yaw matching, but publishes a Pose3 with 
@@ -448,6 +464,44 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
               << "), imu_accel=(" << accel_status_label(imu_status)
               << ", n=" << imu_count << ", nonfinite=" << imu_nonfinite << ")" << std::endl;
 
+    // Covariance-aware 2D Mahalanobis innovation gate against current dead-reckoned map pose
+    const gtsam::Pose3 pred_map_pose = fuser_->get_current_pose(wheel_delta);
+    const double dx_innov = pos.x - pred_map_pose.x();
+    const double dy_innov = pos.y - pred_map_pose.y();
+    const double dist_since_kf = std::hypot(wheel_delta.x(), wheel_delta.y());
+    const double pred_var = 0.25 + 0.04 * dist_since_kf;  // (0.5 m)^2 + (0.2*sqrt(d))^2
+    Eigen::Matrix2d S_innov = trn_covariance.block<2,2>(3,3);
+    S_innov(0,0) += pred_var;
+    S_innov(1,1) += pred_var;
+    double mahal_2d = 0.0;
+    const double det_s = S_innov.determinant();
+    if (std::isfinite(det_s) && det_s > 1e-12) {
+        const Eigen::Vector2d r_innov(dx_innov, dy_innov);
+        mahal_2d = std::sqrt(std::max(0.0, r_innov.dot(S_innov.inverse() * r_innov)));
+    } else {
+        mahal_2d = std::hypot(dx_innov, dy_innov) / std::sqrt(pred_var);
+    }
+    const bool innov_gated = (max_trn_innovation_mahal_ > 0.0 && mahal_2d > max_trn_innovation_mahal_);
+    if (innov_gated) {
+        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+            "FuserNode [trn_callback]: Rejecting TRN outlier (mahal=%.2f > %.2f, innov=(%.2f, %.2f) m).",
+            mahal_2d, max_trn_innovation_mahal_, dx_innov, dy_innov);
+        if (corr_diag_pub_) {
+            const int64_t src_ns =
+                static_cast<int64_t>(msg->header.stamp.sec) * 1000000000LL + msg->header.stamp.nanosec;
+            const int64_t recv_ns = this->get_clock()->now().nanoseconds();
+            char buf[384];
+            std::snprintf(buf, sizeof(buf),
+                "{\"seq\":%lu,\"src_ns\":%ld,\"recv_ns\":%ld,\"gated\":true,\"gate_reason\":\"mahal_innovation\",\"mahal\":%.3f,\"corr_xyzy\":[%.4f,%.4f,%.4f,%.4f],\"pred_map\":[%.4f,%.4f]}",
+                static_cast<unsigned long>(++trn_corr_seq_), static_cast<long>(src_ns), static_cast<long>(recv_ns),
+                mahal_2d, pos.x, pos.y, pos.z, trn_rot.yaw(), pred_map_pose.x(), pred_map_pose.y());
+            std_msgs::msg::String dmsg;
+            dmsg.data = buf;
+            corr_diag_pub_->publish(dmsg);
+        }
+        return;
+    }
+
     // Call mathematical core to execute iSAM2 optimization update
     std::cerr << "[DIAG] trn_callback: CALLING add_global_correction" << std::endl;
     const gtsam::Pose3 opt_pose = fuser_->add_global_correction(
@@ -500,6 +554,8 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
         js += ",\"whl_d\":[" + fn(wheel_delta.x()) + "," + fn(wheel_delta.y()) + "," + fn(wheel_delta.rotation().yaw()) + "]";
         js += ",\"imu_dt\":" + fn(cd.imu_preint_dt_s, 3);
         js += ",\"imu_n\":" + std::to_string(cd.imu_sample_count);
+        js += ",\"imu_gap\":" + std::string(cd.imu_gap_guarded ? "true" : "false");
+        js += ",\"gated\":false,\"mahal\":" + fn(mahal_2d, 3);
         js += ",\"opt_xyzy\":[" + fn(cd.opt_x) + "," + fn(cd.opt_y) + "," + fn(cd.opt_z) + "," + fn(cd.opt_yaw) + "]";
         js += ",\"opt_v\":[" + fn(cd.opt_vx) + "," + fn(cd.opt_vy) + "," + fn(cd.opt_vz) + "]";
         js += ",\"map_odom\":[" + fn(frames.map_to_odom.x()) + "," + fn(frames.map_to_odom.y()) + "," + fn(frames.map_to_odom.rotation().yaw()) + "]";

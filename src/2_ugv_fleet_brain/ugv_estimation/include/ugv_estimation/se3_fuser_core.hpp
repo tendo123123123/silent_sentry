@@ -42,6 +42,7 @@ struct FuserConfig {
 
     double slip_accel_threshold; ///< Slip gate trigger threshold (m/s^2)
     double slip_cov_multiplier;  ///< Factor by which wheel covariance is inflated during slip
+    double max_imu_preint_dt_s = 5.0; ///< Skip IMU factor across long gaps to avoid quadratic drift blowup
 
     Eigen::Matrix<double, 6, 1> odom_sigmas; ///< Base standard deviations for wheel factors [rot, trans]
 };
@@ -59,6 +60,7 @@ struct CorrectionDiagnostics {
     double opt_vx = 0.0, opt_vy = 0.0, opt_vz = 0.0;
     double opt_duration_ms = 0.0;
     bool slip_active = false;
+    bool imu_gap_guarded = false;
     bool all_finite = true;
     std::string solver_error;
 };

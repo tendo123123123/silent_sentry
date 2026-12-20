@@ -124,6 +124,7 @@ struct TRNConfig {
     double motion_noise_yaw_frac;  ///< Yaw stddev per sqrt(radian)
     double terrain_residual_sigma_m = 0.6; ///< Scale of offset-adjusted height residuals
     double max_match_residual_m = 0.9;     ///< Reject matches with no plausible terrain fit
+    double robust_trim_fraction = 1.0;     ///< Fraction of lowest height residuals retained (<1.0 uses median-shifted trimmed RMS)
     double min_observation_translation_m = 0.5; ///< Independent horizontal motion between updates
     double min_observation_yaw_rad = 0.1;  ///< Independent heading change between updates
     double mode_radius_m = 3.0;           ///< Radius for posterior mode agreement

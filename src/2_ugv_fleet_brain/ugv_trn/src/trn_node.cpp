@@ -37,6 +37,7 @@ TRNNode::TRNNode(const rclcpp::NodeOptions& options)
     this->declare_parameter<double>("motion_noise_yaw_frac", 0.05);
     this->declare_parameter<double>("terrain_residual_sigma_m", 0.6);
     this->declare_parameter<double>("max_match_residual_m", 0.9);
+    this->declare_parameter<double>("robust_trim_fraction", 1.0);
     this->declare_parameter<double>("min_observation_translation_m", 0.5);
     this->declare_parameter<double>("min_observation_yaw_rad", 0.1);
     this->declare_parameter<double>("mode_radius_m", 3.0);
@@ -80,6 +81,7 @@ TRNNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("motion_noise_yaw_frac", config.motion_noise_yaw_frac);
     this->get_parameter("terrain_residual_sigma_m", config.terrain_residual_sigma_m);
     this->get_parameter("max_match_residual_m", config.max_match_residual_m);
+    this->get_parameter("robust_trim_fraction", config.robust_trim_fraction);
     this->get_parameter("min_observation_translation_m", config.min_observation_translation_m);
     this->get_parameter("min_observation_yaw_rad", config.min_observation_yaw_rad);
     this->get_parameter("mode_radius_m", config.mode_radius_m);

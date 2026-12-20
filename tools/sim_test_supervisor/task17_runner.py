@@ -53,11 +53,15 @@ from std_msgs.msg import Bool, Float64, Float64MultiArray, String
 from tf2_msgs.msg import TFMessage
 
 try:
-    from ugv_interfaces.msg import LocalDEM
+    from silent_sentry_interfaces.msg import LocalDEM
     HAS_LOCAL_DEM = True
 except Exception:
-    LocalDEM = None
-    HAS_LOCAL_DEM = False
+    try:
+        from ugv_interfaces.msg import LocalDEM
+        HAS_LOCAL_DEM = True
+    except Exception:
+        LocalDEM = None
+        HAS_LOCAL_DEM = False
 
 from tools.sim_test_supervisor import (
     SimulationWatchdogV3,
@@ -967,7 +971,7 @@ def main() -> None:
         "detail": final_st.detail,
         "window_start_sim_rel_s": _rel(final_st.window_start_sim_s),
         "physical_stall_onset_sim_rel_s": _rel(final_st.physical_stall_onset_sim_s),
-        "detection_sim_rel_s": _rel(final_st.detection_sim_rel_s),
+        "detection_sim_rel_s": _rel(final_st.detection_sim_s),
         "window_latency_s": round(final_st.window_latency_s, 3) if final_st.window_latency_s is not None else None,
         "physical_stall_latency_s": round(final_st.physical_stall_latency_s, 3) if final_st.physical_stall_latency_s is not None else None,
         "direction_reversals_seen": final_st.direction_reversals_seen,

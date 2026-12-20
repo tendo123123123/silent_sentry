@@ -20,6 +20,9 @@ factor_graph_fuser:
     # --- Slip Gating & Multiplier ---
     slip_accel_threshold: 1.5            # m/s^2 wheel-vs-IMU accel mismatch gate
     slip_cov_multiplier: 25.0            # covariance inflation during slip
+    max_imu_preint_dt_s: 5.0             # Guard against quadratic ImuFactor drift across long pauses
+    trn_cov_scale: 1.0                   # Do not artificially shrink TRN covariance by 10x
+    max_trn_innovation_mahal: 5.0        # Covariance-aware 2D Mahalanobis innovation gate
 
     # --- Wheel Odometry Sigmas [rot_x, rot_y, rot_z, trans_x, trans_y, trans_z] ---
     # Decouple raw_odom completely from rotation. We rely on the IMU for orientation

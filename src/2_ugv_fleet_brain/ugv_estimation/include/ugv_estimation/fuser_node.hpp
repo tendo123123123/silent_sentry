@@ -135,6 +135,8 @@ private:
     rclcpp_lifecycle::LifecyclePublisher<nav_msgs::msg::Odometry>::SharedPtr odom_pub_; ///< Odometry publisher
     rclcpp_lifecycle::LifecyclePublisher<std_msgs::msg::String>::SharedPtr corr_diag_pub_; ///< Optional correction diagnostic publisher
     bool publish_diagnostics_ = false;
+    double trn_cov_scale_ = 1.0;
+    double max_trn_innovation_mahal_ = 5.0;
     uint64_t trn_corr_seq_ = 0;
     std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;                    ///<Authoritative TF broadcaster
 

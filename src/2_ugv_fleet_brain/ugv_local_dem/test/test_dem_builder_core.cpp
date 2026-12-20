@@ -6,6 +6,9 @@ public:
     static Eigen::MatrixXf level(DEMBuilderCore& core,const Eigen::MatrixXf& points) {
         return core.gravity_align_points(points);
     }
+    static Eigen::MatrixXf morph_close(DEMBuilderCore& core,const Eigen::MatrixXf& grid,int iters) {
+        return core.morph_close(grid, iters);
+    }
 };
 namespace {
 DEMBuilderConfig config() {
@@ -67,6 +70,26 @@ TEST(DEMGeometry, StationaryAccumulationBoundsSubmapChunks) {
     EXPECT_LE(core.submap_chunk_count(), 25u);
     Eigen::MatrixXf grid; double x,y;
     ASSERT_TRUE(core.build_dem(stationary,grid,x,y));
+}
+TEST(DEMGeometry, MorphCloseFillsInteriorPinholeWithoutExtrapolatingBorder) {
+    DEMBuilderCore core(config());
+    Eigen::MatrixXf sparse(10, 10);
+    sparse.setConstant(std::numeric_limits<float>::quiet_NaN());
+    // Solid 5x5 block from [2..6, 2..6] with one interior pinhole at (4, 4)
+    for (int r = 2; r <= 6; ++r) {
+        for (int c = 2; c <= 6; ++c) {
+            sparse(r, c) = 2.0f;
+        }
+    }
+    sparse(4, 4) = std::numeric_limits<float>::quiet_NaN();
+    Eigen::MatrixXf closed = DEMBuilderCoreTestPeer::morph_close(core, sparse, 1);
+    // Interior pinhole (8 finite neighbors) must be filled
+    EXPECT_NEAR(closed(4, 4), 2.0f, 1e-5f);
+    // Border cells adjacent to only 1-3 finite cells must remain NaN (no valley bleed)
+    EXPECT_TRUE(std::isnan(closed(1, 4)));
+    EXPECT_TRUE(std::isnan(closed(4, 1)));
+    EXPECT_TRUE(std::isnan(closed(7, 4)));
+    EXPECT_TRUE(std::isnan(closed(4, 7)));
 }
 }
 }

@@ -41,20 +41,18 @@ trn_slam_node:
     min_observation_translation_m: 0.5
     min_observation_yaw_rad: 0.1
 
-    # Fit height after one free Z offset. Recorded GT-aligned residuals ranged
-    # from ~0.1 to 0.75 m at sampled points on the October 22 patrol.
-    terrain_residual_sigma_m: 0.6
-    max_match_residual_m: 0.9
+    # Robust median-shifted trimmed RMS (Task 17 calibration on baseline_E_mixed_600s):
+    # True-pose Trim80 residual mean=0.072 m (max=0.092 m); 2m=0.131 m; 4m=0.205 m; 6m=0.269 m.
+    # Eliminates L2 bias from +0.6..+3.1 m dune-shadow / obstacle outlier cells.
+    robust_trim_fraction: 0.80
+    terrain_residual_sigma_m: 0.08
+    max_match_residual_m: 0.25
     mode_radius_m: 3.0
     min_mode_mass: 0.55
 
     # --- Match Gating ---
-    # Restored to the pre-session baseline (0.8 / 0.65). These were briefly
-    # raised to 1.2 / 0.70 alongside the search-radius change; since that batch
-    # made drift worse, all four values are back at baseline so there is a clean
-    # reference to A/B against. Change ONE of these at a time, and measure ATE.
     entropy_threshold: 0.8
-    min_peak_quality: 0.65               # minimum NCC likelihood to accept correction (NCC scale: 0.5=uncorrelated, 1.0=perfect)
+    min_peak_quality: 0.60               # secondary NCC sanity gate (likelihood uses trimmed height residual)
 
     # --- Coordinate Frames ---
     map_frame: "map"

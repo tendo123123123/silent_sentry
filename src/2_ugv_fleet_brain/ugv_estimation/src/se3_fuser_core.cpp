@@ -180,8 +180,13 @@ gtsam::Pose3 SE3FuserCore::add_global_correction(
     last_corr_diag_.slip_active = (std::abs(wheel_accel_x - imu_accel_x) > config_.slip_accel_threshold);
     std::cerr << "[DIAG] add_global_correction: prev=" << prev_idx << " next=" << next_idx << std::endl;
 
-    // 1. Predict state using IMU preintegration
+    // 1. Predict state using IMU preintegration (guarded against long stationary/update gaps)
     std::cerr << "[DIAG] step 1: pim_->predict" << std::endl;
+    const gtsam::Pose3 wheel_pred_pose = current_pose_.compose(wheel_delta);
+    const double imu_dt = pim_->deltaTij();
+    const bool imu_gap_too_long = (config_.max_imu_preint_dt_s > 0.0 && imu_dt > config_.max_imu_preint_dt_s);
+    last_corr_diag_.imu_gap_guarded = imu_gap_too_long;
+
     gtsam::NavState anchor_state(current_pose_, current_velocity_);
     gtsam::NavState predicted_state = pim_->predict(anchor_state, current_bias_);
     last_corr_diag_.pred_x = predicted_state.pose().x();
@@ -191,16 +196,23 @@ gtsam::Pose3 SE3FuserCore::add_global_correction(
     last_corr_diag_.pred_vx = predicted_state.v().x();
     last_corr_diag_.pred_vy = predicted_state.v().y();
     last_corr_diag_.pred_vz = predicted_state.v().z();
-    std::cerr << "[DIAG] step 1: predict DONE" << std::endl;
+    std::cerr << "[DIAG] step 1: predict DONE (imu_gap_too_long=" << imu_gap_too_long << ")" << std::endl;
 
-    // 2. Add ImuFactor via emplace_shared
-    std::cerr << "[DIAG] step 2: emplace ImuFactor" << std::endl;
-    graph_.emplace_shared<gtsam::ImuFactor>(
-        X(prev_idx), V(prev_idx),
-        X(next_idx), V(next_idx),
-        B(prev_idx), *pim_
-    );
-    std::cerr << "[DIAG] step 2: ImuFactor DONE" << std::endl;
+    // 2. Add ImuFactor via emplace_shared (skip if long preintegration gap caused quadratic drift)
+    if (!imu_gap_too_long) {
+        std::cerr << "[DIAG] step 2: emplace ImuFactor" << std::endl;
+        graph_.emplace_shared<gtsam::ImuFactor>(
+            X(prev_idx), V(prev_idx),
+            X(next_idx), V(next_idx),
+            B(prev_idx), *pim_
+        );
+        std::cerr << "[DIAG] step 2: ImuFactor DONE" << std::endl;
+    } else {
+        // Re-anchor velocity softly across the unmonitored gap so V(next_idx) stays well-conditioned
+        auto vel_gap_noise = gtsam::noiseModel::Isotropic::Sigma(3, 0.5);
+        graph_.addPrior<gtsam::Vector3>(V(next_idx), gtsam::Vector3(0.0, 0.0, 0.0), vel_gap_noise);
+        std::cerr << "[DIAG] step 2: ImuFactor SKIPPED (dt=" << imu_dt << "s > " << config_.max_imu_preint_dt_s << "s); added zero-vel anchor" << std::endl;
+    }
 
     // 3. Add slip-gated wheel BetweenFactor via emplace_shared
     std::cerr << "[DIAG] step 3: evaluate_slip_gate" << std::endl;
@@ -236,10 +248,12 @@ gtsam::Pose3 SE3FuserCore::add_global_correction(
         X(next_idx), ahrs_pose, ahrs_noise);
     std::cerr << "[DIAG] step 4.5: AHRS prior DONE" << std::endl;
 
-    // 5. Insert initial value predictions for the new node states
+    // 5. Insert initial value predictions (avoid feeding a diverged IMU prediction into iSAM2)
     std::cerr << "[DIAG] step 5: insert initial values" << std::endl;
-    initial_values_.insert(X(next_idx), predicted_state.pose());
-    initial_values_.insert(V(next_idx), predicted_state.v());
+    const double pred_div = (predicted_state.pose().translation() - wheel_pred_pose.translation()).norm();
+    const bool use_wheel_init = imu_gap_too_long || !std::isfinite(pred_div) || pred_div > 3.0;
+    initial_values_.insert(X(next_idx), use_wheel_init ? wheel_pred_pose : predicted_state.pose());
+    initial_values_.insert(V(next_idx), use_wheel_init ? gtsam::Vector3::Zero() : predicted_state.v());
     initial_values_.insert(B(next_idx), current_bias_);
     std::cerr << "[DIAG] step 5: initial values DONE, graph size=" << graph_.size() << " values size=" << initial_values_.size() << std::endl;
 
