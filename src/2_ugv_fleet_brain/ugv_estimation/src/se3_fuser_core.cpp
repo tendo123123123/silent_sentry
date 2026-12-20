@@ -10,6 +10,7 @@
 #include <gtsam/inference/Symbol.h>
 #include <gtsam/navigation/NavState.h>
 
+#include <chrono>
 #include <cmath>
 
 namespace ugv_estimation {
@@ -105,6 +106,7 @@ void SE3FuserCore::add_imu_measurement(double dt, const Eigen::Vector3d& accel, 
         return;
     }
     pim_->integrateMeasurement(accel, gyro, dt);
+    imu_sample_count_++;
 }
 
 gtsam::SharedNoiseModel SE3FuserCore::evaluate_slip_gate(double wheel_accel_x, double imu_accel_x, double /* wheel_yaw_delta */) const
@@ -156,6 +158,8 @@ gtsam::Pose3 SE3FuserCore::add_global_correction(
 {
     std::cerr << "[DIAG] add_global_correction ENTER" << std::endl;
     std::lock_guard<std::mutex> lock(mtx_);
+    const auto t_opt_start = std::chrono::steady_clock::now();
+    last_corr_diag_ = {};
     if (!is_initialized_) {
         std::cerr << "[DIAG] add_global_correction: NOT INITIALIZED, returning" << std::endl;
         return gtsam::Pose3();
@@ -163,12 +167,30 @@ gtsam::Pose3 SE3FuserCore::add_global_correction(
 
     const uint64_t prev_idx = keyframe_index_;
     const uint64_t next_idx = keyframe_index_ + 1;
+    last_corr_diag_.keyframe_idx = next_idx;
+    last_corr_diag_.prev_opt_x = current_pose_.x();
+    last_corr_diag_.prev_opt_y = current_pose_.y();
+    last_corr_diag_.prev_opt_z = current_pose_.z();
+    last_corr_diag_.prev_opt_yaw = current_pose_.rotation().yaw();
+    last_corr_diag_.prev_vx = current_velocity_.x();
+    last_corr_diag_.prev_vy = current_velocity_.y();
+    last_corr_diag_.prev_vz = current_velocity_.z();
+    last_corr_diag_.imu_preint_dt_s = pim_->deltaTij();
+    last_corr_diag_.imu_sample_count = imu_sample_count_;
+    last_corr_diag_.slip_active = (std::abs(wheel_accel_x - imu_accel_x) > config_.slip_accel_threshold);
     std::cerr << "[DIAG] add_global_correction: prev=" << prev_idx << " next=" << next_idx << std::endl;
 
     // 1. Predict state using IMU preintegration
     std::cerr << "[DIAG] step 1: pim_->predict" << std::endl;
     gtsam::NavState anchor_state(current_pose_, current_velocity_);
     gtsam::NavState predicted_state = pim_->predict(anchor_state, current_bias_);
+    last_corr_diag_.pred_x = predicted_state.pose().x();
+    last_corr_diag_.pred_y = predicted_state.pose().y();
+    last_corr_diag_.pred_z = predicted_state.pose().z();
+    last_corr_diag_.pred_yaw = predicted_state.pose().rotation().yaw();
+    last_corr_diag_.pred_vx = predicted_state.v().x();
+    last_corr_diag_.pred_vy = predicted_state.v().y();
+    last_corr_diag_.pred_vz = predicted_state.v().z();
     std::cerr << "[DIAG] step 1: predict DONE" << std::endl;
 
     // 2. Add ImuFactor via emplace_shared
@@ -223,9 +245,11 @@ gtsam::Pose3 SE3FuserCore::add_global_correction(
 
     // 6. Execute ISAM2 optimization update
     std::cerr << "[DIAG] step 6: isam2_->update()" << std::endl;
+    last_corr_diag_.factor_count = graph_.size();
     try {
         isam2_->update(graph_, initial_values_);
     } catch (const std::exception& e) {
+        last_corr_diag_.solver_error = e.what();
         std::cerr << "[ERROR] isam2_->update() exception: " << e.what() << std::endl;
         throw;
     }
@@ -241,13 +265,29 @@ gtsam::Pose3 SE3FuserCore::add_global_correction(
         current_velocity_ = results.at<gtsam::Vector3>(V(next_idx));
         current_bias_ = results.at<gtsam::imuBias::ConstantBias>(B(next_idx));
     } catch (const std::exception& e) {
+        last_corr_diag_.solver_error = e.what();
         std::cerr << "[ERROR] calculateEstimate exception: " << e.what() << std::endl;
         throw;
     }
     std::cerr << "[DIAG] step 7: estimate DONE" << std::endl;
 
+    last_corr_diag_.opt_x = current_pose_.x();
+    last_corr_diag_.opt_y = current_pose_.y();
+    last_corr_diag_.opt_z = current_pose_.z();
+    last_corr_diag_.opt_yaw = current_pose_.rotation().yaw();
+    last_corr_diag_.opt_vx = current_velocity_.x();
+    last_corr_diag_.opt_vy = current_velocity_.y();
+    last_corr_diag_.opt_vz = current_velocity_.z();
+    last_corr_diag_.all_finite =
+        std::isfinite(current_pose_.x()) && std::isfinite(current_pose_.y()) &&
+        std::isfinite(current_pose_.z()) && std::isfinite(current_pose_.rotation().yaw()) &&
+        current_velocity_.allFinite();
+    last_corr_diag_.opt_duration_ms =
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t_opt_start).count();
+
     // 8. Reset the preintegration buffer using the newly optimized bias
     pim_->resetIntegrationAndSetBias(current_bias_);
+    imu_sample_count_ = 0;
     keyframe_index_ = next_idx;
 
     std::cerr << "[DIAG] add_global_correction COMPLETE, keyframe=" << keyframe_index_ << std::endl;
@@ -290,6 +330,12 @@ gtsam::imuBias::ConstantBias SE3FuserCore::get_current_bias() const
 {
     std::lock_guard<std::mutex> lock(mtx_);
     return current_bias_;
+}
+
+CorrectionDiagnostics SE3FuserCore::get_last_correction_diagnostics() const
+{
+    std::lock_guard<std::mutex> lock(mtx_);
+    return last_corr_diag_;
 }
 
 void SE3FuserCore::reset_preintegration()

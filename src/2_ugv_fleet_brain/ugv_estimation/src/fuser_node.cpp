@@ -84,6 +84,7 @@ FuserNode::FuserNode(const rclcpp::NodeOptions& options)
     this->declare_parameter<std::string>("map_frame", "map");
     this->declare_parameter<std::string>("odom_frame", "odom");
     this->declare_parameter<std::string>("base_frame", "base_footprint");
+    this->declare_parameter<bool>("publish_diagnostics", false);
 }
 
 rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn
@@ -116,12 +117,16 @@ FuserNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("map_frame", map_frame_);
     this->get_parameter("odom_frame", odom_frame_);
     this->get_parameter("base_frame", base_frame_);
+    this->get_parameter("publish_diagnostics", publish_diagnostics_);
 
     // Allocate core estimation object (Layer 2) using explicit new to preserve Eigen AVX 32-byte alignment
     fuser_.reset(new SE3FuserCore(config));
 
     // Setup Publishers
     odom_pub_ = this->create_publisher<nav_msgs::msg::Odometry>("/odometry/filtered", 10);
+    if (publish_diagnostics_) {
+        corr_diag_pub_ = this->create_publisher<std_msgs::msg::String>("/fuser/correction_diag", 20);
+    }
 
     // Setup TF Broadcaster
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
@@ -155,6 +160,9 @@ FuserNode::on_activate(const rclcpp_lifecycle::State& /*state*/)
 
     // Active lifecycle publishers
     odom_pub_->on_activate();
+    if (corr_diag_pub_) {
+        corr_diag_pub_->on_activate();
+    }
 
     // Setup Topic Subscriptions
     imu_sub_ = this->create_subscription<sensor_msgs::msg::Imu>(
@@ -193,6 +201,9 @@ FuserNode::on_deactivate(const rclcpp_lifecycle::State& /*state*/)
 
     // Deactivate publishers
     odom_pub_->on_deactivate();
+    if (corr_diag_pub_) {
+        corr_diag_pub_->on_deactivate();
+    }
 
     return rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn::SUCCESS;
 }
@@ -203,6 +214,7 @@ FuserNode::on_cleanup(const rclcpp_lifecycle::State& /*state*/)
     RCLCPP_INFO(get_logger(), "FuserNode [on_cleanup]: Resetting core estimator.");
     fuser_.reset();
     odom_pub_.reset();
+    corr_diag_pub_.reset();
     tf_broadcaster_.reset();
     return rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn::SUCCESS;
 }
@@ -438,7 +450,7 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
 
     // Call mathematical core to execute iSAM2 optimization update
     std::cerr << "[DIAG] trn_callback: CALLING add_global_correction" << std::endl;
-    fuser_->add_global_correction(
+    const gtsam::Pose3 opt_pose = fuser_->add_global_correction(
         trn_pose,
         trn_covariance,
         wheel_delta,
@@ -448,13 +460,57 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
     );
     std::cerr << "[DIAG] trn_callback: add_global_correction RETURNED" << std::endl;
 
+    gtsam::Pose3 odom_snap;
     {
         std::lock_guard<std::mutex> lock(state_mtx_);
         // Snapshot the current pure odom state as the anchor for the next interval
         odom_at_last_keyframe_ = pure_odom_to_base_;
+        odom_snap = pure_odom_to_base_;
 
         // Reset acceleration accumulators
         accel_accum_.reset();
+    }
+
+    if (corr_diag_pub_) {
+        const auto cd = fuser_->get_last_correction_diagnostics();
+        const auto frames = localization_frames(opt_pose, odom_snap);
+        const int64_t src_ns =
+            static_cast<int64_t>(msg->header.stamp.sec) * 1000000000LL + msg->header.stamp.nanosec;
+        const int64_t recv_ns = this->get_clock()->now().nanoseconds();
+        auto fn = [](double v, int p = 4) -> std::string {
+            if (!std::isfinite(v)) return "null";
+            char b[48];
+            std::snprintf(b, sizeof(b), "%.*f", p, v);
+            return std::string(b);
+        };
+        std::string js;
+        js.reserve(896);
+        js += "{\"seq\":" + std::to_string(++trn_corr_seq_);
+        js += ",\"src_ns\":" + std::to_string(src_ns);
+        js += ",\"recv_ns\":" + std::to_string(recv_ns);
+        js += ",\"kf\":" + std::to_string(cd.keyframe_idx);
+        js += ",\"n_fac\":" + std::to_string(cd.factor_count);
+        js += ",\"corr_xyzy\":[" + fn(pos.x) + "," + fn(pos.y) + "," + fn(pos.z) + "," + fn(trn_rot.yaw()) + "]";
+        js += ",\"cov_raw_d\":[" + fn(ros_cov(0,0)) + "," + fn(ros_cov(1,1)) + "," + fn(ros_cov(2,2)) + "," + fn(ros_cov(5,5)) + "]";
+        js += ",\"cov_scl_d\":[" + fn(trn_covariance(3,3)) + "," + fn(trn_covariance(4,4)) + "," + fn(trn_covariance(5,5)) + "," + fn(trn_covariance(2,2)) + "]";
+        js += ",\"prev_opt\":[" + fn(cd.prev_opt_x) + "," + fn(cd.prev_opt_y) + "," + fn(cd.prev_opt_z) + "," + fn(cd.prev_opt_yaw) + "]";
+        js += ",\"prev_v\":[" + fn(cd.prev_vx) + "," + fn(cd.prev_vy) + "," + fn(cd.prev_vz) + "]";
+        js += ",\"pred_xyzy\":[" + fn(cd.pred_x) + "," + fn(cd.pred_y) + "," + fn(cd.pred_z) + "," + fn(cd.pred_yaw) + "]";
+        js += ",\"pred_v\":[" + fn(cd.pred_vx) + "," + fn(cd.pred_vy) + "," + fn(cd.pred_vz) + "]";
+        js += ",\"whl_d\":[" + fn(wheel_delta.x()) + "," + fn(wheel_delta.y()) + "," + fn(wheel_delta.rotation().yaw()) + "]";
+        js += ",\"imu_dt\":" + fn(cd.imu_preint_dt_s, 3);
+        js += ",\"imu_n\":" + std::to_string(cd.imu_sample_count);
+        js += ",\"opt_xyzy\":[" + fn(cd.opt_x) + "," + fn(cd.opt_y) + "," + fn(cd.opt_z) + "," + fn(cd.opt_yaw) + "]";
+        js += ",\"opt_v\":[" + fn(cd.opt_vx) + "," + fn(cd.opt_vy) + "," + fn(cd.opt_vz) + "]";
+        js += ",\"map_odom\":[" + fn(frames.map_to_odom.x()) + "," + fn(frames.map_to_odom.y()) + "," + fn(frames.map_to_odom.rotation().yaw()) + "]";
+        js += ",\"opt_ms\":" + fn(cd.opt_duration_ms, 2);
+        js += ",\"slip\":" + std::string(cd.slip_active ? "true" : "false");
+        js += ",\"whl_st\":\"" + std::string(accel_status_label(wheel_status)) + "\"";
+        js += ",\"imu_st\":\"" + std::string(accel_status_label(imu_status)) + "\"";
+        js += ",\"finite\":" + std::string(cd.all_finite ? "true" : "false") + "}";
+        std_msgs::msg::String dmsg;
+        dmsg.data = std::move(js);
+        corr_diag_pub_->publish(dmsg);
     }
 }
 

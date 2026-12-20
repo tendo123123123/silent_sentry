@@ -115,6 +115,11 @@ def generate_launch_description():
         description='Gazebo model name — used by odom visualizer to match ground truth TFMessage child_frame_id'
     )
 
+    publish_diagnostics_arg = DeclareLaunchArgument(
+        'publish_diagnostics', default_value='false',
+        description='Publish optional read-only JSON diagnostics on /trn/eval_diag and /fuser/correction_diag'
+    )
+
     # ====================================================================
     # NODE 1: IMU Filter Madgwick (from imu_tools package)
     # ====================================================================
@@ -263,7 +268,10 @@ def generate_launch_description():
         namespace='',
         parameters=[
             fg_config,
-            {'use_sim_time': LaunchConfiguration('use_sim_time')},
+            {
+                'use_sim_time': LaunchConfiguration('use_sim_time'),
+                'publish_diagnostics': LaunchConfiguration('publish_diagnostics'),
+            },
         ],
         output='screen',
     )
@@ -312,6 +320,7 @@ def generate_launch_description():
             {
                 'use_sim_time': LaunchConfiguration('use_sim_time'),
                 'global_dem_path': LaunchConfiguration('global_dem_path'),
+                'publish_diagnostics': LaunchConfiguration('publish_diagnostics'),
             },
         ],
         output='screen',
@@ -379,6 +388,7 @@ def generate_launch_description():
         lidar_topic_arg,
         global_dem_path_arg,
         model_name_arg,
+        publish_diagnostics_arg,
 
         # Nodes start immediately; each node blocks on its own runtime prerequisites.
         imu_filter_node,

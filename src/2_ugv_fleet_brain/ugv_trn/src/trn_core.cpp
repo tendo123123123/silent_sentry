@@ -10,11 +10,12 @@
 #include <gtsam/geometry/Pose2.h>
 
 #include <opencv2/imgproc.hpp>
+#include <algorithm>
+#include <chrono>
+#include <cmath>
 #include <fstream>
 #include <iostream>
 #include <limits>
-#include <cmath>
-#include <algorithm>
 
 namespace ugv_trn {
 
@@ -381,12 +382,31 @@ bool TRNCore::execute_match_cycle(
     double& match_quality)
 {
     std::lock_guard<std::mutex> lock(mtx_);
+    const auto t_cycle_start = std::chrono::steady_clock::now();
+    static uint64_t next_eval_id = 0;
     match_quality = std::numeric_limits<double>::quiet_NaN();
     last_match_diagnostics_ = {};
+    last_match_diagnostics_.eval_id = ++next_eval_id;
+    last_match_diagnostics_.particle_count = config_.num_particles;
+    if (observation_anchor_ready_) {
+        last_match_diagnostics_.odom_delta_dist_m = std::hypot(
+            odom_prior.x() - last_observation_x_,
+            odom_prior.y() - last_observation_y_);
+        last_match_diagnostics_.odom_delta_yaw_rad = std::abs(
+            wrap_angle(odom_prior.rotation().yaw() - last_observation_yaw_));
+    }
+
+    auto finish_diag = [&](bool ret) {
+        const auto t_end = std::chrono::steady_clock::now();
+        last_match_diagnostics_.update_duration_ms =
+            std::chrono::duration<double, std::milli>(t_end - t_cycle_start).count();
+        last_match_diagnostics_.correction_published = ret;
+        return ret;
+    };
 
     if (global_dem_.size() == 0 || !local_dem_ready_) {
         last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_NO_DATA;
-        return false;
+        return finish_diag(false);
     }
 
     local_dem_ready_ = false;  // Consume each delivered grid at most once.
@@ -399,7 +419,7 @@ bool TRNCore::execute_match_cycle(
         std::abs(wrap_angle(odom_prior.rotation().yaw() - last_observation_yaw_))
             < config_.min_observation_yaw_rad) {
         last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_MOTION_GATE;
-        return false;
+        return finish_diag(false);
     }
 
     // Predict current map-frame coordinate prior
@@ -407,9 +427,10 @@ bool TRNCore::execute_match_cycle(
 
     // Compute Shannon Entropy on raw composite grid
     double entropy = compute_spatial_entropy(latest_local_dem_);
+    last_match_diagnostics_.entropy = entropy;
     if (entropy < config_.entropy_threshold) {
         last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_LOW_ENTROPY;
-        return false; // Flatten surface: abort matching cycle
+        return finish_diag(false); // Flatten surface: abort matching cycle
     }
 
     // Flatness standard-deviation gate (config param was previously unused)
@@ -423,12 +444,14 @@ bool TRNCore::execute_match_cycle(
             valid_cells++;
         }
     }
+    last_match_diagnostics_.num_finite_cells = valid_cells;
     if (valid_cells > 10) {
         double mean = height_sum / valid_cells;
         double std_dev = std::sqrt(std::max(0.0, height_sq_sum / valid_cells - mean * mean));
+        last_match_diagnostics_.elevation_std_m = std_dev;
         if (std_dev < config_.flatness_std_threshold) {
             last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_FLAT_TERRAIN;
-            return false; // Too flat: no texture for matching
+            return finish_diag(false); // Too flat: no texture for matching
         }
     }
 
@@ -461,6 +484,11 @@ bool TRNCore::execute_match_cycle(
     std::vector<double> correlations(n, -1.0);
     std::vector<double> z_offsets(n, 0.0);
     double max_score = 0.0;
+    int max_ncc_idx = -1;
+    double min_res = std::numeric_limits<double>::infinity();
+    int min_res_idx = -1;
+    double lw_min = std::numeric_limits<double>::infinity();
+    double lw_max = -std::numeric_limits<double>::infinity();
     int valid_scores_count = 0;
     const double sigma = std::max(config_.terrain_residual_sigma_m, 1e-3);
 
@@ -473,23 +501,41 @@ bool TRNCore::execute_match_cycle(
             correlations[i] = correlation;
             residuals[i] = residual;
             z_offsets[i] = z_offset;
-            max_score = std::max(max_score, correlation);
+            if (correlation > max_score || max_ncc_idx < 0) {
+                max_score = correlation;
+                max_ncc_idx = i;
+            }
+            if (residual < min_res) {
+                min_res = residual;
+                min_res_idx = i;
+            }
             // Gaussian residual likelihood; retain the prior particle weight.
             // Log space avoids underflow after many observations.
             log_weights[i] = std::log(std::max(particles_[i].weight, 1e-300))
                 - 0.5 * (residual / sigma) * (residual / sigma);
+            lw_min = std::min(lw_min, log_weights[i]);
+            lw_max = std::max(lw_max, log_weights[i]);
             valid_scores_count++;
         }
     }
 
     match_quality = max_score;
+    last_match_diagnostics_.valid_particle_count = valid_scores_count;
+    last_match_diagnostics_.max_ncc = max_score;
+    last_match_diagnostics_.max_ncc_idx = max_ncc_idx;
+    last_match_diagnostics_.min_residual_idx = min_res_idx;
+    if (valid_scores_count > 0) {
+        last_match_diagnostics_.log_weight_min = lw_min;
+        last_match_diagnostics_.log_weight_max = lw_max;
+    }
 
     // Kidney / Lost recovery check
     if (valid_scores_count < static_cast<int>(n * 0.05)) {
         std::cerr << "TRN: Insufficient valid particle coverage! Triggering global kidnapping recovery." << std::endl;
         last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_LOW_COVERAGE;
+        last_match_diagnostics_.recovery_triggered = true;
         inject_recovery_particles(map_prior, config_.max_search_radius);
-        return false;
+        return finish_diag(false);
     }
 
     // A corrupted local grid or a globally poor match must not poison the
@@ -500,7 +546,7 @@ bool TRNCore::execute_match_cycle(
     if (max_score < config_.min_peak_quality ||
         smallest_residual > config_.max_match_residual_m) {
         last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_QUALITY_OR_RESIDUAL;
-        return false;
+        return finish_diag(false);
     }
 
     observation_anchor_ready_ = true;
@@ -570,6 +616,64 @@ bool TRNCore::execute_match_cycle(
         ? TRNMatchOutcome::ACCEPTED
         : TRNMatchOutcome::REJECTED_AMBIGUOUS_MODE;
 
+    // Extended posterior structure diagnostics (read-only)
+    last_match_diagnostics_.map_idx = best_index;
+    last_match_diagnostics_.selected_residual_m = residuals[best_index];
+    last_match_diagnostics_.selected_ncc = correlations[best_index];
+    last_match_diagnostics_.mean_x = mean_x;
+    last_match_diagnostics_.mean_y = mean_y;
+    last_match_diagnostics_.mean_yaw = mean_yaw;
+    last_match_diagnostics_.mean_z_offset = mean_z_offset;
+    last_match_diagnostics_.map_x = particles_[best_index].x;
+    last_match_diagnostics_.map_y = particles_[best_index].y;
+    last_match_diagnostics_.map_yaw = particles_[best_index].yaw;
+
+    // Dominant mode centered at MAP particle & second-best mode outside mode_radius_m
+    double map_mode_mass = 0.0;
+    double mx_sum = 0.0, my_sum = 0.0, ms_sum = 0.0, mc_sum = 0.0;
+    int second_idx = -1;
+    double second_w = -1.0;
+    for (int i = 0; i < n; ++i) {
+        const auto& p = particles_[i];
+        const double dx = p.x - particles_[best_index].x;
+        const double dy = p.y - particles_[best_index].y;
+        const double d2 = dx * dx + dy * dy;
+        if (d2 <= mode_radius_sq && std::abs(wrap_angle(p.yaw - particles_[best_index].yaw)) <= 0.25) {
+            map_mode_mass += p.weight;
+            mx_sum += p.weight * p.x;
+            my_sum += p.weight * p.y;
+            ms_sum += p.weight * std::sin(p.yaw);
+            mc_sum += p.weight * std::cos(p.yaw);
+        } else if (d2 > mode_radius_sq && p.weight > second_w) {
+            second_w = p.weight;
+            second_idx = i;
+        }
+    }
+    last_match_diagnostics_.mode_mass_at_map = map_mode_mass;
+    if (map_mode_mass > 1e-12) {
+        last_match_diagnostics_.mode_x = mx_sum / map_mode_mass;
+        last_match_diagnostics_.mode_y = my_sum / map_mode_mass;
+        last_match_diagnostics_.mode_yaw = std::atan2(ms_sum, mc_sum);
+    }
+    if (second_idx >= 0) {
+        double m2 = 0.0;
+        for (const auto& p : particles_) {
+            const double dx = p.x - particles_[second_idx].x;
+            const double dy = p.y - particles_[second_idx].y;
+            if (dx * dx + dy * dy <= mode_radius_sq &&
+                std::abs(wrap_angle(p.yaw - particles_[second_idx].yaw)) <= 0.25) {
+                m2 += p.weight;
+            }
+        }
+        last_match_diagnostics_.second_mode_mass = m2;
+        last_match_diagnostics_.mode_separation_m = std::hypot(
+            particles_[second_idx].x - particles_[best_index].x,
+            particles_[second_idx].y - particles_[best_index].y);
+    } else {
+        last_match_diagnostics_.second_mode_mass = 0.0;
+        last_match_diagnostics_.mode_separation_m = 0.0;
+    }
+
     // Compute weighted covariance matrix on SE(2) + Z
     double var_x = 0.0;
     double var_y = 0.0;
@@ -604,6 +708,10 @@ bool TRNCore::execute_match_cycle(
     out_covariance(3, 4) = cov_xy;
     out_covariance(4, 3) = cov_xy;
     out_covariance(5, 5) = std::max(var_z, 0.04); // Vertical Z variance
+    last_match_diagnostics_.cov_xx = out_covariance(3, 3);
+    last_match_diagnostics_.cov_yy = out_covariance(4, 4);
+    last_match_diagnostics_.cov_xy = cov_xy;
+    last_match_diagnostics_.cov_yaw = out_covariance(2, 2);
 
     // Compute the output before resampling: z offsets belong to these particles.
     double absolute_z = odom_prior.z() + mean_z_offset;
@@ -611,6 +719,7 @@ bool TRNCore::execute_match_cycle(
 
     // Execute systematic resampling if ESS drops below threshold
     if (ess_ratio < config_.ess_threshold) {
+        last_match_diagnostics_.resampled = true;
         systematic_resample();
 
         // AMCL random recovery injection to prevent local convergence lock
@@ -630,7 +739,7 @@ bool TRNCore::execute_match_cycle(
         }
     }
 
-    return unambiguous;
+    return finish_diag(unambiguous);
 }
 
 void TRNCore::update_config(const TRNConfig& config)

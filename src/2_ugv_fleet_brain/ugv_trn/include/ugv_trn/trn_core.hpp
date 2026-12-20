@@ -67,6 +67,45 @@ struct TRNMatchDiagnostics {
     double best_residual_m = std::numeric_limits<double>::quiet_NaN();
     double mode_mass = std::numeric_limits<double>::quiet_NaN();
     double ess_ratio = std::numeric_limits<double>::quiet_NaN();
+
+    // Extended Task 17 structured diagnostics (read-only; no estimator behavior change)
+    uint64_t eval_id = 0;
+    int num_finite_cells = 0;
+    double elevation_std_m = std::numeric_limits<double>::quiet_NaN();
+    double entropy = std::numeric_limits<double>::quiet_NaN();
+    double odom_delta_dist_m = std::numeric_limits<double>::quiet_NaN();
+    double odom_delta_yaw_rad = std::numeric_limits<double>::quiet_NaN();
+    int particle_count = 0;
+    int valid_particle_count = 0;
+    double max_ncc = std::numeric_limits<double>::quiet_NaN();
+    int max_ncc_idx = -1;
+    int min_residual_idx = -1;
+    int map_idx = -1;
+    double selected_residual_m = std::numeric_limits<double>::quiet_NaN();
+    double selected_ncc = std::numeric_limits<double>::quiet_NaN();
+    double log_weight_min = std::numeric_limits<double>::quiet_NaN();
+    double log_weight_max = std::numeric_limits<double>::quiet_NaN();
+    double mean_x = std::numeric_limits<double>::quiet_NaN();
+    double mean_y = std::numeric_limits<double>::quiet_NaN();
+    double mean_yaw = std::numeric_limits<double>::quiet_NaN();
+    double mean_z_offset = std::numeric_limits<double>::quiet_NaN();
+    double map_x = std::numeric_limits<double>::quiet_NaN();
+    double map_y = std::numeric_limits<double>::quiet_NaN();
+    double map_yaw = std::numeric_limits<double>::quiet_NaN();
+    double mode_x = std::numeric_limits<double>::quiet_NaN();
+    double mode_y = std::numeric_limits<double>::quiet_NaN();
+    double mode_yaw = std::numeric_limits<double>::quiet_NaN();
+    double mode_mass_at_map = std::numeric_limits<double>::quiet_NaN();
+    double second_mode_mass = std::numeric_limits<double>::quiet_NaN();
+    double mode_separation_m = std::numeric_limits<double>::quiet_NaN();
+    double cov_xx = std::numeric_limits<double>::quiet_NaN();
+    double cov_yy = std::numeric_limits<double>::quiet_NaN();
+    double cov_xy = std::numeric_limits<double>::quiet_NaN();
+    double cov_yaw = std::numeric_limits<double>::quiet_NaN();
+    bool resampled = false;
+    bool recovery_triggered = false;
+    bool correction_published = false;
+    double update_duration_ms = std::numeric_limits<double>::quiet_NaN();
 };
 
 /**

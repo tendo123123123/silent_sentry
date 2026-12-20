@@ -46,6 +46,23 @@ struct FuserConfig {
     Eigen::Matrix<double, 6, 1> odom_sigmas; ///< Base standard deviations for wheel factors [rot, trans]
 };
 
+struct CorrectionDiagnostics {
+    uint64_t keyframe_idx = 0;
+    size_t factor_count = 0;
+    double prev_opt_x = 0.0, prev_opt_y = 0.0, prev_opt_z = 0.0, prev_opt_yaw = 0.0;
+    double pred_x = 0.0, pred_y = 0.0, pred_z = 0.0, pred_yaw = 0.0;
+    double pred_vx = 0.0, pred_vy = 0.0, pred_vz = 0.0;
+    double prev_vx = 0.0, prev_vy = 0.0, prev_vz = 0.0;
+    double imu_preint_dt_s = 0.0;
+    uint64_t imu_sample_count = 0;
+    double opt_x = 0.0, opt_y = 0.0, opt_z = 0.0, opt_yaw = 0.0;
+    double opt_vx = 0.0, opt_vy = 0.0, opt_vz = 0.0;
+    double opt_duration_ms = 0.0;
+    bool slip_active = false;
+    bool all_finite = true;
+    std::string solver_error;
+};
+
 /**
  * @class SE3FuserCore
  * @brief Pure C++ engine managing the GTSAM factor graph optimization and preintegration.
@@ -142,6 +159,7 @@ public:
      * @brief Retrieve optimized IMU biases.
      */
     gtsam::imuBias::ConstantBias get_current_bias() const;
+    CorrectionDiagnostics get_last_correction_diagnostics() const;
 
     /**
      * @brief Reset the preintegration buffer and velocity to zero (used when robot is stationary).
@@ -172,6 +190,8 @@ private:
     // IMU Preintegration Handle
     PreintegrationParamsPtr imu_params_;
     std::unique_ptr<gtsam::PreintegratedImuMeasurements> pim_;
+    uint64_t imu_sample_count_ = 0;
+    CorrectionDiagnostics last_corr_diag_;
 };
 
 } // namespace ugv_estimation

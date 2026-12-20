@@ -15,6 +15,7 @@
 #include <nav_msgs/msg/odometry.hpp>
 #include <geometry_msgs/msg/pose_with_covariance_stamped.hpp>
 #include <std_msgs/msg/float64.hpp>
+#include <std_msgs/msg/string.hpp>
 #include <silent_sentry_interfaces/msg/local_dem.hpp>
 #include <tf2_ros/transform_listener.h>
 #include <tf2_ros/buffer.h>
@@ -120,6 +121,10 @@ private:
     // ROS 2 Communication Handles
     rclcpp_lifecycle::LifecyclePublisher<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr correction_pub_; ///< Pose correction publisher
     rclcpp_lifecycle::LifecyclePublisher<std_msgs::msg::Float64>::SharedPtr quality_pub_;                          ///< Match quality publisher
+    rclcpp_lifecycle::LifecyclePublisher<std_msgs::msg::String>::SharedPtr eval_diag_pub_;                         ///< Optional structured JSON eval diagnostic publisher
+
+    bool publish_diagnostics_ = false;
+    int64_t last_local_dem_stamp_ns_ = 0;
 
     rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;                                           ///< High-rate EKF subscription
     rclcpp::Subscription<silent_sentry_interfaces::msg::LocalDEM>::SharedPtr local_dem_sub_;                      ///< Local scan subscription
