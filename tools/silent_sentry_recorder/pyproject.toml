@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "silent-sentry-recorder"
+version = "0.1.0"
+description = "Generic standalone ROS 2 scientific data recorder with strict timestamp provenance, manifests, and silent_sentry_eval export adapter."
+requires-python = ">=3.10"
+
+[project.scripts]
+silent-sentry-recorder = "silent_sentry_recorder.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["silent_sentry_recorder*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
