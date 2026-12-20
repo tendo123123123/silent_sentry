@@ -268,6 +268,37 @@ def get_profile(name: str) -> Tuple[float, callable]:
             return "stat_end", 0.0, 0.0
         return 360.0, fn
 
+    # Task 18 calibration: cross-ridge + along-ridge + oblique + return (bounded clear area)
+    if name == "T18_cal_ridge_300s":
+        def fn(t: float):
+            if t < 12.0:   return "stat_init", 0.0, 0.0
+            if t < 38.0:   return "arc_left_cross", 0.35, 0.10     # climb N across E-W ridge
+            if t < 68.0:   return "cross_ridge_n", 0.35, 0.0
+            if t < 96.0:   return "arc_right_along", 0.35, -0.09   # align W-E along ridge
+            if t < 126.0:  return "stat_mid", 0.0, 0.0
+            if t < 156.0:  return "rev_along", -0.32, 0.0          # reverse along ridge
+            if t < 186.0:  return "rev_arc_oblique", -0.32, 0.08   # oblique reverse
+            if t < 226.0:  return "fwd_oblique", 0.35, -0.06       # oblique forward
+            if t < 266.0:  return "rev_return", -0.32, 0.0         # revisit start zone
+            return "stat_end", 0.0, 0.0
+        return 300.0, fn
+
+    # Task 18 held-out wide loop staying in clear North/West corridor
+    if name == "T18_H3_wide_loop_360s":
+        def fn(t: float):
+            if t < 15.0:   return "stat_init", 0.0, 0.0
+            if t < 45.0:   return "arc_l_n", 0.40, 0.10
+            if t < 85.0:   return "leg_n", 0.40, 0.0
+            if t < 115.0:  return "rev_arc_w", -0.36, -0.09
+            if t < 155.0:  return "rev_leg", -0.36, 0.0
+            if t < 195.0:  return "stat_mid", 0.0, 0.0
+            if t < 225.0:  return "arc_r_e", 0.40, -0.10
+            if t < 265.0:  return "leg_e", 0.40, 0.0
+            if t < 295.0:  return "rev_arc_back", -0.36, 0.09
+            if t < 335.0:  return "rev_leg_2", -0.36, 0.0
+            return "stat_end", 0.0, 0.0
+        return 360.0, fn
+
     # Extended 900 s reliability run
     if name == "G_reliability_900s":
         def fn(t: float):
