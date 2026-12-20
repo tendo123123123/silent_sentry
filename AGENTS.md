@@ -38,6 +38,13 @@ source install/setup.bash
    ```
    Confirm `data: true` and re-check world stats. **Never stop the Gazebo world** — leave it running after every experiment and task. Never run broad kills (`pkill -9 ruby`, `killall gz`, `pkill -f ros2`, `killall python3`).
 
+## Permanent validation artifacts rule
+
+After every experimental task, commit and push compact validation artifacts under `docs/validation/taskXX_<experiment_name>/` to `origin`:
+- Include: generated plots (PNG/PDF), `metrics.json`, compact summary CSVs, experiment `README.md`, relevant configs/parameters, and reproduction commands.
+- Exclude: large raw ROS bags, large JSONL recordings, build artifacts/caches, machine-specific absolute paths, and credentials.
+- Verify uploaded artifacts are accessible on GitHub and return direct GitHub links to every generated plot and numerical summary.
+
 ## Permanent Git workflow
 
 - Dev fork (`origin`): `https://github.com/tendo123123123/silent_sentry`

@@ -1,0 +1,33 @@
+{
+  "conflicts": {},
+  "msg_counts": {
+    "imu": 18001,
+    "imu_filt": 18001,
+    "wheel": 9001,
+    "odom": 9001,
+    "gt": 9000,
+    "trn_corr": 68
+  },
+  "bad_counts": {},
+  "dynamic_edges": {
+    "base_front_left_steering->base_front_left_wheel": 3600,
+    "base_front_right_steering->base_front_right_wheel": 3600,
+    "base_link->base_back_left_wheel": 3600,
+    "base_link->base_back_right_wheel": 3600,
+    "base_link->base_front_left_steering": 3600,
+    "base_link->base_front_right_steering": 3600,
+    "map->odom": 9000,
+    "odom->base_footprint": 9000
+  },
+  "static_edges": {
+    "base_footprint->base_link": 1,
+    "base_link->bot_storage_base": 1,
+    "base_link->lidar_mast": 1,
+    "base_link->navsat_link": 1,
+    "base_link->rgb_camera": 1,
+    "lidar_base->imu_link": 1,
+    "lidar_base->laser_link": 1,
+    "lidar_mast->lidar_base": 1,
+    "rgb_camera->camera_link_optical": 1
+  }
+}
