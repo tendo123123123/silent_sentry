@@ -132,6 +132,7 @@ def generate_launch_description():
         parameters=[
             {'use_sim_time': LaunchConfiguration('use_sim_time')},
             {'use_mag': False},
+            {'publish_tf': False},
         ],
         remappings=[
             ('imu/data_raw', LaunchConfiguration('imu_raw_topic')),
