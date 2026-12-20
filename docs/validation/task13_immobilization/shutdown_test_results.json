@@ -1,0 +1,70 @@
+{
+  "standalone_sigint_runs": [
+    {
+      "run": 1,
+      "ros_domain_id": 92,
+      "early_exit": false,
+      "returncode": 0,
+      "duration_s": 3.144,
+      "has_traceback_or_shutdown_error": false,
+      "stderr_tail": [
+        "[WARN] [1797768500.126097123] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.",
+        "[WARN] [1797768500.126112207] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.",
+        "[INFO] [1797768501.018978239] [odom_visualizer_node]: Odom Visualizer v4 (High-Performance, Map-Frame) \u2014 GT: /ground_truth/pose | refresh=5.0Hz"
+      ]
+    },
+    {
+      "run": 2,
+      "ros_domain_id": 93,
+      "early_exit": false,
+      "returncode": 0,
+      "duration_s": 3.155,
+      "has_traceback_or_shutdown_error": false,
+      "stderr_tail": [
+        "[WARN] [1797768503.282302890] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.",
+        "[WARN] [1797768503.282319169] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.",
+        "[INFO] [1797768504.165394621] [odom_visualizer_node]: Odom Visualizer v4 (High-Performance, Map-Frame) \u2014 GT: /ground_truth/pose | refresh=5.0Hz"
+      ]
+    },
+    {
+      "run": 3,
+      "ros_domain_id": 94,
+      "early_exit": false,
+      "returncode": 0,
+      "duration_s": 3.22,
+      "has_traceback_or_shutdown_error": false,
+      "stderr_tail": [
+        "[WARN] [1797768506.441260341] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.",
+        "[WARN] [1797768506.441276148] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.",
+        "[INFO] [1797768507.342284830] [odom_visualizer_node]: Odom Visualizer v4 (High-Performance, Map-Frame) \u2014 GT: /ground_truth/pose | refresh=5.0Hz"
+      ]
+    }
+  ],
+  "exception_visibility_checks": {
+    "KeyboardInterrupt": {
+      "raised": false,
+      "expected": false,
+      "pass": true
+    },
+    "ExternalShutdownException": {
+      "raised": false,
+      "expected": false,
+      "pass": true
+    },
+    "RCLError_when_shut_down": {
+      "raised": false,
+      "expected": false,
+      "pass": true
+    },
+    "RCLError_when_ok": {
+      "raised": true,
+      "expected": true,
+      "pass": true
+    },
+    "RuntimeError_when_ok": {
+      "raised": true,
+      "expected": true,
+      "pass": true
+    }
+  }
+}

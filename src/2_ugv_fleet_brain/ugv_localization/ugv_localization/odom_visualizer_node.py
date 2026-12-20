@@ -14,10 +14,13 @@ Fused with all benchmarking utilities to eliminate duplicate processing.
 """
 
 import rclpy
+from rclpy._rclpy_pybind11 import RCLError
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.duration import Duration
 import numpy as np
 import math
+import signal
 import threading
 from collections import deque
 
@@ -723,29 +726,55 @@ class OdomVisualizerNode(Node):
             self.get_logger().error(f'Failed to save CSV: {e}')
 
 
+def _spin_until_shutdown(node, spin_fn=rclpy.spin, ok_fn=rclpy.ok):
+    """Spin node in background thread; suppress only shutdown-induced errors."""
+    try:
+        spin_fn(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        return
+    except RCLError:
+        if ok_fn():
+            raise
+
+
 def main(args=None):
     rclpy.init(args=args)
     node = OdomVisualizerNode()
 
+    stop_event = threading.Event()
+    prev_sigint = signal.getsignal(signal.SIGINT)
+
+    def _on_sigint(_signum, _frame):
+        stop_event.set()
+
+    signal.signal(signal.SIGINT, _on_sigint)
+
     # Create and run a dedicated background thread for high-frequency ROS 2 spinning.
     # This guarantees that ROS callbacks are NEVER starved, and process at sub-millisecond latencies.
-    spin_thread = threading.Thread(target=rclpy.spin, args=(node,), daemon=True)
+    spin_thread = threading.Thread(
+        target=_spin_until_shutdown, args=(node,), daemon=True)
     spin_thread.start()
 
     try:
         # Run GUI plot update loop at 4 FPS (every 250ms) on the main thread.
         # 4 FPS is plenty for a monitoring dashboard and eliminates all lag.
-        while rclpy.ok() and plt.fignum_exists(node.fig.number):
+        while not stop_event.is_set() and rclpy.ok() and plt.fignum_exists(node.fig.number):
             node.update_plot()
             plt.pause(0.25)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
+        signal.signal(signal.SIGINT, prev_sigint)
         node.save_csv_data()
         plt.close('all')
-        node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()
+        spin_thread.join(timeout=2.0)
+        try:
+            node.destroy_node()
+        except RCLError:
+            if rclpy.ok():
+                raise
 
 
 if __name__ == '__main__':
