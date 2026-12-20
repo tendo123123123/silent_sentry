@@ -396,6 +396,10 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
     double mean_imu_accel = 0.0;
     uint64_t wheel_count = 0;
     uint64_t imu_count = 0;
+    uint64_t wheel_nonfinite = 0;
+    uint64_t imu_nonfinite = 0;
+    AccelStreamStatus wheel_status = AccelStreamStatus::MISSING;
+    AccelStreamStatus imu_status = AccelStreamStatus::MISSING;
     gtsam::Pose3 wheel_delta;
     gtsam::Rot3 aligned_ahrs_rot;
     
@@ -405,6 +409,10 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
         mean_imu_accel = accel_accum_.mean_imu_accel();
         wheel_count = accel_accum_.wheel_accel_count;
         imu_count = accel_accum_.imu_accel_count;
+        wheel_nonfinite = accel_accum_.wheel_nonfinite_count;
+        imu_nonfinite = accel_accum_.imu_nonfinite_count;
+        wheel_status = accel_accum_.wheel_status();
+        imu_status = accel_accum_.imu_status();
         // Compute precise SE(3) relative motion since the last global correction
         wheel_delta = odom_at_last_keyframe_.between(pure_odom_to_base_);
         
@@ -415,8 +423,10 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
             last_ahrs_rot_.roll()
         );
     }
-    std::cerr << "[DIAG] trn_callback: wheel_delta computed, wheel_accel_count="
-              << wheel_count << ", imu_accel_count=" << imu_count << std::endl;
+    std::cerr << "[DIAG] trn_callback: wheel_accel=(" << accel_status_label(wheel_status)
+              << ", n=" << wheel_count << ", nonfinite=" << wheel_nonfinite
+              << "), imu_accel=(" << accel_status_label(imu_status)
+              << ", n=" << imu_count << ", nonfinite=" << imu_nonfinite << ")" << std::endl;
 
     // Call mathematical core to execute iSAM2 optimization update
     std::cerr << "[DIAG] trn_callback: CALLING add_global_correction" << std::endl;

@@ -43,6 +43,7 @@ struct DEMBuilderConfig {
     double min_range;                ///< Inner lidar blind range (meters)
     double max_range;                ///< Outer active range limit (meters)
     double spawn_elevation;          ///< Metric elevation offset at spawn
+    size_t max_submap_chunks = 200;  ///< Hard ceiling on retained chunks (prevents unbounded stationary growth)
 };
 
 /**
@@ -87,6 +88,11 @@ public:
      * @param angular Body-frame rotational velocity vector (rad/s)
      */
     void update_body_velocity(const Eigen::Vector3f& linear, const Eigen::Vector3f& angular);
+
+    /**
+     * @brief Current count of retained rolling submap chunks (thread-safe).
+     */
+    size_t submap_chunk_count() const;
 
     /**
      * @brief Queue a raw 3D scan points array for background processing.

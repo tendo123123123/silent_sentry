@@ -54,5 +54,19 @@ TEST(DEMGeometry, SnapshotScanIgnoresDeskewMotion) {
     for(int i=0;i<a.size();++i) { if(std::isfinite(a.data()[i])) { EXPECT_FLOAT_EQ(a.data()[i],b.data()[i]); ++count; } }
     EXPECT_GT(count,10);
 }
+TEST(DEMGeometry, StationaryAccumulationBoundsSubmapChunks) {
+    auto c = config();
+    c.max_submap_chunks = 25;
+    DEMBuilderCore core(c);
+    Eigen::MatrixXf cloud(200,3);
+    for(int i=0;i<200;++i) cloud.row(i)<<2+(i%20)*.1,2+(i/20)*.1,-.2;
+    const Eigen::Vector3f stationary(0,0,0);
+    for(int k=0;k<60;++k) {
+        ASSERT_TRUE(core.accumulate_ground_cloud(cloud,Eigen::Vector3f::Zero(),stationary,0.0));
+    }
+    EXPECT_LE(core.submap_chunk_count(), 25u);
+    Eigen::MatrixXf grid; double x,y;
+    ASSERT_TRUE(core.build_dem(stationary,grid,x,y));
+}
 }
 }

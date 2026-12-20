@@ -32,7 +32,38 @@ struct Particle {
     double weight; ///< Normalized likelihood weight [0.0, 1.0]
 };
 
+enum class TRNMatchOutcome {
+    NOT_EVALUATED,
+    ACCEPTED,
+    REJECTED_NO_DATA,
+    REJECTED_MOTION_GATE,
+    REJECTED_LOW_ENTROPY,
+    REJECTED_FLAT_TERRAIN,
+    REJECTED_LOW_COVERAGE,
+    REJECTED_QUALITY_OR_RESIDUAL,
+    REJECTED_AMBIGUOUS_MODE
+};
+
+inline const char* trn_outcome_label(TRNMatchOutcome outcome) {
+    switch (outcome) {
+        case TRNMatchOutcome::NOT_EVALUATED:                return "not_evaluated";
+        case TRNMatchOutcome::ACCEPTED:                     return "accepted";
+        case TRNMatchOutcome::REJECTED_NO_DATA:             return "rejected_no_data";
+        case TRNMatchOutcome::REJECTED_MOTION_GATE:         return "rejected_motion_gate";
+        case TRNMatchOutcome::REJECTED_LOW_ENTROPY:         return "rejected_low_entropy";
+        case TRNMatchOutcome::REJECTED_FLAT_TERRAIN:        return "rejected_flat_terrain";
+        case TRNMatchOutcome::REJECTED_LOW_COVERAGE:        return "rejected_low_coverage";
+        case TRNMatchOutcome::REJECTED_QUALITY_OR_RESIDUAL: return "rejected_quality_or_residual";
+        case TRNMatchOutcome::REJECTED_AMBIGUOUS_MODE:      return "rejected_ambiguous_mode";
+    }
+    return "unknown";
+}
+
 struct TRNMatchDiagnostics {
+    TRNMatchOutcome outcome = TRNMatchOutcome::NOT_EVALUATED;
+    bool residual_evaluated = false;
+    bool mode_mass_evaluated = false;
+    bool ess_evaluated = false;
     double best_residual_m = std::numeric_limits<double>::quiet_NaN();
     double mode_mass = std::numeric_limits<double>::quiet_NaN();
     double ess_ratio = std::numeric_limits<double>::quiet_NaN();

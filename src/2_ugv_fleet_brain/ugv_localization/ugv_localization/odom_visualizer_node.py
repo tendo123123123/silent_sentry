@@ -505,7 +505,7 @@ class OdomVisualizerNode(Node):
         ax.set_xlabel('Time (s)')
         ax.grid(True, alpha=0.3)
         ax.set_ylim(0, 1.1)
-        self.line_trn_q,    = ax.plot([], [], 'b-',  lw=1.2, label='MAD likelihood')
+        self.line_trn_q,    = ax.plot([], [], 'b-',  lw=1.2, label='Shifted NCC score')
         self.ax_trn_r = ax.twinx()
         self.ax_trn_r.set_ylabel('Correction |Δ| (m)', color='orange')
         self.line_trn_cor,  = self.ax_trn_r.plot([], [], color='orange',

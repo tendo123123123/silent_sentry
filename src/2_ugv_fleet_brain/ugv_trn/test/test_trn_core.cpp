@@ -126,6 +126,28 @@ TEST_F(TerrainTest, EquallyPlausibleDistantModesDoNotPublishMean) {
     auto particles=core.get_particles();
     EXPECT_NEAR(particles[0].weight,.5,1e-5);
     EXPECT_NEAR(particles[1].weight,.5,1e-5);
+    const auto diag = core.get_last_match_diagnostics();
+    EXPECT_EQ(diag.outcome, TRNMatchOutcome::REJECTED_AMBIGUOUS_MODE);
+    EXPECT_TRUE(diag.residual_evaluated);
+    EXPECT_TRUE(diag.ess_evaluated);
+    EXPECT_TRUE(diag.mode_mass_evaluated);
+}
+TEST_F(TerrainTest, EarlyResidualRejectionMarksLaterDiagnosticsNotEvaluated) {
+    write(); auto c=config(); c.ess_threshold=0; c.amcl_random_fraction=0;
+    c.max_match_residual_m=0.001; // force rejection before ESS/mode_mass
+    TRNCore core(c); ASSERT_TRUE(core.load_global_dem(path,1,0,0));
+    auto local=patch();
+    // Corrupt height shape so residual exceeds 0.001 m.
+    for(int r=0;r<local.rows();++r) for(int col=0;col<local.cols();++col) local(r,col)*=2.0f;
+    core.update_local_dem(local,1,10,10);
+    TRNCoreTestPeer::particles(core,{{0,0,0,1.0}});
+    gtsam::Pose3 out; Eigen::Matrix<double,6,6> cov; double quality;
+    EXPECT_FALSE(core.execute_match_cycle(gtsam::Pose3(),gtsam::Pose3(),out,cov,quality));
+    const auto diag = core.get_last_match_diagnostics();
+    EXPECT_EQ(diag.outcome, TRNMatchOutcome::REJECTED_QUALITY_OR_RESIDUAL);
+    EXPECT_TRUE(diag.residual_evaluated);
+    EXPECT_FALSE(diag.mode_mass_evaluated);
+    EXPECT_FALSE(diag.ess_evaluated);
 }
 } // namespace
 } // namespace ugv_trn

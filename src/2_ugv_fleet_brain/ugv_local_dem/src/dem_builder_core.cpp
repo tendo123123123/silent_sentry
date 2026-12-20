@@ -401,10 +401,18 @@ void DEMBuilderCore::index_submap_chunk(double travel, const Eigen::MatrixXf& po
     submap_chunks_.push_back({travel, chunk_id});
 }
 
+size_t DEMBuilderCore::submap_chunk_count() const
+{
+    std::lock_guard<std::mutex> lock(mtx_);
+    return submap_chunks_.size();
+}
+
 void DEMBuilderCore::prune_submap_chunks(double travel)
 {
     const double cutoff = travel - config_.rolling_submap_distance;
-    while (!submap_chunks_.empty() && submap_chunks_.front().first < cutoff) {
+    while (!submap_chunks_.empty() &&
+           (submap_chunks_.front().first < cutoff ||
+            (config_.max_submap_chunks > 0 && submap_chunks_.size() > config_.max_submap_chunks))) {
         uint64_t id = submap_chunks_.front().second;
         submap_chunks_.pop_front();
 

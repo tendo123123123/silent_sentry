@@ -385,6 +385,7 @@ bool TRNCore::execute_match_cycle(
     last_match_diagnostics_ = {};
 
     if (global_dem_.size() == 0 || !local_dem_ready_) {
+        last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_NO_DATA;
         return false;
     }
 
@@ -397,6 +398,7 @@ bool TRNCore::execute_match_cycle(
             < config_.min_observation_translation_m &&
         std::abs(wrap_angle(odom_prior.rotation().yaw() - last_observation_yaw_))
             < config_.min_observation_yaw_rad) {
+        last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_MOTION_GATE;
         return false;
     }
 
@@ -406,6 +408,7 @@ bool TRNCore::execute_match_cycle(
     // Compute Shannon Entropy on raw composite grid
     double entropy = compute_spatial_entropy(latest_local_dem_);
     if (entropy < config_.entropy_threshold) {
+        last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_LOW_ENTROPY;
         return false; // Flatten surface: abort matching cycle
     }
 
@@ -424,6 +427,7 @@ bool TRNCore::execute_match_cycle(
         double mean = height_sum / valid_cells;
         double std_dev = std::sqrt(std::max(0.0, height_sq_sum / valid_cells - mean * mean));
         if (std_dev < config_.flatness_std_threshold) {
+            last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_FLAT_TERRAIN;
             return false; // Too flat: no texture for matching
         }
     }
@@ -483,6 +487,7 @@ bool TRNCore::execute_match_cycle(
     // Kidney / Lost recovery check
     if (valid_scores_count < static_cast<int>(n * 0.05)) {
         std::cerr << "TRN: Insufficient valid particle coverage! Triggering global kidnapping recovery." << std::endl;
+        last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_LOW_COVERAGE;
         inject_recovery_particles(map_prior, config_.max_search_radius);
         return false;
     }
@@ -490,9 +495,11 @@ bool TRNCore::execute_match_cycle(
     // A corrupted local grid or a globally poor match must not poison the
     // posterior merely because its least-bad particle won the comparison.
     const double smallest_residual = *std::min_element(residuals.begin(), residuals.end());
+    last_match_diagnostics_.residual_evaluated = true;
     last_match_diagnostics_.best_residual_m = smallest_residual;
     if (max_score < config_.min_peak_quality ||
         smallest_residual > config_.max_match_residual_m) {
+        last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_QUALITY_OR_RESIDUAL;
         return false;
     }
 
@@ -521,6 +528,7 @@ bool TRNCore::execute_match_cycle(
     }
     double ess = 1.0 / ess_denom;
     double ess_ratio = ess / static_cast<double>(n);
+    last_match_diagnostics_.ess_evaluated = true;
     last_match_diagnostics_.ess_ratio = ess_ratio;
 
     // Compute weighted mean pose before resampling or injecting recovery particles.
@@ -552,11 +560,15 @@ bool TRNCore::execute_match_cycle(
             mode_mass += p.weight;
         }
     }
+    last_match_diagnostics_.mode_mass_evaluated = true;
     last_match_diagnostics_.mode_mass = mode_mass;
 
     const bool unambiguous = correlations[best_index] >= config_.min_peak_quality &&
         residuals[best_index] <= config_.max_match_residual_m &&
         mode_mass >= config_.min_mode_mass;
+    last_match_diagnostics_.outcome = unambiguous
+        ? TRNMatchOutcome::ACCEPTED
+        : TRNMatchOutcome::REJECTED_AMBIGUOUS_MODE;
 
     // Compute weighted covariance matrix on SE(2) + Z
     double var_x = 0.0;

@@ -336,11 +336,25 @@ void TRNNode::match_timer_callback()
         quality_pub_->publish(quality_msg);
         if (!matched) {
             const auto diagnostic = trn_core_->get_last_match_diagnostics();
+            auto fmt_diag = [](double val, bool evaluated, const char* unit) -> std::string {
+                if (!evaluated) {
+                    return "not evaluated";
+                }
+                if (!std::isfinite(val)) {
+                    return "non-finite";
+                }
+                char buf[48];
+                std::snprintf(buf, sizeof(buf), "%.3f%s", val, unit);
+                return std::string(buf);
+            };
             RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
-                "TRN match withheld: peak NCC=%.3f, best height residual=%.3f m, "
-                "mode mass=%.3f, ESS=%.3f",
-                match_quality, diagnostic.best_residual_m,
-                diagnostic.mode_mass, diagnostic.ess_ratio);
+                "TRN match withheld (%s): shifted NCC score=%.3f, best height residual=%s, "
+                "mode mass=%s, ESS=%s",
+                trn_outcome_label(diagnostic.outcome),
+                match_quality,
+                fmt_diag(diagnostic.best_residual_m, diagnostic.residual_evaluated, " m").c_str(),
+                fmt_diag(diagnostic.mode_mass, diagnostic.mode_mass_evaluated, "").c_str(),
+                fmt_diag(diagnostic.ess_ratio, diagnostic.ess_evaluated, "").c_str());
         }
     }
 
