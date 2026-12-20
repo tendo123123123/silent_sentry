@@ -352,7 +352,7 @@ def _plot_all(results: List[Dict], out_dir: Path) -> None:
             labels.append(rec["profile"].replace("_", "\n"))
             data_s.append(sv)
     if data_s:
-        ax.boxplot(data_s, tick_labels=labels, showfliers=False)
+        ax.boxplot(data_s, labels=labels, showfliers=False)
         ax.axhline(0.7, color="orange", ls="--", lw=1.2, label="stall_slip_ratio_thresh (0.7)")
         ax.axhline(0.95, color="red", ls=":", lw=1.2, label="max_slip_ratio (0.95)")
     ax.set_ylabel("Slip ratio"); ax.set_title("Task 16 — /terramechanic/slip_ratio Distribution Across Experiments")
