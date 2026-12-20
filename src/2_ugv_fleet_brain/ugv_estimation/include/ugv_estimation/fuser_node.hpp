@@ -8,6 +8,7 @@
 #ifndef UGV_ESTIMATION__FUSER_NODE_HPP_
 #define UGV_ESTIMATION__FUSER_NODE_HPP_
 
+#include "ugv_estimation/fuser_stats.hpp"
 #include "ugv_estimation/se3_fuser_core.hpp"
 
 #include <rclcpp/rclcpp.hpp>
@@ -150,10 +151,8 @@ private:
 
     // Acceleration statistics for the slip-gating filter
     double last_wheel_vx_;                     ///< Last wheel speed measurement
-    double last_imu_omega_z_;                 ///< Last IMU yaw rate
-    double accum_wheel_accel_x_;              ///< Rolling sum of wheel accelerations
-    double accum_imu_accel_x_;                ///< Rolling sum of IMU longitudinal accelerations
-    uint64_t accum_accel_count_;              ///< Number of samples in rolling acceleration window
+    double last_imu_omega_z_;                  ///< Last finite IMU yaw rate
+    AccelerationAccumulator accel_accum_;      ///< Independent IMU and wheel acceleration accumulators
 
     // Frame Names
     std::string map_frame_;                   ///< Global map frame ("map")

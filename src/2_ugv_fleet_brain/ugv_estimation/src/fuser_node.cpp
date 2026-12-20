@@ -57,10 +57,10 @@ FuserNode::FuserNode(const rclcpp::NodeOptions& options)
       last_wheel_time_(0.0),
       imu_initialized_(false),
       wheel_initialized_(false),
+      ahrs_yaw_offset_(0.0),
       last_wheel_vx_(0.0),
-      accum_wheel_accel_x_(0.0),
-      accum_imu_accel_x_(0.0),
-      accum_accel_count_(0),
+      last_imu_omega_z_(0.0),
+      accel_accum_{},
       map_frame_("map"),
       odom_frame_("odom"),
       base_frame_("base_footprint")
@@ -141,10 +141,14 @@ FuserNode::on_activate(const rclcpp_lifecycle::State& /*state*/)
         pure_odom_to_base_ = gtsam::Pose3();
         odom_at_last_keyframe_ = gtsam::Pose3();
 
-        // Reset accumulators
-        accum_wheel_accel_x_ = 0.0;
-        accum_imu_accel_x_ = 0.0;
-        accum_accel_count_ = 0;
+        // Reset accumulators and scalar sensor state
+        last_imu_time_ = 0.0;
+        last_wheel_time_ = 0.0;
+        last_ahrs_rot_ = gtsam::Rot3();
+        ahrs_yaw_offset_ = 0.0;
+        last_wheel_vx_ = 0.0;
+        last_imu_omega_z_ = 0.0;
+        accel_accum_.reset();
         imu_initialized_ = false;
         wheel_initialized_ = false;
     }
@@ -274,7 +278,7 @@ void FuserNode::imu_callback(const sensor_msgs::msg::Imu::ConstSharedPtr msg)
     // Accumulate IMU linear acceleration statistics for slip filter
     {
         std::lock_guard<std::mutex> lock(state_mtx_);
-        accum_imu_accel_x_ += msg->linear_acceleration.x;
+        accel_accum_.add_imu_accel(msg->linear_acceleration.x);
         last_ahrs_rot_ = gtsam::Rot3::Quaternion(msg->orientation.w, msg->orientation.x, msg->orientation.y, msg->orientation.z);
         last_imu_omega_z_ = msg->angular_velocity.z;
     }
@@ -334,10 +338,7 @@ void FuserNode::wheel_callback(const nav_msgs::msg::Odometry::ConstSharedPtr msg
     last_wheel_vx_ = vx;
 
     // Accumulate statistics for the slip-gating filter
-    if (std::isfinite(wheel_accel)) {
-        accum_wheel_accel_x_ += wheel_accel;
-        accum_accel_count_++;
-    }
+    accel_accum_.add_wheel_accel(wheel_accel);
 }
 
 void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped::ConstSharedPtr msg)
@@ -390,18 +391,20 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
               << trn_covariance(2,2) << "," << trn_covariance(3,3) << ","
               << trn_covariance(4,4) << "," << trn_covariance(5,5) << ")" << std::endl;
 
-    // Extract statistics and average them over the epoch interval
+    // Extract statistics and average each stream by its own valid sample count
     double mean_wheel_accel = 0.0;
     double mean_imu_accel = 0.0;
+    uint64_t wheel_count = 0;
+    uint64_t imu_count = 0;
     gtsam::Pose3 wheel_delta;
     gtsam::Rot3 aligned_ahrs_rot;
     
     {
         std::lock_guard<std::mutex> lock(state_mtx_);
-        if (accum_accel_count_ > 0) {
-            mean_wheel_accel = accum_wheel_accel_x_ / static_cast<double>(accum_accel_count_);
-            mean_imu_accel = accum_imu_accel_x_ / static_cast<double>(accum_accel_count_);
-        }
+        mean_wheel_accel = accel_accum_.mean_wheel_accel();
+        mean_imu_accel = accel_accum_.mean_imu_accel();
+        wheel_count = accel_accum_.wheel_accel_count;
+        imu_count = accel_accum_.imu_accel_count;
         // Compute precise SE(3) relative motion since the last global correction
         wheel_delta = odom_at_last_keyframe_.between(pure_odom_to_base_);
         
@@ -412,7 +415,8 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
             last_ahrs_rot_.roll()
         );
     }
-    std::cerr << "[DIAG] trn_callback: wheel_delta computed, accel_count=" << accum_accel_count_ << std::endl;
+    std::cerr << "[DIAG] trn_callback: wheel_delta computed, wheel_accel_count="
+              << wheel_count << ", imu_accel_count=" << imu_count << std::endl;
 
     // Call mathematical core to execute iSAM2 optimization update
     std::cerr << "[DIAG] trn_callback: CALLING add_global_correction" << std::endl;
@@ -431,10 +435,8 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
         // Snapshot the current pure odom state as the anchor for the next interval
         odom_at_last_keyframe_ = pure_odom_to_base_;
 
-        // Reset acceleration accumulators (since ds and dtheta are no longer needed)
-        accum_wheel_accel_x_ = 0.0;
-        accum_imu_accel_x_ = 0.0;
-        accum_accel_count_ = 0;
+        // Reset acceleration accumulators
+        accel_accum_.reset();
     }
 }
 
@@ -447,12 +449,14 @@ void FuserNode::publish_odometry()
 
     gtsam::Pose3 wheel_delta;
     gtsam::Pose3 local_pure_odom;
-    double current_vx;
+    double current_vx = 0.0;
+    double current_omega_z = 0.0;
     {
         std::lock_guard<std::mutex> lock(state_mtx_);
         wheel_delta = odom_at_last_keyframe_.between(pure_odom_to_base_);
         local_pure_odom = pure_odom_to_base_;
         current_vx = last_wheel_vx_;
+        current_omega_z = last_imu_omega_z_;
     }
 
     // Get current high-frequency dead-reckoned state from math core using true wheel odometry
@@ -490,7 +494,7 @@ void FuserNode::publish_odometry()
 
     // Odometry twist is expressed in child_frame_id (base), not map axes.
     odom_msg.twist.twist.linear.x = current_vx;
-    odom_msg.twist.twist.angular.z = last_imu_omega_z_;
+    odom_msg.twist.twist.angular.z = current_omega_z;
 
     odom_pub_->publish(odom_msg);
 

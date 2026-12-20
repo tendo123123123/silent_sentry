@@ -99,6 +99,8 @@ if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_frame_geometry test/test_frame_geometry.cpp)
   target_link_libraries(test_frame_geometry se3_fuser_core gtsam Eigen3::Eigen)
+  ament_add_gtest(test_fuser_stats test/test_fuser_stats.cpp)
+  target_include_directories(test_fuser_stats PRIVATE include)
 endif()
 
 ament_package()
