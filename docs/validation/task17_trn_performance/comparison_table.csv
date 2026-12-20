@@ -1,0 +1,12 @@
+run,profile,termination,sim_s,gt_dist_m,filt_rmse_m,filt_max_m,filt_final_m,map_world_rmse_m,map_world_med_m,map_world_p95_m,map_world_max_m,map_world_final_m,map_spawn_rmse_m,map_spawn_max_m,filt_yaw_std_deg,map_yaw_world_std_deg,map_yaw_world_mean_deg,trn_evals,trn_accepted,trn_corr_pub,fuser_gated,fuser_imu_gap_guarded,beats_filt_world,beats_filt_spawn
+baseline_E_mixed_600s,E_mixed_600s,completed,600.0,102.29,0.3615,0.8826,0.3368,2.851,2.8217,3.3186,23.4393,3.3186,2.9255,23.6,0.153,2.098,-0.142,177,177,177,0,0,False,False
+fixed_B_start_stop_rev_300s,B_start_stop_rev_300s,completed,300.0,44.89,0.2017,0.4188,0.2554,0.3594,0.3473,0.475,0.5306,0.3136,0.2663,0.5161,0.066,0.892,-2.635,62,62,62,0,15,False,False
+fixed_E_mixed_600s,E_mixed_600s,completed,600.0,102.5,0.3413,0.8188,0.2998,0.3817,0.3206,0.7053,0.8227,0.1013,0.2949,0.7065,0.146,0.709,-3.464,174,174,174,0,12,False,True
+fixed_F_mixed_repeat_600s,F_mixed_repeat_600s,completed,600.0,102.2,0.2805,0.6473,0.1385,0.4007,0.328,0.7602,0.8701,0.0813,0.2893,0.7006,0.155,0.766,-3.399,176,176,176,0,12,False,False
+holdout_E_mixed_600s,E_holdout_mixed_600s,oscillating_no_progress,252.9,67.28,1.7167,2.3729,2.1962,2.7322,1.7425,5.7685,6.2603,5.2161,2.2165,4.9558,0.783,1.788,-2.817,112,112,112,0,2,False,False
+holdout_F_wide_360s,F_wide_holdout_360s,oscillating_no_progress,237.3,83.12,1.3584,2.4418,1.8836,1.8317,1.2203,3.7402,6.4026,6.4026,2.0166,5.4962,0.957,1.569,-3.424,150,150,150,0,2,False,False
+stat_motion_0s,stat_motion_0s,completed,50.0,13.54,0.4218,0.7831,0.5152,0.5162,0.4402,0.8085,0.8215,0.8085,0.3709,0.608,0.154,0.566,-3.457,21,21,21,0,1,False,True
+stat_motion_120s,stat_motion_120s,completed,170.0,13.44,0.1423,0.4788,0.4788,0.2383,0.0716,0.5884,0.7811,0.7561,0.1689,0.5231,0.078,0.582,-4.129,24,24,24,0,1,False,False
+stat_motion_15s,stat_motion_15s,completed,65.0,13.45,0.2802,0.5399,0.4981,0.3862,0.3002,0.7715,0.7715,0.7715,0.2488,0.5159,0.12,0.601,-3.726,21,21,21,0,2,False,True
+stat_motion_30s,stat_motion_30s,completed,80.0,13.51,0.1882,0.4562,0.4562,0.3352,0.2307,0.7422,0.7753,0.7423,0.245,0.5183,0.121,0.722,-3.721,23,23,23,0,1,False,False
+stat_motion_60s,stat_motion_60s,completed,110.0,13.46,0.1837,0.5,0.5,0.2713,0.0709,0.7144,0.7503,0.7503,0.1823,0.4941,0.104,0.597,-4.007,22,22,22,0,1,False,True
