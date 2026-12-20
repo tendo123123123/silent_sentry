@@ -13,11 +13,33 @@ class AckermannTwistController(Node):
     def __init__(self):
         super().__init__('ackermann_twist_controller')
         
-        # Robot parameters 
-        self.wheelbase = 0.9  # Distance between front and rear axles
-        self.track_width = 0.67  # Distance between left and right wheels
+        # Robot parameters matching expanded bot.urdf.xacro:
+        #   - Wheelbase L: front axle x=+0.39 m, rear axle x=-0.51 m -> 0.900 m
+        #   - Front wheel-center track T_front: y=+/-0.340 m (pivots y=+/-0.265 m,
+        #     wheel offset +/-0.075 m) -> 0.680 m
+        #   - Rear wheel-center track T_rear: y=+/-0.335 m -> 0.670 m
+        #   - Wheel radius r: 0.175 m
+        #   - Steering joint limits (URDF & ros2_control): +/-0.2616 rad (+/-14.989 deg)
+        #   - Rear wheel velocity limits (ros2_control): +/-10.0 rad/s
+        #
+        # NOTE on physical side mapping in ROS (+X forward, +Y left, +Z up):
+        #   joint[0] (*_left_*) is physically at y < 0 (RIGHT side of chassis).
+        #   joint[1] (*_right_*) is physically at y > 0 (LEFT side of chassis).
+        #   Steering joint axes point along world -Z (rpy=-pi/2,0,0; axis=0,1,0),
+        #   so positive joint angle steers RIGHT (-yaw). Interface names/order are
+        #   preserved for compatibility with bot_controller.yaml.
+        self.wheelbase = 0.9  # Distance between front and rear axles (m)
+        self.front_track_width = 0.68  # Distance between front wheel centers (m)
+        self.rear_track_width = 0.67   # Distance between rear wheel centers (m)
+        self.track_width = self.rear_track_width
         self.wheel_radius = 0.175  # Wheel radius in meters
-        self.max_steering_angle = 0.2616  # 15 degrees in radians (from URDF)
+        self.max_steering_angle = 0.2616  # Individual joint limit (14.989 deg, URDF)
+        self.max_wheel_omega = 10.0  # Rear wheel velocity command limit (rad/s)
+        # Max center steering angle such that the INNER wheel stays at +/-max_steering_angle
+        # while preserving exact ICR Ackermann geometry across front_track_width.
+        self.max_center_steering_angle = math.atan(
+            1.0 / (1.0 / math.tan(self.max_steering_angle) + (self.front_track_width / 2.0) / self.wheelbase)
+        )
         
         # Internal state variables for bicycle kinematic model
         self.current_steering_angle = 0.0  # Current actual steering angle
@@ -62,11 +84,20 @@ class AckermannTwistController(Node):
         self.get_logger().info('Ackermann Twist Controller started with enhanced steering control')
         
     def cmd_vel_callback(self, msg):
-        # NOTE: Robot is oriented with front pointing in +Y direction
-        # We now have a proper coordinate transform in URDF (base_link_corrected)
-        # that aligns robot's +Y with ROS convention +X, so no sign change needed
+        if not (math.isfinite(msg.linear.x) and math.isfinite(msg.angular.z)):
+            self.get_logger().warning(
+                f'Rejecting non-finite /cmd_vel: linear.x={msg.linear.x}, angular.z={msg.angular.z}'
+            )
+            self.current_linear_vel = 0.0
+            self.current_angular_vel = 0.0
+            self.target_steering_angle = 0.0
+            self.last_cmd_time = self.get_clock().now()
+            return
+
+        # URDF steering joint axes point along world -Z, so positive joint angle
+        # produces a RIGHT (-yaw) turn. Negate msg.angular.z to preserve ROS +yaw=LEFT.
         linear_vel = msg.linear.x  # Forward velocity from standard cmd_vel
-        angular_vel = -msg.angular.z  # Angular velocity (rad/s)
+        angular_vel = -msg.angular.z  # Internal steering-rate convention (positive = RIGHT)
         
         # Appling Bicycle Kinematic Model for Twist to Ackermann Conversion
         steering_angle = self.twist_to_ackermann_kinematics(linear_vel, angular_vel)
@@ -118,11 +149,11 @@ class AckermannTwistController(Node):
         
         # Applying bicycle kinematic model: δ = atan(L*ω/v)
         steering_angle = math.atan(self.wheelbase * angular_vel / linear_vel)
-        
-        # Keeping in the steering limits
-        steering_angle = max(-self.max_steering_angle, 
-                           min(self.max_steering_angle, steering_angle))
-        
+
+        # Clamp center angle so the INNER front wheel stays within its physical joint limit.
+        steering_angle = max(-self.max_center_steering_angle,
+                             min(self.max_center_steering_angle, steering_angle))
+
         return steering_angle
     
     def update_steering(self):
@@ -213,7 +244,8 @@ class AckermannTwistController(Node):
         
         if abs(steering_angle) < 0.001:
             # Moving in straight line with same speed for both wheels
-            wheel_vel = linear_vel / self.wheel_radius
+            wheel_vel = max(-self.max_wheel_omega,
+                            min(self.max_wheel_omega, linear_vel / self.wheel_radius))
             return wheel_vel, wheel_vel
         
         # Calculating turning radius from steering angle
@@ -222,19 +254,21 @@ class AckermannTwistController(Node):
         # Calculating angular velocity from linear velocity and turning radius
         angular_vel = linear_vel / turning_radius
         
-        # Calculating individual wheel speeds for rear wheels
-        if steering_angle > 0:  # Left turn
-            # Left wheel which is on inside moves slower than the outer wheel
-            left_radius = turning_radius - self.track_width / 2.0
-            right_radius = turning_radius + self.track_width / 2.0
-        else:  # Right turn
-            # Right wheel which is on the inside moves slower than the outer wheel
-            left_radius = turning_radius + self.track_width / 2.0
-            right_radius = turning_radius - self.track_width / 2.0
+        # Calculating individual wheel speeds for rear wheels using rear_track_width.
+        # joint[0] (base_back_left_wheel_joint) is at y<0 (physical RIGHT).
+        # joint[1] (base_back_right_wheel_joint) is at y>0 (physical LEFT).
+        if steering_angle > 0:  # Positive joint angle = RIGHT turn (y<0 side is INNER)
+            left_radius = turning_radius - self.rear_track_width / 2.0
+            right_radius = turning_radius + self.rear_track_width / 2.0
+        else:  # Negative joint angle = LEFT turn (y>0 side is INNER)
+            left_radius = turning_radius + self.rear_track_width / 2.0
+            right_radius = turning_radius - self.rear_track_width / 2.0
         
-        # Converting to individual wheel angular velocities 
-        left_wheel_vel = (angular_vel * left_radius) / self.wheel_radius
-        right_wheel_vel = (angular_vel * right_radius) / self.wheel_radius
+        # Converting to individual wheel angular velocities and enforcing ros2_control limits
+        left_wheel_vel = max(-self.max_wheel_omega,
+                             min(self.max_wheel_omega, (angular_vel * left_radius) / self.wheel_radius))
+        right_wheel_vel = max(-self.max_wheel_omega,
+                              min(self.max_wheel_omega, (angular_vel * right_radius) / self.wheel_radius))
         
         return left_wheel_vel, right_wheel_vel
     
@@ -242,17 +276,24 @@ class AckermannTwistController(Node):
         if abs(center_steering_angle) < 0.001:
             return 0.0, 0.0
 
-        # Calculating turning radius
+        # Calculating turning radius using front wheel-center track width (0.680 m).
+        # joint[0] (base_front_left_steering_joint) is at y<0 (physical RIGHT).
+        # joint[1] (base_front_right_steering_joint) is at y>0 (physical LEFT).
         turning_radius = self.wheelbase / math.tan(abs(center_steering_angle))
+        half_track = self.front_track_width / 2.0
+        inner_denom = max(1e-6, turning_radius - half_track)
+        outer_denom = turning_radius + half_track
         
-        if center_steering_angle > 0:  # Left turn
-            # Left wheel which is on the inside has larger angle than the outer wheel
-            left_steering = math.atan(self.wheelbase / (turning_radius - self.track_width / 2.0))
-            right_steering = math.atan(self.wheelbase / (turning_radius + self.track_width / 2.0))
-        else:  # Right turn
-            # Right wheel which is on the inside has larger angle than the outer wheel
-            left_steering = -math.atan(self.wheelbase / (turning_radius + self.track_width / 2.0))
-            right_steering = -math.atan(self.wheelbase / (turning_radius - self.track_width / 2.0))
+        if center_steering_angle > 0:  # Positive joint angle = RIGHT turn (j0, y<0 is INNER)
+            left_steering = math.atan(self.wheelbase / inner_denom)
+            right_steering = math.atan(self.wheelbase / outer_denom)
+        else:  # Negative joint angle = LEFT turn (j1, y>0 is INNER)
+            left_steering = -math.atan(self.wheelbase / outer_denom)
+            right_steering = -math.atan(self.wheelbase / inner_denom)
+
+        # Hard safety clamp on individual steering joint limits (URDF: +/-0.2616 rad)
+        left_steering = max(-self.max_steering_angle, min(self.max_steering_angle, left_steering))
+        right_steering = max(-self.max_steering_angle, min(self.max_steering_angle, right_steering))
         
         return left_steering, right_steering
     
