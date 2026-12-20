@@ -46,9 +46,13 @@ trn_slam_node:
     # Eliminates L2 bias from +0.6..+3.1 m dune-shadow / obstacle outlier cells.
     robust_trim_fraction: 0.80
     terrain_residual_sigma_m: 0.08
-    max_match_residual_m: 0.25
+    max_match_residual_m: 0.12
     mode_radius_m: 3.0
     min_mode_mass: 0.55
+    # Task 18 anisotropic ambiguity protection (calibrated from CAL runs only:
+    # CAL lam_major p99=1.121 max=1.244; CAL aniso p99=4.858 max=5.067).
+    max_posterior_lambda_major: 2.0
+    max_posterior_anisotropy: 5.0
 
     # --- Match Gating ---
     entropy_threshold: 0.8

@@ -102,6 +102,10 @@ struct TRNMatchDiagnostics {
     double cov_yy = std::numeric_limits<double>::quiet_NaN();
     double cov_xy = std::numeric_limits<double>::quiet_NaN();
     double cov_yaw = std::numeric_limits<double>::quiet_NaN();
+    double lam_major = std::numeric_limits<double>::quiet_NaN();
+    double lam_minor = std::numeric_limits<double>::quiet_NaN();
+    double anisotropy = std::numeric_limits<double>::quiet_NaN();
+    double major_axis_deg = std::numeric_limits<double>::quiet_NaN();
     bool resampled = false;
     bool recovery_triggered = false;
     bool correction_published = false;
@@ -129,6 +133,8 @@ struct TRNConfig {
     double min_observation_yaw_rad = 0.1;  ///< Independent heading change between updates
     double mode_radius_m = 3.0;           ///< Radius for posterior mode agreement
     double min_mode_mass = 0.55;          ///< Required weight near the best particle
+    double max_posterior_lambda_major = 0.0; ///< Max allowed planar covariance major eigenvalue (m^2); 0 disables
+    double max_posterior_anisotropy = 0.0;   ///< Max allowed lambda_major/lambda_minor ratio; 0 disables
 
     double base_search_radius;     ///< Nominal search boundary radius (meters)
     double max_search_radius;      ///< Maximum expanded search boundary (meters)

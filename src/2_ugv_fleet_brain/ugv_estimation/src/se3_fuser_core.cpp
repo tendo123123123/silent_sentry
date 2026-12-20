@@ -239,10 +239,12 @@ gtsam::Pose3 SE3FuserCore::add_global_correction(
         X(next_idx), trn_pose, trn_noise);
     std::cerr << "[DIAG] step 4: TRN prior DONE" << std::endl;
 
-    // 4.5 Add absolute heading prior from AHRS filter (ALIGNED to map frame)
+    // 4.5 Add gravity-referenced orientation prior from AHRS filter.
+    // Roll & pitch are anchored to gravity (0.05 rad). Non-magnetometer AHRS yaw is local-only
+    // (0 deg at spawn) and must NOT fight world-frame TRN yaw unless ahrs_yaw_sigma is explicitly tightened.
     std::cerr << "[DIAG] step 4.5: AHRS orientation prior" << std::endl;
-    // We constrain the 3D rotation, but leave translation completely unconstrained (1e6)
-    auto ahrs_noise = gtsam::noiseModel::Diagonal::Sigmas((gtsam::Vector(6) << 0.05, 0.05, 0.05, 1e6, 1e6, 1e6).finished());
+    auto ahrs_noise = gtsam::noiseModel::Diagonal::Sigmas(
+        (gtsam::Vector(6) << 0.05, 0.05, config_.ahrs_yaw_sigma, 1e6, 1e6, 1e6).finished());
     gtsam::Pose3 ahrs_pose(ahrs_rotation, gtsam::Point3(0.0, 0.0, 0.0));
     graph_.emplace_shared<gtsam::PriorFactor<gtsam::Pose3>>(
         X(next_idx), ahrs_pose, ahrs_noise);

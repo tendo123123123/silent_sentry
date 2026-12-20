@@ -195,5 +195,49 @@ TEST_F(TerrainTest, RobustTrimmedResidualIgnoresLocalOutlierSpikes) {
     EXPECT_NEAR(z_trim, 7.0, 0.05);
     EXPECT_GT(std::abs(z_l2 - 7.0), 0.3);
 }
+TEST_F(TerrainTest, AnisotropicRidgeRejectsAndPreservesPriorWeights) {
+    // 1D ridge varying only in Y so X is completely ambiguous.
+    for (int r = 0; r < 40; ++r) {
+        for (int c = 0; c < 40; ++c) {
+            grid(r, c) = std::sin(r * 0.45);
+        }
+    }
+    write();
+    auto local = patch();
+    auto c = config();
+    c.num_particles = 4;
+    c.ess_threshold = 0.99;
+    c.amcl_random_fraction = 0.0;
+    c.min_mode_mass = 0.0; // isolate anisotropy gate
+    c.min_peak_quality = 0.5;
+    c.max_match_residual_m = 0.5;
+    c.max_posterior_lambda_major = 2.0;
+    c.max_posterior_anisotropy = 5.0;
+    TRNCore core(c);
+    ASSERT_TRUE(core.load_global_dem(path, 1, 0, 0));
+    core.update_local_dem(local, 1, 10, 10);
+    // Spread particles along X (ambiguous ridge axis) with unequal prior weights.
+    TRNCoreTestPeer::particles(core, {
+        {-2.5, 0.0, 0.0, 0.10},
+        {-1.0, 0.0, 0.0, 0.20},
+        { 1.0, 0.0, 0.0, 0.30},
+        { 2.5, 0.0, 0.0, 0.40},
+    });
+    gtsam::Pose3 out; Eigen::Matrix<double, 6, 6> cov; double q;
+    EXPECT_FALSE(core.execute_match_cycle(gtsam::Pose3(), gtsam::Pose3(), out, cov, q));
+    const auto d = core.get_last_match_diagnostics();
+    EXPECT_EQ(d.outcome, TRNMatchOutcome::REJECTED_AMBIGUOUS_MODE);
+    EXPECT_GT(d.lam_major, 2.0);
+    EXPECT_GT(d.anisotropy, 5.0);
+    EXPECT_NEAR(std::abs(d.major_axis_deg), 0.0, 1.0);
+    EXPECT_FALSE(d.resampled);
+    // Prior weights must remain intact after rejection.
+    const auto ps = core.get_particles();
+    ASSERT_EQ(ps.size(), 4u);
+    EXPECT_NEAR(ps[0].weight, 0.10, 1e-12);
+    EXPECT_NEAR(ps[1].weight, 0.20, 1e-12);
+    EXPECT_NEAR(ps[2].weight, 0.30, 1e-12);
+    EXPECT_NEAR(ps[3].weight, 0.40, 1e-12);
+}
 } // namespace
 } // namespace ugv_trn

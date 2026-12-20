@@ -79,6 +79,7 @@ FuserNode::FuserNode(const rclcpp::NodeOptions& options)
     this->declare_parameter<double>("slip_accel_threshold", 1.5);
     this->declare_parameter<double>("slip_cov_multiplier", 100.0);
     this->declare_parameter<double>("max_imu_preint_dt_s", 5.0);
+    this->declare_parameter<double>("ahrs_yaw_sigma", 1e6);
     this->declare_parameter<double>("trn_cov_scale", 1.0);
     this->declare_parameter<double>("max_trn_innovation_mahal", 5.0);
 
@@ -108,6 +109,7 @@ FuserNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("slip_accel_threshold", config.slip_accel_threshold);
     this->get_parameter("slip_cov_multiplier", config.slip_cov_multiplier);
     this->get_parameter("max_imu_preint_dt_s", config.max_imu_preint_dt_s);
+    this->get_parameter("ahrs_yaw_sigma", config.ahrs_yaw_sigma);
     this->get_parameter("trn_cov_scale", trn_cov_scale_);
     this->get_parameter("max_trn_innovation_mahal", max_trn_innovation_mahal_);
 
@@ -405,6 +407,16 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
     trn_covariance.block<3,3>(3,3).noalias() = ros_cov.block<3,3>(0,0);
     trn_covariance.block<3,3>(0,3).noalias() = ros_cov.block<3,3>(3,0);
     trn_covariance.block<3,3>(3,0).noalias() = ros_cov.block<3,3>(0,3);
+
+    // Symmetrize and verify planar & yaw variances are strictly positive-definite
+    trn_covariance = 0.5 * (trn_covariance + trn_covariance.transpose());
+    const double det_xy = trn_covariance(3,3) * trn_covariance(4,4) - trn_covariance(3,4) * trn_covariance(4,3);
+    if (trn_covariance(2,2) <= 0.0 || trn_covariance(3,3) <= 0.0 ||
+        trn_covariance(4,4) <= 0.0 || trn_covariance(5,5) <= 0.0 || det_xy <= 0.0) {
+        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+            "FuserNode [trn_callback]: Dropping non-positive-definite TRN covariance (det_xy=%.4f).", det_xy);
+        return;
+    }
 
     // Configurable TRN covariance scaling (default 1.0; avoids 10x overconfident snaps)
     const double trn_cov_scale = std::max(0.01, trn_cov_scale_);

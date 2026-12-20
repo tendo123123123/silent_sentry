@@ -21,6 +21,7 @@ factor_graph_fuser:
     slip_accel_threshold: 1.5            # m/s^2 wheel-vs-IMU accel mismatch gate
     slip_cov_multiplier: 25.0            # covariance inflation during slip
     max_imu_preint_dt_s: 5.0             # Guard against quadratic ImuFactor drift across long pauses
+    ahrs_yaw_sigma: 1000000.0            # Keep non-mag local AHRS yaw decoupled from world-frame map yaw
     trn_cov_scale: 1.0                   # Do not artificially shrink TRN covariance by 10x
     max_trn_innovation_mahal: 5.0        # Covariance-aware 2D Mahalanobis innovation gate
 

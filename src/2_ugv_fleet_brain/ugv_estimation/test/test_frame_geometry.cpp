@@ -81,3 +81,101 @@ TEST(FuserPrediction, LongImuGapSkipsFactorAndPreventsQuadraticSpike) {
     EXPECT_LT(std::abs(cd.opt_vx), 1.0);                  // velocity remains physically bounded
     EXPECT_TRUE(cd.all_finite);
 }
+
+namespace {
+ugv_estimation::FuserConfig make_aniso_cfg(double ahrs_yaw_sigma = 1e6) {
+    ugv_estimation::FuserConfig c{};
+    c.imu_accel_noise = 0.35;
+    c.imu_gyro_noise = 0.08;
+    c.imu_integration_noise = 0.01;
+    c.imu_accel_bias_noise = 0.005;
+    c.imu_gyro_bias_noise = 0.001;
+    c.initial_pose_sigma = 1.0;
+    c.initial_vel_sigma = 1e-4;
+    c.initial_bias_sigma = 1e-4;
+    c.slip_accel_threshold = 1.5;
+    c.slip_cov_multiplier = 25.0;
+    c.max_imu_preint_dt_s = 5.0;
+    c.ahrs_yaw_sigma = ahrs_yaw_sigma;
+    c.odom_sigmas << 1000.0, 1000.0, 1000.0, 0.25, 1000.0, 1000.0;
+    return c;
+}
+
+Eigen::Matrix<double, 6, 6> make_gtsam_cov(double vx, double vy, double vxy, double vyaw) {
+    Eigen::Matrix<double, 6, 6> cov = Eigen::Matrix<double, 6, 6>::Zero();
+    cov(0, 0) = 1e6; cov(1, 1) = 1e6; cov(2, 2) = vyaw;
+    cov(3, 3) = vx;  cov(4, 4) = vy;  cov(3, 4) = vxy; cov(4, 3) = vxy;
+    cov(5, 5) = 0.25;
+    return cov;
+}
+} // namespace
+
+TEST(FuserAnisotropic, ElongatedAndRotatedCovariancesRespectConstrainedAxis) {
+    const gtsam::Pose3 trn(gtsam::Rot3::Yaw(0.0), gtsam::Point3(2.0, 2.0, 0.0));
+    const gtsam::Pose3 whl;
+
+    // 1. Small isotropic pulls closer than 2. Large isotropic
+    auto solve_with = [&](const Eigen::Matrix<double, 6, 6>& cov) {
+        ugv_estimation::SE3FuserCore core(make_aniso_cfg());
+        core.initialize_graph();
+        core.add_imu_measurement(0.1, Eigen::Vector3d(0, 0, 9.81), Eigen::Vector3d::Zero());
+        return core.add_global_correction(trn, cov, whl, 0.0, 0.0, gtsam::Rot3());
+    };
+    const auto p_small = solve_with(make_gtsam_cov(0.04, 0.04, 0.0, 0.01));
+    const auto p_large = solve_with(make_gtsam_cov(4.00, 4.00, 0.0, 0.01));
+    EXPECT_GT(p_small.x(), p_large.x());
+
+    // 3. Elongated along X: Y moves strongly toward 2.0, X moves much less
+    const auto p_ex = solve_with(make_gtsam_cov(16.0, 0.04, 0.0, 0.01));
+    EXPECT_GT(p_ex.y(), p_ex.x());
+    EXPECT_GT(p_ex.y(), 1.5);
+
+    // 4. Elongated along Y: X moves strongly toward 2.0, Y moves much less
+    const auto p_ey = solve_with(make_gtsam_cov(0.04, 16.0, 0.0, 0.01));
+    EXPECT_GT(p_ey.x(), p_ey.y());
+    EXPECT_GT(p_ey.x(), 1.5);
+
+    // 5. Rotated 45-degree covariance (major along +x/+y, minor along -x/+y)
+    Eigen::Matrix2d R;
+    const double c45 = std::cos(M_PI / 4.0), s45 = std::sin(M_PI / 4.0);
+    R << c45, -s45, s45, c45;
+    Eigen::Matrix2d D; D << 16.0, 0.0, 0.0, 0.04;
+    Eigen::Matrix2d C45 = R * D * R.transpose();
+    // Apply TRN offset purely along minor axis (-1, +1) -> strong pull; vs major (+1, +1) -> weak pull
+    auto solve_pose = [&](const gtsam::Pose3& tp) {
+        ugv_estimation::SE3FuserCore core(make_aniso_cfg());
+        core.initialize_graph();
+        core.add_imu_measurement(0.1, Eigen::Vector3d(0, 0, 9.81), Eigen::Vector3d::Zero());
+        return core.add_global_correction(tp, make_gtsam_cov(C45(0,0), C45(1,1), C45(0,1), 0.01), whl, 0.0, 0.0, gtsam::Rot3());
+    };
+    const auto p_minor = solve_pose(gtsam::Pose3(gtsam::Rot3::Yaw(0.0), gtsam::Point3(-1.4, 1.4, 0.0)));
+    const auto p_major = solve_pose(gtsam::Pose3(gtsam::Rot3::Yaw(0.0), gtsam::Point3(1.4, 1.4, 0.0)));
+    EXPECT_GT(std::hypot(p_minor.x(), p_minor.y()), std::hypot(p_major.x(), p_major.y()));
+
+    // 6. High yaw uncertainty vs 7. Strong XY + weak yaw stay finite and preserve XY pull
+    const auto p_hyaw = solve_with(make_gtsam_cov(0.04, 0.04, 0.0, 100.0));
+    EXPECT_TRUE(std::isfinite(p_hyaw.x()) && std::isfinite(p_hyaw.y()));
+    EXPECT_GT(p_hyaw.x(), 1.5);
+}
+
+TEST(FuserAnisotropic, DecoupledAhrsYawAllowsWorldYawAlignmentWithoutFighting) {
+    const double trn_yaw = 4.454 * M_PI / 180.0;
+    const gtsam::Pose3 trn(gtsam::Rot3::Yaw(trn_yaw), gtsam::Point3(0.0, 0.0, 0.0));
+    const auto cov = make_gtsam_cov(0.2, 0.2, 0.0, 0.0004); // sigma_yaw = 0.02 rad (~1.1 deg)
+
+    // Legacy coupled ahrs_yaw_sigma = 0.05 fights TRN world yaw back toward 0 deg
+    ugv_estimation::SE3FuserCore coupled(make_aniso_cfg(0.05));
+    coupled.initialize_graph();
+    coupled.add_imu_measurement(0.1, Eigen::Vector3d(0, 0, 9.81), Eigen::Vector3d::Zero());
+    const auto p_coupled = coupled.add_global_correction(trn, cov, gtsam::Pose3(), 0.0, 0.0, gtsam::Rot3());
+
+    // Fixed decoupled ahrs_yaw_sigma = 1e6 lets map yaw align cleanly to TRN world yaw
+    ugv_estimation::SE3FuserCore decoupled(make_aniso_cfg(1e6));
+    decoupled.initialize_graph();
+    decoupled.add_imu_measurement(0.1, Eigen::Vector3d(0, 0, 9.81), Eigen::Vector3d::Zero());
+    const auto p_decoupled = decoupled.add_global_correction(trn, cov, gtsam::Pose3(), 0.0, 0.0, gtsam::Rot3());
+
+    EXPECT_LT(std::abs(p_decoupled.rotation().yaw() - trn_yaw),
+              std::abs(p_coupled.rotation().yaw() - trn_yaw));
+    EXPECT_NEAR(p_decoupled.rotation().yaw() * 180.0 / M_PI, 4.454, 0.2);
+}

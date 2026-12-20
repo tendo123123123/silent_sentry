@@ -42,6 +42,8 @@ TRNNode::TRNNode(const rclcpp::NodeOptions& options)
     this->declare_parameter<double>("min_observation_yaw_rad", 0.1);
     this->declare_parameter<double>("mode_radius_m", 3.0);
     this->declare_parameter<double>("min_mode_mass", 0.55);
+    this->declare_parameter<double>("max_posterior_lambda_major", 0.0);
+    this->declare_parameter<double>("max_posterior_anisotropy", 0.0);
 
     this->declare_parameter<double>("base_search_radius", 15.0);
     this->declare_parameter<double>("max_search_radius", 30.0);
@@ -86,6 +88,8 @@ TRNNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("min_observation_yaw_rad", config.min_observation_yaw_rad);
     this->get_parameter("mode_radius_m", config.mode_radius_m);
     this->get_parameter("min_mode_mass", config.min_mode_mass);
+    this->get_parameter("max_posterior_lambda_major", config.max_posterior_lambda_major);
+    this->get_parameter("max_posterior_anisotropy", config.max_posterior_anisotropy);
     this->get_parameter("base_search_radius", config.base_search_radius);
     this->get_parameter("max_search_radius", config.max_search_radius);
     this->get_parameter("initial_search_radius", config.initial_search_radius);
@@ -388,6 +392,10 @@ void TRNNode::match_timer_callback()
         js += ",\"mode2_mass\":" + fmt_num(diagnostic.second_mode_mass);
         js += ",\"mode_sep_m\":" + fmt_num(diagnostic.mode_separation_m);
         js += ",\"cov\":[" + fmt_num(diagnostic.cov_xx) + "," + fmt_num(diagnostic.cov_yy) + "," + fmt_num(diagnostic.cov_xy) + "," + fmt_num(diagnostic.cov_yaw) + "]";
+        js += ",\"lam_maj\":" + fmt_num(diagnostic.lam_major);
+        js += ",\"lam_min\":" + fmt_num(diagnostic.lam_minor);
+        js += ",\"aniso\":" + fmt_num(diagnostic.anisotropy, 3);
+        js += ",\"maj_deg\":" + fmt_num(diagnostic.major_axis_deg, 2);
         js += ",\"odom_xyy\":[" + fmt_num(last_odom_x_) + "," + fmt_num(last_odom_y_) + "," + fmt_num(last_odom_yaw_) + "]";
         js += ",\"resampled\":" + std::string(diagnostic.resampled ? "true" : "false");
         js += ",\"recovery\":" + std::string(diagnostic.recovery_triggered ? "true" : "false");

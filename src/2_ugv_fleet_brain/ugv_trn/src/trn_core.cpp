@@ -587,6 +587,11 @@ bool TRNCore::execute_match_cycle(
     last_observation_y_ = odom_prior.y();
     last_observation_yaw_ = odom_prior.rotation().yaw();
 
+    std::vector<double> prior_weights(n, 0.0);
+    for (int i = 0; i < n; ++i) {
+        prior_weights[i] = particles_[i].weight;
+    }
+
     const double max_log_weight = *std::max_element(log_weights.begin(), log_weights.end());
     double weight_sum = 0.0;
     for (double log_weight : log_weights) {
@@ -642,12 +647,9 @@ bool TRNCore::execute_match_cycle(
     last_match_diagnostics_.mode_mass_evaluated = true;
     last_match_diagnostics_.mode_mass = mode_mass;
 
-    const bool unambiguous = correlations[best_index] >= config_.min_peak_quality &&
+    const bool mode_ok = correlations[best_index] >= config_.min_peak_quality &&
         residuals[best_index] <= config_.max_match_residual_m &&
         mode_mass >= config_.min_mode_mass;
-    last_match_diagnostics_.outcome = unambiguous
-        ? TRNMatchOutcome::ACCEPTED
-        : TRNMatchOutcome::REJECTED_AMBIGUOUS_MODE;
 
     // Extended posterior structure diagnostics (read-only)
     last_match_diagnostics_.map_idx = best_index;
@@ -728,6 +730,28 @@ bool TRNCore::execute_match_cycle(
         cov_xy += p.weight * dx * dy;
     }
 
+    // Eigen-decomposition of planar weighted covariance C = [[var_x, cov_xy], [cov_xy, var_y]]
+    const double tr = var_x + var_y;
+    const double disc = std::sqrt(std::max(0.0, (var_x - var_y) * (var_x - var_y) + 4.0 * cov_xy * cov_xy));
+    const double lam_major = 0.5 * (tr + disc);
+    const double lam_minor = std::max(0.0, 0.5 * (tr - disc));
+    const double aniso = lam_major / std::max(lam_minor, 1e-6);
+    const double major_axis_deg = 0.5 * std::atan2(2.0 * cov_xy, var_x - var_y) * (180.0 / M_PI);
+    last_match_diagnostics_.lam_major = lam_major;
+    last_match_diagnostics_.lam_minor = lam_minor;
+    last_match_diagnostics_.anisotropy = aniso;
+    last_match_diagnostics_.major_axis_deg = major_axis_deg;
+
+    // Reject elongated / ridge-ambiguous posteriors before resampling collapses the cloud.
+    const bool lam_ok = (config_.max_posterior_lambda_major <= 0.0 ||
+                         lam_major <= config_.max_posterior_lambda_major);
+    const bool aniso_ok = (config_.max_posterior_anisotropy <= 0.0 ||
+                           aniso <= config_.max_posterior_anisotropy);
+    const bool unambiguous = mode_ok && lam_ok && aniso_ok;
+    last_match_diagnostics_.outcome = unambiguous
+        ? TRNMatchOutcome::ACCEPTED
+        : TRNMatchOutcome::REJECTED_AMBIGUOUS_MODE;
+
     // Configure 6x6 Pose3 covariance matrix
     out_covariance.setZero();
     // Set planar orientation variances
@@ -750,7 +774,16 @@ bool TRNCore::execute_match_cycle(
     double absolute_z = odom_prior.z() + mean_z_offset;
     out_pose = gtsam::Pose3(gtsam::Rot3::Yaw(mean_yaw), gtsam::Point3(mean_x, mean_y, absolute_z));
 
-    // Execute systematic resampling if ESS drops below threshold
+    // Restore prior weights when an observation is rejected as ambiguous/anisotropic so
+    // a 1D dune ridge cannot corrupt the persistent posterior or trigger premature resampling.
+    if (!unambiguous) {
+        for (int i = 0; i < n; ++i) {
+            particles_[i].weight = prior_weights[i];
+        }
+        return finish_diag(false);
+    }
+
+    // Execute systematic resampling only on accepted, unambiguous observations
     if (ess_ratio < config_.ess_threshold) {
         last_match_diagnostics_.resampled = true;
         systematic_resample();

@@ -43,6 +43,7 @@ struct FuserConfig {
     double slip_accel_threshold; ///< Slip gate trigger threshold (m/s^2)
     double slip_cov_multiplier;  ///< Factor by which wheel covariance is inflated during slip
     double max_imu_preint_dt_s = 5.0; ///< Skip IMU factor across long gaps to avoid quadratic drift blowup
+    double ahrs_yaw_sigma = 1e6;      ///< Yaw prior sigma for local AHRS (1e6 keeps non-mag yaw decoupled from map frame)
 
     Eigen::Matrix<double, 6, 1> odom_sigmas; ///< Base standard deviations for wheel factors [rot, trans]
 };
