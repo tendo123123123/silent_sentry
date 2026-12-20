@@ -1,0 +1,77 @@
+{
+  "task": "TASK 18 \u2014 Wide-Area Terrain Localization Robustness",
+  "baseline_commit": "9b6fa59",
+  "diagnostics_commit": "58fe5ed",
+  "candidate_commit_frozen": "fd31b99",
+  "world": "thar_desert",
+  "physics": "Bullet-Featherstone (100 Hz)",
+  "robot": "alpha",
+  "runs": [
+    {
+      "run": "H1_holdout_mixed_600s",
+      "profile": "E_holdout_mixed_600s",
+      "planned_sim_s": 600.0,
+      "actual_sim_s": 152.19,
+      "termination": "oscillating_no_progress",
+      "wheel_stop_status": "verified_stopped",
+      "integrity_ok": true,
+      "trn_corr": 21,
+      "trn_evals": 313
+    },
+    {
+      "run": "H2_holdout_wide_360s",
+      "profile": "F_wide_holdout_360s",
+      "planned_sim_s": 360.0,
+      "actual_sim_s": 360.0,
+      "termination": "completed",
+      "wheel_stop_status": "verified_stopped",
+      "integrity_ok": true,
+      "trn_corr": 130,
+      "trn_evals": 728
+    },
+    {
+      "run": "H3_wide_loop_360s",
+      "profile": "T18_H3_wide_loop_360s",
+      "planned_sim_s": 360.0,
+      "actual_sim_s": 215.26,
+      "termination": "oscillating_no_progress",
+      "wheel_stop_status": "stop_verification_timeout",
+      "integrity_ok": true,
+      "trn_corr": 85,
+      "trn_evals": 438
+    },
+    {
+      "run": "H4_mixed_repeat_600s",
+      "profile": "F_mixed_repeat_600s",
+      "planned_sim_s": 600.0,
+      "actual_sim_s": 600.02,
+      "termination": "completed",
+      "wheel_stop_status": "verified_stopped",
+      "integrity_ok": true,
+      "trn_corr": 177,
+      "trn_evals": 1209
+    },
+    {
+      "run": "cal_E_mixed_600s",
+      "profile": "E_mixed_600s",
+      "planned_sim_s": 600.0,
+      "actual_sim_s": 600.04,
+      "termination": "completed",
+      "wheel_stop_status": "verified_stopped",
+      "integrity_ok": true,
+      "trn_corr": 176,
+      "trn_evals": 1208
+    },
+    {
+      "run": "cal_ridge_300s",
+      "profile": "T18_cal_ridge_300s",
+      "planned_sim_s": 300.0,
+      "actual_sim_s": 300.02,
+      "termination": "completed",
+      "wheel_stop_status": "verified_stopped",
+      "integrity_ok": true,
+      "trn_corr": 27,
+      "trn_evals": 608
+    }
+  ]
+}

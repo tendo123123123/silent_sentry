@@ -1,0 +1,16 @@
+run,sample,sim_rel_s,gt_yaw_deg,filt_yaw_deg,tf_mo_yaw_deg,map_yaw_deg,world_yaw_err_deg
+fixed_E_mixed_600s,start,0.0,4.4538,-0.0031,0.025,0.022,-4.432
+fixed_E_mixed_600s,mid,300.56,11.7891,7.2531,0.7873,8.0404,-3.749
+fixed_E_mixed_600s,end,600.03,13.1638,8.6362,0.6239,9.2602,-3.904
+fixed_F_mixed_repeat_600s,start,0.0,4.4538,0.0067,0.0173,0.024,-4.43
+fixed_F_mixed_repeat_600s,mid,300.26,9.0166,4.6282,0.7353,5.3635,-3.653
+fixed_F_mixed_repeat_600s,end,600.02,7.4655,3.0328,0.4799,3.5127,-3.953
+fixed_B_start_stop_rev_300s,start,0.0,4.4538,-0.0031,0.0328,0.0297,-4.424
+fixed_B_start_stop_rev_300s,mid,150.51,1.9654,-2.3429,2.064,-0.279,-2.244
+fixed_B_start_stop_rev_300s,end,300.01,-0.5467,-4.996,2.8397,-2.1563,-1.61
+holdout_E_mixed_600s,start,0.0,4.4538,0.0033,0.0298,0.0331,-4.421
+holdout_E_mixed_600s,mid,126.53,160.0962,154.153,2.1967,156.3497,-3.746
+holdout_E_mixed_600s,end,252.92,-7.9699,-14.5232,6.8257,-7.6975,0.272
+holdout_F_wide_360s,start,0.0,4.4538,-0.0104,0.0308,0.0204,-4.433
+holdout_F_wide_360s,mid,118.9,-5.2489,-10.0106,-0.4416,-10.4522,-5.203
+holdout_F_wide_360s,end,237.31,150.7274,146.8066,2.9752,149.7818,-0.946
