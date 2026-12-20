@@ -187,6 +187,21 @@ def get_profile(name: str) -> Tuple[float, callable]:
             return "stat_end", 0.0, 0.0
         return 600.0, fn
 
+    if name == "G_wide_explore_300s":
+        def fn(t: float):
+            if t < 10.0:   return "stat_init", 0.0, 0.0
+            if t < 36.0:   return "arc_left_north", 0.45, 0.12
+            if t < 76.0:   return "straight_west_1", 0.45, 0.0
+            if t < 102.0:  return "arc_left_south", 0.45, 0.12
+            if t < 130.0:  return "straight_east_1", 0.45, 0.0
+            if t < 156.0:  return "arc_right_south", 0.45, -0.12
+            if t < 196.0:  return "straight_west_2", 0.45, 0.0
+            if t < 222.0:  return "arc_right_north", 0.45, -0.12
+            if t < 262.0:  return "straight_east_2", 0.45, 0.0
+            if t < 288.0:  return "arc_left_end", 0.40, 0.08
+            return "stat_end", 0.0, 0.0
+        return 300.0, fn
+
     raise ValueError(f"Unknown profile: {name}")
 
 

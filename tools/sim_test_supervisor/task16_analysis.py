@@ -30,6 +30,7 @@ EXP_ORDER = [
     "D_start_stop_180s",
     "E_mixed_600s",
     "F_mixed_repeat_600s",
+    "G_wide_explore_300s",
 ]
 
 COLORS = {

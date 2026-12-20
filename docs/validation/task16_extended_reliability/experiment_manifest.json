@@ -1,0 +1,93 @@
+{
+  "task": "task16_extended_reliability",
+  "experiments": [
+    {
+      "profile": "task15_10phase",
+      "planned_sim_s": 52.0,
+      "actual_sim_s": 52.02,
+      "actual_wall_s": 56.25,
+      "termination_reason": "completed",
+      "terminated_normally": true,
+      "samples": 104,
+      "raw_samples_bytes": 121786,
+      "alignment": "initial SE(2) spawn alignment only (no full-trajectory best-fit)"
+    },
+    {
+      "profile": "A_stationary_300s",
+      "planned_sim_s": 300.0,
+      "actual_sim_s": 300.02,
+      "actual_wall_s": 304.27,
+      "termination_reason": "completed",
+      "terminated_normally": true,
+      "samples": 594,
+      "raw_samples_bytes": 667678,
+      "alignment": "initial SE(2) spawn alignment only (no full-trajectory best-fit)"
+    },
+    {
+      "profile": "B_low_speed_180s",
+      "planned_sim_s": 180.0,
+      "actual_sim_s": 180.01,
+      "actual_wall_s": 184.27,
+      "termination_reason": "completed",
+      "terminated_normally": true,
+      "samples": 356,
+      "raw_samples_bytes": 413725,
+      "alignment": "initial SE(2) spawn alignment only (no full-trajectory best-fit)"
+    },
+    {
+      "profile": "C_steer_rev_180s",
+      "planned_sim_s": 180.0,
+      "actual_sim_s": 180.0,
+      "actual_wall_s": 184.24,
+      "termination_reason": "completed",
+      "terminated_normally": true,
+      "samples": 356,
+      "raw_samples_bytes": 421543,
+      "alignment": "initial SE(2) spawn alignment only (no full-trajectory best-fit)"
+    },
+    {
+      "profile": "D_start_stop_180s",
+      "planned_sim_s": 180.0,
+      "actual_sim_s": 180.01,
+      "actual_wall_s": 184.27,
+      "termination_reason": "completed",
+      "terminated_normally": true,
+      "samples": 357,
+      "raw_samples_bytes": 413071,
+      "alignment": "initial SE(2) spawn alignment only (no full-trajectory best-fit)"
+    },
+    {
+      "profile": "E_mixed_600s",
+      "planned_sim_s": 600.0,
+      "actual_sim_s": 600.04,
+      "actual_wall_s": 604.36,
+      "termination_reason": "completed",
+      "terminated_normally": true,
+      "samples": 1185,
+      "raw_samples_bytes": 1381940,
+      "alignment": "initial SE(2) spawn alignment only (no full-trajectory best-fit)"
+    },
+    {
+      "profile": "F_mixed_repeat_600s",
+      "planned_sim_s": 600.0,
+      "actual_sim_s": 600.03,
+      "actual_wall_s": 604.34,
+      "termination_reason": "completed",
+      "terminated_normally": true,
+      "samples": 1185,
+      "raw_samples_bytes": 1384047,
+      "alignment": "initial SE(2) spawn alignment only (no full-trajectory best-fit)"
+    },
+    {
+      "profile": "G_wide_explore_300s",
+      "planned_sim_s": 300.0,
+      "actual_sim_s": 197.18,
+      "actual_wall_s": 201.45,
+      "termination_reason": "immobilized",
+      "terminated_normally": false,
+      "samples": 389,
+      "raw_samples_bytes": 462439,
+      "alignment": "initial SE(2) spawn alignment only (no full-trajectory best-fit)"
+    }
+  ]
+}
