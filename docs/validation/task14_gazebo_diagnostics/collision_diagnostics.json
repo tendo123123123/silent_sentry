@@ -1,0 +1,170 @@
+{
+  "diagnostic_model": "alpha_diag",
+  "spawn_pose": {
+    "x": 14.2,
+    "y": 0.9,
+    "z": 8.6,
+    "yaw_rad": 0.0
+  },
+  "contact_topics_configured": [
+    "/diag/alpha_diag/contact/base_footprint",
+    "/diag/alpha_diag/contact/base_front_left_wheel",
+    "/diag/alpha_diag/contact/base_front_right_wheel",
+    "/diag/alpha_diag/contact/base_back_left_wheel",
+    "/diag/alpha_diag/contact/base_back_right_wheel",
+    "/diag/alpha_diag/contact/base_front_left_steering",
+    "/diag/alpha_diag/contact/base_front_right_steering"
+  ],
+  "contact_topics_live": [
+    "/world/thar_desert/model/alpha_diag/link/base_back_left_wheel/sensor/contact_base_back_left_wheel/contact",
+    "/world/thar_desert/model/alpha_diag/link/base_back_right_wheel/sensor/contact_base_back_right_wheel/contact",
+    "/world/thar_desert/model/alpha_diag/link/base_footprint/sensor/contact_base_footprint/contact",
+    "/world/thar_desert/model/alpha_diag/link/base_front_left_steering/sensor/contact_base_front_left_steering/contact",
+    "/world/thar_desert/model/alpha_diag/link/base_front_left_wheel/sensor/contact_base_front_left_wheel/contact",
+    "/world/thar_desert/model/alpha_diag/link/base_front_right_steering/sensor/contact_base_front_right_steering/contact",
+    "/world/thar_desert/model/alpha_diag/link/base_front_right_wheel/sensor/contact_base_front_right_wheel/contact"
+  ],
+  "pose_samples": [
+    {
+      "el_s": 2.69,
+      "x": 14.539,
+      "y": 0.9487,
+      "z": 8.1769
+    },
+    {
+      "el_s": 5.37,
+      "x": 15.6066,
+      "y": 0.9459,
+      "z": 8.2314
+    },
+    {
+      "el_s": 8.15,
+      "x": 15.6061,
+      "y": 0.9516,
+      "z": 8.2302
+    }
+  ],
+  "contacts_by_link": {
+    "base_back_left_wheel": [
+      {
+        "error": "no_contact_within_1.5s"
+      }
+    ],
+    "base_back_right_wheel": [
+      {
+        "collision1": "alpha_diag::base_back_right_wheel::base_back_right_wheel_collision_collision",
+        "collision2": "terrain_with_vegetation::terrain_with_vegetation_link::terrain_with_vegetation_collision",
+        "position": {
+          "x": 15.12,
+          "y": 1.2152,
+          "z": 7.9468
+        },
+        "normal": {
+          "x": -0.0464,
+          "y": 0.186,
+          "z": 0.9815
+        },
+        "depth": 0.0
+      }
+    ],
+    "base_footprint": [
+      {
+        "collision1": "alpha_diag::base_footprint::base_footprint_fixed_joint_lump__base_collision_collision",
+        "collision2": "terrain_with_vegetation::terrain_with_vegetation_link::terrain_with_vegetation_collision",
+        "position": {
+          "x": 16.2881,
+          "y": 0.8604,
+          "z": 8.2621
+        },
+        "normal": {
+          "x": -0.9979,
+          "y": 0.0361,
+          "z": -0.0535
+        },
+        "depth": -0.0
+      }
+    ],
+    "base_front_left_steering": [
+      {
+        "error": "no_contact_within_1.5s"
+      }
+    ],
+    "base_front_left_wheel": [
+      {
+        "collision1": "alpha_diag::base_front_left_wheel::base_front_left_wheel_collision_collision",
+        "collision2": "terrain_with_vegetation::terrain_with_vegetation_link::terrain_with_vegetation_collision",
+        "position": {
+          "x": 15.9918,
+          "y": 0.6332,
+          "z": 8.0968
+        },
+        "normal": {
+          "x": -0.05,
+          "y": 0.1832,
+          "z": 0.9818
+        },
+        "depth": 0.0
+      }
+    ],
+    "base_front_right_steering": [
+      {
+        "error": "no_contact_within_1.5s"
+      }
+    ],
+    "base_front_right_wheel": [
+      {
+        "collision1": "alpha_diag::base_front_right_wheel::base_front_right_wheel_collision_collision",
+        "collision2": "terrain_with_vegetation::terrain_with_vegetation_link::terrain_with_vegetation_collision",
+        "position": {
+          "x": 16.0232,
+          "y": 1.1754,
+          "z": 7.9966
+        },
+        "normal": {
+          "x": -0.041,
+          "y": 0.1857,
+          "z": 0.9817
+        },
+        "depth": 0.0
+      }
+    ]
+  },
+  "spawn_rc": 0,
+  "spawn_stdout_tail": [],
+  "removed_verified": true,
+  "counterfactual_chassis_raised_0_5m": {
+    "model": "alpha_diag_hi",
+    "change": "base_footprint_fixed_joint_lump__base_collision_collision pose z += 0.50 m (wheels/steering/terrain unchanged)",
+    "pose_samples": [
+      {
+        "el_s": 2.98,
+        "x": 14.6782,
+        "y": 0.9482,
+        "z": 8.1841
+      },
+      {
+        "el_s": 5.96,
+        "x": 15.7902,
+        "y": 0.9572,
+        "z": 8.2371
+      }
+    ],
+    "base_contact_events": "none (timeout/empty)",
+    "cleared_x_15_606_barrier": true
+  },
+  "static_sdf_audit": {
+    "visual_vs_collision_matched_links": [
+      "base_footprint (base_collision 1.37x0.37x0.415 m at z=0.175)",
+      "base_front_left_wheel (cyl r=0.175, l=0.13)",
+      "base_front_right_wheel (cyl r=0.175, l=0.13)",
+      "base_back_left_wheel (cyl r=0.175, l=0.13)",
+      "base_back_right_wheel (cyl r=0.175, l=0.13)",
+      "base_front_left_steering (cyl r=0.10, l=0.02)",
+      "base_front_right_steering (cyl r=0.10, l=0.02)"
+    ],
+    "chassis_ground_clearance_m": 0.175,
+    "chassis_front_overhang_ahead_of_front_axle_m": 0.295,
+    "sdf_warnings": "slip1/slip2 placed directly under <link> generate Gazebo SDF warnings (ignored outside <surface><friction><ode>).",
+    "root_cause_conclusion": "Direct Gazebo contact confirmed base_collision front face hitting terrain_with_vegetation_collision at (16.2881, 0.8604, 8.2621) with near-vertical -X normal (-0.9979, +0.0361, -0.0535), while all 3 wheel contacts sat cleanly on the smooth ~2.7 deg forward / ~10.7 deg right cross-slope. Raising only base_collision +0.50 m eliminated contact and cleared x=15.606 m. Whether the -X face is a baked low-height obstacle or a mesh step/seam in terrain_with_vegetation.glb is NOT claimed without direct mesh triangle inspection."
+  }
+}

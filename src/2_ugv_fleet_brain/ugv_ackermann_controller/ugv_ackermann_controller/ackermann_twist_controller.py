@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 
 import rclpy
+from rclpy._rclpy_pybind11 import RCLError
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
 from std_msgs.msg import Float64MultiArray
@@ -289,17 +291,38 @@ class AckermannTwistController(Node):
         self.get_logger().debug(f'Publishing wheel velocities: left={left_vel:.2f}, right={right_vel:.2f}')
 
 
+def _spin_until_shutdown(node, spin_fn=rclpy.spin, ok_fn=rclpy.ok):
+    """Spin node; suppress only shutdown-induced exceptions."""
+    try:
+        spin_fn(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        return
+    except RCLError:
+        if ok_fn():
+            raise
+
+
+def shutdown_node(node, ok_fn=rclpy.ok, shutdown_fn=rclpy.shutdown):
+    """Destroy node first and shut down ROS context at most once."""
+    try:
+        if node is not None:
+            node.destroy_node()
+    except RCLError:
+        if ok_fn():
+            raise
+    finally:
+        if ok_fn():
+            shutdown_fn()
+
+
 def main(args=None):
     rclpy.init(args=args)
     node = AckermannTwistController()
-    
+
     try:
-        rclpy.spin(node)
-    except KeyboardInterrupt:
-        pass
+        _spin_until_shutdown(node)
     finally:
-        node.destroy_node()
-        rclpy.shutdown()
+        shutdown_node(node)
 
 
 if __name__ == '__main__':

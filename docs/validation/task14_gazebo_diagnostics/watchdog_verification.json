@@ -1,0 +1,30 @@
+{
+  "watchdog_version": "v2",
+  "improvements_verified": {
+    "A_separate_window_and_physical_onset": {
+      "window_start_sim_rel_s": 36.48,
+      "physical_stall_onset_sim_rel_s": 36.84,
+      "detection_sim_rel_s": 40.52,
+      "window_latency_s": 4.04,
+      "physical_stall_latency_s": 3.68
+    },
+    "B_actual_cleanup_counts": {
+      "zero_cmd_attempts": 8,
+      "zero_cmd_successes": 8,
+      "zero_cmd_failures": 0,
+      "last_error": null
+    },
+    "C_wheel_stoppage_verification": {
+      "verified": true,
+      "status": "verified_stopped",
+      "detail": "20 fresh samples with max |wheel_vel|=0.0005 rad/s",
+      "max_abs_wheel_vel_rad_s": 0.000539151408293693,
+      "fresh_samples": 20
+    },
+    "D_completed_vs_timeout": {
+      "steering_reason": "completed",
+      "stall_diag_reason": "immobilized"
+    },
+    "E_stale_missing_nonfinite_rejected": "Verified in test_E_stale_missing_nonfinite_cannot_verify_stoppage (16/16 watchdog tests pass)."
+  }
+}

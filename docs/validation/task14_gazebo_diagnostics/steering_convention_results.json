@@ -1,0 +1,49 @@
+{
+  "experiment": "task14_steering_convention",
+  "controller_joint_order": [
+    "base_front_left_steering_joint",
+    "base_front_right_steering_joint"
+  ],
+  "urdf_steering_axis": "origin rpy=(-pi/2, 0, 0), axis=(0, 1, 0) -> world -Z (positive joint = RIGHT turn)",
+  "compensating_inversions": {
+    "ackermann_twist_controller.py:67": "angular_vel = -msg.angular.z",
+    "terramechanic_core.py:456-457": "left_steer = -positions[...]; right_steer = -positions[...]"
+  },
+  "phases": {
+    "left_cmd_pos_w": {
+      "cmd_v": 0.25,
+      "cmd_w": 0.1,
+      "mean_fl_steer_deg": -13.308,
+      "mean_fr_steer_deg": -14.569,
+      "gt_dyaw_deg": 23.733,
+      "odom_dyaw_deg": 20.474,
+      "mean_omega_kinem_rad_s": 0.0624,
+      "mean_imu_gz_rad_s": 0.0712
+    },
+    "right_cmd_neg_w": {
+      "cmd_v": 0.25,
+      "cmd_w": -0.1,
+      "mean_fl_steer_deg": 13.587,
+      "mean_fr_steer_deg": 12.245,
+      "gt_dyaw_deg": -20.541,
+      "odom_dyaw_deg": -19.066,
+      "mean_omega_kinem_rad_s": -0.057,
+      "mean_imu_gz_rad_s": -0.0621
+    }
+  },
+  "termination_reason": "completed",
+  "cleanup": {
+    "zero_cmd_attempts": 8,
+    "zero_cmd_successes": 8,
+    "zero_cmd_failures": 0,
+    "last_error": null
+  },
+  "wheel_stop": {
+    "verified": true,
+    "status": "verified_stopped",
+    "detail": "20 fresh samples with max |wheel_vel|=0.0000 rad/s",
+    "max_abs_wheel_vel_rad_s": 4.94165467572168e-06,
+    "fresh_samples": 20
+  },
+  "confirmed_inconsistency": "Sign convention end-to-end is CONSISTENT (cmd_w=+0.10 -> GT +23.73 deg LEFT, odom +20.47 deg; cmd_w=-0.10 -> GT -20.54 deg RIGHT, odom -19.07 deg). However, inside/outside Ackermann angle magnitude is INVERTED because ackermann_twist_controller.py:249 checks `if center_steering_angle > 0: left = inner` after negating angular.z (during LEFT turn, |fl|=13.31 deg < |fr|=14.57 deg instead of inner-left > outer-right)."
+}

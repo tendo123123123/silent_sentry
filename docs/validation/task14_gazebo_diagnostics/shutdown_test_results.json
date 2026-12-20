@@ -1,0 +1,45 @@
+{
+  "executable": "install/ugv_ackermann_controller/lib/ugv_ackermann_controller/ackermann_twist_controller",
+  "standalone_sigint_runs": [
+    {
+      "run": 1,
+      "ros_domain_id": 102,
+      "early_exit": false,
+      "returncode": 0,
+      "duration_s": 2.075,
+      "has_traceback_or_shutdown_error": false,
+      "stderr_tail": [
+        "[WARN] [1797771097.407711496] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.",
+        "[WARN] [1797771097.407725885] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.",
+        "[INFO] [1797771097.566184853] [ackermann_twist_controller]: Ackermann Twist Controller started with enhanced steering control"
+      ]
+    },
+    {
+      "run": 2,
+      "ros_domain_id": 103,
+      "early_exit": false,
+      "returncode": 0,
+      "duration_s": 2.075,
+      "has_traceback_or_shutdown_error": false,
+      "stderr_tail": [
+        "[WARN] [1797771099.480544298] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.",
+        "[WARN] [1797771099.480558729] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.",
+        "[INFO] [1797771099.634088946] [ackermann_twist_controller]: Ackermann Twist Controller started with enhanced steering control"
+      ]
+    },
+    {
+      "run": 3,
+      "ros_domain_id": 104,
+      "early_exit": false,
+      "returncode": 0,
+      "duration_s": 2.075,
+      "has_traceback_or_shutdown_error": false,
+      "stderr_tail": [
+        "[WARN] [1797771101.557343588] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.",
+        "[WARN] [1797771101.557358248] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.",
+        "[INFO] [1797771101.714606992] [ackermann_twist_controller]: Ackermann Twist Controller started with enhanced steering control"
+      ]
+    }
+  ],
+  "all_clean": true
+}
