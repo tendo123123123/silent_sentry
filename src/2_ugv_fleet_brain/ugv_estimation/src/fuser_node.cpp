@@ -279,7 +279,15 @@ void FuserNode::imu_callback(const sensor_msgs::msg::Imu::ConstSharedPtr msg)
     {
         std::lock_guard<std::mutex> lock(state_mtx_);
         accel_accum_.add_imu_accel(msg->linear_acceleration.x);
-        last_ahrs_rot_ = gtsam::Rot3::Quaternion(msg->orientation.w, msg->orientation.x, msg->orientation.y, msg->orientation.z);
+        const auto& q = msg->orientation;
+        const double q_norm_sq = q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z;
+        if (std::isfinite(q_norm_sq) && q_norm_sq >= 0.5) {
+            last_ahrs_rot_ = gtsam::Rot3::Quaternion(q.w, q.x, q.y, q.z);
+        } else {
+            RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+                "FuserNode [imu_callback]: Non-finite or degenerate quaternion (norm_sq=%f); retaining previous AHRS orientation.",
+                q_norm_sq);
+        }
         last_imu_omega_z_ = msg->angular_velocity.z;
     }
 }
