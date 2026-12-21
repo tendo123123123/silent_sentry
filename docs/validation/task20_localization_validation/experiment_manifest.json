@@ -1,6 +1,6 @@
 {
   "task": "task20_localization_validation",
-  "evidence_commit_base": "f7bb23687f5df8ba012925e2e9a603e08d2846d6",
+  "evidence_commit_base": "1136b9a3a4a9063675ece405dec9fd6d310f07c0",
   "experiment_source_commit": "f7bb236",
   "decoupled_fuser_commit": "c5aefdd",
   "eval_se2_commit": "b8d3893",

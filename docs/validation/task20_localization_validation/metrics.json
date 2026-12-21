@@ -736,7 +736,7 @@
       "trn_factors_inserted": 0,
       "local_kfs": 222,
       "mahal_gated": 0,
-      "keyframe_world_rmse_m": null
+      "keyframe_world_rmse_m": 5.1603
     },
     {
       "replay_name": "ext_nw_trn_off",
@@ -750,7 +750,7 @@
       "trn_factors_inserted": 0,
       "local_kfs": 219,
       "mahal_gated": 0,
-      "keyframe_world_rmse_m": null
+      "keyframe_world_rmse_m": 4.8507
     },
     {
       "replay_name": "ext_nw_trn_on",
@@ -764,7 +764,7 @@
       "trn_factors_inserted": 170,
       "local_kfs": 101,
       "mahal_gated": 0,
-      "keyframe_world_rmse_m": null
+      "keyframe_world_rmse_m": 1.7874
     },
     {
       "replay_name": "fresh_N_no_trn_pub",

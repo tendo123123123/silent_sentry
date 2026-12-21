@@ -375,7 +375,11 @@ def main() -> None:
             fds = load_jsonl(rdir / "fuser_correction_diags.jsonl")
             replay_data[rdir.name] = (meta, fds)
             # Match against corresponding live run GT
-            live_key = "T20:on_E" if "E_mixed" in rdir.name else "T20:fresh_N"
+            live_key = (
+                "T20:on_E" if "E_mixed" in rdir.name
+                else "T20:ext_nw" if "ext_nw" in rdir.name
+                else "T20:fresh_N"
+            )
             rmse_w = None
             if live_key in runs and fds:
                 la = runs[live_key]; t0 = la["summary"]["sim_t0_ns"]
