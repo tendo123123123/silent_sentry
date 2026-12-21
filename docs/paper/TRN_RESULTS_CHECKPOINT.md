@@ -57,4 +57,18 @@
   - `E_mixed_600s` (`101.9 m`, `6.0 m` disp): `trn_off 0.458` / `no_trn_pub 0.477` → **`trn_on 0.409 m`** (`-10.7% to -14.3%`). Live `T20:on_E = 0.395 m`.
   - `fresh_N` (`58.2 m`, `27.3 m` disp): `trn_off 2.658` / `no_trn_pub 2.684` → **`trn_on 1.272 m`** (`-52.2% to -52.6%`). Live `1.266 m` vs `filt_se2 2.042 m`.
   - `ext_nw` (**completed `480.0 s`, `149.2 m`, `65.3 m` disp**): `trn_off 4.851` / `no_trn_pub 5.160` → **`trn_on 1.787 m`** (`-63.2% to -65.4%`). Live `1.810 m` vs `filt_se2 3.627 m` (`-50.1%`).
-- **New confirmed failure mode (Task 21 target):** `T20_holdout_ne_420s` (`4.597 m` RMSE) exposed slope-gravity false-slip (`pitch > ~8.7°` triggers `slip=T` while stationary, inflating wheel sigma `25×`) followed by permanent Mahalanobis lockout (`57/57` valid TRN updates rejected because `dist_since_kf` resets on every `2.0 s` local keyframe).
+- **New confirmed failure mode (resolved in Task 21):** `T20_holdout_ne_420s` (`4.597 m` RMSE) exposed slope-gravity false-slip (`pitch > ~8.7°` triggers `slip=T` while stationary, inflating wheel sigma `25×`) followed by permanent Mahalanobis lockout (`57/57` valid TRN updates rejected because `dist_since_kf` resets on every `2.0 s` local keyframe).
+
+## Task 21 Slope-Robust Slip Gate, Event Identity, Deterministic C++ Replay & Provenance (`adce828`, `85c5820`, `10502aa`, `c52c1d8`, `61fbb5d`, **`PARTIALLY SUPPORTED`**)
+**Artifacts:** `docs/validation/task21_slope_and_localization/` (40 PNGs + 23 CSV/JSON/MD deliverables)
+- **P0 canonical event identity:** Single unique `corr_pub_ns` in `trn_node.cpp` + strict TRN-only matching in `eval_se2.py` achieved **`669 / 669` (`100.00%`) `exact_pub_stamp`** across all 6 valid TRN-enabled Task 21 runs (`0` missing, `0` false joins, `0` unmatched).
+- **Slope-gravity slip fix + TRN gap distance accumulation:** Gravity removal ONLY inside `accel_accum_` (raw specific force preserved in GTSAM preint) + `odom_at_last_trn_kf_` dropped live **`T21:ho_ne` `4.5973 → 1.3010 m` (`-71.7%`)**, max `6.9519 → 2.0829 m`, final `6.0987 → 0.9196 m`, TRN factors **`61 → 123`**, lockouts **`57 → 0`**, false slips **`0`** across all live runs.
+- **Bit-for-bit deterministic C++ replay (`fuser_replay_cli`):** Common-time 10 Hz world RMSE (`trn_on ×3` identical SHA-256; `trn_off == no_trn_pub` identical SHA-256): `E_mixed` **`0.4693 → 0.3947 m` (`-15.9%`)**; `fresh_N` **`2.7140 → 1.2673 m` (`-53.3%`, slips `3→0`)**; `ext_nw` **`4.9084 → 1.7931 m` (`-63.5%`, slips `31→2` `trn_on`, `22→0` `trn_off`)**.
+- **Extended & fresh live Gazebo runs (`launch_visualizer:=false` saves `107.5%` CPU):**
+  - `T21:on_E` (`600.01 s`, completed): **`0.3827 m`** (`final 0.1323 m`, `DEM reuse 0.91%`).
+  - `T21:ext_nw` (`480.01 s`, completed, `149.48 m / 65.16 m` disp): **`1.5789 m`** vs `filt_se2 3.0895 m` (**`-48.9%`**, `DEM reuse 7.37%`).
+  - `T21:rep_ext_nw` (`480.03 s`, completed, `149.08 m / 65.12 m` disp): **`1.8175 m`** vs `filt_se2 3.2914 m` (**`-44.8%`**, `DEM reuse 7.86%`).
+  - `T21:fresh_nw_ext` (`171.49 s`, snag halt, `53.94 m / 42.36 m` disp): **`2.1704 m`** vs `filt_se2 2.3492 m` (**`-7.6%`**).
+  - `T21:fresh_sw` (`309.60 s`, snag halt + stop timeout): honest terrain-unavailability case (`17` accepts, `200` qual/res + `71` ambig rejections, `1.8640 vs 1.5500 m`, `+20.3%`).
+- **Task 19 `mean_res > 0.12 m` reconciliation:** `T19:fresh_N` `t=125.14 s` had `pub_pre = 1.393 m` (matches Fig 17), whereas Task 20 misreported the stale `15.65 s` `prev_opt` keyframe (`6.627 m`).
+- **Regression tests:** `197` unique tests (`204` reported), `0` failures (`ROS_DOMAIN_ID=99` for `bot_navigation`).

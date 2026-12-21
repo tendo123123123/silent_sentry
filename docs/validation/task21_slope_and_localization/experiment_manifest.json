@@ -1,0 +1,40 @@
+{
+  "task": "task21_slope_and_localization",
+  "starting_head": "b012905e43fd2a250b022b262f1dfa684790938c",
+  "milestones": {
+    "p0_event_identity": "adce8286a467bb951276e625f83bbbc5129fc585",
+    "p1_slope_slip_and_mahal_dist": "85c582082a50316adf46979da382a9a2e672c817",
+    "p3_deterministic_cpp_replay": "10502aa",
+    "p4_localdem_provenance_and_headless_viz": "c52c1d897f780dcd4aa5c8238d7f669f949f16be",
+    "launch_ifcondition_fix": "61fbb5da3ec3377f9cecafa3c8871e8f9f918c21"
+  },
+  "environment": {
+    "ros_distro": "jazzy",
+    "simulator": "Gazebo Harmonic",
+    "physics_engine": "Bullet-Featherstone (100 Hz, max_step_size=0.01 s)",
+    "world": "thar_desert",
+    "robot": "alpha",
+    "passive_front_wheel_dynamics": {"damping": 0.15, "friction": 0.10}
+  },
+  "executable_sha256": {
+    "fuser_node": "b025c58358503ffd9ab72d39b4c4365eb24dfd63b9dba1bc905f5645881179ab",
+    "fuser_replay_cli": "c50de9701d00c4eeedaf400fa70ee43770565bc3d3bf11d3597c150824387409",
+    "trn_node": "551b232bdfdbb9ddc7df12ca6d0c86dcf2efa0aef2ef04ef99c04b80d455ee61",
+    "dem_builder_node": "d9d1f8b8e4ac871e46ec7a4515c52ab45b013fd3efb5680d6c14d26044981b1d"
+  },
+  "replay_input_stream_sha256": {
+    "T20_E_mixed_600s/fuser_stream.jsonl": "b1c755e9fe506750cbd99d990638d243a581af3971139343bf2161bb47666268",
+    "T20_fresh_north_360s/fuser_stream.jsonl": "9e5bcaf31f426f8787fec3deddb2936c32ed384fda0a158610f34690bdf275ce",
+    "T20_ext_nw_loop_480s/fuser_stream.jsonl": "68395cecbd77b9545a442a57f500618548ddd40da0cfbf2abc7d9fd91f3dbaf3"
+  },
+  "invalid_runs_preserved_locally": [
+    "invalid_no_terramech_T21_stat_slope_180s (IfCondition accidentally gated terramech_odom_node; fixed in 61fbb5d)",
+    "invalid_no_terramech_T21_dev_ho_ne_420s (same; fixed in 61fbb5d)",
+    "invalid_no_terramech_T21_dev_E_mixed_600s (same; fixed in 61fbb5d)",
+    "invalid_domain0_test_interference_T21_rep_ext_nw_480s (colcon test bot_navigation published onto ROS_DOMAIN_ID=0 during live run; cleanly re-run)"
+  ],
+  "standalone_probes": [
+    "docs/validation/task21_slope_and_localization/probes/t21_slip_probe.cpp",
+    "tools/sim_test_supervisor/task21_report.py"
+  ]
+}

@@ -1,0 +1,8 @@
+run,is_fresh_unseen,term,sim_s,path_m,max_disp_m,filt_se2_rmse,map_world_rmse,delta_vs_filt_pct,rpe10_filt_m,rpe10_map_m,map_world_final
+T20:ho_ne,False,immobilized,291.05,98.7,28.61,1.7349,4.5973,165.0,0.877,2.7724,6.0987
+T20:ho_n2,False,oscillating_no_progress,302.84,97.23,30.49,1.98,2.6368,33.17,0.807,1.0471,1.4078
+T21:ho_ne,False,oscillating_no_progress,297.32,101.25,28.67,1.813,1.301,-28.24,0.8398,1.076,0.9196
+T21:ext_nw,False,completed,480.01,149.48,65.16,3.0895,1.5789,-48.89,0.7685,0.9798,1.725
+T21:fresh_sw,True,oscillating_no_progress,309.6,93.75,32.8,1.55,1.864,20.26,0.7636,0.9741,3.3616
+T21:fresh_nw_ext,True,oscillating_no_progress,171.49,53.94,42.36,2.3492,2.1704,-7.61,0.7603,0.9288,3.2675
+T21:rep_ext_nw,False,completed,480.03,149.08,65.12,3.2914,1.8175,-44.78,0.8385,1.0799,1.6357

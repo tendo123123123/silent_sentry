@@ -1,0 +1,34 @@
+{
+  "task": "task21_slope_and_localization",
+  "p0_event_identity_commit": "adce828",
+  "slope_slip_and_mahal_commit": "85c5820",
+  "deterministic_replay_commit": "10502aa",
+  "localdem_provenance_launch_commit": "c52c1d8",
+  "launch_fix_commit": "61fbb5d",
+  "colcon_tests": {
+    "bot_navigation": {"unique_tests": 11, "wrapper_entries": 2, "reported": 13, "errors": 0, "failures": 0, "skipped": 0, "note": "Run on isolated ROS_DOMAIN_ID=99 to avoid live Gazebo /imu interference"},
+    "sblp_planner": {"unique_tests": 48, "wrapper_entries": 0, "reported": 48, "errors": 0, "failures": 0, "skipped": 0, "note": "Direct pytest after source install/setup.bash; colcon test discovery reports NO TESTS RAN"},
+    "ugv_estimation": {"unique_tests": 19, "wrapper_entries": 2, "reported": 21, "errors": 0, "failures": 0, "skipped": 0},
+    "ugv_local_dem": {"unique_tests": 6, "wrapper_entries": 1, "reported": 7, "errors": 0, "failures": 0, "skipped": 0},
+    "ugv_obstacle": {"unique_tests": 6, "wrapper_entries": 1, "reported": 7, "errors": 0, "failures": 0, "skipped": 0},
+    "ugv_trn": {"unique_tests": 11, "wrapper_entries": 1, "reported": 12, "errors": 0, "failures": 0, "skipped": 0},
+    "colcon_unique_total": 101,
+    "colcon_wrapper_entries": 7,
+    "colcon_total_reported": 108
+  },
+  "python_tooling_tests": {
+    "sim_test_supervisor_pytest": {"unique_tests": 59, "passed": 59, "failed": 0, "duration_s": 0.85},
+    "silent_sentry_eval_pytest": {"unique_tests": 24, "passed": 24, "failed": 0, "duration_s": 0.23},
+    "silent_sentry_recorder_pytest": {"unique_tests": 13, "passed": 13, "failed": 0, "duration_s": 28.54}
+  },
+  "unique_tests_total": 197,
+  "reported_entries_total": 204,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "new_task21_tests": [
+    "tools/sim_test_supervisor/test_event_association.py (9 deterministic P0 event-association fixtures)",
+    "ugv_estimation.GravityCompensatedSlip.StaticAttitudesConstantSpeedAccelSlipAndInvalidInputs",
+    "ugv_local_dem.DEMProvenance.DistinguishesNewlyObservedRetainedAndFilledCells"
+  ]
+}
