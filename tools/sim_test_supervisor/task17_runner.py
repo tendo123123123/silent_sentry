@@ -329,6 +329,52 @@ def get_profile(name: str) -> Tuple[float, callable]:
             return "stat_end", 0.0, 0.0
         return 420.0, fn
 
+    # Task 20 extended traversable routes staying clear of (15.61, 0.87), (-23.64, -5.23), (-9.28, -11.68), (-35.59, 3.23)
+    if name == "T20_ext_nw_loop_480s":
+        def fn(t: float):
+            if t < 15.0:   return "stat_init", 0.0, 0.0
+            if t < 48.0:   return "arc_l_n", 0.42, 0.11       # head NW into open dune corridor
+            if t < 110.0:  return "leg_nw", 0.44, 0.0         # ~27 m clear NW leg
+            if t < 140.0:  return "stat_mid_1", 0.0, 0.0
+            if t < 176.0:  return "arc_r_ne", 0.40, -0.10     # turn N->NE
+            if t < 236.0:  return "leg_ne", 0.42, 0.0         # ~25 m NE across dune crests
+            if t < 266.0:  return "stat_mid_2", 0.0, 0.0
+            if t < 316.0:  return "rev_ne", -0.38, 0.0        # reverse back
+            if t < 352.0:  return "rev_arc_se", -0.38, 0.10   # reverse arc
+            if t < 410.0:  return "rev_return", -0.40, 0.0    # return toward central corridor
+            if t < 448.0:  return "fwd_cross", 0.38, -0.06
+            return "stat_end", 0.0, 0.0
+        return 480.0, fn
+
+    if name == "T20_holdout_ne_420s":
+        def fn(t: float):
+            if t < 15.0:   return "stat_init", 0.0, 0.0
+            if t < 50.0:   return "arc_l_nnw", 0.42, 0.12     # curve strongly NNW
+            if t < 105.0:  return "leg_n", 0.44, 0.0          # drive N into fresh corridor
+            if t < 135.0:  return "arc_r_e", 0.40, -0.11      # curve E across ridge
+            if t < 165.0:  return "stat_mid", 0.0, 0.0
+            if t < 225.0:  return "leg_e", 0.42, 0.0          # drive E staying y > 12 m
+            if t < 280.0:  return "rev_e", -0.38, 0.0         # reverse W
+            if t < 315.0:  return "rev_arc_sw", -0.38, 0.10
+            if t < 375.0:  return "rev_sw", -0.38, 0.0
+            return "stat_end", 0.0, 0.0
+        return 420.0, fn
+
+    if name == "T20_holdout_n_repeat_360s":
+        # Fresh unseen route sweeping far north then west-return (y in [0, 35], x in [-26, 4])
+        def fn(t: float):
+            if t < 15.0:   return "stat_init", 0.0, 0.0
+            if t < 46.0:   return "arc_l_n", 0.40, 0.11
+            if t < 96.0:   return "leg_n_1", 0.42, 0.0
+            if t < 126.0:  return "arc_r_n", 0.40, -0.09
+            if t < 156.0:  return "stat_mid", 0.0, 0.0
+            if t < 206.0:  return "leg_n_2", 0.40, 0.0
+            if t < 256.0:  return "rev_s_1", -0.36, 0.0
+            if t < 288.0:  return "rev_arc_w", -0.36, 0.09
+            if t < 335.0:  return "rev_s_2", -0.38, 0.0
+            return "stat_end", 0.0, 0.0
+        return 360.0, fn
+
     # Extended 900 s reliability run
     if name == "G_reliability_900s":
         def fn(t: float):
@@ -372,11 +418,13 @@ def get_profile(name: str) -> Tuple[float, callable]:
 
 
 class Task17RecorderNode(Node):
-    def __init__(self, out_dir: Path, capture_local_dem: bool = False, timing_sample_period_s: float = 0.25) -> None:
+    def __init__(self, out_dir: Path, capture_local_dem: bool = False, record_fuser_stream: bool = False, timing_sample_period_s: float = 0.25) -> None:
         super().__init__("task17_supervisor_recorder")
         self.lock = threading.Lock()
         self.out_dir = out_dir
         self.capture_local_dem = capture_local_dem
+        self.record_fuser_stream = record_fuser_stream
+        self._fuser_stream_fp = open(out_dir / "fuser_stream.jsonl", "w") if record_fuser_stream else None
         self.timing_sample_period_ns = int(timing_sample_period_s * 1_000_000_000)
 
         self.cmd_pub = self.create_publisher(Twist, "/cmd_vel", 10)
@@ -568,6 +616,11 @@ class Task17RecorderNode(Node):
                 "src_ns": src_ns, "recv_sim_ns": self.sim_ns, "recv_wall_ns": wall_ns,
                 "q_norm": q_norm, "ax": a.x, "ay": a.y, "az": a.z, "a_mag": a_mag, "gz": w.z,
             })
+            if self._fuser_stream_fp is not None and key == "imu_filt" and self.sim_t0_ns is not None:
+                self._fuser_stream_fp.write(json.dumps({
+                    "t": "imu", "s": src_ns, "r": self.sim_ns,
+                    "q": [q.x, q.y, q.z, q.w], "a": [a.x, a.y, a.z], "w": [w.x, w.y, w.z],
+                }) + "\n")
             self._maybe_log_timing(key, src_ns, wall_ns)
 
     def _odom_cb(self, key: str, m: Odometry) -> None:
@@ -588,6 +641,11 @@ class Task17RecorderNode(Node):
                 "x": p.x, "y": p.y, "z": p.z, "roll": r, "pitch": pi, "yaw": y,
                 "vx": tw.linear.x, "wz": tw.angular.z,
             })
+            if self._fuser_stream_fp is not None and key == "terra_odom" and self.sim_t0_ns is not None:
+                self._fuser_stream_fp.write(json.dumps({
+                    "t": "whl", "s": src_ns, "r": self.sim_ns,
+                    "vx": tw.linear.x, "wz": tw.angular.z,
+                }) + "\n")
             self._maybe_log_timing(key, src_ns, wall_ns)
 
     def _tf_cb(self, m: TFMessage, is_static: bool) -> None:
@@ -648,6 +706,11 @@ class Task17RecorderNode(Node):
                     if self.filt_odom else None
                 ),
             })
+            if self._fuser_stream_fp is not None and self.sim_t0_ns is not None:
+                self._fuser_stream_fp.write(json.dumps({
+                    "t": "trn", "s": src_ns, "r": self.sim_ns,
+                    "p": [p.x, p.y, p.z], "q": [q.x, q.y, q.z, q.w], "c": cov,
+                }) + "\n")
             self._maybe_log_timing("trn_global_correction", src_ns, wall_ns, force=True)
 
     def _trn_eval_diag_cb(self, m: String) -> None:
@@ -811,6 +874,7 @@ def main() -> None:
     ap.add_argument("--sample-period", type=float, default=0.5)
     ap.add_argument("--res-period", type=float, default=2.0)
     ap.add_argument("--capture-local-dem", action="store_true")
+    ap.add_argument("--record-fuser-stream", action="store_true")
     args = ap.parse_args()
 
     out = Path(args.out_dir)
@@ -830,7 +894,7 @@ def main() -> None:
     signal.signal(signal.SIGINT, lambda _s, _f: stop_flag.set())
 
     rclpy.init()
-    node = Task17RecorderNode(out, capture_local_dem=args.capture_local_dem)
+    node = Task17RecorderNode(out, capture_local_dem=args.capture_local_dem, record_fuser_stream=args.record_fuser_stream)
     spin_t = threading.Thread(target=_safe_spin, args=(node,), daemon=True)
     spin_t.start()
 
@@ -1000,6 +1064,10 @@ def main() -> None:
     if rclpy.ok():
         rclpy.shutdown()
     spin_t.join(timeout=2.0)
+    if node._fuser_stream_fp is not None:
+        node._fuser_stream_fp.flush()
+        node._fuser_stream_fp.close()
+        node._fuser_stream_fp = None
     node.destroy_node()
 
     # Flush outputs (all kept local in run directory)
