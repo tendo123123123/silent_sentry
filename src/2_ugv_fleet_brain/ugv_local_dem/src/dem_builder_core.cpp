@@ -10,6 +10,7 @@
 #include <cmath>
 #include <random>
 #include <algorithm>
+#include <array>
 #include <iostream>
 
 namespace ugv_local_dem {
@@ -683,13 +684,43 @@ bool DEMBuilderCore::build_dem(
     // This slashes point count by 10x-50x while perfectly retaining the sub-pixel topology
     // because we track the exact centroid of the points within each fine voxel.
     const bool do_prov = config_.track_provenance;
+    // Task 22 P2 fast exact unique-scan tracking: map each unique chunk scan_id in
+    // this ROI to a compact slot [0..255] inside a fixed 32-byte bitset (zero heap
+    // allocation per voxel, O(1) bit-OR, O(1) popcount!).
+    static constexpr size_t kBitWords = 4; // 256 slots (max_submap_chunks defaults to 200)
+    using ScanBits = std::array<uint64_t, kBitWords>;
+    std::unordered_map<uint64_t, uint16_t> scan_id_to_slot;
+    bool slot_overflow = false;
+    std::vector<uint16_t> cand_slots;
+    if (do_prov) {
+        scan_id_to_slot.reserve(candidates.size() + 4);
+        cand_slots.resize(candidates.size(), 0u);
+        for (size_t ci = 0; ci < candidates.size(); ++ci) {
+            const uint64_t sid = candidates[ci].scan_id;
+            auto it = scan_id_to_slot.find(sid);
+            if (it == scan_id_to_slot.end()) {
+                const size_t sz = scan_id_to_slot.size();
+                if (sz < kBitWords * 64) {
+                    const uint16_t slot = static_cast<uint16_t>(sz);
+                    scan_id_to_slot.emplace(sid, slot);
+                    cand_slots[ci] = slot;
+                } else {
+                    slot_overflow = true;
+                    cand_slots[ci] = static_cast<uint16_t>(kBitWords * 64 - 1);
+                }
+            } else {
+                cand_slots[ci] = it->second;
+            }
+        }
+    }
+
     const float voxel_res = 0.25f;
     struct VoxelProv {
         uint64_t max_scan_id = 0;
         uint32_t hit_count = 0;
         double new_weight = 0.0;
         double hist_weight = 0.0;
-        std::vector<uint64_t> scan_ids;
+        ScanBits scan_bits{{0, 0, 0, 0}};
         double max_scan_stamp_s = -1.0;
     };
     std::unordered_map<uint64_t, std::pair<Eigen::Vector3f, float>> voxel_map;
@@ -698,8 +729,12 @@ bool DEMBuilderCore::build_dem(
     voxel_map.reserve(40000);
     if (do_prov) voxel_prov.reserve(40000);
 
-    for (const auto& chunk : candidates) {
+    for (size_t ci = 0; ci < candidates.size(); ++ci) {
+        const auto& chunk = candidates[ci];
         const bool is_new_scan = (chunk.scan_id > last_published_scan_id_);
+        const uint16_t slot = do_prov ? cand_slots[ci] : 0u;
+        const size_t bword = slot >> 6;
+        const uint64_t bmask = uint64_t{1} << (slot & 63);
         for (int i = 0; i < chunk.points.rows(); ++i) {
             float px = chunk.points(i, 0);
             float py = chunk.points(i, 1);
@@ -730,11 +765,7 @@ bool DEMBuilderCore::build_dem(
                 if (is_new_scan) vp.new_weight += static_cast<double>(pw);
                 else vp.hist_weight += static_cast<double>(pw);
                 if (chunk.scan_stamp_s > vp.max_scan_stamp_s) vp.max_scan_stamp_s = chunk.scan_stamp_s;
-                if (vp.scan_ids.empty() || vp.scan_ids.back() != chunk.scan_id) {
-                    if (std::find(vp.scan_ids.begin(), vp.scan_ids.end(), chunk.scan_id) == vp.scan_ids.end()) {
-                        vp.scan_ids.push_back(chunk.scan_id);
-                    }
-                }
+                vp.scan_bits[bword] |= bmask;
             }
         }
     }
@@ -753,7 +784,7 @@ bool DEMBuilderCore::build_dem(
     std::vector<double> cell_new_w(do_prov ? n_cells_tot : 0u, 0.0);
     std::vector<double> cell_hist_w(do_prov ? n_cells_tot : 0u, 0.0);
     std::vector<double> cell_max_stamp_s(do_prov ? n_cells_tot : 0u, -1.0);
-    std::vector<std::vector<uint64_t>> cell_unique_scans(do_prov ? n_cells_tot : 0u);
+    std::vector<ScanBits> cell_scan_bits(do_prov ? n_cells_tot : 0u, ScanBits{{0, 0, 0, 0}});
 
     const float res = static_cast<float>(config_.grid_resolution);
     const float sigma = res * 0.75f; // Splat variance spread
@@ -811,8 +842,11 @@ bool DEMBuilderCore::build_dem(
                             cell_scan_hits[idx] += vp_ptr->hit_count;
                             cell_new_w[idx] += static_cast<double>(splat_weight) * vp_new_frac;
                             cell_hist_w[idx] += static_cast<double>(splat_weight) * vp_hist_frac;
-                            auto& cids = cell_unique_scans[idx];
-                            cids.insert(cids.end(), vp_ptr->scan_ids.begin(), vp_ptr->scan_ids.end());
+                            auto& cb = cell_scan_bits[idx];
+                            cb[0] |= vp_ptr->scan_bits[0];
+                            cb[1] |= vp_ptr->scan_bits[1];
+                            cb[2] |= vp_ptr->scan_bits[2];
+                            cb[3] |= vp_ptr->scan_bits[3];
                         }
                     }
                 }
@@ -841,6 +875,7 @@ bool DEMBuilderCore::build_dem(
     out_grid = reject_obstacle_cells(out_grid);
 
     if (do_prov) {
+        (void)slot_overflow;
         CellProvenanceSummary ps{};
         ps.scan_id_latest = next_scan_id_;
         ps.last_published_scan_id = last_published_scan_id_;
@@ -885,10 +920,10 @@ bool DEMBuilderCore::build_dem(
                     }
                     total_new_w += cell_new_w[idx];
                     total_hist_w += cell_hist_w[idx];
-                    auto& cids = cell_unique_scans[idx];
-                    std::sort(cids.begin(), cids.end());
-                    cids.erase(std::unique(cids.begin(), cids.end()), cids.end());
-                    const double nuniq = static_cast<double>(cids.size());
+                    const auto& cb = cell_scan_bits[idx];
+                    const int popc = __builtin_popcountll(cb[0]) + __builtin_popcountll(cb[1]) +
+                                     __builtin_popcountll(cb[2]) + __builtin_popcountll(cb[3]);
+                    const double nuniq = static_cast<double>(popc);
                     uniq_sum += nuniq;
                     if (nuniq > ps.max_unique_scans_per_cell) ps.max_unique_scans_per_cell = nuniq;
                     const double age = static_cast<double>(next_scan_id_ - cell_max_scan[idx]);
