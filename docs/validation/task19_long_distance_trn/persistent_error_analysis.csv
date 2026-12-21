@@ -1,0 +1,7 @@
+run,n_accepted,n_bad_ge_1p5m,max_consec_bad,max_bad_duration_s
+T18:cal_E_mixed_600s,176,0,0,0.0
+T18:cal_ridge_300s,27,0,0,0.0
+T18:H1_holdout_mixed_600s,21,7,7,35.3
+T18:H2_holdout_wide_360s,130,33,22,33.64
+T18:H3_wide_loop_360s,85,31,27,87.25
+T18:H4_mixed_repeat_600s,177,0,0,0.0

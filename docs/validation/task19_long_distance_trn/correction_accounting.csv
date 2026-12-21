@@ -1,0 +1,7 @@
+run,total_eval_diag,rejected_motion_gate,counted_evals,accepted,rejected_ambiguous_mode,rejected_quality_or_residual,rejected_low_entropy,rejected_flat_terrain,rejected_low_coverage,trn_corr_received,fuser_diag_received,fuser_gated,fuser_factors_inserted,imu_gap_total,imu_gap_moving_gt_0p2m
+T18:cal_E_mixed_600s,1208,1032,176,176,0,0,0,0,0,176,176,0,176,12,12
+T18:cal_ridge_300s,608,359,249,27,61,161,0,0,0,27,27,0,27,3,3
+T18:H1_holdout_mixed_600s,313,261,52,21,31,0,0,0,0,21,21,0,21,8,8
+T18:H2_holdout_wide_360s,728,438,290,130,58,102,0,0,0,130,130,0,130,9,9
+T18:H3_wide_loop_360s,438,301,137,85,3,49,0,0,0,85,85,0,85,3,2
+T18:H4_mixed_repeat_600s,1209,1032,177,177,0,0,0,0,0,177,177,0,177,12,12

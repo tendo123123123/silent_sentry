@@ -44,6 +44,7 @@ struct FuserConfig {
     double slip_cov_multiplier;  ///< Factor by which wheel covariance is inflated during slip
     double max_imu_preint_dt_s = 5.0; ///< Skip IMU factor across long gaps to avoid quadratic drift blowup
     double ahrs_yaw_sigma = 1e6;      ///< Yaw prior sigma for local AHRS (1e6 keeps non-mag yaw decoupled from map frame)
+    bool enable_trn_factors = true;   ///< Set false for controlled terrain-disabled ablation baseline
 
     Eigen::Matrix<double, 6, 1> odom_sigmas; ///< Base standard deviations for wheel factors [rot, trans]
 };
@@ -62,6 +63,8 @@ struct CorrectionDiagnostics {
     double opt_duration_ms = 0.0;
     bool slip_active = false;
     bool imu_gap_guarded = false;
+    bool imu_gap_vel_from_wheel = false;
+    bool trn_factor_enabled = true;
     bool all_finite = true;
     std::string solver_error;
 };

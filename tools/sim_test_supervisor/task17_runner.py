@@ -299,6 +299,36 @@ def get_profile(name: str) -> Tuple[float, callable]:
             return "stat_end", 0.0, 0.0
         return 360.0, fn
 
+    # Task 19 fresh unseen wide-area routes (North/West/Central clear corridors, max disp ~35 m)
+    if name == "T19_fresh_north_360s":
+        def fn(t: float):
+            if t < 15.0:   return "stat_init", 0.0, 0.0
+            if t < 48.0:   return "arc_l_nnw", 0.42, 0.11
+            if t < 96.0:   return "leg_nnw", 0.42, 0.0
+            if t < 130.0:  return "arc_r_ne", 0.40, -0.09
+            if t < 165.0:  return "stat_mid", 0.0, 0.0
+            if t < 205.0:  return "leg_ne", 0.42, 0.0
+            if t < 245.0:  return "rev_ne", -0.38, 0.0
+            if t < 280.0:  return "rev_arc_s", -0.38, 0.09
+            if t < 330.0:  return "rev_return", -0.38, 0.0
+            return "stat_end", 0.0, 0.0
+        return 360.0, fn
+
+    if name == "T19_fresh_west_wide_420s":
+        def fn(t: float):
+            if t < 15.0:   return "stat_init", 0.0, 0.0
+            if t < 44.0:   return "arc_l_nw", 0.45, 0.12
+            if t < 110.0:  return "leg_w_long", 0.45, 0.0
+            if t < 140.0:  return "stat_mid_1", 0.0, 0.0
+            if t < 170.0:  return "arc_r_n", 0.40, -0.10
+            if t < 230.0:  return "leg_n_long", 0.42, 0.0
+            if t < 260.0:  return "rev_arc_e", -0.38, 0.10
+            if t < 320.0:  return "rev_leg_e", -0.40, 0.0
+            if t < 350.0:  return "stat_mid_2", 0.0, 0.0
+            if t < 395.0:  return "fwd_oblique", 0.40, -0.06
+            return "stat_end", 0.0, 0.0
+        return 420.0, fn
+
     # Extended 900 s reliability run
     if name == "G_reliability_900s":
         def fn(t: float):

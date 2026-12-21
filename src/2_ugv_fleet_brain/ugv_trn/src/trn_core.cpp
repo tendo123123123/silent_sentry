@@ -664,6 +664,8 @@ bool TRNCore::execute_match_cycle(
     last_match_diagnostics_.map_yaw = particles_[best_index].yaw;
 
     // Dominant mode centered at MAP particle & second-best mode outside mode_radius_m
+    // Track BOTH legacy overlapping diagnostics and Task 19 mutually exclusive partition (sum == 1.0).
+    std::vector<int> mode_label(n, 0); // 0=unassigned, 1=dominant, 2=secondary
     double map_mode_mass = 0.0;
     double mx_sum = 0.0, my_sum = 0.0, ms_sum = 0.0, mc_sum = 0.0;
     int second_idx = -1;
@@ -674,6 +676,7 @@ bool TRNCore::execute_match_cycle(
         const double dy = p.y - particles_[best_index].y;
         const double d2 = dx * dx + dy * dy;
         if (d2 <= mode_radius_sq && std::abs(wrap_angle(p.yaw - particles_[best_index].yaw)) <= 0.25) {
+            mode_label[i] = 1;
             map_mode_mass += p.weight;
             mx_sum += p.weight * p.x;
             my_sum += p.weight * p.y;
@@ -685,6 +688,7 @@ bool TRNCore::execute_match_cycle(
         }
     }
     last_match_diagnostics_.mode_mass_at_map = map_mode_mass;
+    last_match_diagnostics_.dom_mode_mass_excl = map_mode_mass;
     if (map_mode_mass > 1e-12) {
         last_match_diagnostics_.mode_x = mx_sum / map_mode_mass;
         last_match_diagnostics_.mode_y = my_sum / map_mode_mass;
@@ -692,21 +696,47 @@ bool TRNCore::execute_match_cycle(
     }
     if (second_idx >= 0) {
         double m2 = 0.0;
-        for (const auto& p : particles_) {
+        double m2_excl = 0.0;
+        for (int i = 0; i < n; ++i) {
+            const auto& p = particles_[i];
             const double dx = p.x - particles_[second_idx].x;
             const double dy = p.y - particles_[second_idx].y;
             if (dx * dx + dy * dy <= mode_radius_sq &&
                 std::abs(wrap_angle(p.yaw - particles_[second_idx].yaw)) <= 0.25) {
                 m2 += p.weight;
+                if (mode_label[i] == 0) {
+                    mode_label[i] = 2;
+                    m2_excl += p.weight;
+                }
             }
         }
         last_match_diagnostics_.second_mode_mass = m2;
+        last_match_diagnostics_.sec_mode_mass_excl = m2_excl;
         last_match_diagnostics_.mode_separation_m = std::hypot(
             particles_[second_idx].x - particles_[best_index].x,
             particles_[second_idx].y - particles_[best_index].y);
     } else {
         last_match_diagnostics_.second_mode_mass = 0.0;
+        last_match_diagnostics_.sec_mode_mass_excl = 0.0;
         last_match_diagnostics_.mode_separation_m = 0.0;
+    }
+    double unassigned = 0.0;
+    for (int i = 0; i < n; ++i) {
+        if (mode_label[i] == 0) unassigned += particles_[i].weight;
+    }
+    last_match_diagnostics_.unassigned_mode_mass = unassigned;
+
+    // Evaluate terrain score directly at the actual published weighted mean pose
+    {
+        double z_mean_eval = 0.0;
+        double res_mean_eval = std::numeric_limits<double>::quiet_NaN();
+        const Particle mean_p{mean_x, mean_y, mean_yaw, 1.0};
+        const double ncc_mean_eval = evaluate_particle_likelihood(
+            mean_p, local_filtered, odom_prior, z_mean_eval, &res_mean_eval);
+        if (ncc_mean_eval >= 0.0 && std::isfinite(res_mean_eval)) {
+            last_match_diagnostics_.mean_pose_ncc = ncc_mean_eval;
+            last_match_diagnostics_.mean_pose_residual_m = res_mean_eval;
+        }
     }
 
     // Compute weighted covariance matrix on SE(2) + Z
@@ -769,6 +799,14 @@ bool TRNCore::execute_match_cycle(
     last_match_diagnostics_.cov_yy = out_covariance(4, 4);
     last_match_diagnostics_.cov_xy = cov_xy;
     last_match_diagnostics_.cov_yaw = out_covariance(2, 2);
+    {
+        const double px = out_covariance(3, 3), py = out_covariance(4, 4);
+        const double pdisc = std::sqrt(std::max(0.0, (px - py) * (px - py) + 4.0 * cov_xy * cov_xy));
+        last_match_diagnostics_.lam_major_pub = 0.5 * (px + py + pdisc);
+        last_match_diagnostics_.lam_minor_pub = std::max(0.0, 0.5 * (px + py - pdisc));
+        last_match_diagnostics_.anisotropy_pub =
+            last_match_diagnostics_.lam_major_pub / std::max(last_match_diagnostics_.lam_minor_pub, 1e-6);
+    }
 
     // Compute the output before resampling: z offsets belong to these particles.
     double absolute_z = odom_prior.z() + mean_z_offset;

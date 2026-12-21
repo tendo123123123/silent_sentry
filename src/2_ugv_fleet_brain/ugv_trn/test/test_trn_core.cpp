@@ -239,5 +239,38 @@ TEST_F(TerrainTest, AnisotropicRidgeRejectsAndPreservesPriorWeights) {
     EXPECT_NEAR(ps[2].weight, 0.30, 1e-12);
     EXPECT_NEAR(ps[3].weight, 0.40, 1e-12);
 }
+TEST_F(TerrainTest, ExclusiveModePartitionSumsToOneAndScoresMeanPose) {
+    write();
+    auto local = patch();
+    auto c = config();
+    c.num_particles = 5;
+    c.ess_threshold = 0.0;
+    c.amcl_random_fraction = 0.0;
+    c.mode_radius_m = 3.0;
+    c.min_mode_mass = 0.0;
+    c.min_peak_quality = 0.0;
+    c.max_match_residual_m = 5.0;
+    TRNCore core(c);
+    ASSERT_TRUE(core.load_global_dem(path, 1, 0, 0));
+    core.update_local_dem(local, 1, 10, 10);
+    // Partially overlapping clusters: MAP at (0,0), neighbor at (3.5,0) shares particles near (1.8,0)
+    TRNCoreTestPeer::particles(core, {
+        {0.0, 0.0, 0.0, 0.35},
+        {1.8, 0.0, 0.0, 0.20},
+        {3.5, 0.0, 0.0, 0.25},
+        {8.0, 0.0, 0.0, 0.15},
+        {9.5, 0.0, 0.0, 0.05},
+    });
+    gtsam::Pose3 out; Eigen::Matrix<double, 6, 6> cov; double q;
+    ASSERT_TRUE(core.execute_match_cycle(gtsam::Pose3(), gtsam::Pose3(), out, cov, q));
+    const auto d = core.get_last_match_diagnostics();
+    // Mutually exclusive partition MUST sum strictly to 1.0
+    EXPECT_NEAR(d.dom_mode_mass_excl + d.sec_mode_mass_excl + d.unassigned_mode_mass, 1.0, 1e-9);
+    // Published-pose score is finite and evaluated directly at mean pose
+    EXPECT_TRUE(std::isfinite(d.mean_pose_residual_m));
+    EXPECT_TRUE(std::isfinite(d.mean_pose_ncc));
+    // Published covariance eigenvalues obey the 0.04 m^2 floor
+    EXPECT_GE(d.lam_minor_pub, 0.04 - 1e-9);
+}
 } // namespace
 } // namespace ugv_trn

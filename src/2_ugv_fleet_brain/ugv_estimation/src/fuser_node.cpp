@@ -80,6 +80,7 @@ FuserNode::FuserNode(const rclcpp::NodeOptions& options)
     this->declare_parameter<double>("slip_cov_multiplier", 100.0);
     this->declare_parameter<double>("max_imu_preint_dt_s", 5.0);
     this->declare_parameter<double>("ahrs_yaw_sigma", 1e6);
+    this->declare_parameter<bool>("enable_trn_factors", true);
     this->declare_parameter<double>("trn_cov_scale", 1.0);
     this->declare_parameter<double>("max_trn_innovation_mahal", 5.0);
 
@@ -110,6 +111,7 @@ FuserNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("slip_cov_multiplier", config.slip_cov_multiplier);
     this->get_parameter("max_imu_preint_dt_s", config.max_imu_preint_dt_s);
     this->get_parameter("ahrs_yaw_sigma", config.ahrs_yaw_sigma);
+    this->get_parameter("enable_trn_factors", config.enable_trn_factors);
     this->get_parameter("trn_cov_scale", trn_cov_scale_);
     this->get_parameter("max_trn_innovation_mahal", max_trn_innovation_mahal_);
 
@@ -408,13 +410,12 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
     trn_covariance.block<3,3>(0,3).noalias() = ros_cov.block<3,3>(3,0);
     trn_covariance.block<3,3>(3,0).noalias() = ros_cov.block<3,3>(0,3);
 
-    // Symmetrize and verify planar & yaw variances are strictly positive-definite
+    // Symmetrize and verify full 6x6 positive-definiteness via Cholesky (Eigen::LLT)
     trn_covariance = 0.5 * (trn_covariance + trn_covariance.transpose());
-    const double det_xy = trn_covariance(3,3) * trn_covariance(4,4) - trn_covariance(3,4) * trn_covariance(4,3);
-    if (trn_covariance(2,2) <= 0.0 || trn_covariance(3,3) <= 0.0 ||
-        trn_covariance(4,4) <= 0.0 || trn_covariance(5,5) <= 0.0 || det_xy <= 0.0) {
+    Eigen::LLT<Eigen::Matrix<double, 6, 6>> llt(trn_covariance);
+    if (llt.info() != Eigen::Success) {
         RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
-            "FuserNode [trn_callback]: Dropping non-positive-definite TRN covariance (det_xy=%.4f).", det_xy);
+            "FuserNode [trn_callback]: Dropping non-positive-definite 6x6 TRN covariance (LLT failed).");
         return;
     }
 
@@ -567,6 +568,8 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
         js += ",\"imu_dt\":" + fn(cd.imu_preint_dt_s, 3);
         js += ",\"imu_n\":" + std::to_string(cd.imu_sample_count);
         js += ",\"imu_gap\":" + std::string(cd.imu_gap_guarded ? "true" : "false");
+        js += ",\"gap_wvel\":" + std::string(cd.imu_gap_vel_from_wheel ? "true" : "false");
+        js += ",\"trn_fac\":" + std::string(cd.trn_factor_enabled ? "true" : "false");
         js += ",\"gated\":false,\"mahal\":" + fn(mahal_2d, 3);
         js += ",\"opt_xyzy\":[" + fn(cd.opt_x) + "," + fn(cd.opt_y) + "," + fn(cd.opt_z) + "," + fn(cd.opt_yaw) + "]";
         js += ",\"opt_v\":[" + fn(cd.opt_vx) + "," + fn(cd.opt_vy) + "," + fn(cd.opt_vz) + "]";

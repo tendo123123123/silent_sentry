@@ -98,6 +98,15 @@ struct TRNMatchDiagnostics {
     double mode_mass_at_map = std::numeric_limits<double>::quiet_NaN();
     double second_mode_mass = std::numeric_limits<double>::quiet_NaN();
     double mode_separation_m = std::numeric_limits<double>::quiet_NaN();
+    // Task 19 mutually exclusive mode mass partition (sums to 1.0) & published-pose score
+    double dom_mode_mass_excl = std::numeric_limits<double>::quiet_NaN();
+    double sec_mode_mass_excl = std::numeric_limits<double>::quiet_NaN();
+    double unassigned_mode_mass = std::numeric_limits<double>::quiet_NaN();
+    double mean_pose_residual_m = std::numeric_limits<double>::quiet_NaN();
+    double mean_pose_ncc = std::numeric_limits<double>::quiet_NaN();
+    double lam_major_pub = std::numeric_limits<double>::quiet_NaN();
+    double lam_minor_pub = std::numeric_limits<double>::quiet_NaN();
+    double anisotropy_pub = std::numeric_limits<double>::quiet_NaN();
     double cov_xx = std::numeric_limits<double>::quiet_NaN();
     double cov_yy = std::numeric_limits<double>::quiet_NaN();
     double cov_xy = std::numeric_limits<double>::quiet_NaN();

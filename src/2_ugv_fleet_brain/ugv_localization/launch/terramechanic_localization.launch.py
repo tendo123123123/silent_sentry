@@ -120,6 +120,11 @@ def generate_launch_description():
         description='Publish optional read-only JSON diagnostics on /trn/eval_diag and /fuser/correction_diag'
     )
 
+    enable_trn_factors_arg = DeclareLaunchArgument(
+        'enable_trn_factors', default_value='true',
+        description='Enable TRN prior factors in factor_graph_fuser (false for terrain-disabled ablation)'
+    )
+
     # ====================================================================
     # NODE 1: IMU Filter Madgwick (from imu_tools package)
     # ====================================================================
@@ -271,6 +276,7 @@ def generate_launch_description():
             {
                 'use_sim_time': LaunchConfiguration('use_sim_time'),
                 'publish_diagnostics': LaunchConfiguration('publish_diagnostics'),
+                'enable_trn_factors': LaunchConfiguration('enable_trn_factors'),
             },
         ],
         output='screen',
@@ -389,6 +395,7 @@ def generate_launch_description():
         global_dem_path_arg,
         model_name_arg,
         publish_diagnostics_arg,
+        enable_trn_factors_arg,
 
         # Nodes start immediately; each node blocks on its own runtime prerequisites.
         imu_filter_node,

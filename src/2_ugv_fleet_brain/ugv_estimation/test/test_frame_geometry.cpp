@@ -179,3 +179,86 @@ TEST(FuserAnisotropic, DecoupledAhrsYawAllowsWorldYawAlignmentWithoutFighting) {
               std::abs(p_coupled.rotation().yaw() - trn_yaw));
     EXPECT_NEAR(p_decoupled.rotation().yaw() * 180.0 / M_PI, 4.454, 0.2);
 }
+
+TEST(FuserGapAndAblation, MovingGapUsesWheelVelocityAndTerrainOffDisablesPrior) {
+    // Moving robot without terrain corrections for 10 s must NOT assume stationarity (v=0)!
+    auto cfg = make_aniso_cfg(1e6);
+    cfg.max_imu_preint_dt_s = 5.0;
+    ugv_estimation::SE3FuserCore core(cfg);
+    core.initialize_graph();
+    for (int i = 0; i < 100; ++i) {
+        core.add_imu_measurement(0.1, Eigen::Vector3d(0.05, 0.0, 9.81), Eigen::Vector3d::Zero());
+    }
+    const gtsam::Pose3 wheel_delta(gtsam::Rot3::Yaw(0.0), gtsam::Point3(4.0, 0.0, 0.0)); // 0.4 m/s avg
+    const gtsam::Pose3 trn_pose(gtsam::Rot3::Yaw(0.0), gtsam::Point3(4.2, 0.0, 0.0));
+    core.add_global_correction(trn_pose, make_gtsam_cov(0.2, 0.2, 0.0, 0.01), wheel_delta, 0.0, 0.05, gtsam::Rot3());
+    const auto cd = core.get_last_correction_diagnostics();
+    EXPECT_TRUE(cd.imu_gap_guarded);
+    EXPECT_TRUE(cd.imu_gap_vel_from_wheel);
+    EXPECT_GT(cd.opt_vx, 0.15); // NOT forced to zero!
+
+    // Terrain-disabled ablation mode completely ignores a distant 50 m TRN pose
+    const gtsam::Pose3 far_trn(gtsam::Rot3::Yaw(0.5), gtsam::Point3(50.0, 50.0, 0.0));
+    auto cfg_on = make_aniso_cfg(1e6);
+    cfg_on.enable_trn_factors = true;
+    ugv_estimation::SE3FuserCore core_on(cfg_on);
+    core_on.initialize_graph();
+    core_on.add_imu_measurement(0.1, Eigen::Vector3d(0.0, 0.0, 9.81), Eigen::Vector3d::Zero());
+    const gtsam::Pose3 opt_on = core_on.add_global_correction(
+        far_trn, make_gtsam_cov(0.04, 0.04, 0.0, 0.001), gtsam::Pose3(),
+        0.0, 0.0, gtsam::Rot3());
+
+    auto cfg_off = make_aniso_cfg(1e6);
+    cfg_off.enable_trn_factors = false;
+    ugv_estimation::SE3FuserCore core_off(cfg_off);
+    core_off.initialize_graph();
+    core_off.add_imu_measurement(0.1, Eigen::Vector3d(0.0, 0.0, 9.81), Eigen::Vector3d::Zero());
+    const gtsam::Pose3 opt_off = core_off.add_global_correction(
+        far_trn, make_gtsam_cov(0.04, 0.04, 0.0, 0.001), gtsam::Pose3(),
+        0.0, 0.0, gtsam::Rot3());
+
+    EXPECT_TRUE(core_on.get_last_correction_diagnostics().trn_factor_enabled);
+    EXPECT_FALSE(core_off.get_last_correction_diagnostics().trn_factor_enabled);
+    EXPECT_GT(std::hypot(opt_on.x(), opt_on.y()), 40.0);
+    EXPECT_NEAR(opt_off.x(), 0.0, 0.05);
+    EXPECT_NEAR(opt_off.y(), 0.0, 0.05);
+    EXPECT_NEAR(opt_off.rotation().yaw(), 0.0, 0.05);
+
+    // Moving gap with terrain-disabled follows wheel displacement (4.0 m), not far_trn (50 m)
+    auto cfg_off_gap = make_aniso_cfg(1e6);
+    cfg_off_gap.max_imu_preint_dt_s = 5.0;
+    cfg_off_gap.enable_trn_factors = false;
+    ugv_estimation::SE3FuserCore core_off_gap(cfg_off_gap);
+    core_off_gap.initialize_graph();
+    for (int i = 0; i < 100; ++i) {
+        core_off_gap.add_imu_measurement(0.1, Eigen::Vector3d(0.05, 0.0, 9.81), Eigen::Vector3d::Zero());
+    }
+    const gtsam::Pose3 opt_off_gap = core_off_gap.add_global_correction(
+        far_trn, make_gtsam_cov(0.04, 0.04, 0.0, 0.001), wheel_delta,
+        0.0, 0.05, gtsam::Rot3());
+    EXPECT_FALSE(core_off_gap.get_last_correction_diagnostics().trn_factor_enabled);
+    EXPECT_TRUE(core_off_gap.get_last_correction_diagnostics().imu_gap_vel_from_wheel);
+    EXPECT_NEAR(opt_off_gap.x(), 4.0, 0.2);
+    EXPECT_NEAR(opt_off_gap.y(), 0.0, 0.2);
+}
+
+TEST(FuserAnisotropic, NonZeroRobotHeadingPreservesRotatedCovarianceTransformation) {
+    // Test across 0, +35, and +90 deg robot headings with world-X elongated 16:0.04 covariance.
+    for (double deg : {0.0, 35.0, 90.0}) {
+        const gtsam::Rot3 r0 = gtsam::Rot3::Yaw(deg * M_PI / 180.0);
+        auto solve = [&](const gtsam::Point3& trn_pt) {
+            ugv_estimation::SE3FuserCore core(make_aniso_cfg(1e6));
+            core.initialize_graph(r0);
+            core.add_imu_measurement(0.1, Eigen::Vector3d(0.0, 0.0, 9.81), Eigen::Vector3d::Zero());
+            return core.add_global_correction(
+                gtsam::Pose3(r0, trn_pt), make_gtsam_cov(16.0, 0.04, 0.0, 0.01),
+                gtsam::Pose3(), 0.0, 0.0, r0);
+        };
+        const auto p_ambig = solve(gtsam::Point3(2.0, 0.0, 0.0)); // high-var world X -> small pull
+        const auto p_tight = solve(gtsam::Point3(0.0, 2.0, 0.0)); // low-var world Y -> strong pull
+        EXPECT_GT(std::abs(p_tight.y()), std::abs(p_ambig.x())) << "deg=" << deg;
+        EXPECT_GT(std::abs(p_tight.y()), 1.5) << "deg=" << deg;
+        EXPECT_LT(std::abs(p_tight.x()), 0.15) << "deg=" << deg;
+        EXPECT_LT(std::abs(p_ambig.y()), 0.15) << "deg=" << deg;
+    }
+}

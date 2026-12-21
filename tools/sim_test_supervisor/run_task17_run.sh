@@ -74,9 +74,10 @@ for i in $(seq 1 40); do
   sleep 1
 done
 
-echo "[$(date -Is)] Starting localization (publish_diagnostics:=true)..."
+ENABLE_TRN_FACTORS="${ENABLE_TRN_FACTORS:-true}"
+echo "[$(date -Is)] Starting localization (publish_diagnostics:=true, enable_trn_factors:=$ENABLE_TRN_FACTORS)..."
 setsid ros2 launch ugv_localization terramechanic_localization.launch.py \
-  bot_name:=alpha use_sim_time:=true publish_diagnostics:=true > "$OUT_DIR/02_loc.log" 2>&1 &
+  bot_name:=alpha use_sim_time:=true publish_diagnostics:=true enable_trn_factors:="$ENABLE_TRN_FACTORS" > "$OUT_DIR/02_loc.log" 2>&1 &
 LOC_PID=$!
 
 # Wait for filtered odom and active lifecycle nodes
