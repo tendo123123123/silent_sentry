@@ -50,6 +50,7 @@ LocalDEMBuilderNode::LocalDEMBuilderNode(const rclcpp::NodeOptions& options)
     this->declare_parameter<double>("min_range", 0.5);
     this->declare_parameter<double>("max_range", 30.0);
     this->declare_parameter<double>("spawn_elevation", 0.0);
+    this->declare_parameter<bool>("enable_provenance_diagnostics", false);
 }
 
 rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn
@@ -76,6 +77,8 @@ LocalDEMBuilderNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("min_range", config.min_range);
     this->get_parameter("max_range", config.max_range);
     this->get_parameter("spawn_elevation", config.spawn_elevation);
+    this->get_parameter("enable_provenance_diagnostics", enable_provenance_diagnostics_);
+    config.track_provenance = enable_provenance_diagnostics_;
 
     this->get_parameter("base_frame", base_frame_);
     this->get_parameter("odom_frame", odom_frame_);
@@ -87,6 +90,9 @@ LocalDEMBuilderNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     // Setup Publishers
     dem_pub_ = this->create_publisher<silent_sentry_interfaces::msg::LocalDEM>("/elevation_map/local_dem", 10);
     occupancy_pub_ = this->create_publisher<nav_msgs::msg::OccupancyGrid>("/elevation_map/local", 10);
+    if (enable_provenance_diagnostics_) {
+        prov_pub_ = this->create_publisher<std_msgs::msg::String>("/elevation_map/local_dem_provenance", 10);
+    }
 
     // Setup TF Listener
     tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());
@@ -108,6 +114,7 @@ LocalDEMBuilderNode::on_activate(const rclcpp_lifecycle::State& /*state*/)
     // Activate lifecycle publishers
     dem_pub_->on_activate();
     occupancy_pub_->on_activate();
+    if (prov_pub_) prov_pub_->on_activate();
 
     // Setup Topic Subscribers
     imu_sub_ = this->create_subscription<sensor_msgs::msg::Imu>(
@@ -147,6 +154,7 @@ LocalDEMBuilderNode::on_deactivate(const rclcpp_lifecycle::State& /*state*/)
 
     dem_pub_->on_deactivate();
     occupancy_pub_->on_deactivate();
+    if (prov_pub_) prov_pub_->on_deactivate();
 
     return rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn::SUCCESS;
 }
@@ -158,6 +166,7 @@ LocalDEMBuilderNode::on_cleanup(const rclcpp_lifecycle::State& /*state*/)
     dem_core_.reset();
     dem_pub_.reset();
     occupancy_pub_.reset();
+    prov_pub_.reset();
     tf_buffer_.reset();
     tf_listener_.reset();
     return rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn::SUCCESS;
@@ -335,6 +344,25 @@ void LocalDEMBuilderNode::publish_timer_callback()
     }
 
     dem_pub_->publish(dem_msg);
+
+    if (prov_pub_) {
+        const auto ps = dem_core_->get_last_provenance_summary();
+        const int64_t stamp_ns =
+            static_cast<int64_t>(dem_msg.header.stamp.sec) * 1000000000LL + dem_msg.header.stamp.nanosec;
+        char buf[512];
+        std::snprintf(buf, sizeof(buf),
+            "{\"grid_ns\":%ld,\"scan_latest\":%lu,\"scan_prev\":%lu,\"total\":%d,\"new\":%d,\"retained\":%d,\"filled_morph\":%d,\"obs_rej\":%d,\"unobs\":%d,\"reuse_frac\":%.4f,\"mean_age_scans\":%.3f,\"max_age_scans\":%.1f,\"mean_scans_per_cell\":%.3f,\"cx\":%.3f,\"cy\":%.3f}",
+            static_cast<long>(stamp_ns),
+            static_cast<unsigned long>(ps.scan_id_latest),
+            static_cast<unsigned long>(ps.last_published_scan_id),
+            ps.total_cells, ps.newly_observed_cells, ps.retained_cells,
+            ps.filled_morph_cells, ps.rejected_obstacle_cells, ps.unobserved_cells,
+            ps.reuse_fraction, ps.mean_cell_age_scans, ps.max_cell_age_scans,
+            ps.mean_source_scans_per_cell, dem_msg.center_x, dem_msg.center_y);
+        std_msgs::msg::String pmsg;
+        pmsg.data = buf;
+        prov_pub_->publish(pmsg);
+    }
 
     // 2. Publish Legacy OccupancyGrid message (Standard ROS/RViz visualizer interface)
     nav_msgs::msg::OccupancyGrid occ_msg;

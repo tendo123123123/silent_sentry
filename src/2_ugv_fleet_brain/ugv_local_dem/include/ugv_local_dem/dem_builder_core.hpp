@@ -44,6 +44,33 @@ struct DEMBuilderConfig {
     double max_range;                ///< Outer active range limit (meters)
     double spawn_elevation;          ///< Metric elevation offset at spawn
     size_t max_submap_chunks = 200;  ///< Hard ceiling on retained chunks (prevents unbounded stationary growth)
+    bool track_provenance = false;   ///< Optional read-only per-cell provenance accounting (disabled by default)
+};
+
+/**
+ * @struct CellProvenanceSummary
+ * @brief Read-only provenance statistics for one published LocalDEM grid.
+ *
+ * Cell categories (mutually exclusive):
+ *   - newly_observed: received at least one scan point with scan_id > last_published_scan_id
+ *   - retained:       finite splatted elevation from older chunks only (reused returns)
+ *   - filled_morph:   filled from neighbors by morph_close (no direct splat support)
+ *   - unobserved:     NaN (or rejected as obstacle spike)
+ */
+struct CellProvenanceSummary {
+    uint64_t scan_id_latest = 0;
+    uint64_t last_published_scan_id = 0;
+    int total_cells = 0;
+    int newly_observed_cells = 0;
+    int retained_cells = 0;
+    int filled_morph_cells = 0;
+    int rejected_obstacle_cells = 0;
+    int unobserved_cells = 0;
+    double mean_cell_age_scans = 0.0;
+    double max_cell_age_scans = 0.0;
+    double reuse_fraction = 0.0;
+    double mean_source_scans_per_cell = 0.0;
+    std::vector<uint8_t> cell_tag; ///< 0=unobserved, 1=newly_observed, 2=retained, 3=filled_morph
 };
 
 /**
@@ -53,6 +80,7 @@ struct DEMBuilderConfig {
 struct SubmapChunk {
     Eigen::MatrixXf points;          ///< (N, 3) coordinates in map/odom frame
     Eigen::VectorXf weights;         ///< (N, 1) confidence weights [0.0, 1.0]
+    uint64_t scan_id = 0;            ///< Monotonic scan observation identifier
 };
 
 /**
@@ -93,6 +121,11 @@ public:
      * @brief Current count of retained rolling submap chunks (thread-safe).
      */
     size_t submap_chunk_count() const;
+
+    /**
+     * @brief Read-only provenance summary from the latest build_dem() call (when track_provenance=true).
+     */
+    CellProvenanceSummary get_last_provenance_summary() const;
 
     /**
      * @brief Queue a raw 3D scan points array for background processing.
@@ -222,6 +255,9 @@ private:
 
     // Rolling Submap Buffers
     uint64_t next_chunk_id_;                   ///< Global counter of chunk IDs
+    uint64_t next_scan_id_ = 0;                ///< Monotonic scan identifier for optional provenance tracking
+    uint64_t last_published_scan_id_ = 0;      ///< Highest scan_id present at the previous build_dem() call
+    CellProvenanceSummary last_provenance_;    ///< Read-only provenance summary from last build_dem()
     double cumulative_travel_;                 ///< Track total odometric movement
     Eigen::Vector2f last_chunk_pose_xy_;       ///< Tracks increments
     bool last_chunk_pose_initialized_;         ///< Flag

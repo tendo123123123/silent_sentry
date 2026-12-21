@@ -16,6 +16,7 @@
 #include <sensor_msgs/msg/imu.hpp>
 #include <nav_msgs/msg/odometry.hpp>
 #include <nav_msgs/msg/occupancy_grid.hpp>
+#include <std_msgs/msg/string.hpp>
 #include <silent_sentry_interfaces/msg/local_dem.hpp>
 #include <tf2_ros/transform_listener.h>
 #include <tf2_ros/buffer.h>
@@ -105,6 +106,8 @@ private:
     // ROS 2 Communication Handles
     rclcpp_lifecycle::LifecyclePublisher<silent_sentry_interfaces::msg::LocalDEM>::SharedPtr dem_pub_; ///< LocalDEM typed publisher
     rclcpp_lifecycle::LifecyclePublisher<nav_msgs::msg::OccupancyGrid>::SharedPtr occupancy_pub_;     ///< Legacy OccupancyGrid publisher
+    rclcpp_lifecycle::LifecyclePublisher<std_msgs::msg::String>::SharedPtr prov_pub_;                 ///< Optional provenance JSON publisher
+    bool enable_provenance_diagnostics_ = false;
 
     rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr cloud_sub_;                        ///< LiDAR PointCloud2 subscription
     rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr imu_sub_;                                  ///< IMU subscription

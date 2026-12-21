@@ -26,6 +26,7 @@ from launch import LaunchDescription
 from launch.events import matches_action
 from launch_ros.actions import Node, LifecycleNode
 from launch.actions import DeclareLaunchArgument, LogInfo, RegisterEventHandler, EmitEvent
+from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessStart
 from launch_ros.event_handlers import OnStateTransition
 from launch_ros.events.lifecycle import ChangeState
@@ -125,6 +126,16 @@ def generate_launch_description():
         description='Enable TRN prior factors in factor_graph_fuser (false for terrain-disabled ablation)'
     )
 
+    enable_provenance_arg = DeclareLaunchArgument(
+        'enable_provenance_diagnostics', default_value='false',
+        description='Publish optional read-only LocalDEM cell provenance JSON on /elevation_map/local_dem_provenance'
+    )
+
+    launch_visualizer_arg = DeclareLaunchArgument(
+        'launch_visualizer', default_value='true',
+        description='Launch matplotlib odom_visualizer node (set false to save ~1 CPU core in headless runs)'
+    )
+
     # ====================================================================
     # NODE 1: IMU Filter Madgwick (from imu_tools package)
     # ====================================================================
@@ -167,6 +178,7 @@ def generate_launch_description():
             {'use_sim_time': LaunchConfiguration('use_sim_time')},
         ],
         additional_env=custom_pkg_env,
+        condition=IfCondition(LaunchConfiguration('launch_visualizer')),
         output='screen',
     )
 
@@ -206,6 +218,7 @@ def generate_launch_description():
             'min_range': 0.5,
             'max_range': 30.0,
             'spawn_elevation': 7.2,
+            'enable_provenance_diagnostics': LaunchConfiguration('enable_provenance_diagnostics'),
         }],
         output='screen',
     )
@@ -382,6 +395,7 @@ def generate_launch_description():
             'csv_path': '/tmp/odom_comparison.csv',
         }],
         additional_env=custom_pkg_env,
+        condition=IfCondition(LaunchConfiguration('launch_visualizer')),
         output='screen',
     )
 
@@ -396,6 +410,8 @@ def generate_launch_description():
         model_name_arg,
         publish_diagnostics_arg,
         enable_trn_factors_arg,
+        enable_provenance_arg,
+        launch_visualizer_arg,
 
         # Nodes start immediately; each node blocks on its own runtime prerequisites.
         imu_filter_node,

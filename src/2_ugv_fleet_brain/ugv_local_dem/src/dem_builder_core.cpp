@@ -369,6 +369,7 @@ Eigen::MatrixXf DEMBuilderCore::segment_ground(const Eigen::MatrixXf& points, st
 void DEMBuilderCore::index_submap_chunk(double travel, const Eigen::MatrixXf& points_odom, const Eigen::VectorXf& weights)
 {
     const uint64_t chunk_id = next_chunk_id_++;
+    const uint64_t scan_id = ++next_scan_id_;
     const double bin_size = config_.submap_spatial_bin_size;
 
     std::vector<BinKey> recorded_keys;
@@ -387,6 +388,7 @@ void DEMBuilderCore::index_submap_chunk(double travel, const Eigen::MatrixXf& po
         SubmapChunk chunk;
         chunk.points.resize(indices.size(), 3);
         chunk.weights.resize(indices.size());
+        chunk.scan_id = scan_id;
 
         for (size_t i = 0; i < indices.size(); ++i) {
             chunk.points.row(i) = points_odom.row(indices[i]);
@@ -405,6 +407,12 @@ size_t DEMBuilderCore::submap_chunk_count() const
 {
     std::lock_guard<std::mutex> lock(mtx_);
     return submap_chunks_.size();
+}
+
+CellProvenanceSummary DEMBuilderCore::get_last_provenance_summary() const
+{
+    std::lock_guard<std::mutex> lock(mtx_);
+    return last_provenance_;
 }
 
 void DEMBuilderCore::prune_submap_chunks(double travel)
@@ -616,10 +624,13 @@ bool DEMBuilderCore::build_dem(
     // 4.5 Sub-grid Voxel Downsampling (0.25m) to prevent O(N) Gaussian splat explosion
     // This slashes point count by 10x-50x while perfectly retaining the sub-pixel topology
     // because we track the exact centroid of the points within each fine voxel.
+    const bool do_prov = config_.track_provenance;
     const float voxel_res = 0.25f;
     std::unordered_map<uint64_t, std::pair<Eigen::Vector3f, float>> voxel_map;
+    std::unordered_map<uint64_t, std::pair<uint64_t, uint32_t>> voxel_prov; // (max_scan_id, scan_count)
     // Pre-allocate to prevent re-hashing overhead
-    voxel_map.reserve(40000); 
+    voxel_map.reserve(40000);
+    if (do_prov) voxel_prov.reserve(40000);
 
     for (const auto& chunk : candidates) {
         for (int i = 0; i < chunk.points.rows(); ++i) {
@@ -639,11 +650,17 @@ bool DEMBuilderCore::build_dem(
             if (entry.second == 0.0f) {
                 entry.first = Eigen::Vector3f(px, py, pz);
                 entry.second = pw;
+                if (do_prov) voxel_prov[key] = {chunk.scan_id, 1u};
             } else {
                 // Iterative weighted moving average for precise centroid tracking
                 float new_w = entry.second + pw;
                 entry.first = (entry.first * entry.second + Eigen::Vector3f(px, py, pz) * pw) / new_w;
                 entry.second = new_w;
+                if (do_prov) {
+                    auto& vp = voxel_prov[key];
+                    if (chunk.scan_id > vp.first) vp.first = chunk.scan_id;
+                    if (vp.second < 1000000u) ++vp.second;
+                }
             }
         }
     }
@@ -656,6 +673,8 @@ bool DEMBuilderCore::build_dem(
 
     Eigen::MatrixXd weight_grid = Eigen::MatrixXd::Zero(ny, nx);
     Eigen::MatrixXd weighted_sum_grid = Eigen::MatrixXd::Zero(ny, nx);
+    std::vector<uint64_t> cell_max_scan(do_prov ? static_cast<size_t>(ny * nx) : 0u, 0u);
+    std::vector<uint32_t> cell_scan_hits(do_prov ? static_cast<size_t>(ny * nx) : 0u, 0u);
 
     const float res = static_cast<float>(config_.grid_resolution);
     const float sigma = res * 0.75f; // Splat variance spread
@@ -670,6 +689,13 @@ bool DEMBuilderCore::build_dem(
         float py = kv.second.first.y();
         float pz = kv.second.first.z();
         float pw = kv.second.second; // Kinematic prior confidence weight
+        uint64_t v_max_scan = 0;
+        uint32_t v_scan_hits = 0;
+        if (do_prov) {
+            const auto& vp = voxel_prov.at(kv.first);
+            v_max_scan = vp.first;
+            v_scan_hits = vp.second;
+        }
 
         // Center cell of the splat
         int center_gx = static_cast<int>((px - origin_x) / res);
@@ -696,6 +722,11 @@ bool DEMBuilderCore::build_dem(
                     if (splat_weight > 1e-4f) {
                         weight_grid(gy, gx) += splat_weight;
                         weighted_sum_grid(gy, gx) += pz * splat_weight;
+                        if (do_prov) {
+                            const size_t idx = static_cast<size_t>(gy * nx + gx);
+                            if (v_max_scan > cell_max_scan[idx]) cell_max_scan[idx] = v_max_scan;
+                            cell_scan_hits[idx] += v_scan_hits;
+                        }
                     }
                 }
             }
@@ -712,9 +743,68 @@ bool DEMBuilderCore::build_dem(
         }
     }
 
+    // Optional read-only pre-morph snapshot for provenance accounting
+    Eigen::MatrixXf pre_morph;
+    if (do_prov) pre_morph = out_grid;
+
     // Fill only isolated interior pinholes; do not extrapolate dune crests into shadowed valleys.
     out_grid = morph_close(out_grid, 1);
+    Eigen::MatrixXf post_morph;
+    if (do_prov) post_morph = out_grid;
     out_grid = reject_obstacle_cells(out_grid);
+
+    if (do_prov) {
+        CellProvenanceSummary ps{};
+        ps.scan_id_latest = next_scan_id_;
+        ps.last_published_scan_id = last_published_scan_id_;
+        ps.total_cells = ny * nx;
+        ps.cell_tag.assign(static_cast<size_t>(ny * nx), 0u);
+        double age_sum = 0.0, hits_sum = 0.0;
+        int aged_n = 0;
+        for (int r = 0; r < ny; ++r) {
+            for (int c = 0; c < nx; ++c) {
+                const size_t idx = static_cast<size_t>(r * nx + c);
+                const bool obs_pre = std::isfinite(pre_morph(r, c));
+                const bool obs_pm = std::isfinite(post_morph(r, c));
+                const bool obs_fin = std::isfinite(out_grid(r, c));
+                if (obs_pm && !obs_fin) {
+                    ++ps.rejected_obstacle_cells;
+                    ++ps.unobserved_cells;
+                } else if (!obs_fin) {
+                    ++ps.unobserved_cells;
+                } else if (!obs_pre && obs_pm) {
+                    ps.cell_tag[idx] = 3u;
+                    ++ps.filled_morph_cells;
+                } else if (cell_max_scan[idx] > last_published_scan_id_) {
+                    ps.cell_tag[idx] = 1u;
+                    ++ps.newly_observed_cells;
+                    const double age = static_cast<double>(next_scan_id_ - cell_max_scan[idx]);
+                    age_sum += age;
+                    if (age > ps.max_cell_age_scans) ps.max_cell_age_scans = age;
+                    hits_sum += static_cast<double>(cell_scan_hits[idx]);
+                    ++aged_n;
+                } else {
+                    ps.cell_tag[idx] = 2u;
+                    ++ps.retained_cells;
+                    const double age = static_cast<double>(next_scan_id_ - cell_max_scan[idx]);
+                    age_sum += age;
+                    if (age > ps.max_cell_age_scans) ps.max_cell_age_scans = age;
+                    hits_sum += static_cast<double>(cell_scan_hits[idx]);
+                    ++aged_n;
+                }
+            }
+        }
+        const int valid_fin = ps.newly_observed_cells + ps.retained_cells + ps.filled_morph_cells;
+        if (aged_n > 0) {
+            ps.mean_cell_age_scans = age_sum / static_cast<double>(aged_n);
+            ps.mean_source_scans_per_cell = hits_sum / static_cast<double>(aged_n);
+        }
+        if (valid_fin > 0) {
+            ps.reuse_fraction = static_cast<double>(ps.retained_cells + ps.filled_morph_cells) / static_cast<double>(valid_fin);
+        }
+        last_provenance_ = std::move(ps);
+        last_published_scan_id_ = next_scan_id_;
+    }
 
     // Apply lightweight Gaussian smoothing to reduce LiDAR noise before TRN matching.
     // This replaces the expensive bilateral filter that was previously applied every

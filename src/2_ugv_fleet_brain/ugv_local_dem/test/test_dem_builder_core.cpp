@@ -91,5 +91,36 @@ TEST(DEMGeometry, MorphCloseFillsInteriorPinholeWithoutExtrapolatingBorder) {
     EXPECT_TRUE(std::isnan(closed(7, 4)));
     EXPECT_TRUE(std::isnan(closed(4, 7)));
 }
+TEST(DEMProvenance, DistinguishesNewlyObservedRetainedAndFilledCells) {
+    auto c = config();
+    c.track_provenance = true;
+    DEMBuilderCore core(c);
+
+    // Scan 1: populate left half patch [x in 1..4, y in 1..4]
+    Eigen::MatrixXf s1(400, 3);
+    for (int i = 0; i < 400; ++i) s1.row(i) << 1.0f + (i % 20) * 0.15f, 1.0f + (i / 20) * 0.15f, 0.0f;
+    const Eigen::Vector3f pose(0, 0, 0);
+    ASSERT_TRUE(core.accumulate_ground_cloud(s1, Eigen::Vector3f::Zero(), pose, 0.0));
+    Eigen::MatrixXf g1; double ox, oy;
+    ASSERT_TRUE(core.build_dem(pose, g1, ox, oy));
+    auto p1 = core.get_last_provenance_summary();
+    EXPECT_EQ(p1.total_cells, 400);
+    EXPECT_GT(p1.newly_observed_cells, 0);
+    EXPECT_EQ(p1.retained_cells, 0);
+    EXPECT_EQ(p1.newly_observed_cells + p1.retained_cells + p1.filled_morph_cells + p1.unobserved_cells, p1.total_cells);
+
+    // Scan 2: disjoint right patch [-4..-1, 1..4] -> old patch becomes RETAINED, new patch NEWLY_OBSERVED
+    Eigen::MatrixXf s2(400, 3);
+    for (int i = 0; i < 400; ++i) s2.row(i) << -4.0f + (i % 20) * 0.15f, 1.0f + (i / 20) * 0.15f, 0.0f;
+    ASSERT_TRUE(core.accumulate_ground_cloud(s2, Eigen::Vector3f::Zero(), pose, 0.0));
+    Eigen::MatrixXf g2;
+    ASSERT_TRUE(core.build_dem(pose, g2, ox, oy));
+    auto p2 = core.get_last_provenance_summary();
+    EXPECT_GT(p2.newly_observed_cells, 0);
+    EXPECT_GT(p2.retained_cells, 0);
+    EXPECT_GT(p2.reuse_fraction, 0.2);
+    EXPECT_EQ(p2.newly_observed_cells + p2.retained_cells + p2.filled_morph_cells + p2.unobserved_cells, p2.total_cells);
+    EXPECT_GT(p2.mean_cell_age_scans, 0.0);
+}
 }
 }
