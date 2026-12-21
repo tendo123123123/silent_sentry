@@ -125,6 +125,9 @@ private:
 
     bool publish_diagnostics_ = false;
     int64_t last_local_dem_stamp_ns_ = 0;
+    uint64_t last_local_dem_grid_id_ = 0;
+    int64_t last_corr_pub_ns_ = 0;
+    uint64_t last_corr_id_ = 0;
 
     rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;                                           ///< High-rate EKF subscription
     rclcpp::Subscription<silent_sentry_interfaces::msg::LocalDEM>::SharedPtr local_dem_sub_;                      ///< Local scan subscription

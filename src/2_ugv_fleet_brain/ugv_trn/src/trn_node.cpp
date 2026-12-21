@@ -295,6 +295,7 @@ void TRNNode::local_dem_callback(const silent_sentry_interfaces::msg::LocalDEM::
     // Update local grid inside pure C++ core (Layer 1 -> Layer 2 boundary)
     last_local_dem_stamp_ns_ =
         static_cast<int64_t>(msg->header.stamp.sec) * 1000000000LL + msg->header.stamp.nanosec;
+    ++last_local_dem_grid_id_;
     trn_core_->update_local_dem(local_grid, msg->resolution, msg->origin_x, msg->origin_y);
 }
 
@@ -352,6 +353,16 @@ void TRNNode::match_timer_callback()
     // creates a false oscillation because this timer runs faster than DEM input.
     const auto diagnostic = trn_core_->get_last_match_diagnostics();
     const rclcpp::Time eval_stamp = this->get_clock()->now();
+    const int64_t eval_ns = eval_stamp.nanoseconds();
+    // Compute one canonical strictly-unique publication timestamp before emitting
+    // either eval_diag or /trn/global_correction so both share the exact same key.
+    int64_t corr_pub_ns = 0;
+    uint64_t corr_id = 0;
+    if (matched) {
+        corr_pub_ns = (eval_ns > last_corr_pub_ns_) ? eval_ns : (last_corr_pub_ns_ + 1);
+        last_corr_pub_ns_ = corr_pub_ns;
+        corr_id = ++last_corr_id_;
+    }
     if (eval_diag_pub_ && diagnostic.outcome != TRNMatchOutcome::REJECTED_NO_DATA) {
         auto fmt_num = [](double v, int prec = 4) -> std::string {
             if (!std::isfinite(v)) return "null";
@@ -360,9 +371,13 @@ void TRNNode::match_timer_callback()
             return std::string(b);
         };
         std::string js;
-        js.reserve(768);
+        js.reserve(896);
         js += "{\"eval_id\":" + std::to_string(diagnostic.eval_id);
-        js += ",\"src_ns\":" + std::to_string(eval_stamp.nanoseconds());
+        js += ",\"src_ns\":" + std::to_string(eval_ns);
+        js += ",\"eval_ns\":" + std::to_string(eval_ns);
+        js += ",\"corr_id\":" + (matched ? std::to_string(corr_id) : std::string("null"));
+        js += ",\"corr_pub_ns\":" + (matched ? std::to_string(corr_pub_ns) : std::string("null"));
+        js += ",\"grid_id\":" + std::to_string(last_local_dem_grid_id_);
         js += ",\"grid_ns\":" + std::to_string(last_local_dem_stamp_ns_);
         js += ",\"outcome\":\"" + std::string(trn_outcome_label(diagnostic.outcome)) + "\"";
         js += ",\"published\":" + std::string(diagnostic.correction_published ? "true" : "false");
@@ -443,9 +458,9 @@ void TRNNode::match_timer_callback()
     if (matched) {
         RCLCPP_INFO(get_logger(), "TRN: Global DEM match success. Quality: %.4f. Publishing correction.", match_quality);
 
-        // Publish Pose with Covariance correction in map frame
+        // Publish Pose with Covariance correction in map frame using canonical unique corr_pub_ns
         geometry_msgs::msg::PoseWithCovarianceStamped corr_msg;
-        corr_msg.header.stamp = this->get_clock()->now();
+        corr_msg.header.stamp = rclcpp::Time(corr_pub_ns, eval_stamp.get_clock_type());
         corr_msg.header.frame_id = map_frame_;
 
         const auto& t = global_match_pose.translation();
