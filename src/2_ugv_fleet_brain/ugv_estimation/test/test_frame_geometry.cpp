@@ -240,6 +240,9 @@ TEST(FuserGapAndAblation, MovingGapUsesWheelVelocityAndTerrainOffDisablesPrior) 
     EXPECT_TRUE(core_off_gap.get_last_correction_diagnostics().imu_gap_vel_from_wheel);
     EXPECT_NEAR(opt_off_gap.x(), 4.0, 0.2);
     EXPECT_NEAR(opt_off_gap.y(), 0.0, 0.2);
+    EXPECT_NEAR(opt_off_gap.z(), 0.0, 0.2);
+    EXPECT_NEAR(opt_off_gap.rotation().yaw(), 0.0, 0.2);
+    EXPECT_TRUE(core_off_gap.get_last_correction_diagnostics().all_finite);
 }
 
 TEST(FuserAnisotropic, NonZeroRobotHeadingPreservesRotatedCovarianceTransformation) {

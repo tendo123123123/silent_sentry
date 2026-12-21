@@ -1,0 +1,34 @@
+{
+  "task": "task19_long_distance_trn",
+  "git_head": "1fa3bfaa62c6aa7f85230449beb202055e319f1d",
+  "base_task18_evidence": "a5e1e2f",
+  "frozen_task18_estimator": "fd31b99",
+  "task17_evidence": "9b6fa59",
+  "world": "thar_desert",
+  "robot": "alpha",
+  "runs_loaded": {
+    "task17": [
+      "T17:fixed_E",
+      "T17:fixed_F",
+      "T17:ho_E",
+      "T17:ho_F"
+    ],
+    "task18": [
+      "T18:cal_E",
+      "T18:cal_ridge",
+      "T18:H1",
+      "T18:H2",
+      "T18:H3",
+      "T18:H4"
+    ],
+    "task19": [
+      "T19:off_E",
+      "T19:off_H2",
+      "T19:on_E",
+      "T19:on_H2",
+      "T19:fresh_N",
+      "T19:fresh_W"
+    ]
+  },
+  "ground_truth_usage": "strictly offline evaluation and Watchdog v3 safety supervision only"
+}

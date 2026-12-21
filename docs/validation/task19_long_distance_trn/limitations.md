@@ -1,0 +1,9 @@
+# Task 19 — Limitations and Threats to Validity
+
+1. **Single Gazebo world (`thar_desert`) & simulation-only physics:** All results use synthetic desert terrain with Bullet-Featherstone 100 Hz physics and fixed `bot.urdf.xacro` geometry. Real-world sand slip, sensor drift, and DEM registration errors may differ substantially.
+2. **Early snag terminations on wide-area routes:** `T19_H2_wide_360s` terminated at `233.2 s` (`oscillating_no_progress`) and `T19_fresh_west_wide_420s` at `165.3 s` (`immobilized`). Metrics reflect only the traversed prefix prior to snag termination and must not be extrapolated to unvisited segments.
+3. **Passive front-wheel stop timeouts:** Four runs (`T18:H3`, `T19_H2`, `T19_fresh_N`, `T19_fresh_W`) reported `stop_verification_timeout` solely due to unactuated, undamped front wheels spinning despite `bl=br=0.000 rad/s`. URDF damping was intentionally deferred to avoid altering robot dynamics mid-study.
+4. **Closed-loop terrain-OFF ablation caveat:** Disabling TRN factors (`enable_trn_factors=false`) keeps `map->odom` from updating, which also changes `trn_node`'s prior search window and triggers `imu_gap` continuity handling. It is an honest system-level ablation (same graph, only TRN priors toggled), not an open-loop re-simulation of identical particles.
+5. **High temporal correlation in `LocalDEM` updates:** Consecutive 20×20 rolling submaps share `~99.7–99.8%` valid-cell overlap at the 0.5 m motion gate. Treating these updates as independent Gaussian priors inflates effective confidence on persistent ambiguous terrain.
+6. **MAP-vs-mean gating gap:** Four accepted updates each in `T19_H2_wide_360s` and `T19_fresh_north_360s` had `mean_pose_residual_m > 0.12 m` despite passing the MAP-particle gate (`sel_res <= 0.12 m`).
+7. **Limited route count (n = 2 fresh holdouts):** Statistical significance across arbitrary environments is not claimed. Longer, obstacle-free, multi-biome validation remains future work.

@@ -227,6 +227,15 @@ gtsam::Pose3 SE3FuserCore::add_global_correction(
     // 3. Add slip-gated wheel BetweenFactor via emplace_shared
     std::cerr << "[DIAG] step 3: evaluate_slip_gate" << std::endl;
     auto wheel_noise = evaluate_slip_gate(wheel_accel_x, imu_accel_x, wheel_delta.rotation().yaw());
+    if (imu_gap_too_long && !config_.enable_trn_factors) {
+        // Without either ImuFactor or a TRN prior, Y/Z/yaw would remain at 1e6 sigma
+        // and cause IndeterminantLinearSystemException. Provide finite kinematic continuity.
+        Eigen::Matrix<double, 6, 1> cont_sigmas;
+        cont_sigmas << 1e6, 1e6, 0.15, std::max(0.25, config_.odom_sigmas(3)), 0.25, 0.25;
+        Eigen::Matrix<double, 6, 6> cont_cov = Eigen::Matrix<double, 6, 6>::Zero();
+        cont_cov.diagonal().noalias() = cont_sigmas.array().square().matrix();
+        wheel_noise = gtsam::noiseModel::Gaussian::Covariance(cont_cov);
+    }
     std::cerr << "[DIAG] step 3: emplace BetweenFactor<Pose3>" << std::endl;
     graph_.emplace_shared<gtsam::BetweenFactor<gtsam::Pose3>>(
         X(prev_idx), X(next_idx), wheel_delta, wheel_noise);

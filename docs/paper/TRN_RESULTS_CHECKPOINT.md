@@ -31,4 +31,17 @@
 
 ## Publication Guidance
 - Report the `E_mixed_600s` / `F_mixed_repeat_600s` improvement as **controlled A/B simulation results on the calibration route** and report Task 18 wide-area held-out metrics (including `H1`/`H3` snag halts and `INCONCLUSIVE` verdict) honestly alongside `/odometry/filtered` and `/terramechanic_odom`.
-- Keep `docs/paper/CLAIM_EVIDENCE_MATRIX.md` aligned with the active code (`Trim80` residual, `max_imu_preint_dt_s = 5.0`, `trn_cov_scale = 1.0`).
+- Keep `docs/paper/CLAIM_EVIDENCE_MATRIX.md` aligned with the active code (`Trim80` residual, `max_imu_preint_dt_s = 5.0`, `trn_cov_scale = 1.0`, body-frame TRN covariance rotation, moving-gap wheel-velocity anchor).
+
+## Task 19 Long-Distance Validation, Ablation & Frame Fixes (`1fa3bfa`, **`PARTIALLY SUPPORTED`**)
+**Artifacts:** `docs/validation/task19_long_distance_trn/` (32 PNGs + CSV/JSON/MD summaries)
+- **Four confirmed defects fixed/isolated:**
+  1. Task 18 `H2` mixed-frame bug (`map` world vs `gt_s` spawn `+4.45°`, `2.409 m` max separation at `31.0 m`): true `H2` `map_world = 1.3912 m`, `filt_se2 = 1.3830 m`, `map_buggy_mixed = 2.1948 m`, `map_indep_se2 = 2.1470 m`.
+  2. **GTSAM `PriorFactor<Pose3>` body-frame covariance rotation bug** (`R_trn^T C_world R_trn` in `se3_fuser_core.cpp`): verified across `0°/35°/90°`.
+  3. **Moving IMU-gap zero-velocity assumption** replaced with map-rotated wheel velocity (`gap_wvel = true`: `8/12` `T19_E`, `2/4` `T19_H2`, `4/6` `T19_fresh_N`, `1/2` `T19_fresh_W`).
+  4. **Mutually exclusive mode partition** (`dom_m_ex + sec_m_ex + un_m_ex == 1.0`), replacing legacy overlapping sums (`611/616 > 1.01` in T18); plus `mean_res` / `mean_ncc` and post-floor `lam_*_pub` diagnostics.
+- **Terrain-OFF crash & stabilized ablation:** Unpatched `enable_trn_factors=false` crashed `fuser_node` (`IndeterminantLinearSystemException` at `x10`/`x16`). With finite continuity sigmas on `imu_gap_too_long && !enable_trn_factors`:
+  - `E_mixed_600s` (600 s vs 600 s): `map_world` **`3.4362 → 0.4030 m` (`-88.3%`)**, final `3.9600 → 0.1242 m`, `RPE-10m` `1.0739 → 0.2988 m`.
+  - `H2_wide_360s` (360 s OFF vs 233.2 s snag-halted ON): `map_world` **`5.6094 → 1.0540 m` (`-81.2%`)**, final `4.9893 → 0.2266 m`, `RPE-10m` `1.8471 → 1.1290 m`.
+- **Fresh unseen holdouts:** `T19_fresh_north_360s` (360 s, `111.0 m`, `27.6 m` disp): `map_world = 1.5718 vs 1.6242 m` (`filt_se2`), but `RPE-10m = 1.2660 vs 0.8476 m` (`mean_res > 0.12 m` leaked 4×, incl. `-8.4°` yaw dip at `t=254 s`). `T19_fresh_west_wide_420s` (165.3 s snag halt, `35.8 m` disp): `map_world = 1.8148 vs 2.2659 m` (`-19.9%`), `RPE-10m = 0.7996 vs 0.8671 m` (`-7.8%`).
+- **Remaining limitations:** Consecutive `20×20` `LocalDEM` overlap `~99.4–99.8%`, `mean_res` not yet gated, passive front wheels undamped in `bot.urdf.xacro` (4/4 `stop_verification_timeout` cases), and terrain snags on wide routes.

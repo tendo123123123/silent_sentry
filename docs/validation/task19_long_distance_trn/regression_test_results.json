@@ -1,0 +1,78 @@
+{
+  "commit_base": "1fa3bfa",
+  "colcon_tests": {
+    "bot_navigation": {
+      "passed": 11,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "sblp_planner": {
+      "passed": 48,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "ugv_estimation": {
+      "passed": 16,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "note": "includes +2 CTest wrapper entries -> 18 reported by colcon test-result"
+    },
+    "ugv_local_dem": {
+      "passed": 5,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "ugv_obstacle": {
+      "passed": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "ugv_trn": {
+      "passed": 11,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "colcon_total_reported": {
+      "tests": 104,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    }
+  },
+  "python_tooling_tests": {
+    "sim_test_supervisor_pytest": {
+      "passed": 40,
+      "failed": 0,
+      "duration_s": 0.76
+    },
+    "silent_sentry_eval_pytest": {
+      "passed": 24,
+      "failed": 0,
+      "duration_s": 0.27
+    },
+    "silent_sentry_recorder_pytest": {
+      "passed": 13,
+      "failed": 0,
+      "duration_s": 28.53
+    }
+  },
+  "total_all_suites_passed": 181,
+  "total_all_suites_failed": 0,
+  "new_task19_tests": [
+    "ugv_trn.TerrainTest.ExclusiveModePartitionSumsToOneAndScoresMeanPose",
+    "ugv_estimation.FuserGapAndAblation.MovingGapUsesWheelVelocityAndTerrainOffDisablesPrior",
+    "ugv_estimation.FuserAnisotropic.NonZeroRobotHeadingPreservesRotatedCovarianceTransformation"
+  ],
+  "post_continuity_fix_ugv_estimation": {
+    "tests_reported": 18,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  }
+}
