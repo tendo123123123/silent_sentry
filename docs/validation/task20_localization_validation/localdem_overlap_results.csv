@@ -1,0 +1,4 @@
+run,n_pairs,mask_iou_mean_pct,mask_dice_mean_pct,phys_footprint_iou_mean_pct,elev_corr_mean,provenance_note
+T18:cal_E,1207,99.67,99.83,98.99,0.9997,cell-level acquisition vs morph_close fill NOT recorded in LocalDEM.msg
+T18:cal_ridge,608,99.4,99.7,98.46,0.9992,cell-level acquisition vs morph_close fill NOT recorded in LocalDEM.msg
+T20:ext_nw,967,99.28,99.64,98.09,0.9993,cell-level acquisition vs morph_close fill NOT recorded in LocalDEM.msg

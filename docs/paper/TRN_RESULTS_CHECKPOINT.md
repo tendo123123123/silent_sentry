@@ -45,3 +45,16 @@
   - `H2_wide_360s` (360 s OFF vs 233.2 s snag-halted ON): `map_world` **`5.6094 → 1.0540 m` (`-81.2%`)**, final `4.9893 → 0.2266 m`, `RPE-10m` `1.8471 → 1.1290 m`.
 - **Fresh unseen holdouts:** `T19_fresh_north_360s` (360 s, `111.0 m`, `27.6 m` disp): `map_world = 1.5718 vs 1.6242 m` (`filt_se2`), but `RPE-10m = 1.2660 vs 0.8476 m` (`mean_res > 0.12 m` leaked 4×, incl. `-8.4°` yaw dip at `t=254 s`). `T19_fresh_west_wide_420s` (165.3 s snag halt, `35.8 m` disp): `map_world = 1.8148 vs 2.2659 m` (`-19.9%`), `RPE-10m = 0.7996 vs 0.8671 m` (`-7.8%`).
 - **Remaining limitations:** Consecutive `20×20` `LocalDEM` overlap `~99.4–99.8%`, `mean_res` not yet gated, passive front wheels undamped in `bot.urdf.xacro` (4/4 `stop_verification_timeout` cases), and terrain snags on wide routes.
+
+## Task 20 Decoupling, Paired Replay & Extended Validation (`b8d3893`, `c5aefdd`, `f7bb236`, **`PARTIALLY SUPPORTED`**)
+**Artifacts:** `docs/validation/task20_localization_validation/` (36 PNGs + CSV/JSON/MD summaries)
+- **Evaluation fixes:** Exact distance-sampled `SE(2) RPE` (`5, 10, 20, 50 m`, rigid-transform invariant); canonical `gt_at_recv` event table reconciling T18 `H2` (`33/22/33.64 s` vs legacy nearest-sample `32/23/57.94 s`); frame-consistent World and SE(2)-start plots; reconciled `LocalDEM` Dice (`99.83%/99.70%`) vs IoU (`99.67%/99.40%`) vs footprint IoU (`98.99%/98.46%/98.09%`).
+- **Architectural & simulation fixes:**
+  1. Independent `2.0 s` local-only keyframe cadence + shared continuity sigmas (`y=0.50, yaw=0.25, z=0.50`) — dropped `T20:off_E` from **`3.4362 → 0.4908 m`** (`-85.7%`).
+  2. Fresh terminal wheel velocity (stale timeout `0.5 s`) verified across 8 C++ scenarios.
+  3. Passive front-wheel `<dynamics damping="0.15" friction="0.10"/>` — **`6/6 (100%)` Task 20 Gazebo runs achieved `verified_stopped` (`0.00000–0.00014 rad/s`)**.
+- **Deterministic paired replays (identical recorded streams, `ROS_DOMAIN_ID=77`):**
+  - `E_mixed_600s` (`101.9 m`, `6.0 m` disp): `trn_off 0.458` / `no_trn_pub 0.477` → **`trn_on 0.409 m`** (`-10.7% to -14.3%`). Live `T20:on_E = 0.395 m`.
+  - `fresh_N` (`58.2 m`, `27.3 m` disp): `trn_off 2.658` / `no_trn_pub 2.684` → **`trn_on 1.272 m`** (`-52.2% to -52.6%`). Live `1.266 m` vs `filt_se2 2.042 m`.
+  - `ext_nw` (**completed `480.0 s`, `149.2 m`, `65.3 m` disp**): `trn_off 4.851` / `no_trn_pub 5.160` → **`trn_on 1.787 m`** (`-63.2% to -65.4%`). Live `1.810 m` vs `filt_se2 3.627 m` (`-50.1%`).
+- **New confirmed failure mode (Task 21 target):** `T20_holdout_ne_420s` (`4.597 m` RMSE) exposed slope-gravity false-slip (`pitch > ~8.7°` triggers `slip=T` while stationary, inflating wheel sigma `25×`) followed by permanent Mahalanobis lockout (`57/57` valid TRN updates rejected because `dist_since_kf` resets on every `2.0 s` local keyframe).

@@ -1,0 +1,31 @@
+{
+  "experiment_source_commit": "f7bb236",
+  "decoupled_fuser_commit": "c5aefdd",
+  "eval_se2_commit": "b8d3893",
+  "colcon_tests": {
+    "bot_navigation": {"unique_tests": 11, "wrapper_entries": 2, "errors": 0, "failures": 0, "skipped": 0},
+    "sblp_planner": {"unique_tests": 48, "wrapper_entries": 0, "errors": 0, "failures": 0, "skipped": 0},
+    "ugv_estimation": {"unique_tests": 18, "wrapper_entries": 2, "errors": 0, "failures": 0, "skipped": 0},
+    "ugv_local_dem": {"unique_tests": 5, "wrapper_entries": 1, "errors": 0, "failures": 0, "skipped": 0},
+    "ugv_obstacle": {"unique_tests": 6, "wrapper_entries": 1, "errors": 0, "failures": 0, "skipped": 0},
+    "ugv_trn": {"unique_tests": 11, "wrapper_entries": 1, "errors": 0, "failures": 0, "skipped": 0},
+    "colcon_unique_total": 99,
+    "colcon_wrapper_entries": 7,
+    "colcon_total_reported": 106
+  },
+  "python_tooling_tests": {
+    "sim_test_supervisor_pytest": {"unique_tests": 50, "passed": 50, "failed": 0, "duration_s": 0.82},
+    "silent_sentry_eval_pytest": {"unique_tests": 24, "passed": 24, "failed": 0, "duration_s": 0.23},
+    "silent_sentry_recorder_pytest": {"unique_tests": 13, "passed": 13, "failed": 0, "duration_s": 28.33}
+  },
+  "unique_tests_total": 186,
+  "reported_entries_total": 193,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "new_task20_tests": [
+    "tools/sim_test_supervisor/test_eval_se2.py (10 deterministic SE(2) RPE & canonical streak tests)",
+    "ugv_estimation.FuserOutageAndTerminalVel.LocalKeyframesMatchTerrainOffAndHandleImuDropout",
+    "ugv_estimation.FuserOutageAndTerminalVel.TerminalWheelVelocityCoversStopAccelReversalAndStale"
+  ]
+}

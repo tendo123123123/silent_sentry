@@ -1,0 +1,48 @@
+{
+  "task": "task20_localization_validation",
+  "evidence_commit_base": "f7bb23687f5df8ba012925e2e9a603e08d2846d6",
+  "experiment_source_commit": "f7bb236",
+  "decoupled_fuser_commit": "c5aefdd",
+  "eval_se2_commit": "b8d3893",
+  "world": "thar_desert",
+  "robot": "alpha",
+  "passive_front_wheel_dynamics": {
+    "damping": 0.15,
+    "friction": 0.1
+  },
+  "runs_loaded": [
+    "T17:fixed_E",
+    "T17:fixed_F",
+    "T17:ho_E",
+    "T17:ho_F",
+    "T18:cal_E",
+    "T18:cal_ridge",
+    "T18:H1",
+    "T18:H2",
+    "T18:H3",
+    "T18:H4",
+    "T19:off_E",
+    "T19:on_E",
+    "T19:off_H2",
+    "T19:on_H2",
+    "T19:fresh_N",
+    "T19:fresh_W",
+    "T20:on_E",
+    "T20:off_E",
+    "T20:fresh_N",
+    "T20:ext_nw",
+    "T20:ho_ne",
+    "T20:ho_n2"
+  ],
+  "replays_loaded": [
+    "E_mixed_no_trn_pub",
+    "E_mixed_trn_off",
+    "E_mixed_trn_on",
+    "ext_nw_no_trn_pub",
+    "ext_nw_trn_off",
+    "ext_nw_trn_on",
+    "fresh_N_no_trn_pub",
+    "fresh_N_trn_off",
+    "fresh_N_trn_on"
+  ]
+}

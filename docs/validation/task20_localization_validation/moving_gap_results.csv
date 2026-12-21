@@ -1,0 +1,9 @@
+case,dx,old_avg_vx,exp_vx,exp_vy,opt_vx,opt_vy,src
+const_fwd,4.0,0.4,0.4,0.0,0.4,0.0,terminal_wheel
+const_rev,-4.0,-0.4,-0.4,0.0,-0.4,0.0,terminal_wheel
+fwd_then_stop,4.0,0.4,0.0,0.0,0.0,0.0,zero_wheel
+stat_then_acc,0.2,0.02,0.4,0.0,0.4,0.0,terminal_wheel
+net_zero_rev,0.0,0.0,-0.35,0.0,-0.35,0.0,terminal_wheel
+curved_35deg,3.0,0.24575,0.32766,0.22943,0.32766,0.22943,terminal_wheel
+slip_high,2.0,0.2,0.4,0.0,0.4,0.0,terminal_wheel
+stale_wheel,2.0,0.2,0.0,0.0,0.0,0.0,stale_wheel_loose

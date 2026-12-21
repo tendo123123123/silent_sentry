@@ -1,0 +1,10 @@
+replay_name,mode,enable_trn_factors,send_trn,imu_sent,whl_sent,trn_sent,fuser_kfs,trn_factors_inserted,local_kfs,mahal_gated,keyframe_world_rmse_m
+E_mixed_no_trn_pub,no_trn_pub,True,False,60402,30201,0,272,0,272,0,0.4768
+E_mixed_trn_off,trn_off,False,True,60402,30201,164,273,0,273,0,0.4575
+E_mixed_trn_on,trn_on,True,True,60402,30201,164,305,164,141,0,0.4087
+ext_nw_no_trn_pub,no_trn_pub,True,False,48404,24202,0,222,0,222,0,
+ext_nw_trn_off,trn_off,False,True,48404,24202,170,219,0,219,0,
+ext_nw_trn_on,trn_on,True,True,48404,24202,170,271,170,101,0,
+fresh_N_no_trn_pub,no_trn_pub,True,False,19873,9937,0,90,0,90,0,2.6835
+fresh_N_trn_off,trn_off,False,True,19873,9937,88,89,0,89,0,2.6576
+fresh_N_trn_on,trn_on,True,True,19873,9937,88,122,88,34,0,1.2715
