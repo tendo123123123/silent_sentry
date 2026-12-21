@@ -93,6 +93,19 @@ class WheelStopReportV3:
     stop_timeout_s: float = 4.0
     fresh_samples: int = 0
     consecutive_stationary_samples: int = 0
+    # Task 22 P0: sustained final stationary evidence + independent chassis stoppage
+    wheel_verified: bool = False
+    wheel_status: str = "not_evaluated"
+    renewed_motion_after_stop: bool = False
+    chassis_verified: Optional[bool] = None
+    chassis_status: str = "not_evaluated"
+    chassis_net_disp_m: Optional[float] = None
+    chassis_cum_disp_m: Optional[float] = None
+    chassis_max_speed_mps: Optional[float] = None
+    chassis_final_speed_mps: Optional[float] = None
+    chassis_yaw_change_deg: Optional[float] = None
+    chassis_fresh_samples: int = 0
+    chassis_consecutive_stationary_samples: int = 0
 
 
 @dataclass(frozen=True)
@@ -129,6 +142,114 @@ def _cmd_direction(cmd_v: float, thresh: float) -> int:
     return 0
 
 
+def _evaluate_chassis_stoppage_v3(
+    samples: Sequence[TelemetrySampleV3],
+    stop_cmd_sim_s: Optional[float],
+    baseline_sim_s: Optional[float],
+    chassis_speed_threshold_mps: float = 0.05,
+    chassis_yaw_rate_threshold_rad_s: float = 0.03,
+    min_consecutive_stationary_samples: int = 3,
+    stop_timeout_s: float = 4.0,
+) -> dict:
+    """Evaluate chassis stoppage independently of wheel angular velocity."""
+    last_seq: Optional[int] = None
+    last_sim: Optional[float] = baseline_sim_s
+    prev_pose: Optional[Tuple[float, float, float, float]] = None
+    first_pose: Optional[Tuple[float, float, float]] = None
+    last_pose: Optional[Tuple[float, float, float]] = None
+    fresh_n = 0
+    had_invalid = False
+    cum_disp = 0.0
+    max_speed = 0.0
+    final_speed: Optional[float] = None
+    streak = 0
+    ever_stationary = False
+    renewed_after_stop = False
+    timed_out = False
+
+    for s in samples:
+        if not (_is_finite(s.sim_s) and _is_finite(s.gt_x) and _is_finite(s.gt_y) and _is_finite(s.gt_yaw)):
+            had_invalid = True
+            streak = 0
+            continue
+        seq_fresh = last_seq is None or s.telemetry_seq != last_seq
+        sim_fresh = last_sim is None or float(s.sim_s) > float(last_sim) + 1e-9
+        if not (seq_fresh and sim_fresh):
+            continue
+        sim_s = float(s.sim_s)
+        if stop_cmd_sim_s is not None and (sim_s - stop_cmd_sim_s) > stop_timeout_s:
+            timed_out = True
+            break
+        last_seq = s.telemetry_seq
+        last_sim = sim_s
+        gx, gy, gyaw = float(s.gt_x), float(s.gt_y), float(s.gt_yaw)
+        if first_pose is None:
+            first_pose = (gx, gy, gyaw)
+        last_pose = (gx, gy, gyaw)
+        fresh_n += 1
+
+        if prev_pose is not None:
+            pt, px, py, pyaw = prev_pose
+            dt = sim_s - pt
+            if dt > 1e-6:
+                step = math.hypot(gx - px, gy - py)
+                spd = step / dt
+                yr = abs(_angle_diff(gyaw, pyaw)) / dt
+                cum_disp += step
+                if spd > max_speed:
+                    max_speed = spd
+                final_speed = spd
+                if spd <= chassis_speed_threshold_mps and yr <= chassis_yaw_rate_threshold_rad_s:
+                    streak += 1
+                    if streak >= min_consecutive_stationary_samples:
+                        ever_stationary = True
+                else:
+                    if ever_stationary:
+                        renewed_after_stop = True
+                    streak = 0
+        prev_pose = (sim_s, gx, gy, gyaw)
+
+    net_disp = math.hypot(last_pose[0] - first_pose[0], last_pose[1] - first_pose[1]) if (first_pose and last_pose) else None
+    yaw_chg_deg = math.degrees(_angle_diff(last_pose[2], first_pose[2])) if (first_pose and last_pose) else None
+
+    if fresh_n == 0:
+        return {
+            "verified": False,
+            "status": "missing_or_invalid_telemetry" if had_invalid else "stale_telemetry",
+            "net_disp": None, "cum_disp": None, "max_speed": None, "final_speed": None,
+            "yaw_chg_deg": None, "fresh_n": 0, "streak": 0, "renewed": False,
+        }
+    if fresh_n < (min_consecutive_stationary_samples + 1):
+        return {
+            "verified": False,
+            "status": "missing_or_invalid_telemetry" if had_invalid else "stale_telemetry",
+            "net_disp": net_disp, "cum_disp": cum_disp, "max_speed": max_speed,
+            "final_speed": final_speed, "yaw_chg_deg": yaw_chg_deg,
+            "fresh_n": fresh_n, "streak": streak, "renewed": renewed_after_stop,
+        }
+    if streak >= min_consecutive_stationary_samples:
+        return {
+            "verified": True,
+            "status": "verified_stopped",
+            "net_disp": net_disp, "cum_disp": cum_disp, "max_speed": max_speed,
+            "final_speed": final_speed, "yaw_chg_deg": yaw_chg_deg,
+            "fresh_n": fresh_n, "streak": streak, "renewed": renewed_after_stop,
+        }
+    if renewed_after_stop:
+        st = "renewed_motion_after_stop"
+    elif timed_out:
+        st = "stop_verification_timeout"
+    else:
+        st = "chassis_still_moving"
+    return {
+        "verified": False,
+        "status": st,
+        "net_disp": net_disp, "cum_disp": cum_disp, "max_speed": max_speed,
+        "final_speed": final_speed, "yaw_chg_deg": yaw_chg_deg,
+        "fresh_n": fresh_n, "streak": streak, "renewed": renewed_after_stop,
+    }
+
+
 def verify_wheel_stoppage_v3(
     samples: Sequence[TelemetrySampleV3],
     stop_cmd_wall_s: Optional[float],
@@ -138,12 +259,15 @@ def verify_wheel_stoppage_v3(
     wheel_vel_threshold_rad_s: float = 0.05,
     min_consecutive_stationary_samples: int = 3,
     stop_timeout_s: float = 4.0,
+    require_chassis_stop: bool = False,
+    chassis_speed_threshold_mps: float = 0.05,
+    chassis_yaw_rate_threshold_rad_s: float = 0.03,
 ) -> WheelStopReportV3:
-    """Verify settling and steady physical wheel stoppage from fresh finite telemetry.
+    """Verify settling and sustained FINAL wheel (and optionally chassis) stoppage.
 
-    Allows an initial deceleration transient after the stop command, and requires
-    `min_consecutive_stationary_samples` consecutive fresh, finite, advancing
-    samples below `wheel_vel_threshold_rad_s` before declaring `verified_stopped`.
+    Task 22 P0 fix: does NOT latch an earlier brief stationary window if subsequent
+    samples show renewed wheel or chassis movement. Reports wheel and chassis
+    stoppage independently while preserving all existing WheelStopReportV3 fields.
     """
     if not samples:
         return WheelStopReportV3(
@@ -153,6 +277,10 @@ def verify_wheel_stoppage_v3(
             stop_cmd_wall_s=stop_cmd_wall_s,
             stop_cmd_sim_s=stop_cmd_sim_s,
             stop_timeout_s=stop_timeout_s,
+            wheel_verified=False,
+            wheel_status="missing_or_invalid_telemetry",
+            chassis_verified=False if require_chassis_stop else None,
+            chassis_status="missing_or_invalid_telemetry" if require_chassis_stop else "not_evaluated",
         )
 
     last_jseq = baseline_joint_seq
@@ -165,6 +293,8 @@ def verify_wheel_stoppage_v3(
     streak_start_sim: Optional[float] = None
     verified_start_sim: Optional[float] = None
     verified_settling: Optional[float] = None
+    ever_verified_wheel = False
+    renewed_wheel_motion = False
     timed_out = False
 
     for s in samples:
@@ -192,8 +322,7 @@ def verify_wheel_stoppage_v3(
         sim_s = float(s.sim_s)
         if stop_cmd_sim_s is not None and (sim_s - stop_cmd_sim_s) > stop_timeout_s:
             timed_out = True
-            if verified_start_sim is None:
-                break
+            break
 
         last_jseq = s.joint_seq
         last_sim = sim_s
@@ -207,80 +336,112 @@ def verify_wheel_stoppage_v3(
             if streak == 0:
                 streak_start_sim = sim_s
             streak += 1
-            if streak >= min_consecutive_stationary_samples and verified_start_sim is None:
+            if streak >= min_consecutive_stationary_samples:
+                ever_verified_wheel = True
                 verified_start_sim = streak_start_sim
                 if stop_cmd_sim_s is not None and verified_start_sim is not None:
                     verified_settling = max(0.0, verified_start_sim - stop_cmd_sim_s)
         else:
+            if ever_verified_wheel:
+                renewed_wheel_motion = True
             streak = 0
             streak_start_sim = None
+            verified_start_sim = None
+            verified_settling = None
 
-    if verified_start_sim is not None:
-        return WheelStopReportV3(
-            verified=True,
-            status="verified_stopped",
-            detail=(
-                f"settled in {verified_settling:.3f}s; "
-                f"final |wheel_vel|={last_residual:.4f} rad/s across {fresh_valid} fresh samples"
-                if verified_settling is not None
-                else f"final |wheel_vel|={last_residual:.4f} rad/s across {fresh_valid} fresh samples"
-            ),
-            stop_cmd_wall_s=stop_cmd_wall_s,
-            stop_cmd_sim_s=stop_cmd_sim_s,
-            initial_max_wheel_vel_rad_s=initial_peak,
-            settling_duration_s=verified_settling,
-            first_stationary_sim_s=verified_start_sim,
-            final_residual_wheel_vel_rad_s=last_residual,
-            stop_timeout_s=stop_timeout_s,
-            fresh_samples=fresh_valid,
-            consecutive_stationary_samples=streak,
-        )
-
+    # Wheel stoppage requires sustained FINAL stationary streak (not a past brief stop).
     if fresh_valid == 0:
-        status = "missing_or_invalid_telemetry" if had_invalid else "stale_telemetry"
-        return WheelStopReportV3(
-            verified=False,
-            status=status,
-            detail="no fresh valid finite wheel telemetry received after stop command",
-            stop_cmd_wall_s=stop_cmd_wall_s,
-            stop_cmd_sim_s=stop_cmd_sim_s,
-            stop_timeout_s=stop_timeout_s,
-            fresh_samples=0,
+        wheel_verified = False
+        wheel_status = "missing_or_invalid_telemetry" if had_invalid else "stale_telemetry"
+        wheel_detail = "no fresh valid finite wheel telemetry received after stop command"
+    elif fresh_valid < min_consecutive_stationary_samples:
+        wheel_verified = False
+        wheel_status = "missing_or_invalid_telemetry" if had_invalid else "stale_telemetry"
+        wheel_detail = f"only {fresh_valid} fresh valid sample(s) (< {min_consecutive_stationary_samples})"
+    elif streak >= min_consecutive_stationary_samples and verified_start_sim is not None:
+        wheel_verified = True
+        wheel_status = "verified_stopped"
+        wheel_detail = (
+            f"settled in {verified_settling:.3f}s; "
+            f"final |wheel_vel|={last_residual:.4f} rad/s across {fresh_valid} fresh samples"
+            if verified_settling is not None
+            else f"final |wheel_vel|={last_residual:.4f} rad/s across {fresh_valid} fresh samples"
         )
-
-    if fresh_valid < min_consecutive_stationary_samples:
-        status = "missing_or_invalid_telemetry" if had_invalid else "stale_telemetry"
-        return WheelStopReportV3(
-            verified=False,
-            status=status,
-            detail=f"only {fresh_valid} fresh valid sample(s) (< {min_consecutive_stationary_samples})",
-            stop_cmd_wall_s=stop_cmd_wall_s,
-            stop_cmd_sim_s=stop_cmd_sim_s,
-            initial_max_wheel_vel_rad_s=initial_peak,
-            final_residual_wheel_vel_rad_s=last_residual,
-            stop_timeout_s=stop_timeout_s,
-            fresh_samples=fresh_valid,
-            consecutive_stationary_samples=streak,
+    elif renewed_wheel_motion:
+        wheel_verified = False
+        wheel_status = "renewed_motion_after_stop"
+        wheel_detail = (
+            f"wheels stopped briefly then resumed moving "
+            f"(final |wheel_vel|={last_residual:.4f} rad/s, tail_streak={streak})"
         )
-
-    status = "stop_verification_timeout" if timed_out else "wheels_still_moving"
-    return WheelStopReportV3(
-        verified=False,
-        status=status,
-        detail=(
+    elif timed_out:
+        wheel_verified = False
+        wheel_status = "stop_verification_timeout"
+        wheel_detail = (
             f"wheels not stationary before {stop_timeout_s:.2f}s timeout "
             f"(final |wheel_vel|={last_residual:.4f} rad/s)"
-            if timed_out
-            else f"max consecutive stationary={streak} < {min_consecutive_stationary_samples}; "
-                 f"final |wheel_vel|={last_residual:.4f} rad/s"
-        ),
+        )
+    else:
+        wheel_verified = False
+        wheel_status = "wheels_still_moving"
+        wheel_detail = (
+            f"final consecutive stationary={streak} < {min_consecutive_stationary_samples}; "
+            f"final |wheel_vel|={last_residual:.4f} rad/s"
+        )
+
+    # Evaluate chassis stoppage independently whenever requested or pose data is available.
+    ch = _evaluate_chassis_stoppage_v3(
+        samples,
+        stop_cmd_sim_s=stop_cmd_sim_s,
+        baseline_sim_s=baseline_sim_s,
+        chassis_speed_threshold_mps=chassis_speed_threshold_mps,
+        chassis_yaw_rate_threshold_rad_s=chassis_yaw_rate_threshold_rad_s,
+        min_consecutive_stationary_samples=min_consecutive_stationary_samples,
+        stop_timeout_s=stop_timeout_s,
+    )
+    any_renewed = renewed_wheel_motion or bool(ch["renewed"])
+
+    if require_chassis_stop:
+        overall_verified = wheel_verified and bool(ch["verified"])
+        if overall_verified:
+            overall_status = "verified_stopped"
+            overall_detail = f"{wheel_detail}; chassis_net={ch['net_disp']:.4f}m"
+        elif not wheel_verified:
+            overall_status = wheel_status
+            overall_detail = f"{wheel_detail}; chassis={ch['status']}"
+        else:
+            overall_status = str(ch["status"])
+            overall_detail = f"wheels stopped but chassis={ch['status']} (net={ch['net_disp']}, final_spd={ch['final_speed']})"
+    else:
+        overall_verified = wheel_verified
+        overall_status = wheel_status
+        overall_detail = wheel_detail
+
+    return WheelStopReportV3(
+        verified=overall_verified,
+        status=overall_status,
+        detail=overall_detail,
         stop_cmd_wall_s=stop_cmd_wall_s,
         stop_cmd_sim_s=stop_cmd_sim_s,
         initial_max_wheel_vel_rad_s=initial_peak,
+        settling_duration_s=verified_settling if wheel_verified else None,
+        first_stationary_sim_s=verified_start_sim if wheel_verified else None,
         final_residual_wheel_vel_rad_s=last_residual,
         stop_timeout_s=stop_timeout_s,
         fresh_samples=fresh_valid,
         consecutive_stationary_samples=streak,
+        wheel_verified=wheel_verified,
+        wheel_status=wheel_status,
+        renewed_motion_after_stop=any_renewed,
+        chassis_verified=bool(ch["verified"]),
+        chassis_status=str(ch["status"]),
+        chassis_net_disp_m=ch["net_disp"],
+        chassis_cum_disp_m=ch["cum_disp"],
+        chassis_max_speed_mps=ch["max_speed"],
+        chassis_final_speed_mps=ch["final_speed"],
+        chassis_yaw_change_deg=ch["yaw_chg_deg"],
+        chassis_fresh_samples=int(ch["fresh_n"]),
+        chassis_consecutive_stationary_samples=int(ch["streak"]),
     )
 
 
@@ -701,6 +862,7 @@ def run_supervised_loop_v3(
                 wheel_vel_threshold_rad_s=wheel_vel_threshold_rad_s,
                 min_consecutive_stationary_samples=min_consecutive_stationary_samples,
                 stop_timeout_s=stop_timeout_s,
+                require_chassis_stop=True,
             )
 
     if final_status is None:

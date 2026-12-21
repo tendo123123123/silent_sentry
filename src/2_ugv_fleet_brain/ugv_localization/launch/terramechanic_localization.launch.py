@@ -126,6 +126,16 @@ def generate_launch_description():
         description='Enable TRN prior factors in factor_graph_fuser (false for terrain-disabled ablation)'
     )
 
+    gravity_comp_arg = DeclareLaunchArgument(
+        'gravity_compensate_slip', default_value='true',
+        description='Enable gravity-compensated slip gating inside factor_graph_fuser'
+    )
+
+    accum_mahal_arg = DeclareLaunchArgument(
+        'accumulate_mahal_dist_across_local_kfs', default_value='true',
+        description='Accumulate TRN Mahalanobis innovation distance across local keyframes'
+    )
+
     enable_provenance_arg = DeclareLaunchArgument(
         'enable_provenance_diagnostics', default_value='false',
         description='Publish optional read-only LocalDEM cell provenance JSON on /elevation_map/local_dem_provenance'
@@ -289,6 +299,8 @@ def generate_launch_description():
                 'use_sim_time': LaunchConfiguration('use_sim_time'),
                 'publish_diagnostics': LaunchConfiguration('publish_diagnostics'),
                 'enable_trn_factors': LaunchConfiguration('enable_trn_factors'),
+                'gravity_compensate_slip': LaunchConfiguration('gravity_compensate_slip'),
+                'accumulate_mahal_dist_across_local_kfs': LaunchConfiguration('accumulate_mahal_dist_across_local_kfs'),
             },
         ],
         output='screen',
@@ -409,6 +421,8 @@ def generate_launch_description():
         model_name_arg,
         publish_diagnostics_arg,
         enable_trn_factors_arg,
+        gravity_comp_arg,
+        accum_mahal_arg,
         enable_provenance_arg,
         launch_visualizer_arg,
 

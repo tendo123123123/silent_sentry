@@ -181,6 +181,125 @@ def compute_distance_sampled_rpe(
     }
 
 
+def _interp_by_distance(
+    cum_d: np.ndarray,
+    t: np.ndarray,
+    x: np.ndarray,
+    y: np.ndarray,
+    yaw: np.ndarray,
+    d_q: float,
+    max_segment_m: float = 2.0,
+) -> Optional[Tuple[float, float, float, float]]:
+    """Interpolate (t, x, y, yaw) at exact cumulative GT distance `d_q`.
+
+    Uses linear interpolation for (t, x, y) and shortest-arc interpolation for yaw.
+    Returns None if `d_q` falls outside range or across a segment larger than `max_segment_m`.
+    """
+    if len(cum_d) == 0 or d_q < 0.0 or d_q > float(cum_d[-1]) + 1e-12:
+        return None
+    idx = int(np.searchsorted(cum_d, d_q, side="left"))
+    if idx == 0:
+        return float(t[0]), float(x[0]), float(y[0]), float(yaw[0])
+    if idx >= len(cum_d):
+        return float(t[-1]), float(x[-1]), float(y[-1]), float(yaw[-1])
+    d0, d1 = float(cum_d[idx - 1]), float(cum_d[idx])
+    if abs(d1 - d_q) <= 1e-12:
+        return float(t[idx]), float(x[idx]), float(y[idx]), float(yaw[idx])
+    seg = d1 - d0
+    if seg <= 1e-12 or seg > max_segment_m:
+        return None
+    alpha = (d_q - d0) / seg
+    ti = float(t[idx - 1] + alpha * (t[idx] - t[idx - 1]))
+    xi = float(x[idx - 1] + alpha * (x[idx] - x[idx - 1]))
+    yi = float(y[idx - 1] + alpha * (y[idx] - y[idx - 1]))
+    dyaw = wrap_rad(float(yaw[idx] - yaw[idx - 1]))
+    yawi = wrap_rad(float(yaw[idx - 1] + alpha * dyaw))
+    return ti, xi, yi, yawi
+
+
+def compute_exact_distance_rpe(
+    t_s: np.ndarray,
+    gt_x: np.ndarray,
+    gt_y: np.ndarray,
+    gt_yaw: np.ndarray,
+    est_x: np.ndarray,
+    est_y: np.ndarray,
+    est_yaw: np.ndarray,
+    step_m: float,
+    anchor_step_m: float = 1.0,
+    max_segment_m: float = 2.0,
+) -> Dict:
+    """Task 22 P5: Exact-distance endpoint-interpolated SE(2) RPE.
+
+    Unlike `compute_distance_sampled_rpe` (which snaps to the first sample exceeding
+    `step_m` and is retained for legacy comparison), this linearly interpolates both
+    GT and EST endpoints at exact cumulative GT distance `d_i` and `d_i + step_m`
+    using shortest-arc yaw interpolation. Rejects gaps exceeding `max_segment_m`.
+    """
+    empty = {
+        "step_m": step_m, "n_intervals": 0, "mean_interval_m": None, "max_interval_err_m": None,
+        "trans_rmse_m": None, "trans_med_m": None, "trans_p95_m": None, "trans_max_m": None,
+        "rot_rmse_deg": None, "rot_med_deg": None, "rot_p95_deg": None, "rot_max_deg": None,
+    }
+    valid = (
+        np.isfinite(t_s) & np.isfinite(gt_x) & np.isfinite(gt_y) & np.isfinite(gt_yaw)
+        & np.isfinite(est_x) & np.isfinite(est_y) & np.isfinite(est_yaw)
+    )
+    if np.sum(valid) < 2 or step_m <= 0.0 or anchor_step_m <= 0.0:
+        return empty
+    t = t_s[valid]
+    gx, gy, gyaw = gt_x[valid], gt_y[valid], gt_yaw[valid]
+    ex, ey, eyaw = est_x[valid], est_y[valid], est_yaw[valid]
+    order = np.argsort(t, kind="mergesort")
+    t, gx, gy, gyaw, ex, ey, eyaw = t[order], gx[order], gy[order], gyaw[order], ex[order], ey[order], eyaw[order]
+
+    cum_d = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(gx), np.diff(gy)))])
+    total_d = float(cum_d[-1])
+    if total_d < step_m:
+        return empty
+
+    t_errs: List[float] = []
+    r_errs_deg: List[float] = []
+    int_dists: List[float] = []
+    d_start = 0.0
+    while d_start + step_m <= total_d + 1e-9:
+        d_end = min(total_d, d_start + step_m)
+        if abs((d_end - d_start) - step_m) > 1e-6:
+            break
+        gi = _interp_by_distance(cum_d, t, gx, gy, gyaw, d_start, max_segment_m=max_segment_m)
+        gj = _interp_by_distance(cum_d, t, gx, gy, gyaw, d_end, max_segment_m=max_segment_m)
+        if gi is not None and gj is not None:
+            # Interpolate EST at the exact timestamps of the interpolated GT endpoints
+            ei, ei_err = _interp_se2(t, ex, ey, eyaw, gi[0], max_gap_s=max_segment_m * 5.0)
+            ej, ej_err = _interp_se2(t, ex, ey, eyaw, gj[0], max_gap_s=max_segment_m * 5.0)
+            if ei is not None and ej is not None and ei_err == 0.0 and ej_err == 0.0:
+                te, re = se2_error((gi[1], gi[2], gi[3]), (gj[1], gj[2], gj[3]), ei, ej)
+                t_errs.append(te)
+                r_errs_deg.append(math.degrees(re))
+                int_dists.append(d_end - d_start)
+        d_start += anchor_step_m
+
+    if not t_errs:
+        return empty
+    ta = np.array(t_errs, dtype=np.float64)
+    ra = np.array(r_errs_deg, dtype=np.float64)
+    da = np.array(int_dists, dtype=np.float64)
+    return {
+        "step_m": step_m,
+        "n_intervals": int(len(ta)),
+        "mean_interval_m": round(float(np.mean(da)), 4),
+        "max_interval_err_m": round(float(np.max(np.abs(da - step_m))), 6),
+        "trans_rmse_m": round(float(np.sqrt(np.mean(ta ** 2))), 4),
+        "trans_med_m": round(float(np.median(ta)), 4),
+        "trans_p95_m": round(float(np.percentile(ta, 95)), 4),
+        "trans_max_m": round(float(np.max(ta)), 4),
+        "rot_rmse_deg": round(float(np.sqrt(np.mean(ra ** 2))), 4),
+        "rot_med_deg": round(float(np.median(ra)), 4),
+        "rot_p95_deg": round(float(np.percentile(ra, 95)), 4),
+        "rot_max_deg": round(float(np.max(ra)), 4),
+    }
+
+
 def _interp_se2(t_arr: np.ndarray, x: np.ndarray, y: np.ndarray, yaw: np.ndarray, t_q: float, max_gap_s: float = 1.0):
     """Linearly interpolate (x, y) and shortest-arc yaw at t_q; return (xyy_tuple, assoc_err_s) or (None, None)."""
     if len(t_arr) == 0:

@@ -3,7 +3,9 @@
 # preserves persistent headless thar_desert world, enforces clean despawn & health check.
 set -euo pipefail
 
-cd /home/sailesh/silent_sentry
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+cd "${REPO_ROOT}"
 set +u
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
@@ -66,6 +68,8 @@ setsid ros2 launch ugv_localization terramechanic_localization.launch.py \
   bot_name:=alpha use_sim_time:=true \
   publish_diagnostics:=true \
   enable_trn_factors:="${ENABLE_TRN}" \
+  gravity_compensate_slip:="${GRAVITY_COMP}" \
+  accumulate_mahal_dist_across_local_kfs:="${ACCUM_MAHAL}" \
   enable_provenance_diagnostics:=true \
   launch_visualizer:=false \
   > "${OUT_DIR}/02_loc.log" 2>&1 &

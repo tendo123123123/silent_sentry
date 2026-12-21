@@ -295,3 +295,143 @@ def test_20_exception_during_cleanup_preserves_primary_failure_reason():
     assert st.cleanup.zero_cmd_successes == 0
     assert st.cleanup.zero_cmd_failures == 4
     assert len(st.cleanup.cleanup_errors) == 4
+
+
+# --- Task 22 P0 sustained final stop & independent chassis stoppage regressions ---
+
+def test_21_stationary_throughout_verification_window():
+    samples = [
+        TelemetrySampleV3(10.0 + i * 0.1, 10.0 + i * 0.1, 1.0, 2.0, 0.5, 0.0, 0.0, i, (0.01, -0.01, 0.0, 0.0), 100 + i)
+        for i in range(1, 10)
+    ]
+    rep = verify_wheel_stoppage_v3(
+        samples, 10.0, 10.0, baseline_joint_seq=100, baseline_sim_s=10.0, require_chassis_stop=True,
+    )
+    assert rep.verified is True
+    assert rep.status == "verified_stopped"
+    assert rep.wheel_verified is True and rep.wheel_status == "verified_stopped"
+    assert rep.chassis_verified is True and rep.chassis_status == "verified_stopped"
+    assert rep.renewed_motion_after_stop is False
+
+
+def test_22_stops_briefly_and_starts_moving_again():
+    # First 4 samples stationary (previously latched verified_stopped!), then wheels & chassis resume!
+    vels = [(0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (1.8, 1.8), (2.2, 2.2), (2.4, 2.4)]
+    xs = [0.0, 0.0, 0.0, 0.0, 0.05, 0.18, 0.35]
+    samples = [
+        TelemetrySampleV3(10.1 + i * 0.1, 10.1 + i * 0.1, xs[i], 0.0, 0.0, 0.0, 0.0, i + 1, vels[i], 101 + i)
+        for i in range(len(vels))
+    ]
+    rep = verify_wheel_stoppage_v3(
+        samples, 10.0, 10.0, baseline_joint_seq=100, baseline_sim_s=10.0, require_chassis_stop=True,
+    )
+    assert rep.verified is False
+    assert rep.wheel_verified is False
+    assert rep.wheel_status == "renewed_motion_after_stop"
+    assert rep.chassis_verified is False
+    assert rep.chassis_status == "renewed_motion_after_stop"
+    assert rep.renewed_motion_after_stop is True
+    assert rep.settling_duration_s is None
+
+
+def test_23_wheels_stationary_while_chassis_slides():
+    # All wheels strictly 0 rad/s, but chassis slides downhill at 0.35 m/s.
+    samples = [
+        TelemetrySampleV3(10.1 + i * 0.2, 10.1 + i * 0.2, 0.07 * i, 0.0, 0.0, 0.0, 0.0, i + 1, (0.0, 0.0, 0.0, 0.0), 101 + i)
+        for i in range(8)
+    ]
+    rep = verify_wheel_stoppage_v3(
+        samples, 10.0, 10.0, baseline_joint_seq=100, baseline_sim_s=10.0, require_chassis_stop=True,
+    )
+    assert rep.wheel_verified is True and rep.wheel_status == "verified_stopped"
+    assert rep.chassis_verified is False and rep.chassis_status == "chassis_still_moving"
+    assert rep.verified is False
+    assert rep.chassis_net_disp_m > 0.4
+
+
+def test_24_stale_joint_telemetry_with_stationary_chassis():
+    samples = [
+        TelemetrySampleV3(10.1 + i * 0.1, 10.1 + i * 0.1, 1.0, 2.0, 0.0, 0.0, 0.0, i + 1, (0.0, 0.0), 100)
+        for i in range(6)
+    ]
+    rep = verify_wheel_stoppage_v3(
+        samples, 10.0, 10.0, baseline_joint_seq=100, baseline_sim_s=10.0, require_chassis_stop=True,
+    )
+    assert rep.verified is False
+    assert rep.wheel_verified is False and rep.wheel_status == "stale_telemetry"
+    assert rep.chassis_verified is True
+
+
+def test_25_missing_chassis_telemetry_fails_when_required():
+    samples = [
+        TelemetrySampleV3(10.1 + i * 0.1, 10.1 + i * 0.1, None, None, None, 0.0, 0.0, i + 1, (0.0, 0.0), 101 + i)
+        for i in range(6)
+    ]
+    rep = verify_wheel_stoppage_v3(
+        samples, 10.0, 10.0, baseline_joint_seq=100, baseline_sim_s=10.0, require_chassis_stop=True,
+    )
+    assert rep.wheel_verified is True
+    assert rep.chassis_verified is False and rep.chassis_status == "missing_or_invalid_telemetry"
+    assert rep.verified is False
+
+
+def test_26_downhill_rollback_after_brief_pause():
+    # Models fresh_sw: chassis pauses for 0.3s, then rolls back 1.4m while wheels spin up to ~3 rad/s.
+    vels = [(0.1, 0.1), (0.01, 0.01), (0.01, 0.01), (0.01, 0.01), (0.8, 0.8), (1.9, 1.9), (3.07, 3.07)]
+    ys = [-14.47, -14.47, -14.47, -14.47, -14.20, -13.70, -13.06]
+    yaws = [1.39, 1.39, 1.39, 1.39, 1.32, 1.22, 1.08]
+    samples = [
+        TelemetrySampleV3(10.5 + i * 0.5, 10.5 + i * 0.5, -13.0 + 0.05 * i, ys[i], yaws[i], 0.0, 0.0, i + 1, vels[i], 101 + i)
+        for i in range(len(vels))
+    ]
+    rep = verify_wheel_stoppage_v3(
+        samples, 10.0, 10.0, baseline_joint_seq=100, baseline_sim_s=10.0, require_chassis_stop=True,
+    )
+    assert rep.verified is False
+    assert rep.renewed_motion_after_stop is True
+    assert rep.chassis_net_disp_m > 1.3
+    assert math.isclose(rep.final_residual_wheel_vel_rad_s, 3.07, abs_tol=1e-6)
+
+
+def test_27_residual_steering_or_drive_motion_caught():
+    # Wheels still driven at 0.25 rad/s throughout window -> never verified stopped.
+    samples = [
+        TelemetrySampleV3(10.1 + i * 0.2, 10.1 + i * 0.2, 0.04 * i, 0.0, 0.05 * i, 0.0, 0.0, i + 1, (0.25, -0.25, 0.25, -0.25), 101 + i)
+        for i in range(10)
+    ]
+    rep = verify_wheel_stoppage_v3(
+        samples, 10.0, 10.0, baseline_joint_seq=100, baseline_sim_s=10.0, require_chassis_stop=True,
+    )
+    assert rep.verified is False
+    assert rep.wheel_verified is False
+    assert rep.chassis_verified is False
+
+
+def test_28_interrupted_run_with_failed_cleanup_and_moving_post_stop():
+    wd = SimulationWatchdogV3(_cfg())
+    idx = [0]
+
+    def poll():
+        i = idx[0]
+        idx[0] += 1
+        return TelemetrySampleV3(i * 0.2, 10.0 + i * 0.2, 0.1 * i, 0.0, 0.0, 0.3, 0.0, i, (1.5, 1.5), 100 + i)
+
+    def bad_zero():
+        raise RuntimeError("zero publish failed")
+
+    st = run_supervised_loop_v3(
+        wd,
+        poll_fn=poll,
+        publish_cmd_fn=lambda v, w: None,
+        zero_cmd_fn=bad_zero,
+        should_stop_fn=lambda: idx[0] >= 3,
+        zero_repeats=3,
+        sleep_fn=lambda _: None,
+        post_stop_max_samples=8,
+        stop_timeout_s=4.0,
+    )
+    assert st.reason == TerminationReasonV3.INTERRUPTED
+    assert st.cleanup.zero_cmd_failures == 3
+    assert st.wheel_stop is not None
+    assert st.wheel_stop.verified is False
+    assert st.wheel_stop.chassis_verified is False
