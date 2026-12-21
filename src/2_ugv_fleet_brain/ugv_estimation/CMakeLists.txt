@@ -63,6 +63,16 @@ ament_target_dependencies(fuser_node
 # Export ALL symbols for backtrace_symbols_fd crash diagnostics
 target_link_options(fuser_node PRIVATE -rdynamic)
 
+# 3. Pure C++ Deterministic Offline Replay Harness (Zero ROS Headers)
+add_executable(fuser_replay_cli
+  src/fuser_replay_cli.cpp
+)
+target_link_libraries(fuser_replay_cli
+  se3_fuser_core
+  gtsam
+  Eigen3::Eigen
+)
+
 # Install Rules
 install(TARGETS se3_fuser_core
   EXPORT export_ugv_estimation
@@ -72,7 +82,7 @@ install(TARGETS se3_fuser_core
   INCLUDES DESTINATION include
 )
 
-install(TARGETS fuser_node
+install(TARGETS fuser_node fuser_replay_cli
   DESTINATION lib/${PROJECT_NAME}
 )
 
