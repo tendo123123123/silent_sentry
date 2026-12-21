@@ -16,8 +16,10 @@
 #include <gtsam/geometry/Rot3.h>
 
 #include <Eigen/Dense>
+#include <limits>
 #include <memory>
 #include <mutex>
+#include <string>
 
 namespace ugv_estimation {
 
@@ -44,6 +46,9 @@ struct FuserConfig {
     double slip_cov_multiplier;  ///< Factor by which wheel covariance is inflated during slip
     double max_imu_preint_dt_s = 5.0; ///< Skip IMU factor across long gaps to avoid quadratic drift blowup
     double ahrs_yaw_sigma = 1e6;      ///< Yaw prior sigma for local AHRS (1e6 keeps non-mag yaw decoupled from map frame)
+    double nonholonomic_sigma_y = 0.50; ///< Shared lateral non-holonomic constraint on wheel BetweenFactor (m); >=1e5 disables
+    double continuity_sigma_yaw = 0.25; ///< Shared yaw continuity constraint on wheel BetweenFactor (rad); >=1e5 disables
+    double continuity_sigma_z = 0.50;   ///< Shared vertical continuity constraint during IMU gaps (m); >=1e5 disables
     bool enable_trn_factors = true;   ///< Set false for controlled terrain-disabled ablation baseline
 
     Eigen::Matrix<double, 6, 1> odom_sigmas; ///< Base standard deviations for wheel factors [rot, trans]
@@ -65,7 +70,9 @@ struct CorrectionDiagnostics {
     bool imu_gap_guarded = false;
     bool imu_gap_vel_from_wheel = false;
     bool trn_factor_enabled = true;
+    bool has_trn_prior = false;
     bool all_finite = true;
+    std::string gap_vel_source = "imu_factor";
     std::string solver_error;
 };
 
@@ -145,7 +152,18 @@ public:
         const gtsam::Pose3& wheel_delta,
         double wheel_accel_x,
         double imu_accel_x,
-        const gtsam::Rot3& ahrs_rotation
+        const gtsam::Rot3& ahrs_rotation,
+        double terminal_wheel_vx = std::numeric_limits<double>::quiet_NaN(),
+        bool wheel_vx_valid = true
+    );
+
+    gtsam::Pose3 add_local_keyframe(
+        const gtsam::Pose3& wheel_delta,
+        double wheel_accel_x,
+        double imu_accel_x,
+        const gtsam::Rot3& ahrs_rotation,
+        double terminal_wheel_vx = std::numeric_limits<double>::quiet_NaN(),
+        bool wheel_vx_valid = true
     );
 
     /**
@@ -178,6 +196,18 @@ public:
     void update_config(const FuserConfig& config);
 
 private:
+    gtsam::Pose3 optimize_keyframe(
+        bool has_trn_prior,
+        const gtsam::Pose3& trn_pose,
+        const Eigen::Matrix<double, 6, 6>& trn_covariance,
+        const gtsam::Pose3& wheel_delta,
+        double wheel_accel_x,
+        double imu_accel_x,
+        const gtsam::Rot3& ahrs_rotation,
+        double terminal_wheel_vx,
+        bool wheel_vx_valid
+    );
+
     FuserConfig config_;                    ///< Configuration parameters
     mutable std::mutex mtx_;                ///< Thread-safety guard
 

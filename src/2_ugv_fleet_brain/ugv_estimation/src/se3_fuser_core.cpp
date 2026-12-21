@@ -118,24 +118,23 @@ gtsam::SharedNoiseModel SE3FuserCore::evaluate_slip_gate(double wheel_accel_x, d
     // Initialize sigmas with base tight parameters
     Eigen::Matrix<double, 6, 1> sigmas = config_.odom_sigmas;
 
-    // --- PURE IMU HEADING & 3D OBSERVABILITY ---
-    // Wheel encoders ONLY measure longitudinal (forward) movement along the chassis.
-    // They have absolutely zero observability over Roll, Pitch, lateral slip (Y), or vertical bounce (Z).
-    // If we constrain these to 0 (which the flat 2D wheel_delta assumes), the Factor Graph 
-    // will violently fight the IMU when the robot climbs a dune, resulting in massive fake biases.
-    // We completely decouple all non-longitudinal constraints from the wheel factor.
+    // Wheel encoders measure longitudinal motion along a non-holonomic ground chassis.
+    // Roll & pitch remain fully decoupled (1e6) so flat wheel deltas never fight IMU
+    // gravity attitude on dune slopes. Lateral Y, yaw (gyro-integrated in wheel_delta),
+    // and vertical Z (during IMU gaps) use shared finite continuity sigmas so local
+    // estimation stays observable and never diverges during terrain outages.
     sigmas(0) = 1e6; // Ignore wheel Roll
     sigmas(1) = 1e6; // Ignore wheel Pitch
-    sigmas(2) = 1e6; // Ignore wheel Yaw
-    
+    sigmas(2) = config_.continuity_sigma_yaw;
+
     // sigmas(3) is Forward X (WE KEEP THIS!)
-    
-    sigmas(4) = 1e6; // Ignore wheel lateral Y
-    sigmas(5) = 1e6; // Ignore wheel vertical Z
+
+    sigmas(4) = config_.nonholonomic_sigma_y;
+    sigmas(5) = config_.continuity_sigma_z;
 
     if (is_slipping) {
-        // Inflate the translational translation noise sigmas (indices 3, 4, 5) by the multiplier
-        // This dynamically isolates the wheel factor from corrupting the graph during slippage.
+        // Inflate the translational noise sigmas (indices 3, 4, 5) by the multiplier
+        // to isolate the wheel factor from corrupting the graph during slippage.
         sigmas(3) *= config_.slip_cov_multiplier; // forward x
         sigmas(4) *= config_.slip_cov_multiplier; // lateral y
         sigmas(5) *= config_.slip_cov_multiplier; // vertical z
@@ -154,14 +153,47 @@ gtsam::Pose3 SE3FuserCore::add_global_correction(
     const gtsam::Pose3& wheel_delta,
     double wheel_accel_x,
     double imu_accel_x,
-    const gtsam::Rot3& ahrs_rotation)
+    const gtsam::Rot3& ahrs_rotation,
+    double terminal_wheel_vx,
+    bool wheel_vx_valid)
 {
-    std::cerr << "[DIAG] add_global_correction ENTER" << std::endl;
+    return optimize_keyframe(
+        config_.enable_trn_factors, trn_pose, trn_covariance,
+        wheel_delta, wheel_accel_x, imu_accel_x, ahrs_rotation,
+        terminal_wheel_vx, wheel_vx_valid);
+}
+
+gtsam::Pose3 SE3FuserCore::add_local_keyframe(
+    const gtsam::Pose3& wheel_delta,
+    double wheel_accel_x,
+    double imu_accel_x,
+    const gtsam::Rot3& ahrs_rotation,
+    double terminal_wheel_vx,
+    bool wheel_vx_valid)
+{
+    return optimize_keyframe(
+        false, gtsam::Pose3(), Eigen::Matrix<double, 6, 6>::Identity(),
+        wheel_delta, wheel_accel_x, imu_accel_x, ahrs_rotation,
+        terminal_wheel_vx, wheel_vx_valid);
+}
+
+gtsam::Pose3 SE3FuserCore::optimize_keyframe(
+    bool has_trn_prior,
+    const gtsam::Pose3& trn_pose,
+    const Eigen::Matrix<double, 6, 6>& trn_covariance,
+    const gtsam::Pose3& wheel_delta,
+    double wheel_accel_x,
+    double imu_accel_x,
+    const gtsam::Rot3& ahrs_rotation,
+    double terminal_wheel_vx,
+    bool wheel_vx_valid)
+{
+    std::cerr << "[DIAG] optimize_keyframe ENTER (has_trn=" << has_trn_prior << ")" << std::endl;
     std::lock_guard<std::mutex> lock(mtx_);
     const auto t_opt_start = std::chrono::steady_clock::now();
     last_corr_diag_ = {};
     if (!is_initialized_) {
-        std::cerr << "[DIAG] add_global_correction: NOT INITIALIZED, returning" << std::endl;
+        std::cerr << "[DIAG] optimize_keyframe: NOT INITIALIZED, returning" << std::endl;
         return gtsam::Pose3();
     }
 
@@ -178,17 +210,18 @@ gtsam::Pose3 SE3FuserCore::add_global_correction(
     last_corr_diag_.imu_preint_dt_s = pim_->deltaTij();
     last_corr_diag_.imu_sample_count = imu_sample_count_;
     last_corr_diag_.slip_active = (std::abs(wheel_accel_x - imu_accel_x) > config_.slip_accel_threshold);
-    std::cerr << "[DIAG] add_global_correction: prev=" << prev_idx << " next=" << next_idx << std::endl;
+    last_corr_diag_.trn_factor_enabled = config_.enable_trn_factors;
+    last_corr_diag_.has_trn_prior = has_trn_prior;
 
-    // 1. Predict state using IMU preintegration (guarded against long stationary/update gaps)
-    std::cerr << "[DIAG] step 1: pim_->predict" << std::endl;
+    // 1. Predict state using IMU preintegration (guarded against long gaps or IMU dropout)
     const gtsam::Pose3 wheel_pred_pose = current_pose_.compose(wheel_delta);
     const double imu_dt = pim_->deltaTij();
-    const bool imu_gap_too_long = (config_.max_imu_preint_dt_s > 0.0 && imu_dt > config_.max_imu_preint_dt_s);
+    const bool imu_missing = (imu_sample_count_ == 0 || imu_dt <= 1e-6);
+    const bool imu_gap_too_long = imu_missing || (config_.max_imu_preint_dt_s > 0.0 && imu_dt > config_.max_imu_preint_dt_s);
     last_corr_diag_.imu_gap_guarded = imu_gap_too_long;
 
     gtsam::NavState anchor_state(current_pose_, current_velocity_);
-    gtsam::NavState predicted_state = pim_->predict(anchor_state, current_bias_);
+    gtsam::NavState predicted_state = imu_missing ? anchor_state : pim_->predict(anchor_state, current_bias_);
     last_corr_diag_.pred_x = predicted_state.pose().x();
     last_corr_diag_.pred_y = predicted_state.pose().y();
     last_corr_diag_.pred_z = predicted_state.pose().z();
@@ -196,69 +229,57 @@ gtsam::Pose3 SE3FuserCore::add_global_correction(
     last_corr_diag_.pred_vx = predicted_state.v().x();
     last_corr_diag_.pred_vy = predicted_state.v().y();
     last_corr_diag_.pred_vz = predicted_state.v().z();
-    std::cerr << "[DIAG] step 1: predict DONE (imu_gap_too_long=" << imu_gap_too_long << ")" << std::endl;
 
-    // 2. Add ImuFactor via emplace_shared (skip if long preintegration gap caused quadratic drift)
-    const gtsam::Vector3 wheel_avg_vel_body =
-        (imu_dt > 1e-3) ? gtsam::Vector3(wheel_delta.x() / imu_dt, 0.0, 0.0) : gtsam::Vector3(0.0, 0.0, 0.0);
-    const gtsam::Vector3 wheel_avg_vel_map = wheel_pred_pose.rotation().rotate(wheel_avg_vel_body);
-    const bool moving_during_gap = (std::abs(wheel_avg_vel_body.x()) > 0.05);
-    last_corr_diag_.imu_gap_vel_from_wheel = (imu_gap_too_long && moving_during_gap);
-    last_corr_diag_.trn_factor_enabled = config_.enable_trn_factors;
-
+    // 2. Add ImuFactor when healthy; otherwise anchor velocity using TERMINAL wheel velocity
+    // (NOT average wheel_delta.x()/imu_dt, which fails on stop/accel/reversal/curve profiles).
+    const bool have_terminal_vx = (wheel_vx_valid && std::isfinite(terminal_wheel_vx));
+    gtsam::Vector3 gap_vel_prior(0.0, 0.0, 0.0);
+    double gap_vel_sigma = 0.5;
     if (!imu_gap_too_long) {
-        std::cerr << "[DIAG] step 2: emplace ImuFactor" << std::endl;
+        last_corr_diag_.gap_vel_source = "imu_factor";
         graph_.emplace_shared<gtsam::ImuFactor>(
             X(prev_idx), V(prev_idx),
             X(next_idx), V(next_idx),
             B(prev_idx), *pim_
         );
-        std::cerr << "[DIAG] step 2: ImuFactor DONE" << std::endl;
     } else {
-        // Never assume stationarity purely because terrain corrections were absent!
-        // Use average wheel velocity rotated into map frame when moving, zero only when stopped.
-        const gtsam::Vector3 gap_vel_prior = moving_during_gap ? wheel_avg_vel_map : gtsam::Vector3(0.0, 0.0, 0.0);
-        auto vel_gap_noise = gtsam::noiseModel::Isotropic::Sigma(3, 0.5);
+        if (have_terminal_vx) {
+            const gtsam::Vector3 v_body(terminal_wheel_vx, 0.0, 0.0);
+            gap_vel_prior = wheel_pred_pose.rotation().rotate(v_body);
+            gap_vel_sigma = (std::abs(terminal_wheel_vx) > 0.05) ? 0.5 : 0.25;
+            last_corr_diag_.imu_gap_vel_from_wheel = (std::abs(terminal_wheel_vx) > 0.05);
+            last_corr_diag_.gap_vel_source = (std::abs(terminal_wheel_vx) > 0.05) ? "terminal_wheel" : "zero_wheel";
+        } else {
+            // Stale/missing wheel velocity: never claim stationarity! Use loose anchor for numerical rank only.
+            gap_vel_prior = gtsam::Vector3(0.0, 0.0, 0.0);
+            gap_vel_sigma = 2.0;
+            last_corr_diag_.imu_gap_vel_from_wheel = false;
+            last_corr_diag_.gap_vel_source = "stale_wheel_loose";
+        }
+        auto vel_gap_noise = gtsam::noiseModel::Isotropic::Sigma(3, gap_vel_sigma);
         graph_.addPrior<gtsam::Vector3>(V(next_idx), gap_vel_prior, vel_gap_noise);
-        std::cerr << "[DIAG] step 2: ImuFactor SKIPPED (dt=" << imu_dt << "s > " << config_.max_imu_preint_dt_s
-                  << "s); added " << (moving_during_gap ? "wheel-vel" : "zero-vel") << " anchor" << std::endl;
     }
 
-    // 3. Add slip-gated wheel BetweenFactor via emplace_shared
-    std::cerr << "[DIAG] step 3: evaluate_slip_gate" << std::endl;
+    // 3. Add shared slip-gated wheel BetweenFactor (identical across terrain-ON and terrain-OFF)
     auto wheel_noise = evaluate_slip_gate(wheel_accel_x, imu_accel_x, wheel_delta.rotation().yaw());
-    if (imu_gap_too_long && !config_.enable_trn_factors) {
-        // Without either ImuFactor or a TRN prior, Y/Z/yaw would remain at 1e6 sigma
-        // and cause IndeterminantLinearSystemException. Provide finite kinematic continuity.
-        Eigen::Matrix<double, 6, 1> cont_sigmas;
-        cont_sigmas << 1e6, 1e6, 0.15, std::max(0.25, config_.odom_sigmas(3)), 0.25, 0.25;
-        Eigen::Matrix<double, 6, 6> cont_cov = Eigen::Matrix<double, 6, 6>::Zero();
-        cont_cov.diagonal().noalias() = cont_sigmas.array().square().matrix();
-        wheel_noise = gtsam::noiseModel::Gaussian::Covariance(cont_cov);
-    }
-    std::cerr << "[DIAG] step 3: emplace BetweenFactor<Pose3>" << std::endl;
     graph_.emplace_shared<gtsam::BetweenFactor<gtsam::Pose3>>(
         X(prev_idx), X(next_idx), wheel_delta, wheel_noise);
-    std::cerr << "[DIAG] step 3: BetweenFactor DONE" << std::endl;
 
     // 3.5 Add BetweenFactor for IMU Bias Random Walk
-    std::cerr << "[DIAG] step 3.5: bias random walk" << std::endl;
     gtsam::Matrix66 bias_cov = gtsam::Matrix66::Zero();
     bias_cov.block<3,3>(0,0) = gtsam::Matrix33::Identity() * (config_.imu_accel_bias_noise * config_.imu_accel_bias_noise);
     bias_cov.block<3,3>(3,3) = gtsam::Matrix33::Identity() * (config_.imu_gyro_bias_noise * config_.imu_gyro_bias_noise);
     auto bias_noise_model = gtsam::noiseModel::Gaussian::Covariance(bias_cov);
     graph_.emplace_shared<gtsam::BetweenFactor<gtsam::imuBias::ConstantBias>>(
         B(prev_idx), B(next_idx), gtsam::imuBias::ConstantBias(), bias_noise_model);
-    std::cerr << "[DIAG] step 3.5: bias DONE" << std::endl;
 
-    // 4. Add global TRN PriorFactor via emplace_shared (optional for terrain-disabled ablation)
+    // 4. Add global TRN PriorFactor only when has_trn_prior is true
     // gtsam::PriorFactor<Pose3> evaluates localCoordinates = Logmap(trn_pose.between(X)),
     // whose translational tangent axes lie in trn_pose's local (body) frame, whereas TRN
     // publishes planar XY covariance in world/map coordinates. Rotate the 3x3 translation
     // block (and any cross-covariance) by R_trn^T so anisotropic axes remain world-aligned
     // at nonzero robot headings.
-    if (config_.enable_trn_factors) {
-        std::cerr << "[DIAG] step 4: TRN prior" << std::endl;
+    if (has_trn_prior) {
         Eigen::Matrix<double, 6, 6> trn_cov_body = trn_covariance;
         const Eigen::Matrix3d R_trn_T = trn_pose.rotation().matrix().transpose();
         trn_cov_body.block<3, 3>(3, 3).noalias() =
@@ -271,28 +292,20 @@ gtsam::Pose3 SE3FuserCore::add_global_correction(
         auto trn_noise = gtsam::noiseModel::Gaussian::Covariance(trn_cov_body);
         graph_.emplace_shared<gtsam::PriorFactor<gtsam::Pose3>>(
             X(next_idx), trn_pose, trn_noise);
-        std::cerr << "[DIAG] step 4: TRN prior DONE" << std::endl;
-    } else {
-        std::cerr << "[DIAG] step 4: TRN prior DISABLED (ablation mode)" << std::endl;
     }
 
     // 4.5 Add gravity-referenced orientation prior from AHRS filter.
-    // Roll & pitch are anchored to gravity (0.05 rad). Non-magnetometer AHRS yaw is local-only
-    // (0 deg at spawn) and must NOT fight world-frame TRN yaw unless ahrs_yaw_sigma is explicitly tightened.
-    std::cerr << "[DIAG] step 4.5: AHRS orientation prior" << std::endl;
     auto ahrs_noise = gtsam::noiseModel::Diagonal::Sigmas(
         (gtsam::Vector(6) << 0.05, 0.05, config_.ahrs_yaw_sigma, 1e6, 1e6, 1e6).finished());
     gtsam::Pose3 ahrs_pose(ahrs_rotation, gtsam::Point3(0.0, 0.0, 0.0));
     graph_.emplace_shared<gtsam::PriorFactor<gtsam::Pose3>>(
         X(next_idx), ahrs_pose, ahrs_noise);
-    std::cerr << "[DIAG] step 4.5: AHRS prior DONE" << std::endl;
 
     // 5. Insert initial value predictions (avoid feeding a diverged IMU prediction into iSAM2)
-    std::cerr << "[DIAG] step 5: insert initial values" << std::endl;
     const double pred_div = (predicted_state.pose().translation() - wheel_pred_pose.translation()).norm();
     const bool use_wheel_init = imu_gap_too_long || !std::isfinite(pred_div) || pred_div > 3.0;
     initial_values_.insert(X(next_idx), use_wheel_init ? wheel_pred_pose : predicted_state.pose());
-    initial_values_.insert(V(next_idx), use_wheel_init ? (moving_during_gap ? wheel_avg_vel_map : gtsam::Vector3(0.0, 0.0, 0.0)) : predicted_state.v());
+    initial_values_.insert(V(next_idx), use_wheel_init ? gap_vel_prior : predicted_state.v());
     initial_values_.insert(B(next_idx), current_bias_);
     std::cerr << "[DIAG] step 5: initial values DONE, graph size=" << graph_.size() << " values size=" << initial_values_.size() << std::endl;
 

@@ -189,12 +189,13 @@ TEST(FuserGapAndAblation, MovingGapUsesWheelVelocityAndTerrainOffDisablesPrior) 
     for (int i = 0; i < 100; ++i) {
         core.add_imu_measurement(0.1, Eigen::Vector3d(0.05, 0.0, 9.81), Eigen::Vector3d::Zero());
     }
-    const gtsam::Pose3 wheel_delta(gtsam::Rot3::Yaw(0.0), gtsam::Point3(4.0, 0.0, 0.0)); // 0.4 m/s avg
+    const gtsam::Pose3 wheel_delta(gtsam::Rot3::Yaw(0.0), gtsam::Point3(4.0, 0.0, 0.0)); // 0.4 m/s terminal
     const gtsam::Pose3 trn_pose(gtsam::Rot3::Yaw(0.0), gtsam::Point3(4.2, 0.0, 0.0));
-    core.add_global_correction(trn_pose, make_gtsam_cov(0.2, 0.2, 0.0, 0.01), wheel_delta, 0.0, 0.05, gtsam::Rot3());
+    core.add_global_correction(trn_pose, make_gtsam_cov(0.2, 0.2, 0.0, 0.01), wheel_delta, 0.0, 0.05, gtsam::Rot3(), 0.4, true);
     const auto cd = core.get_last_correction_diagnostics();
     EXPECT_TRUE(cd.imu_gap_guarded);
     EXPECT_TRUE(cd.imu_gap_vel_from_wheel);
+    EXPECT_EQ(cd.gap_vel_source, "terminal_wheel");
     EXPECT_GT(cd.opt_vx, 0.15); // NOT forced to zero!
 
     // Terrain-disabled ablation mode completely ignores a distant 50 m TRN pose
@@ -235,7 +236,7 @@ TEST(FuserGapAndAblation, MovingGapUsesWheelVelocityAndTerrainOffDisablesPrior) 
     }
     const gtsam::Pose3 opt_off_gap = core_off_gap.add_global_correction(
         far_trn, make_gtsam_cov(0.04, 0.04, 0.0, 0.001), wheel_delta,
-        0.0, 0.05, gtsam::Rot3());
+        0.0, 0.05, gtsam::Rot3(), 0.4, true);
     EXPECT_FALSE(core_off_gap.get_last_correction_diagnostics().trn_factor_enabled);
     EXPECT_TRUE(core_off_gap.get_last_correction_diagnostics().imu_gap_vel_from_wheel);
     EXPECT_NEAR(opt_off_gap.x(), 4.0, 0.2);
@@ -264,4 +265,83 @@ TEST(FuserAnisotropic, NonZeroRobotHeadingPreservesRotatedCovarianceTransformati
         EXPECT_LT(std::abs(p_tight.x()), 0.15) << "deg=" << deg;
         EXPECT_LT(std::abs(p_ambig.y()), 0.15) << "deg=" << deg;
     }
+}
+
+TEST(FuserOutageAndTerminalVel, LocalKeyframesMatchTerrainOffAndHandleImuDropout) {
+    // Identical-graph symmetry: enable_trn_factors=false with add_global_correction matches add_local_keyframe bit-for-bit
+    auto c_off = make_aniso_cfg(1e6);
+    c_off.enable_trn_factors = false;
+    c_off.nonholonomic_sigma_y = 0.50;
+    c_off.continuity_sigma_yaw = 0.25;
+    c_off.continuity_sigma_z = 0.50;
+
+    auto c_loc = c_off;
+    c_loc.enable_trn_factors = true;
+
+    ugv_estimation::SE3FuserCore core_off(c_off);
+    ugv_estimation::SE3FuserCore core_loc(c_loc);
+    core_off.initialize_graph();
+    core_loc.initialize_graph();
+    for (int i = 0; i < 20; ++i) {
+        core_off.add_imu_measurement(0.1, Eigen::Vector3d(0.0, 0.25, 9.81), Eigen::Vector3d::Zero());
+        core_loc.add_imu_measurement(0.1, Eigen::Vector3d(0.0, 0.25, 9.81), Eigen::Vector3d::Zero());
+    }
+    const gtsam::Pose3 wd(gtsam::Rot3::Yaw(0.05), gtsam::Point3(0.8, 0.0, 0.0));
+    const gtsam::Pose3 far_trn(gtsam::Rot3::Yaw(0.5), gtsam::Point3(50.0, 50.0, 0.0));
+    const auto p_off = core_off.add_global_correction(far_trn, make_gtsam_cov(0.04, 0.04, 0.0, 0.001), wd, 0.0, 0.0, gtsam::Rot3(), 0.4, true);
+    const auto p_loc = core_loc.add_local_keyframe(wd, 0.0, 0.0, gtsam::Rot3(), 0.4, true);
+    EXPECT_NEAR((p_off.translation() - p_loc.translation()).norm(), 0.0, 1e-10);
+    EXPECT_NEAR(p_off.rotation().yaw(), p_loc.rotation().yaw(), 1e-10);
+    // Lateral non-holonomic constraint keeps lateral drift bounded under noisy accel_y=0.25 m/s^2
+    EXPECT_LT(std::abs(p_loc.y()), 0.35);
+
+    // Actual IMU dropout (0 IMU samples) stays full-rank, finite, and uses terminal wheel velocity
+    const auto p_drop = core_loc.add_local_keyframe(
+        gtsam::Pose3(gtsam::Rot3::Yaw(0.0), gtsam::Point3(0.8, 0.0, 0.0)), 0.0, 0.0, gtsam::Rot3(), 0.4, true);
+    const auto cd_drop = core_loc.get_last_correction_diagnostics();
+    EXPECT_TRUE(cd_drop.imu_gap_guarded);
+    EXPECT_EQ(cd_drop.gap_vel_source, "terminal_wheel");
+    EXPECT_TRUE(cd_drop.all_finite);
+    EXPECT_GT(p_drop.x(), 1.2);
+}
+
+TEST(FuserOutageAndTerminalVel, TerminalWheelVelocityCoversStopAccelReversalAndStale) {
+    auto run_case = [](double delta_x, double term_vx, bool valid_vx, double yaw_rad = 0.0) {
+        auto cfg = make_aniso_cfg(1e6);
+        cfg.max_imu_preint_dt_s = 5.0;
+        cfg.enable_trn_factors = false;
+        ugv_estimation::SE3FuserCore core(cfg);
+        core.initialize_graph(gtsam::Rot3::Yaw(yaw_rad));
+        for (int i = 0; i < 100; ++i) {
+            core.add_imu_measurement(0.1, Eigen::Vector3d(0.0, 0.0, 9.81), Eigen::Vector3d::Zero());
+        }
+        core.add_local_keyframe(
+            gtsam::Pose3(gtsam::Rot3::Yaw(0.0), gtsam::Point3(delta_x, 0.0, 0.0)),
+            0.0, 0.0, gtsam::Rot3::Yaw(yaw_rad), term_vx, valid_vx);
+        return core.get_last_correction_diagnostics();
+    };
+    // 1. Constant forward (delta=+4.0, terminal=+0.4)
+    auto c_fwd = run_case(4.0, 0.4, true);
+    EXPECT_EQ(c_fwd.gap_vel_source, "terminal_wheel");
+    EXPECT_NEAR(c_fwd.opt_vx, 0.4, 0.05);
+    // 2. Constant reverse (delta=-4.0, terminal=-0.4)
+    auto c_rev = run_case(-4.0, -0.4, true);
+    EXPECT_EQ(c_rev.gap_vel_source, "terminal_wheel");
+    EXPECT_NEAR(c_rev.opt_vx, -0.4, 0.05);
+    // 3. Forward then stop (delta=+4.0, terminal=0.0) -> MUST be 0, NOT +0.4!
+    auto c_stop = run_case(4.0, 0.0, true);
+    EXPECT_EQ(c_stop.gap_vel_source, "zero_wheel");
+    EXPECT_NEAR(c_stop.opt_vx, 0.0, 0.05);
+    // 4. Stationary then accelerate (delta=+0.2, terminal=+0.4) -> MUST be +0.4, NOT 0!
+    auto c_acc = run_case(0.2, 0.4, true);
+    EXPECT_EQ(c_acc.gap_vel_source, "terminal_wheel");
+    EXPECT_NEAR(c_acc.opt_vx, 0.4, 0.05);
+    // 5. Out-and-back net-zero displacement while reversing (delta=0.0, terminal=-0.35)
+    auto c_net0 = run_case(0.0, -0.35, true);
+    EXPECT_EQ(c_net0.gap_vel_source, "terminal_wheel");
+    EXPECT_NEAR(c_net0.opt_vx, -0.35, 0.05);
+    // 6. Stale wheel velocity -> MUST NOT claim stationarity or terminal_wheel!
+    auto c_stale = run_case(2.0, 0.4, false);
+    EXPECT_EQ(c_stale.gap_vel_source, "stale_wheel_loose");
+    EXPECT_FALSE(c_stale.imu_gap_vel_from_wheel);
 }

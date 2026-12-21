@@ -80,6 +80,11 @@ FuserNode::FuserNode(const rclcpp::NodeOptions& options)
     this->declare_parameter<double>("slip_cov_multiplier", 100.0);
     this->declare_parameter<double>("max_imu_preint_dt_s", 5.0);
     this->declare_parameter<double>("ahrs_yaw_sigma", 1e6);
+    this->declare_parameter<double>("nonholonomic_sigma_y", 0.50);
+    this->declare_parameter<double>("continuity_sigma_yaw", 0.25);
+    this->declare_parameter<double>("continuity_sigma_z", 0.50);
+    this->declare_parameter<double>("local_keyframe_period_s", 2.0);
+    this->declare_parameter<double>("wheel_stale_timeout_s", 0.5);
     this->declare_parameter<bool>("enable_trn_factors", true);
     this->declare_parameter<double>("trn_cov_scale", 1.0);
     this->declare_parameter<double>("max_trn_innovation_mahal", 5.0);
@@ -111,7 +116,13 @@ FuserNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("slip_cov_multiplier", config.slip_cov_multiplier);
     this->get_parameter("max_imu_preint_dt_s", config.max_imu_preint_dt_s);
     this->get_parameter("ahrs_yaw_sigma", config.ahrs_yaw_sigma);
+    this->get_parameter("nonholonomic_sigma_y", config.nonholonomic_sigma_y);
+    this->get_parameter("continuity_sigma_yaw", config.continuity_sigma_yaw);
+    this->get_parameter("continuity_sigma_z", config.continuity_sigma_z);
+    this->get_parameter("local_keyframe_period_s", local_keyframe_period_s_);
+    this->get_parameter("wheel_stale_timeout_s", wheel_stale_timeout_s_);
     this->get_parameter("enable_trn_factors", config.enable_trn_factors);
+    enable_trn_factors_ = config.enable_trn_factors;
     this->get_parameter("trn_cov_scale", trn_cov_scale_);
     this->get_parameter("max_trn_innovation_mahal", max_trn_innovation_mahal_);
 
@@ -166,6 +177,7 @@ FuserNode::on_activate(const rclcpp_lifecycle::State& /*state*/)
         accel_accum_.reset();
         imu_initialized_ = false;
         wheel_initialized_ = false;
+        last_keyframe_sim_time_ = -1.0;
     }
 
     // Active lifecycle publishers
@@ -373,6 +385,11 @@ void FuserNode::wheel_callback(const nav_msgs::msg::Odometry::ConstSharedPtr msg
 
 void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped::ConstSharedPtr msg)
 {
+    if (!enable_trn_factors_) {
+        // Complete decoupling: when terrain factors are disabled, ignore TRN arrivals
+        // so the local-only keyframe cadence governs the graph identically to zero-publisher mode.
+        return;
+    }
     std::cerr << "[DIAG] trn_callback ENTER" << std::endl;
 
     // Convert ROS Pose definition to GTSAM Pose3 (validate finite inputs and quaternion norm first)
@@ -516,6 +533,15 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
     }
 
     // Call mathematical core to execute iSAM2 optimization update
+    const double now_s = this->get_clock()->now().seconds();
+    double term_vx = std::numeric_limits<double>::quiet_NaN();
+    bool wheel_fresh = false;
+    {
+        std::lock_guard<std::mutex> lock(state_mtx_);
+        wheel_fresh = wheel_initialized_ && std::isfinite(last_wheel_vx_) &&
+                      ((now_s - last_wheel_time_) <= wheel_stale_timeout_s_);
+        term_vx = last_wheel_vx_;
+    }
     std::cerr << "[DIAG] trn_callback: CALLING add_global_correction" << std::endl;
     const gtsam::Pose3 opt_pose = fuser_->add_global_correction(
         trn_pose,
@@ -523,8 +549,11 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
         wheel_delta,
         mean_wheel_accel,
         mean_imu_accel,
-        aligned_ahrs_rot
+        aligned_ahrs_rot,
+        term_vx,
+        wheel_fresh
     );
+    last_keyframe_sim_time_ = now_s;
     std::cerr << "[DIAG] trn_callback: add_global_correction RETURNED" << std::endl;
 
     gtsam::Pose3 odom_snap;
@@ -569,7 +598,9 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
         js += ",\"imu_n\":" + std::to_string(cd.imu_sample_count);
         js += ",\"imu_gap\":" + std::string(cd.imu_gap_guarded ? "true" : "false");
         js += ",\"gap_wvel\":" + std::string(cd.imu_gap_vel_from_wheel ? "true" : "false");
-        js += ",\"trn_fac\":" + std::string(cd.trn_factor_enabled ? "true" : "false");
+        js += ",\"gap_vsrc\":\"" + cd.gap_vel_source + "\"";
+        js += ",\"src\":\"trn\"";
+        js += ",\"trn_fac\":" + std::string(cd.has_trn_prior ? "true" : "false");
         js += ",\"gated\":false,\"mahal\":" + fn(mahal_2d, 3);
         js += ",\"opt_xyzy\":[" + fn(cd.opt_x) + "," + fn(cd.opt_y) + "," + fn(cd.opt_z) + "," + fn(cd.opt_yaw) + "]";
         js += ",\"opt_v\":[" + fn(cd.opt_vx) + "," + fn(cd.opt_vy) + "," + fn(cd.opt_vz) + "]";
@@ -605,26 +636,94 @@ void FuserNode::publish_odometry()
     }
 
     // Get current high-frequency dead-reckoned state from math core using true wheel odometry
-    // This returns the precise map->base pose (with exact TRN updates applied)
     gtsam::Pose3 map_to_base = fuser_->get_current_pose(wheel_delta);
 
+    rclcpp::Time now = this->get_clock()->now();
+    const double now_s = now.seconds();
+
+    // Independent local-only keyframe maintenance when no TRN correction arrives
+    // for local_keyframe_period_s_ (keeps preintegration bounded with zero TRN publisher).
+    if (local_keyframe_period_s_ > 0.0) {
+        if (last_keyframe_sim_time_ < 0.0) {
+            last_keyframe_sim_time_ = now_s;
+        } else if ((now_s - last_keyframe_sim_time_) >= local_keyframe_period_s_) {
+            double mean_wa = 0.0, mean_ia = 0.0, term_vx = std::numeric_limits<double>::quiet_NaN();
+            bool wheel_fresh = false;
+            gtsam::Pose3 wd_snap;
+            gtsam::Rot3 ahrs_snap;
+            {
+                std::lock_guard<std::mutex> lock(state_mtx_);
+                mean_wa = accel_accum_.mean_wheel_accel();
+                mean_ia = accel_accum_.mean_imu_accel();
+                wd_snap = odom_at_last_keyframe_.between(pure_odom_to_base_);
+                wheel_fresh = wheel_initialized_ && std::isfinite(last_wheel_vx_) &&
+                              ((now_s - last_wheel_time_) <= wheel_stale_timeout_s_);
+                term_vx = last_wheel_vx_;
+                ahrs_snap = gtsam::Rot3::Ypr(
+                    last_ahrs_rot_.yaw() - ahrs_yaw_offset_,
+                    last_ahrs_rot_.pitch(),
+                    last_ahrs_rot_.roll());
+            }
+            const gtsam::Pose3 opt_local = fuser_->add_local_keyframe(
+                wd_snap, mean_wa, mean_ia, ahrs_snap, term_vx, wheel_fresh);
+            last_keyframe_sim_time_ = now_s;
+            gtsam::Pose3 odom_snap_l;
+            {
+                std::lock_guard<std::mutex> lock(state_mtx_);
+                odom_at_last_keyframe_ = pure_odom_to_base_;
+                odom_snap_l = pure_odom_to_base_;
+                accel_accum_.reset();
+                wheel_delta = gtsam::Pose3();
+                local_pure_odom = odom_snap_l;
+            }
+            map_to_base = opt_local;
+            if (corr_diag_pub_) {
+                const auto cd = fuser_->get_last_correction_diagnostics();
+                const auto lf = localization_frames(opt_local, odom_snap_l);
+                const int64_t rns = now.nanoseconds();
+                auto fn = [](double v, int p = 4) -> std::string {
+                    if (!std::isfinite(v)) return "null";
+                    char b[48]; std::snprintf(b, sizeof(b), "%.*f", p, v); return std::string(b);
+                };
+                std::string js;
+                js.reserve(512);
+                js += "{\"seq\":" + std::to_string(++trn_corr_seq_);
+                js += ",\"src_ns\":" + std::to_string(rns);
+                js += ",\"recv_ns\":" + std::to_string(rns);
+                js += ",\"kf\":" + std::to_string(cd.keyframe_idx);
+                js += ",\"n_fac\":" + std::to_string(cd.factor_count);
+                js += ",\"src\":\"local\",\"trn_fac\":false,\"gated\":false";
+                js += ",\"prev_opt\":[" + fn(cd.prev_opt_x) + "," + fn(cd.prev_opt_y) + "," + fn(cd.prev_opt_z) + "," + fn(cd.prev_opt_yaw) + "]";
+                js += ",\"pred_xyzy\":[" + fn(cd.pred_x) + "," + fn(cd.pred_y) + "," + fn(cd.pred_z) + "," + fn(cd.pred_yaw) + "]";
+                js += ",\"whl_d\":[" + fn(wd_snap.x()) + "," + fn(wd_snap.y()) + "," + fn(wd_snap.rotation().yaw()) + "]";
+                js += ",\"imu_dt\":" + fn(cd.imu_preint_dt_s, 3);
+                js += ",\"imu_n\":" + std::to_string(cd.imu_sample_count);
+                js += ",\"imu_gap\":" + std::string(cd.imu_gap_guarded ? "true" : "false");
+                js += ",\"gap_wvel\":" + std::string(cd.imu_gap_vel_from_wheel ? "true" : "false");
+                js += ",\"gap_vsrc\":\"" + cd.gap_vel_source + "\"";
+                js += ",\"opt_xyzy\":[" + fn(cd.opt_x) + "," + fn(cd.opt_y) + "," + fn(cd.opt_z) + "," + fn(cd.opt_yaw) + "]";
+                js += ",\"opt_v\":[" + fn(cd.opt_vx) + "," + fn(cd.opt_vy) + "," + fn(cd.opt_vz) + "]";
+                js += ",\"map_odom\":[" + fn(lf.map_to_odom.x()) + "," + fn(lf.map_to_odom.y()) + "," + fn(lf.map_to_odom.rotation().yaw()) + "]";
+                js += ",\"opt_ms\":" + fn(cd.opt_duration_ms, 2);
+                js += ",\"slip\":" + std::string(cd.slip_active ? "true" : "false");
+                js += ",\"finite\":" + std::string(cd.all_finite ? "true" : "false") + "}";
+                std_msgs::msg::String dmsg;
+                dmsg.data = std::move(js);
+                corr_diag_pub_->publish(dmsg);
+            }
+        }
+    }
+
     // Dynamically compute the jump-correction TF (map -> odom)
-    // T_{map->base} = T_{map->odom} * T_{odom->base}
-    // T_{map->odom} = T_{map->base} * (T_{odom->base})^-1
     const auto frames = localization_frames(map_to_base, local_pure_odom);
     const gtsam::Pose3& map_to_odom = frames.map_to_odom;
-
-    rclcpp::Time now = this->get_clock()->now();
+    const gtsam::Rot3& odom_rot = frames.odom_to_base.rotation();
 
     // Publish high-frequency filtered Odometry using the continuous odom frame
     nav_msgs::msg::Odometry odom_msg;
     odom_msg.header.stamp = now;
     odom_msg.header.frame_id = odom_frame_;
     odom_msg.child_frame_id = base_frame_;
-
-    // Odometry is published in the pure odom frame, but to avoid the robot pitching 
-    // down through the floor in Rviz, we fuse IMU pitch/roll into the published msg.
-    const gtsam::Rot3& odom_rot = frames.odom_to_base.rotation();
 
     const auto& t = local_pure_odom.translation();
     const auto& q = odom_rot.toQuaternion();

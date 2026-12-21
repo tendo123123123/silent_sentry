@@ -135,8 +135,12 @@ private:
     rclcpp_lifecycle::LifecyclePublisher<nav_msgs::msg::Odometry>::SharedPtr odom_pub_; ///< Odometry publisher
     rclcpp_lifecycle::LifecyclePublisher<std_msgs::msg::String>::SharedPtr corr_diag_pub_; ///< Optional correction diagnostic publisher
     bool publish_diagnostics_ = false;
+    bool enable_trn_factors_ = true;
     double trn_cov_scale_ = 1.0;
     double max_trn_innovation_mahal_ = 5.0;
+    double local_keyframe_period_s_ = 2.0;
+    double wheel_stale_timeout_s_ = 0.5;
+    double last_keyframe_sim_time_ = -1.0;
     uint64_t trn_corr_seq_ = 0;
     std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;                    ///<Authoritative TF broadcaster
 
