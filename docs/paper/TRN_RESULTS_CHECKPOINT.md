@@ -72,3 +72,17 @@
   - `T21:fresh_sw` (`309.60 s`, snag halt + stop timeout): honest terrain-unavailability case (`17` accepts, `200` qual/res + `71` ambig rejections, `1.8640 vs 1.5500 m`, `+20.3%`).
 - **Task 19 `mean_res > 0.12 m` reconciliation:** `T19:fresh_N` `t=125.14 s` had `pub_pre = 1.393 m` (matches Fig 17), whereas Task 20 misreported the stale `15.65 s` `prev_opt` keyframe (`6.627 m`).
 - **Regression tests:** `197` unique tests (`204` reported), `0` failures (`ROS_DOMAIN_ID=99` for `bot_navigation`).
+
+## Task 22 Rolling DEM Geometry, Provenance, Reason Flags & Stop Verification (`1a3a234`, `c21e062`, `33fa14e`, **`PARTIALLY SUPPORTED`**)
+**Artifacts:** `docs/validation/task22_dem_geometry_and_matching/` (44 PNGs + 19 CSV/JSON/MD deliverables)
+- **P0 stop verification:** `watchdog_v3.py` now requires sustained final stationary streaks independently for wheels and chassis (`28/28` tests). Live P0 probe on the `25°` pitch / `-9°` roll `fresh_sw` slope reproduced passive downhill sliding (`FR=+3.49 rad/s` spinning freely while driven rear wheels locked at `BL=BR=0.00 rad/s`). All `11/11` clean Task 22 Gazebo runs achieved `verified_stopped`.
+- **P1 rolling `LocalDEM` vertical registration & height-gate order:** Replacing constant `z=0` with local pitch-integrated elevation (`dz=-ds*sin(pitch)`, zero GT, zero global jumps) and moving gravity alignment before height-gating (`[-3,+3]`, `d=10 m`) cut real Gazebo `ho_n2_slope` `trim80` from `0.4810→0.1344 m` (`-72.1%`, within `3.8 mm` of GT-Z upper bound `0.1306 m`) and eliminated `qres` rejections on `ho_ne`, `ho_n2`, `fresh_sw`, `E_mixed`, `unseen_n_arc`, and `unseen_nw_serp` (`440→0`) without loosening any TRN gate.
+- **P2 true measurement provenance (O(1) 256-bit bitset):** Actual `weighted_hist_frac` is **`97.4–97.5%`** (`96.2–99.8%` mixed cells, `185–199` unique scans/cell vs `96k–114k` voxel-point hits), adding only `~3%` CPU and `~7 MiB` RSS vs `std::vector` (`+61%` CPU / `+95 MiB`).
+- **Live Gazebo results (11 clean runs, zero orphan processes):**
+  - `T22_dev_ext_nw_480s` (`149.2 m`, completed): **`1.1188 m`** vs `T21` `1.5789 m` (**`-29.1%`**) and `filt_se2` `2.9646 m` (**`-62.3%`**).
+  - `T22_rep_ext_nw_480s` (`149.4 m`, completed): **`1.0885 m`** vs `T21` `1.8175 m` (**`-40.1%`**) and `filt_se2` `2.6350 m` (**`-58.7%`**).
+  - `T22_dev_ho_ne_420s` (`131.9 m`, completed): **`1.0612 m`** vs `T21` `1.3010 m` (`-18.4%`) and `T20` `4.5973 m` (**`-76.9%`**).
+  - `T22_dev_ho_n2_360s` (`97.0 m`, snag halt): **`1.3623 m`** vs `T20` `2.6368 m` (**`-48.3%`**) and `filt_se2` `2.2614 m` (**`-39.8%`**).
+  - **Frozen unseen routes (`3/3` beat `filt_se2`):** `unseen_n_arc_420s` (completed, `129.8 m`) **`1.1622 vs 1.8318 m` (`-36.6%`)**; `unseen_nw_serp_480s` (`370.4 s`, `120.9 m`) **`1.2819 vs 2.2274 m` (`-42.4%`)**; `unseen_ne_long_540s` (`330.5 s`, **`88.0 m` disp**) **`1.1898 vs 3.7468 m` (`-68.2%`)**.
+  - **Honest trade-off / open items:** `E_mixed_600s` `0.3827→0.5852 m` (`fin 0.1676 m`, `max_min_res 0.0601→0.0341 m`); `fresh_sw` remains ridge-ambiguous (`93` `anisotropy_failure`); NEES lag-1 autocorr `+0.89–+0.99`; 4/11 halted on terrain snags.
+- **Regression tests:** **`218` unique tests (`+21` vs T21), `0` failures, `0` skipped (`ROS_DOMAIN_ID=99`).**

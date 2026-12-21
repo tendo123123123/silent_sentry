@@ -1,0 +1,420 @@
+{
+  "T22_dev_E_mixed_600s": {
+    "supervisor_recorder": {
+      "start_mib": 74.2,
+      "end_mib": 97.5,
+      "max_mib": 97.5,
+      "delta_mib": 23.31
+    },
+    "fuser": {
+      "start_mib": 37.49,
+      "end_mib": 58.91,
+      "max_mib": 58.91,
+      "delta_mib": 21.42
+    },
+    "trn": {
+      "start_mib": 69.22,
+      "end_mib": 70.53,
+      "max_mib": 70.53,
+      "delta_mib": 1.31
+    },
+    "dem": {
+      "start_mib": 62.99,
+      "end_mib": 90.47,
+      "max_mib": 90.47,
+      "delta_mib": 27.48
+    },
+    "terramech": {
+      "start_mib": 71.96,
+      "end_mib": 71.93,
+      "max_mib": 72.38,
+      "delta_mib": -0.03
+    },
+    "madgwick": {
+      "start_mib": 22.95,
+      "end_mib": 22.85,
+      "max_mib": 23.3,
+      "delta_mib": -0.1
+    }
+  },
+  "T22_dev_ext_nw_480s": {
+    "supervisor_recorder": {
+      "start_mib": 74.19,
+      "end_mib": 93.61,
+      "max_mib": 93.61,
+      "delta_mib": 19.43
+    },
+    "fuser": {
+      "start_mib": 37.34,
+      "end_mib": 62.47,
+      "max_mib": 62.78,
+      "delta_mib": 25.13
+    },
+    "trn": {
+      "start_mib": 67.82,
+      "end_mib": 69.22,
+      "max_mib": 69.22,
+      "delta_mib": 1.4
+    },
+    "dem": {
+      "start_mib": 63.8,
+      "end_mib": 91.06,
+      "max_mib": 97.33,
+      "delta_mib": 27.26
+    },
+    "terramech": {
+      "start_mib": 72.14,
+      "end_mib": 71.73,
+      "max_mib": 72.5,
+      "delta_mib": -0.42
+    },
+    "madgwick": {
+      "start_mib": 22.97,
+      "end_mib": 22.54,
+      "max_mib": 23.32,
+      "delta_mib": -0.43
+    }
+  },
+  "T22_dev_fresh_sw_420s": {
+    "supervisor_recorder": {
+      "start_mib": 73.98,
+      "end_mib": 80.92,
+      "max_mib": 80.92,
+      "delta_mib": 6.94
+    },
+    "fuser": {
+      "start_mib": 37.27,
+      "end_mib": 49.96,
+      "max_mib": 49.96,
+      "delta_mib": 12.69
+    },
+    "trn": {
+      "start_mib": 69.32,
+      "end_mib": 69.57,
+      "max_mib": 69.57,
+      "delta_mib": 0.25
+    },
+    "dem": {
+      "start_mib": 63.66,
+      "end_mib": 92.54,
+      "max_mib": 95.84,
+      "delta_mib": 28.88
+    },
+    "terramech": {
+      "start_mib": 72.0,
+      "end_mib": 71.78,
+      "max_mib": 72.41,
+      "delta_mib": -0.22
+    },
+    "madgwick": {
+      "start_mib": 22.99,
+      "end_mib": 22.71,
+      "max_mib": 23.35,
+      "delta_mib": -0.29
+    }
+  },
+  "T22_dev_ho_n2_360s": {
+    "supervisor_recorder": {
+      "start_mib": 73.98,
+      "end_mib": 85.35,
+      "max_mib": 85.35,
+      "delta_mib": 11.37
+    },
+    "fuser": {
+      "start_mib": 36.52,
+      "end_mib": 52.99,
+      "max_mib": 52.99,
+      "delta_mib": 16.47
+    },
+    "trn": {
+      "start_mib": 67.74,
+      "end_mib": 68.65,
+      "max_mib": 68.65,
+      "delta_mib": 0.91
+    },
+    "dem": {
+      "start_mib": 63.39,
+      "end_mib": 94.3,
+      "max_mib": 94.3,
+      "delta_mib": 30.91
+    },
+    "terramech": {
+      "start_mib": 72.12,
+      "end_mib": 72.09,
+      "max_mib": 72.46,
+      "delta_mib": -0.03
+    },
+    "madgwick": {
+      "start_mib": 22.9,
+      "end_mib": 22.86,
+      "max_mib": 23.25,
+      "delta_mib": -0.04
+    }
+  },
+  "T22_dev_ho_ne_420s": {
+    "supervisor_recorder": {
+      "start_mib": 74.05,
+      "end_mib": 90.59,
+      "max_mib": 90.59,
+      "delta_mib": 16.54
+    },
+    "fuser": {
+      "start_mib": 37.51,
+      "end_mib": 58.09,
+      "max_mib": 58.09,
+      "delta_mib": 20.58
+    },
+    "trn": {
+      "start_mib": 67.9,
+      "end_mib": 69.07,
+      "max_mib": 69.07,
+      "delta_mib": 1.18
+    },
+    "dem": {
+      "start_mib": 63.07,
+      "end_mib": 94.37,
+      "max_mib": 95.12,
+      "delta_mib": 31.3
+    },
+    "terramech": {
+      "start_mib": 72.22,
+      "end_mib": 72.57,
+      "max_mib": 72.64,
+      "delta_mib": 0.35
+    },
+    "madgwick": {
+      "start_mib": 22.95,
+      "end_mib": 23.24,
+      "max_mib": 23.3,
+      "delta_mib": 0.29
+    }
+  },
+  "T22_dev_off_E_600s": {
+    "supervisor_recorder": {
+      "start_mib": 73.9,
+      "end_mib": 96.62,
+      "max_mib": 96.62,
+      "delta_mib": 22.72
+    },
+    "fuser": {
+      "start_mib": 37.48,
+      "end_mib": 51.96,
+      "max_mib": 51.96,
+      "delta_mib": 14.48
+    },
+    "trn": {
+      "start_mib": 67.8,
+      "end_mib": 69.47,
+      "max_mib": 69.47,
+      "delta_mib": 1.67
+    },
+    "dem": {
+      "start_mib": 63.79,
+      "end_mib": 91.58,
+      "max_mib": 91.58,
+      "delta_mib": 27.79
+    },
+    "terramech": {
+      "start_mib": 72.12,
+      "end_mib": 72.09,
+      "max_mib": 72.52,
+      "delta_mib": -0.03
+    },
+    "madgwick": {
+      "start_mib": 22.87,
+      "end_mib": 22.77,
+      "max_mib": 23.23,
+      "delta_mib": -0.1
+    }
+  },
+  "T22_rep_ext_nw_480s": {
+    "supervisor_recorder": {
+      "start_mib": 74.13,
+      "end_mib": 93.4,
+      "max_mib": 93.4,
+      "delta_mib": 19.27
+    },
+    "fuser": {
+      "start_mib": 37.41,
+      "end_mib": 61.81,
+      "max_mib": 61.81,
+      "delta_mib": 24.4
+    },
+    "trn": {
+      "start_mib": 67.54,
+      "end_mib": 68.95,
+      "max_mib": 68.95,
+      "delta_mib": 1.4
+    },
+    "dem": {
+      "start_mib": 62.76,
+      "end_mib": 91.85,
+      "max_mib": 95.2,
+      "delta_mib": 29.09
+    },
+    "terramech": {
+      "start_mib": 71.23,
+      "end_mib": 70.88,
+      "max_mib": 71.65,
+      "delta_mib": -0.36
+    },
+    "madgwick": {
+      "start_mib": 22.81,
+      "end_mib": 22.38,
+      "max_mib": 23.16,
+      "delta_mib": -0.43
+    }
+  },
+  "T22_stat_level_60s": {
+    "supervisor_recorder": {
+      "start_mib": 74.25,
+      "end_mib": 75.59,
+      "max_mib": 75.59,
+      "delta_mib": 1.35
+    },
+    "fuser": {
+      "start_mib": 36.96,
+      "end_mib": 41.9,
+      "max_mib": 41.9,
+      "delta_mib": 4.94
+    },
+    "trn": {
+      "start_mib": 67.74,
+      "end_mib": 67.91,
+      "max_mib": 67.91,
+      "delta_mib": 0.17
+    },
+    "dem": {
+      "start_mib": 63.21,
+      "end_mib": 83.19,
+      "max_mib": 83.19,
+      "delta_mib": 19.98
+    },
+    "terramech": {
+      "start_mib": 71.96,
+      "end_mib": 72.13,
+      "max_mib": 72.13,
+      "delta_mib": 0.18
+    },
+    "madgwick": {
+      "start_mib": 22.91,
+      "end_mib": 23.08,
+      "max_mib": 23.08,
+      "delta_mib": 0.17
+    }
+  },
+  "T22_unseen_n_arc_420s": {
+    "supervisor_recorder": {
+      "start_mib": 74.34,
+      "end_mib": 90.5,
+      "max_mib": 90.5,
+      "delta_mib": 16.17
+    },
+    "fuser": {
+      "start_mib": 37.38,
+      "end_mib": 58.59,
+      "max_mib": 58.59,
+      "delta_mib": 21.22
+    },
+    "trn": {
+      "start_mib": 67.63,
+      "end_mib": 68.87,
+      "max_mib": 68.87,
+      "delta_mib": 1.24
+    },
+    "dem": {
+      "start_mib": 63.25,
+      "end_mib": 92.91,
+      "max_mib": 100.94,
+      "delta_mib": 29.67
+    },
+    "terramech": {
+      "start_mib": 72.06,
+      "end_mib": 72.36,
+      "max_mib": 72.41,
+      "delta_mib": 0.3
+    },
+    "madgwick": {
+      "start_mib": 23.0,
+      "end_mib": 23.29,
+      "max_mib": 23.36,
+      "delta_mib": 0.29
+    }
+  },
+  "T22_unseen_ne_long_540s": {
+    "supervisor_recorder": {
+      "start_mib": 74.07,
+      "end_mib": 87.19,
+      "max_mib": 87.19,
+      "delta_mib": 13.11
+    },
+    "fuser": {
+      "start_mib": 37.26,
+      "end_mib": 59.97,
+      "max_mib": 59.97,
+      "delta_mib": 22.71
+    },
+    "trn": {
+      "start_mib": 67.67,
+      "end_mib": 68.61,
+      "max_mib": 68.61,
+      "delta_mib": 0.93
+    },
+    "dem": {
+      "start_mib": 62.95,
+      "end_mib": 89.23,
+      "max_mib": 92.75,
+      "delta_mib": 26.29
+    },
+    "terramech": {
+      "start_mib": 72.12,
+      "end_mib": 72.17,
+      "max_mib": 72.48,
+      "delta_mib": 0.05
+    },
+    "madgwick": {
+      "start_mib": 22.96,
+      "end_mib": 22.99,
+      "max_mib": 23.31,
+      "delta_mib": 0.04
+    }
+  },
+  "T22_unseen_nw_serp_480s": {
+    "supervisor_recorder": {
+      "start_mib": 74.0,
+      "end_mib": 88.34,
+      "max_mib": 88.34,
+      "delta_mib": 14.35
+    },
+    "fuser": {
+      "start_mib": 37.23,
+      "end_mib": 59.45,
+      "max_mib": 59.45,
+      "delta_mib": 22.22
+    },
+    "trn": {
+      "start_mib": 67.72,
+      "end_mib": 68.8,
+      "max_mib": 68.8,
+      "delta_mib": 1.08
+    },
+    "dem": {
+      "start_mib": 63.63,
+      "end_mib": 96.22,
+      "max_mib": 96.22,
+      "delta_mib": 32.59
+    },
+    "terramech": {
+      "start_mib": 72.14,
+      "end_mib": 72.29,
+      "max_mib": 72.49,
+      "delta_mib": 0.14
+    },
+    "madgwick": {
+      "start_mib": 22.82,
+      "end_mib": 22.96,
+      "max_mib": 23.18,
+      "delta_mib": 0.14
+    }
+  }
+}

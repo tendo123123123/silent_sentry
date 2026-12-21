@@ -1,0 +1,4 @@
+run,is_t22,term,sim_s,path_m,max_disp_m,map_world_rmse,map_world_p95,map_world_max,map_world_final,filt_se2_rmse,filt_se2_max,map_ind_start_rmse,filt_ind_start_rmse,map_abs_yaw_rmse_deg,filt_abs_yaw_rmse_deg,init_yaw_err_deg,accepted_in,rej_qres_in,rej_qres_post,rej_amb_in,slip_kf,max_tf_jump_m,max_odom_step_m,stop_status,stop_residual_rad_s
+T22_unseen_n_arc_420s,True,completed,420.01,129.78,34.4,1.1622,1.8821,2.3146,0.8657,1.8318,3.1115,2.4287,1.8318,2.6446,1.4053,-4.435,121,0,0,86,0,0.9367,0.2087,verified_stopped,1.7316023430673927e-10
+T22_unseen_ne_long_540s,True,immobilized,330.49,107.02,88.0,1.1898,1.7532,2.622,1.4382,3.7468,5.8465,4.4356,3.7468,2.3721,1.035,-4.425,161,14,8,17,0,0.3217,0.2236,verified_stopped,1.7821430845509664e-05
+T22_unseen_nw_serp_480s,True,oscillating_no_progress,370.41,120.9,37.4,1.2819,1.8899,3.1562,3.1562,2.2274,3.8994,2.3029,2.2274,2.9736,0.7133,-4.244,125,0,0,90,0,0.7681,0.2187,verified_stopped,3.5931062914492523e-09

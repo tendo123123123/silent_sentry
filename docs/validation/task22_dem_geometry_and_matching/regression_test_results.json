@@ -1,0 +1,22 @@
+{
+  "task": "task22_dem_geometry_and_matching",
+  "ros_domain_id": 99,
+  "baseline_task21_unique_tests": 197,
+  "total_unique_tests": 218,
+  "delta_vs_baseline": 21,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {"package": "ugv_estimation", "runner": "gtest (test_frame_geometry + test_fuser_stats)", "unique_passed": 19, "failed": 0, "skipped": 0},
+    {"package": "ugv_local_dem", "runner": "gtest (test_dem_builder_core)", "unique_passed": 10, "failed": 0, "skipped": 0, "delta": "+4 (P1 hgate/acq_window + P2 provenance bitset/invariance)"},
+    {"package": "ugv_obstacle", "runner": "gtest", "unique_passed": 6, "failed": 0, "skipped": 0},
+    {"package": "ugv_trn", "runner": "gtest (test_trn_core)", "unique_passed": 13, "failed": 0, "skipped": 0, "delta": "+2 (P4 multi-label reason flags + NaN preservation)"},
+    {"package": "bot_navigation", "runner": "colcon test (ROS_DOMAIN_ID=99)", "unique_passed": 13, "failed": 0, "skipped": 0},
+    {"package": "sblp_planner", "runner": "python3 -m pytest", "unique_passed": 48, "failed": 0, "skipped": 0},
+    {"package": "sim_test_supervisor", "runner": "python3 -m pytest", "unique_passed": 72, "failed": 0, "skipped": 0, "delta": "+13 (+8 watchdog v3 stop regressions, +5 exact-distance RPE)"},
+    {"package": "silent_sentry_eval", "runner": "python3 -m pytest", "unique_passed": 24, "failed": 0, "skipped": 0},
+    {"package": "silent_sentry_recorder", "runner": "python3 -m pytest", "unique_passed": 13, "failed": 0, "skipped": 0}
+  ],
+  "note": "bot_navigation reports 13 CTest/GTest entries in colcon test-result; all 9 suites ran cleanly on ROS_DOMAIN_ID=99 without touching the live Gazebo world on domain 0."
+}

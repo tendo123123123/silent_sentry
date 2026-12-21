@@ -1,0 +1,9 @@
+group,policy,n,rmse_m,n_ge_1_5m,n_ge_2_0m
+Task21_all_669,A_weighted_mean,669,1.2015,165,60
+Task21_all_669,B_map_particle,669,1.252,159,80
+Task21_all_669,C_mode_centroid,669,1.1845,156,56
+Task21_all_669,D_output_verified,646,1.1655,143,51
+Task22_all,A_weighted_mean,1263,1.0004,122,12
+Task22_all,B_map_particle,1263,0.9546,73,28
+Task22_all,C_mode_centroid,1263,0.9962,114,12
+Task22_all,D_output_verified,1258,0.9983,121,11

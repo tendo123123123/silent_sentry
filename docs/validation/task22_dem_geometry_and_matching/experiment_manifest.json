@@ -1,0 +1,309 @@
+{
+  "task22_runs": [
+    {
+      "run": "T22_dev_E_mixed_600s",
+      "rel_dir": "docs/validation/task22_dem_geometry_and_matching/runs/T22_dev_E_mixed_600s",
+      "sim_s": 600.0,
+      "termination": "completed",
+      "launch_cfg": {
+        "run_name": "T22_dev_E_mixed_600s",
+        "profile": "E_mixed_600s",
+        "enable_trn_factors": true,
+        "gravity_compensate_slip": true,
+        "accumulate_mahal_dist_across_local_kfs": true,
+        "use_local_elevation_tracking": true,
+        "height_gate_after_gravity": true,
+        "ground_height_min": -3.0,
+        "ground_height_max": 3.0,
+        "rolling_submap_distance": 10.0
+      }
+    },
+    {
+      "run": "T22_dev_ext_nw_480s",
+      "rel_dir": "docs/validation/task22_dem_geometry_and_matching/runs/T22_dev_ext_nw_480s",
+      "sim_s": 480.01,
+      "termination": "completed",
+      "launch_cfg": {
+        "run_name": "T22_dev_ext_nw_480s",
+        "profile": "T20_ext_nw_loop_480s",
+        "enable_trn_factors": true,
+        "gravity_compensate_slip": true,
+        "accumulate_mahal_dist_across_local_kfs": true,
+        "use_local_elevation_tracking": true,
+        "height_gate_after_gravity": true,
+        "ground_height_min": -3.0,
+        "ground_height_max": 3.0,
+        "rolling_submap_distance": 10.0
+      }
+    },
+    {
+      "run": "T22_dev_fresh_sw_420s",
+      "rel_dir": "docs/validation/task22_dem_geometry_and_matching/runs/T22_dev_fresh_sw_420s",
+      "sim_s": 211.91,
+      "termination": "oscillating_no_progress",
+      "launch_cfg": {
+        "run_name": "T22_dev_fresh_sw_420s",
+        "profile": "T21_fresh_sw_420s",
+        "enable_trn_factors": true,
+        "gravity_compensate_slip": true,
+        "accumulate_mahal_dist_across_local_kfs": true,
+        "use_local_elevation_tracking": true,
+        "height_gate_after_gravity": true,
+        "ground_height_min": -3.0,
+        "ground_height_max": 3.0,
+        "rolling_submap_distance": 10.0
+      }
+    },
+    {
+      "run": "T22_dev_ho_n2_360s",
+      "rel_dir": "docs/validation/task22_dem_geometry_and_matching/runs/T22_dev_ho_n2_360s",
+      "sim_s": 302.9,
+      "termination": "immobilized",
+      "launch_cfg": {
+        "run_name": "T22_dev_ho_n2_360s",
+        "profile": "T20_holdout_n_repeat_360s",
+        "enable_trn_factors": true,
+        "gravity_compensate_slip": true,
+        "accumulate_mahal_dist_across_local_kfs": true,
+        "use_local_elevation_tracking": true,
+        "height_gate_after_gravity": true,
+        "ground_height_min": -3.0,
+        "ground_height_max": 3.0,
+        "rolling_submap_distance": 10.0
+      }
+    },
+    {
+      "run": "T22_dev_ho_ne_420s",
+      "rel_dir": "docs/validation/task22_dem_geometry_and_matching/runs/T22_dev_ho_ne_420s",
+      "sim_s": 420.04,
+      "termination": "completed",
+      "launch_cfg": {
+        "run_name": "T22_dev_ho_ne_420s",
+        "profile": "T20_holdout_ne_420s",
+        "enable_trn_factors": true,
+        "gravity_compensate_slip": true,
+        "accumulate_mahal_dist_across_local_kfs": true,
+        "use_local_elevation_tracking": true,
+        "height_gate_after_gravity": true,
+        "ground_height_min": -3.0,
+        "ground_height_max": 3.0,
+        "rolling_submap_distance": 10.0
+      }
+    },
+    {
+      "run": "T22_dev_off_E_600s",
+      "rel_dir": "docs/validation/task22_dem_geometry_and_matching/runs/T22_dev_off_E_600s",
+      "sim_s": 600.02,
+      "termination": "completed",
+      "launch_cfg": {
+        "run_name": "T22_dev_off_E_600s",
+        "profile": "E_mixed_600s",
+        "enable_trn_factors": false,
+        "gravity_compensate_slip": true,
+        "accumulate_mahal_dist_across_local_kfs": true,
+        "use_local_elevation_tracking": true,
+        "height_gate_after_gravity": true,
+        "ground_height_min": -3.0,
+        "ground_height_max": 3.0,
+        "rolling_submap_distance": 10.0
+      }
+    },
+    {
+      "run": "T22_rep_ext_nw_480s",
+      "rel_dir": "docs/validation/task22_dem_geometry_and_matching/runs/T22_rep_ext_nw_480s",
+      "sim_s": 480.01,
+      "termination": "completed",
+      "launch_cfg": {
+        "run_name": "T22_rep_ext_nw_480s",
+        "profile": "T20_ext_nw_loop_480s",
+        "enable_trn_factors": true,
+        "gravity_compensate_slip": true,
+        "accumulate_mahal_dist_across_local_kfs": true,
+        "use_local_elevation_tracking": true,
+        "height_gate_after_gravity": true,
+        "ground_height_min": -3.0,
+        "ground_height_max": 3.0,
+        "rolling_submap_distance": 10.0
+      }
+    },
+    {
+      "run": "T22_stat_level_60s",
+      "rel_dir": "docs/validation/task22_dem_geometry_and_matching/runs/T22_stat_level_60s",
+      "sim_s": 60.02,
+      "termination": "completed",
+      "launch_cfg": {
+        "run_name": "T22_stat_level_60s",
+        "profile": "T22_stat_level_60s",
+        "enable_trn_factors": true,
+        "gravity_compensate_slip": true,
+        "accumulate_mahal_dist_across_local_kfs": true,
+        "use_local_elevation_tracking": true,
+        "height_gate_after_gravity": true,
+        "ground_height_min": -3.0,
+        "ground_height_max": 3.0,
+        "rolling_submap_distance": 10.0
+      }
+    },
+    {
+      "run": "T22_unseen_n_arc_420s",
+      "rel_dir": "docs/validation/task22_dem_geometry_and_matching/runs/T22_unseen_n_arc_420s",
+      "sim_s": 420.01,
+      "termination": "completed",
+      "launch_cfg": {
+        "run_name": "T22_unseen_n_arc_420s",
+        "profile": "T22_unseen_n_arc_420s",
+        "enable_trn_factors": true,
+        "gravity_compensate_slip": true,
+        "accumulate_mahal_dist_across_local_kfs": true,
+        "use_local_elevation_tracking": true,
+        "height_gate_after_gravity": true,
+        "ground_height_min": -3.0,
+        "ground_height_max": 3.0,
+        "rolling_submap_distance": 10.0
+      }
+    },
+    {
+      "run": "T22_unseen_ne_long_540s",
+      "rel_dir": "docs/validation/task22_dem_geometry_and_matching/runs/T22_unseen_ne_long_540s",
+      "sim_s": 330.49,
+      "termination": "immobilized",
+      "launch_cfg": {
+        "run_name": "T22_unseen_ne_long_540s",
+        "profile": "T22_unseen_ne_long_540s",
+        "enable_trn_factors": true,
+        "gravity_compensate_slip": true,
+        "accumulate_mahal_dist_across_local_kfs": true,
+        "use_local_elevation_tracking": true,
+        "height_gate_after_gravity": true,
+        "ground_height_min": -3.0,
+        "ground_height_max": 3.0,
+        "rolling_submap_distance": 10.0
+      }
+    },
+    {
+      "run": "T22_unseen_nw_serp_480s",
+      "rel_dir": "docs/validation/task22_dem_geometry_and_matching/runs/T22_unseen_nw_serp_480s",
+      "sim_s": 370.41,
+      "termination": "oscillating_no_progress",
+      "launch_cfg": {
+        "run_name": "T22_unseen_nw_serp_480s",
+        "profile": "T22_unseen_nw_serp_480s",
+        "enable_trn_factors": true,
+        "gravity_compensate_slip": true,
+        "accumulate_mahal_dist_across_local_kfs": true,
+        "use_local_elevation_tracking": true,
+        "height_gate_after_gravity": true,
+        "ground_height_min": -3.0,
+        "ground_height_max": 3.0,
+        "rolling_submap_distance": 10.0
+      }
+    }
+  ],
+  "historical_baselines": [
+    {
+      "run": "T17:fixed_E",
+      "rel_dir": "docs/validation/task17_trn_performance/runs/fixed_E_mixed_600s",
+      "sim_s": 600.03,
+      "termination": "completed",
+      "launch_cfg": {}
+    },
+    {
+      "run": "T18:cal_E",
+      "rel_dir": "docs/validation/task18_wide_area_trn/runs/cal_E_mixed_600s",
+      "sim_s": 600.04,
+      "termination": "completed",
+      "launch_cfg": {}
+    },
+    {
+      "run": "T19:on_E",
+      "rel_dir": "docs/validation/task19_long_distance_trn/runs/T19_E_mixed_600s",
+      "sim_s": 600.04,
+      "termination": "completed",
+      "launch_cfg": {}
+    },
+    {
+      "run": "T20:on_E",
+      "rel_dir": "docs/validation/task20_localization_validation/runs/T20_E_mixed_600s",
+      "sim_s": 600.01,
+      "termination": "completed",
+      "launch_cfg": {}
+    },
+    {
+      "run": "T20:ho_ne",
+      "rel_dir": "docs/validation/task20_localization_validation/runs/T20_holdout_ne_420s",
+      "sim_s": 291.05,
+      "termination": "immobilized",
+      "launch_cfg": {}
+    },
+    {
+      "run": "T20:ho_n2",
+      "rel_dir": "docs/validation/task20_localization_validation/runs/T20_holdout_n_repeat_360s",
+      "sim_s": 302.84,
+      "termination": "oscillating_no_progress",
+      "launch_cfg": {}
+    },
+    {
+      "run": "T20:ext_nw",
+      "rel_dir": "docs/validation/task20_localization_validation/runs/T20_ext_nw_loop_480s",
+      "sim_s": 480.03,
+      "termination": "completed",
+      "launch_cfg": {}
+    },
+    {
+      "run": "T21:stat_slope",
+      "rel_dir": "docs/validation/task21_slope_and_localization/runs/T21_stat_slope_180s",
+      "sim_s": 180.04,
+      "termination": "completed",
+      "launch_cfg": {}
+    },
+    {
+      "run": "T21:on_E",
+      "rel_dir": "docs/validation/task21_slope_and_localization/runs/T21_dev_E_mixed_600s",
+      "sim_s": 600.01,
+      "termination": "completed",
+      "launch_cfg": {}
+    },
+    {
+      "run": "T21:off_E",
+      "rel_dir": "docs/validation/task21_slope_and_localization/runs/T21_dev_off_E_600s",
+      "sim_s": 600.05,
+      "termination": "completed",
+      "launch_cfg": {}
+    },
+    {
+      "run": "T21:ho_ne",
+      "rel_dir": "docs/validation/task21_slope_and_localization/runs/T21_dev_ho_ne_420s",
+      "sim_s": 297.32,
+      "termination": "oscillating_no_progress",
+      "launch_cfg": {}
+    },
+    {
+      "run": "T21:ext_nw",
+      "rel_dir": "docs/validation/task21_slope_and_localization/runs/T21_dev_ext_nw_480s",
+      "sim_s": 480.01,
+      "termination": "completed",
+      "launch_cfg": {}
+    },
+    {
+      "run": "T21:rep_ext_nw",
+      "rel_dir": "docs/validation/task21_slope_and_localization/runs/T21_rep_ext_nw_480s",
+      "sim_s": 480.03,
+      "termination": "completed",
+      "launch_cfg": {}
+    },
+    {
+      "run": "T21:fresh_sw",
+      "rel_dir": "docs/validation/task21_slope_and_localization/runs/T21_fresh_sw_420s",
+      "sim_s": 309.6,
+      "termination": "oscillating_no_progress",
+      "launch_cfg": {}
+    },
+    {
+      "run": "T21:fresh_nw_ext",
+      "rel_dir": "docs/validation/task21_slope_and_localization/runs/T21_fresh_nw_ext_480s",
+      "sim_s": 171.49,
+      "termination": "oscillating_no_progress",
+      "launch_cfg": {}
+    }
+  ]
+}

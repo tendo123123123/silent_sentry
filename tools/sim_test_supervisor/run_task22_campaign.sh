@@ -31,6 +31,14 @@ mkdir -p "${OUT_DIR}"
 
 echo "=== [${RUN_NAME}] profile=${PROFILE} trn=${ENABLE_TRN} gc=${GRAVITY_COMP} am=${ACCUM_MAHAL} zloc=${USE_LOCAL_ELEV} hpost=${HGATE_POST} h=[${HMIN},${HMAX}] d=${ROLL_DIST}m ==="
 
+# 0. Verify zero stale experiment processes (never touch thar_desert world!)
+STALE=$(ps -eo pid,cmd | grep -E "parameter_bridge|ros2_control_node|ackermann_twist|fuser_node|trn_node|dem_builder_node|terramechanic_odometry|imu_filter_madgwick" | grep -v grep || true)
+if [ -n "${STALE}" ]; then
+  echo "FATAL: stale robot/localization processes detected before launch:" >&2
+  echo "${STALE}" >&2
+  exit 1
+fi
+
 timeout 8 gz topic -e -t /world/thar_desert/stats -n 1 > "${OUT_DIR}/pre_world_stats.txt"
 gz service -s /world/thar_desert/remove --reqtype gz.msgs.Entity --reptype gz.msgs.Boolean \
   --timeout 3000 --req 'name: "alpha" type: MODEL' > "${OUT_DIR}/pre_remove.txt" 2>&1 || true
@@ -42,11 +50,13 @@ cleanup() {
   set +e
   if [ -n "${LOC_PID}" ]; then
     kill -INT -- -"${LOC_PID}" 2>/dev/null || true
-    for _ in $(seq 1 20); do kill -0 "${LOC_PID}" 2>/dev/null || break; sleep 0.25; done
+    for _ in $(seq 1 20); do ps -g "${LOC_PID}" -o pid= | grep -q . || break; sleep 0.25; done
+    ps -g "${LOC_PID}" -o pid= | grep -q . && kill -TERM -- -"${LOC_PID}" 2>/dev/null || true
   fi
   if [ -n "${ROBOT_PID}" ]; then
     kill -INT -- -"${ROBOT_PID}" 2>/dev/null || true
-    for _ in $(seq 1 20); do kill -0 "${ROBOT_PID}" 2>/dev/null || break; sleep 0.25; done
+    for _ in $(seq 1 20); do ps -g "${ROBOT_PID}" -o pid= | grep -q . || break; sleep 0.25; done
+    ps -g "${ROBOT_PID}" -o pid= | grep -q . && kill -TERM -- -"${ROBOT_PID}" 2>/dev/null || true
   fi
   gz service -s /world/thar_desert/remove --reqtype gz.msgs.Entity --reptype gz.msgs.Boolean \
     --timeout 3000 --req 'name: "alpha" type: MODEL' > "${OUT_DIR}/post_remove.txt" 2>&1 || true
