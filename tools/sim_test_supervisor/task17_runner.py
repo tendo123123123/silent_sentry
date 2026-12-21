@@ -168,6 +168,41 @@ def _compose_map_pose(tf_mo, odom) -> Optional[Tuple[float, float, float]]:
 # =====================================================================
 def get_profile(name: str) -> Tuple[float, callable]:
     # Stationary-to-motion regression profiles (60 s moving after d s stationary)
+    if name == "T21_stat_slope_180s":
+        return 180.0, (lambda t: ("stationary", 0.0, 0.0))
+
+    if name == "T21_fresh_sw_420s":
+        # Fresh unseen route curving gently WSW then back E (stays clear of known snags)
+        def fn(t: float):
+            if t < 15.0:   return "stat_init", 0.0, 0.0
+            if t < 48.0:   return "arc_r_s", 0.42, -0.10
+            if t < 108.0:  return "leg_wsw_1", 0.42, 0.0
+            if t < 138.0:  return "stat_mid_1", 0.0, 0.0
+            if t < 176.0:  return "arc_l_w", 0.40, 0.09
+            if t < 236.0:  return "leg_w_2", 0.42, 0.0
+            if t < 266.0:  return "stat_mid_2", 0.0, 0.0
+            if t < 326.0:  return "rev_w_2", -0.38, 0.0
+            if t < 362.0:  return "rev_arc_ne", -0.38, -0.09
+            if t < 400.0:  return "rev_return", -0.38, 0.0
+            return "stat_end", 0.0, 0.0
+        return 420.0, fn
+
+    if name == "T21_fresh_nw_ext_480s":
+        # Fresh extended NW/W route covering new dune terrain with two stationary pauses
+        def fn(t: float):
+            if t < 15.0:   return "stat_init", 0.0, 0.0
+            if t < 42.0:   return "arc_l_nw", 0.44, 0.10
+            if t < 120.0:  return "leg_nw_long", 0.45, 0.0
+            if t < 150.0:  return "stat_mid_1", 0.0, 0.0
+            if t < 185.0:  return "arc_r_n", 0.42, -0.11
+            if t < 245.0:  return "leg_n_mid", 0.44, 0.0
+            if t < 275.0:  return "stat_mid_2", 0.0, 0.0
+            if t < 335.0:  return "rev_n_mid", -0.40, 0.0
+            if t < 370.0:  return "rev_arc_se", -0.40, 0.11
+            if t < 430.0:  return "rev_nw_long", -0.42, 0.0
+            return "stat_end", 0.0, 0.0
+        return 480.0, fn
+
     for d in (0, 5, 15, 30, 60, 120):
         if name == f"stat_motion_{d}s":
             dur = float(d + 50)
@@ -488,6 +523,7 @@ class Task17RecorderNode(Node):
         self.fuser_corr_diags: List[Dict] = []
         self.timing_events: List[Dict] = []
         self.local_dem_snapshots: List[Dict] = []
+        self.local_dem_provenance: List[Dict] = []
 
         self.create_subscription(Clock, "/clock", self._clock_cb, be)
         self.create_subscription(Pose, "/ground_truth/pose", self._gt_cb, be)
@@ -515,6 +551,7 @@ class Task17RecorderNode(Node):
         # Optional read-only diagnostics
         self.create_subscription(String, "/trn/eval_diag", self._trn_eval_diag_cb, 50)
         self.create_subscription(String, "/fuser/correction_diag", self._fuser_diag_cb, 50)
+        self.create_subscription(String, "/elevation_map/local_dem_provenance", self._dem_prov_cb, 20)
         if self.capture_local_dem and HAS_LOCAL_DEM:
             self.create_subscription(LocalDEM, "/elevation_map/local_dem", self._local_dem_cb, 10)
 
@@ -713,6 +750,20 @@ class Task17RecorderNode(Node):
                 }) + "\n")
             self._maybe_log_timing("trn_global_correction", src_ns, wall_ns, force=True)
 
+    def _dem_prov_cb(self, m: String) -> None:
+        wall_ns = time.monotonic_ns()
+        try:
+            d = json.loads(m.data)
+        except Exception as e:
+            d = {"parse_error": str(e)}
+        with self.lock:
+            self._inc(self.msg_counts, "local_dem_provenance")
+            d["recv_sim_ns"] = self.sim_ns
+            d["recv_wall_ns"] = wall_ns
+            if self.sim_ns is not None and self.sim_t0_ns is not None:
+                d["exp_rel_sim_ns"] = self.sim_ns - self.sim_t0_ns
+            self.local_dem_provenance.append(d)
+
     def _trn_eval_diag_cb(self, m: String) -> None:
         wall_ns = time.monotonic_ns()
         try:
@@ -847,6 +898,7 @@ class Task17RecorderNode(Node):
                 "fuser_diag_events": len(self.fuser_corr_diags),
                 "timing_events": len(self.timing_events),
                 "local_dem_snapshots": len(self.local_dem_snapshots),
+                "local_dem_provenance_events": len(self.local_dem_provenance),
             }
 
     def publish_cmd(self, v: float, w: float) -> None:
@@ -1078,6 +1130,8 @@ def main() -> None:
     _write_jsonl(out / "timing_events.jsonl", node.timing_events)
     if node.local_dem_snapshots:
         _write_jsonl(out / "local_dem_snapshots.jsonl", node.local_dem_snapshots)
+    if node.local_dem_provenance:
+        _write_jsonl(out / "local_dem_provenance.jsonl", node.local_dem_provenance)
 
     if res_rows:
         with open(out / "resource_timeline.csv", "w", newline="") as f:

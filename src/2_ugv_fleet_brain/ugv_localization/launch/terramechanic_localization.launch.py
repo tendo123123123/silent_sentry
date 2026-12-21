@@ -178,7 +178,6 @@ def generate_launch_description():
             {'use_sim_time': LaunchConfiguration('use_sim_time')},
         ],
         additional_env=custom_pkg_env,
-        condition=IfCondition(LaunchConfiguration('launch_visualizer')),
         output='screen',
     )
 
