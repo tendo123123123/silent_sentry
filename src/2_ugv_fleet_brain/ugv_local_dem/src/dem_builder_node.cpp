@@ -51,6 +51,8 @@ LocalDEMBuilderNode::LocalDEMBuilderNode(const rclcpp::NodeOptions& options)
     this->declare_parameter<double>("max_range", 30.0);
     this->declare_parameter<double>("spawn_elevation", 0.0);
     this->declare_parameter<bool>("enable_provenance_diagnostics", false);
+    this->declare_parameter<bool>("use_local_elevation_tracking", false);
+    this->declare_parameter<bool>("height_gate_after_gravity", false);
 }
 
 rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn
@@ -78,6 +80,8 @@ LocalDEMBuilderNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("max_range", config.max_range);
     this->get_parameter("spawn_elevation", config.spawn_elevation);
     this->get_parameter("enable_provenance_diagnostics", enable_provenance_diagnostics_);
+    this->get_parameter("use_local_elevation_tracking", use_local_elevation_tracking_);
+    this->get_parameter("height_gate_after_gravity", config.height_gate_after_gravity);
     config.track_provenance = enable_provenance_diagnostics_;
 
     this->get_parameter("base_frame", base_frame_);
@@ -110,6 +114,13 @@ LocalDEMBuilderNode::on_activate(const rclcpp_lifecycle::State& /*state*/)
     odom_travel_ = 0.0;
     odom_initialized_ = false;
     robot_pose_odom_ = Eigen::Vector3f::Zero();
+    robot_elevation_ = 0.0;
+    local_elevation_ = 0.0;
+    last_imu_pitch_ = 0.0;
+    imu_pitch_initialized_ = false;
+    last_odom_x_ = 0.0;
+    last_odom_y_ = 0.0;
+    if (dem_core_) dem_core_->reset_state();
 
     // Activate lifecycle publishers
     dem_pub_->on_activate();
@@ -197,6 +208,10 @@ void LocalDEMBuilderNode::imu_callback(const sensor_msgs::msg::Imu::ConstSharedP
     }
 
     // Call mathematical core to update gravity angle matrices (Layer 1 -> Layer 2 boundary)
+    if (std::isfinite(pitch)) {
+        last_imu_pitch_ = pitch;
+        imu_pitch_initialized_ = true;
+    }
     dem_core_->update_imu_orientation(roll, pitch);
 
     // Accelerometer readings are m/s^2 (including gravity), never deskew velocity.
@@ -224,19 +239,27 @@ void LocalDEMBuilderNode::odom_callback(const nav_msgs::msg::Odometry::ConstShar
 
     if (!odom_initialized_) {
         odom_travel_ = 0.0;
+        last_odom_x_ = cx;
+        last_odom_y_ = cy;
+        local_elevation_ = 0.0;
         odom_initialized_ = true;
         return;
     }
 
-    // Capture simple planar travel delta increments
-    static float last_x = cx;
-    static float last_y = cy;
-    float dist = std::hypot(cx - last_x, cy - last_y);
+    // Track planar travel and optional local pitch-integrated elevation strictly from local sensors.
+    const double dx = static_cast<double>(cx) - last_odom_x_;
+    const double dy = static_cast<double>(cy) - last_odom_y_;
+    const double dist = std::hypot(dx, dy);
     if (std::isfinite(dist)) {
         odom_travel_ += dist;
+        if (use_local_elevation_tracking_ && imu_pitch_initialized_ && std::isfinite(last_imu_pitch_)) {
+            const double ds_signed = dx * std::cos(cyaw) + dy * std::sin(cyaw);
+            // REP-103 RHS: positive pitch = nose DOWN => vertical climb rate = -ds * sin(pitch)
+            local_elevation_ -= ds_signed * std::sin(last_imu_pitch_);
+        }
     }
-    last_x = cx;
-    last_y = cy;
+    last_odom_x_ = cx;
+    last_odom_y_ = cy;
 }
 
 void LocalDEMBuilderNode::cloud_callback(const sensor_msgs::msg::PointCloud2::ConstSharedPtr msg)
@@ -291,8 +314,11 @@ void LocalDEMBuilderNode::cloud_callback(const sensor_msgs::msg::PointCloud2::Co
         points_base.row(i) = sensor_rot * raw_points[i] + sensor_origin;
     }
 
-    // Call mathematical core to process and queue (Layer 1 -> Layer 2 boundary)
-    dem_core_->accumulate_ground_cloud(points_base, sensor_origin, robot_pose_odom_, odom_travel_, robot_elevation_);
+    // Pass true scan acquisition timestamp and local elevation (no GT, no global jumps).
+    const double scan_stamp_s = static_cast<double>(msg->header.stamp.sec) +
+                                static_cast<double>(msg->header.stamp.nanosec) * 1e-9;
+    const double elev_for_scan = use_local_elevation_tracking_ ? local_elevation_ : robot_elevation_;
+    dem_core_->accumulate_ground_cloud(points_base, sensor_origin, robot_pose_odom_, odom_travel_, elev_for_scan, scan_stamp_s);
 }
 
 void LocalDEMBuilderNode::publish_timer_callback()
@@ -326,7 +352,14 @@ void LocalDEMBuilderNode::publish_timer_callback()
     dem_msg.header.stamp = this->get_clock()->now();
     dem_msg.header.frame_id = odom_frame_;
 
-    dem_msg.acquisition_stamp = dem_msg.header.stamp;
+    double acq_oldest_s = -1.0, acq_newest_s = -1.0, acq_repr_s = -1.0;
+    if (dem_core_->get_last_acquisition_window(acq_oldest_s, acq_newest_s, acq_repr_s) && acq_repr_s >= 0.0) {
+        const int64_t acq_ns = static_cast<int64_t>(std::llround(acq_repr_s * 1e9));
+        dem_msg.acquisition_stamp.sec = static_cast<int32_t>(acq_ns / 1000000000LL);
+        dem_msg.acquisition_stamp.nanosec = static_cast<uint32_t>(acq_ns % 1000000000LL);
+    } else {
+        dem_msg.acquisition_stamp = dem_msg.header.stamp;
+    }
     dem_msg.width = cols;
     dem_msg.height = rows;
     dem_msg.resolution = static_cast<float>(grid_resolution);
@@ -349,16 +382,28 @@ void LocalDEMBuilderNode::publish_timer_callback()
         const auto ps = dem_core_->get_last_provenance_summary();
         const int64_t stamp_ns =
             static_cast<int64_t>(dem_msg.header.stamp.sec) * 1000000000LL + dem_msg.header.stamp.nanosec;
-        char buf[512];
+        const int64_t acq_old_ns = (ps.oldest_scan_stamp_s >= 0.0) ? static_cast<int64_t>(std::llround(ps.oldest_scan_stamp_s * 1e9)) : -1;
+        const int64_t acq_new_ns = (ps.newest_scan_stamp_s >= 0.0) ? static_cast<int64_t>(std::llround(ps.newest_scan_stamp_s * 1e9)) : -1;
+        char buf[1024];
         std::snprintf(buf, sizeof(buf),
-            "{\"grid_ns\":%ld,\"scan_latest\":%lu,\"scan_prev\":%lu,\"total\":%d,\"new\":%d,\"retained\":%d,\"filled_morph\":%d,\"obs_rej\":%d,\"unobs\":%d,\"reuse_frac\":%.4f,\"mean_age_scans\":%.3f,\"max_age_scans\":%.1f,\"mean_scans_per_cell\":%.3f,\"cx\":%.3f,\"cy\":%.3f}",
-            static_cast<long>(stamp_ns),
+            "{\"grid_ns\":%ld,\"acq_old_ns\":%ld,\"acq_new_ns\":%ld,\"scan_latest\":%lu,\"scan_prev\":%lu,"
+            "\"total\":%d,\"new\":%d,\"new_only\":%d,\"mixed\":%d,\"retained\":%d,\"filled_morph\":%d,"
+            "\"obs_rej\":%d,\"unobs\":%d,\"reuse_frac\":%.4f,\"retained_only_frac\":%.4f,\"mixed_frac\":%.4f,"
+            "\"weighted_hist_frac\":%.4f,\"mean_uniq_scans\":%.3f,\"max_uniq_scans\":%.1f,"
+            "\"mean_age_scans\":%.3f,\"p50_age_scans\":%.1f,\"p95_age_scans\":%.1f,\"max_age_scans\":%.1f,"
+            "\"mean_age_s\":%.3f,\"max_age_s\":%.3f,\"mean_scans_per_cell\":%.3f,\"local_elev_m\":%.4f,"
+            "\"cx\":%.3f,\"cy\":%.3f}",
+            static_cast<long>(stamp_ns), static_cast<long>(acq_old_ns), static_cast<long>(acq_new_ns),
             static_cast<unsigned long>(ps.scan_id_latest),
             static_cast<unsigned long>(ps.last_published_scan_id),
-            ps.total_cells, ps.newly_observed_cells, ps.retained_cells,
+            ps.total_cells, ps.newly_observed_cells, ps.new_only_cells, ps.mixed_cells, ps.retained_cells,
             ps.filled_morph_cells, ps.rejected_obstacle_cells, ps.unobserved_cells,
-            ps.reuse_fraction, ps.mean_cell_age_scans, ps.max_cell_age_scans,
-            ps.mean_source_scans_per_cell, dem_msg.center_x, dem_msg.center_y);
+            ps.reuse_fraction, ps.retained_only_fraction, ps.mixed_fraction,
+            ps.weighted_historical_frac, ps.mean_unique_scans_per_cell, ps.max_unique_scans_per_cell,
+            ps.mean_cell_age_scans, ps.p50_cell_age_scans, ps.p95_cell_age_scans, ps.max_cell_age_scans,
+            ps.mean_cell_age_s, ps.max_cell_age_s,
+            ps.mean_source_scans_per_cell, use_local_elevation_tracking_ ? local_elevation_ : robot_elevation_,
+            dem_msg.center_x, dem_msg.center_y);
         std_msgs::msg::String pmsg;
         pmsg.data = buf;
         prov_pub_->publish(pmsg);

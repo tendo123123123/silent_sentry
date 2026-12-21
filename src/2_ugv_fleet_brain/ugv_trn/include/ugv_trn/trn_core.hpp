@@ -119,7 +119,31 @@ struct TRNMatchDiagnostics {
     bool recovery_triggered = false;
     bool correction_published = false;
     double update_duration_ms = std::numeric_limits<double>::quiet_NaN();
+
+    // Task 22 P4: explicit multi-label failure reasons (read-only; preserves primary outcome)
+    uint32_t reason_flags = 0u;
+    std::vector<std::string> reason_labels;
 };
+
+// Bitmask constants for TRNMatchDiagnostics::reason_flags (Task 22 P4)
+namespace trn_reason {
+static constexpr uint32_t NONE                        = 0u;
+static constexpr uint32_t NO_DATA                     = 1u << 0;
+static constexpr uint32_t INSUFFICIENT_MOTION         = 1u << 1;
+static constexpr uint32_t LOW_TERRAIN_ENTROPY         = 1u << 2;
+static constexpr uint32_t FLAT_TERRAIN                = 1u << 3;
+static constexpr uint32_t INSUFFICIENT_COVERAGE       = 1u << 4;
+static constexpr uint32_t BEST_RESIDUAL_FAILURE       = 1u << 5;
+static constexpr uint32_t PEAK_QUALITY_FAILURE        = 1u << 6;
+static constexpr uint32_t SELECTED_PARTICLE_RES_FAIL  = 1u << 7;
+static constexpr uint32_t SELECTED_PARTICLE_NCC_FAIL  = 1u << 8;
+static constexpr uint32_t PUBLISHED_POSE_RES_FAIL     = 1u << 9;
+static constexpr uint32_t PUBLISHED_POSE_NCC_FAIL     = 1u << 10;
+static constexpr uint32_t MODE_MASS_FAILURE           = 1u << 11;
+static constexpr uint32_t MAJOR_EIGENVALUE_FAILURE    = 1u << 12;
+static constexpr uint32_t ANISOTROPY_FAILURE          = 1u << 13;
+static constexpr uint32_t MULTIPLE_SIMULTANEOUS_FAIL  = 1u << 14;
+}  // namespace trn_reason
 
 /**
  * @struct TRNConfig

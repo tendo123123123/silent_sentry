@@ -429,7 +429,19 @@ bool TRNCore::execute_match_cycle(
             wrap_angle(odom_prior.rotation().yaw() - last_observation_yaw_));
     }
 
+    auto add_reason = [&](uint32_t bit, const char* name) {
+        if ((last_match_diagnostics_.reason_flags & bit) == 0u) {
+            last_match_diagnostics_.reason_flags |= bit;
+            last_match_diagnostics_.reason_labels.emplace_back(name);
+        }
+    };
+
     auto finish_diag = [&](bool ret) {
+        // Mark multiple simultaneous failures strictly from individual failure bits
+        const uint32_t indiv_mask = last_match_diagnostics_.reason_flags & ~trn_reason::MULTIPLE_SIMULTANEOUS_FAIL;
+        if (indiv_mask != 0u && (indiv_mask & (indiv_mask - 1u)) != 0u) {
+            add_reason(trn_reason::MULTIPLE_SIMULTANEOUS_FAIL, "multiple_simultaneous_failures");
+        }
         const auto t_end = std::chrono::steady_clock::now();
         last_match_diagnostics_.update_duration_ms =
             std::chrono::duration<double, std::milli>(t_end - t_cycle_start).count();
@@ -439,6 +451,7 @@ bool TRNCore::execute_match_cycle(
 
     if (global_dem_.size() == 0 || !local_dem_ready_) {
         last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_NO_DATA;
+        add_reason(trn_reason::NO_DATA, "no_data");
         return finish_diag(false);
     }
 
@@ -452,6 +465,7 @@ bool TRNCore::execute_match_cycle(
         std::abs(wrap_angle(odom_prior.rotation().yaw() - last_observation_yaw_))
             < config_.min_observation_yaw_rad) {
         last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_MOTION_GATE;
+        add_reason(trn_reason::INSUFFICIENT_MOTION, "insufficient_motion");
         return finish_diag(false);
     }
 
@@ -463,6 +477,7 @@ bool TRNCore::execute_match_cycle(
     last_match_diagnostics_.entropy = entropy;
     if (entropy < config_.entropy_threshold) {
         last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_LOW_ENTROPY;
+        add_reason(trn_reason::LOW_TERRAIN_ENTROPY, "low_terrain_entropy");
         return finish_diag(false); // Flatten surface: abort matching cycle
     }
 
@@ -484,6 +499,7 @@ bool TRNCore::execute_match_cycle(
         last_match_diagnostics_.elevation_std_m = std_dev;
         if (std_dev < config_.flatness_std_threshold) {
             last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_FLAT_TERRAIN;
+            add_reason(trn_reason::FLAT_TERRAIN, "flat_terrain");
             return finish_diag(false); // Too flat: no texture for matching
         }
     }
@@ -566,6 +582,7 @@ bool TRNCore::execute_match_cycle(
     if (valid_scores_count < static_cast<int>(n * 0.05)) {
         std::cerr << "TRN: Insufficient valid particle coverage! Triggering global kidnapping recovery." << std::endl;
         last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_LOW_COVERAGE;
+        add_reason(trn_reason::INSUFFICIENT_COVERAGE, "insufficient_coverage");
         last_match_diagnostics_.recovery_triggered = true;
         inject_recovery_particles(map_prior, config_.max_search_radius);
         return finish_diag(false);
@@ -576,8 +593,11 @@ bool TRNCore::execute_match_cycle(
     const double smallest_residual = *std::min_element(residuals.begin(), residuals.end());
     last_match_diagnostics_.residual_evaluated = true;
     last_match_diagnostics_.best_residual_m = smallest_residual;
-    if (max_score < config_.min_peak_quality ||
-        smallest_residual > config_.max_match_residual_m) {
+    const bool best_ncc_fail = (max_score < config_.min_peak_quality);
+    const bool best_res_fail = (smallest_residual > config_.max_match_residual_m);
+    if (best_ncc_fail || best_res_fail) {
+        if (best_ncc_fail) add_reason(trn_reason::PEAK_QUALITY_FAILURE, "peak_quality_failure");
+        if (best_res_fail) add_reason(trn_reason::BEST_RESIDUAL_FAILURE, "best_residual_failure");
         last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_QUALITY_OR_RESIDUAL;
         return finish_diag(false);
     }
@@ -773,10 +793,27 @@ bool TRNCore::execute_match_cycle(
     last_match_diagnostics_.major_axis_deg = major_axis_deg;
 
     // Reject elongated / ridge-ambiguous posteriors before resampling collapses the cloud.
+    const bool sel_ncc_ok = (correlations[best_index] >= config_.min_peak_quality);
+    const bool sel_res_ok = (residuals[best_index] <= config_.max_match_residual_m);
+    const bool mass_ok = (mode_mass >= config_.min_mode_mass);
     const bool lam_ok = (config_.max_posterior_lambda_major <= 0.0 ||
                          lam_major <= config_.max_posterior_lambda_major);
     const bool aniso_ok = (config_.max_posterior_anisotropy <= 0.0 ||
                            aniso <= config_.max_posterior_anisotropy);
+    // Read-only explicit failure flags (does NOT alter primary acceptance gate)
+    if (!sel_ncc_ok) add_reason(trn_reason::SELECTED_PARTICLE_NCC_FAIL, "selected_particle_ncc_failure");
+    if (!sel_res_ok) add_reason(trn_reason::SELECTED_PARTICLE_RES_FAIL, "selected_particle_residual_failure");
+    if (!mass_ok) add_reason(trn_reason::MODE_MASS_FAILURE, "mode_mass_failure");
+    if (!lam_ok) add_reason(trn_reason::MAJOR_EIGENVALUE_FAILURE, "major_covariance_eigenvalue_failure");
+    if (!aniso_ok) add_reason(trn_reason::ANISOTROPY_FAILURE, "anisotropy_failure");
+    if (std::isfinite(last_match_diagnostics_.mean_pose_residual_m) &&
+        last_match_diagnostics_.mean_pose_residual_m > config_.max_match_residual_m) {
+        add_reason(trn_reason::PUBLISHED_POSE_RES_FAIL, "published_pose_residual_failure");
+    }
+    if (std::isfinite(last_match_diagnostics_.mean_pose_ncc) &&
+        last_match_diagnostics_.mean_pose_ncc < config_.min_peak_quality) {
+        add_reason(trn_reason::PUBLISHED_POSE_NCC_FAIL, "published_pose_ncc_failure");
+    }
     const bool unambiguous = mode_ok && lam_ok && aniso_ok;
     last_match_diagnostics_.outcome = unambiguous
         ? TRNMatchOutcome::ACCEPTED

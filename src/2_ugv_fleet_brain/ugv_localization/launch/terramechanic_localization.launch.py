@@ -146,6 +146,31 @@ def generate_launch_description():
         description='Launch matplotlib odom_visualizer node (set false to save ~1 CPU core in headless runs)'
     )
 
+    use_local_elev_arg = DeclareLaunchArgument(
+        'use_local_elevation_tracking', default_value='false',
+        description='Task 22 P1: integrate local pitch-based elevation for rolling LocalDEM vertical registration'
+    )
+
+    hgate_after_grav_arg = DeclareLaunchArgument(
+        'height_gate_after_gravity', default_value='false',
+        description='Task 22 P1: apply LocalDEM ground height gate after gravity alignment'
+    )
+
+    ground_hmin_arg = DeclareLaunchArgument(
+        'ground_height_min', default_value='-0.5',
+        description='LocalDEM ground height gate minimum (m)'
+    )
+
+    ground_hmax_arg = DeclareLaunchArgument(
+        'ground_height_max', default_value='1.5',
+        description='LocalDEM ground height gate maximum (m)'
+    )
+
+    rolling_dist_arg = DeclareLaunchArgument(
+        'rolling_submap_distance', default_value='50.0',
+        description='LocalDEM rolling submap retention distance (m)'
+    )
+
     # ====================================================================
     # NODE 1: IMU Filter Madgwick (from imu_tools package)
     # ====================================================================
@@ -215,11 +240,11 @@ def generate_launch_description():
             'cloud_queue_size': 20,
             'deskew_scan_period': 0.0,          # Gazebo GPU lidar produces instantaneous scans
             'deskew_clockwise': False,
-            'rolling_submap_distance': 50.0,    # captures dune-scale context while keeping rolling buffer bounded
+            'rolling_submap_distance': LaunchConfiguration('rolling_submap_distance'),    # captures dune-scale context while keeping rolling buffer bounded
             'submap_spatial_bin_size': 5.0,
             'uamc_drift_variance': 0.01,
-            'ground_height_min': -0.5,
-            'ground_height_max': 1.5,
+            'ground_height_min': LaunchConfiguration('ground_height_min'),
+            'ground_height_max': LaunchConfiguration('ground_height_max'),
             'obstacle_height_threshold': 0.5,
             'ransac_distance_threshold': 0.15,
             'ransac_iterations': 50,
@@ -228,6 +253,8 @@ def generate_launch_description():
             'max_range': 30.0,
             'spawn_elevation': 7.2,
             'enable_provenance_diagnostics': LaunchConfiguration('enable_provenance_diagnostics'),
+            'use_local_elevation_tracking': LaunchConfiguration('use_local_elevation_tracking'),
+            'height_gate_after_gravity': LaunchConfiguration('height_gate_after_gravity'),
         }],
         output='screen',
     )
@@ -425,6 +452,11 @@ def generate_launch_description():
         accum_mahal_arg,
         enable_provenance_arg,
         launch_visualizer_arg,
+        use_local_elev_arg,
+        hgate_after_grav_arg,
+        ground_hmin_arg,
+        ground_hmax_arg,
+        rolling_dist_arg,
 
         # Nodes start immediately; each node blocks on its own runtime prerequisites.
         imu_filter_node,

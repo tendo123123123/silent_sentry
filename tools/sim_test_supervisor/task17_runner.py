@@ -410,6 +410,64 @@ def get_profile(name: str) -> Tuple[float, callable]:
             return "stat_end", 0.0, 0.0
         return 360.0, fn
 
+    # Task 22 genuinely unseen traversable routes + bounded level stationary check
+    if name == "T22_stat_level_60s":
+        def fn(t: float):
+            return "stat_level", 0.0, 0.0
+        return 60.0, fn
+
+    if name == "T22_unseen_n_arc_420s":
+        # Unseen sweeping N->NNW->reverse S arc across gentle dune corridor
+        def fn(t: float):
+            if t < 15.0:   return "stat_init", 0.0, 0.0
+            if t < 50.0:   return "arc_l_n", 0.42, 0.11
+            if t < 115.0:  return "leg_nnw", 0.42, 0.0
+            if t < 145.0:  return "stat_mid_1", 0.0, 0.0
+            if t < 185.0:  return "arc_r_nne", 0.40, -0.07
+            if t < 245.0:  return "leg_nne", 0.42, 0.0
+            if t < 275.0:  return "stat_mid_2", 0.0, 0.0
+            if t < 335.0:  return "rev_nne", -0.38, 0.0
+            if t < 375.0:  return "rev_arc_se", -0.38, 0.07
+            if t < 405.0:  return "rev_final", -0.36, 0.0
+            return "stat_end", 0.0, 0.0
+        return 420.0, fn
+
+    if name == "T22_unseen_nw_serp_480s":
+        # Unseen NW serpentine sweeping across cross-slopes & reversals (480 s)
+        def fn(t: float):
+            if t < 15.0:   return "stat_init", 0.0, 0.0
+            if t < 46.0:   return "arc_l_nw", 0.42, 0.12
+            if t < 100.0:  return "leg_nw_1", 0.44, 0.0
+            if t < 134.0:  return "arc_r_n", 0.42, -0.10
+            if t < 184.0:  return "leg_n_mid", 0.42, 0.0
+            if t < 214.0:  return "stat_mid_1", 0.0, 0.0
+            if t < 250.0:  return "arc_l_nw2", 0.42, 0.10
+            if t < 304.0:  return "leg_nw_2", 0.42, 0.0
+            if t < 334.0:  return "stat_mid_2", 0.0, 0.0
+            if t < 394.0:  return "rev_nw2", -0.38, 0.0
+            if t < 430.0:  return "rev_arc_r", -0.38, -0.09
+            if t < 465.0:  return "rev_tail", -0.36, 0.0
+            return "stat_end", 0.0, 0.0
+        return 480.0, fn
+
+    if name == "T22_unseen_ne_long_540s":
+        # Longer-duration (540 s) unseen N/NW/NE traverse staying in clear northern dunes
+        def fn(t: float):
+            if t < 15.0:   return "stat_init", 0.0, 0.0
+            if t < 48.0:   return "arc_l_n", 0.44, 0.11
+            if t < 118.0:  return "leg_n_1", 0.45, 0.0
+            if t < 148.0:  return "stat_mid_1", 0.0, 0.0
+            if t < 186.0:  return "arc_r_ne", 0.42, -0.10
+            if t < 256.0:  return "leg_ne_1", 0.44, 0.0
+            if t < 286.0:  return "stat_mid_2", 0.0, 0.0
+            if t < 322.0:  return "arc_l_nnw", 0.42, 0.10
+            if t < 382.0:  return "leg_nnw_2", 0.42, 0.0
+            if t < 412.0:  return "stat_mid_3", 0.0, 0.0
+            if t < 472.0:  return "rev_nnw_2", -0.38, 0.0
+            if t < 515.0:  return "rev_arc_back", -0.38, 0.08
+            return "stat_end", 0.0, 0.0
+        return 540.0, fn
+
     # Extended 900 s reliability run
     if name == "G_reliability_900s":
         def fn(t: float):

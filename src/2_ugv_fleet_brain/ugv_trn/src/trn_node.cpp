@@ -420,6 +420,13 @@ void TRNNode::match_timer_callback()
         js += ",\"aniso_p\":" + fmt_num(diagnostic.anisotropy_pub, 3);
         js += ",\"maj_deg\":" + fmt_num(diagnostic.major_axis_deg, 2);
         js += ",\"odom_xyy\":[" + fmt_num(last_odom_x_) + "," + fmt_num(last_odom_y_) + "," + fmt_num(last_odom_yaw_) + "]";
+        js += ",\"reason_flags\":" + std::to_string(diagnostic.reason_flags);
+        js += ",\"reasons\":[";
+        for (size_t ri = 0; ri < diagnostic.reason_labels.size(); ++ri) {
+            if (ri > 0) js += ",";
+            js += "\"" + diagnostic.reason_labels[ri] + "\"";
+        }
+        js += "]";
         js += ",\"resampled\":" + std::string(diagnostic.resampled ? "true" : "false");
         js += ",\"recovery\":" + std::string(diagnostic.recovery_triggered ? "true" : "false");
         js += ",\"dur_ms\":" + fmt_num(diagnostic.update_duration_ms, 2) + "}";

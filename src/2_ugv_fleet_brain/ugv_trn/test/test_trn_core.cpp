@@ -272,5 +272,63 @@ TEST_F(TerrainTest, ExclusiveModePartitionSumsToOneAndScoresMeanPose) {
     // Published covariance eigenvalues obey the 0.04 m^2 floor
     EXPECT_GE(d.lam_minor_pub, 0.04 - 1e-9);
 }
+TEST_F(TerrainTest, ExplicitReasonFlagsDistinguishMultipleFailures) {
+    // 1D ridge triggers eigenvalue + anisotropy + multiple simultaneous failure flags
+    for (int r = 0; r < 40; ++r)
+        for (int col = 0; col < 40; ++col)
+            grid(r, col) = std::sin(r * 0.45);
+    write();
+    auto local = patch();
+    auto c = config();
+    c.num_particles = 4;
+    c.ess_threshold = 0.0;
+    c.amcl_random_fraction = 0.0;
+    c.min_mode_mass = 0.85;
+    c.min_peak_quality = 0.5;
+    c.max_match_residual_m = 0.5;
+    c.max_posterior_lambda_major = 2.0;
+    c.max_posterior_anisotropy = 5.0;
+    TRNCore core(c);
+    ASSERT_TRUE(core.load_global_dem(path, 1, 0, 0));
+    core.update_local_dem(local, 1, 10, 10);
+    TRNCoreTestPeer::particles(core, {
+        {-2.5, 0.0, 0.0, 0.25},
+        {-1.0, 0.0, 0.0, 0.25},
+        { 1.0, 0.0, 0.0, 0.25},
+        { 2.5, 0.0, 0.0, 0.25},
+    });
+    gtsam::Pose3 out; Eigen::Matrix<double, 6, 6> cov; double q;
+    EXPECT_FALSE(core.execute_match_cycle(gtsam::Pose3(), gtsam::Pose3(), out, cov, q));
+    const auto d = core.get_last_match_diagnostics();
+    EXPECT_EQ(d.outcome, TRNMatchOutcome::REJECTED_AMBIGUOUS_MODE);
+    EXPECT_NE(d.reason_flags & trn_reason::MAJOR_EIGENVALUE_FAILURE, 0u);
+    EXPECT_NE(d.reason_flags & trn_reason::ANISOTROPY_FAILURE, 0u);
+    EXPECT_NE(d.reason_flags & trn_reason::MULTIPLE_SIMULTANEOUS_FAIL, 0u);
+    EXPECT_GE(d.reason_labels.size(), 3u);
+}
+TEST_F(TerrainTest, EarlyRejectionKeepsPosteriorStatsNaNAndSetsExactFlag) {
+    write();
+    auto c = config();
+    c.max_match_residual_m = 0.001;
+    c.min_peak_quality = 0.9999;
+    TRNCore core(c);
+    ASSERT_TRUE(core.load_global_dem(path, 1, 0, 0));
+    auto local = patch();
+    for (int r = 0; r < local.rows(); ++r)
+        for (int col = 0; col < local.cols(); ++col)
+            local(r, col) *= -2.5f;  // Invert shape so BOTH residual AND NCC fail
+    core.update_local_dem(local, 1, 10, 10);
+    TRNCoreTestPeer::particles(core, {{0.0, 0.0, 0.0, 1.0}});
+    gtsam::Pose3 out; Eigen::Matrix<double, 6, 6> cov; double q;
+    EXPECT_FALSE(core.execute_match_cycle(gtsam::Pose3(), gtsam::Pose3(), out, cov, q));
+    const auto d = core.get_last_match_diagnostics();
+    EXPECT_EQ(d.outcome, TRNMatchOutcome::REJECTED_QUALITY_OR_RESIDUAL);
+    EXPECT_NE(d.reason_flags & trn_reason::BEST_RESIDUAL_FAILURE, 0u);
+    EXPECT_NE(d.reason_flags & trn_reason::PEAK_QUALITY_FAILURE, 0u);
+    EXPECT_NE(d.reason_flags & trn_reason::MULTIPLE_SIMULTANEOUS_FAIL, 0u);
+    EXPECT_TRUE(std::isnan(d.mode_mass));
+    EXPECT_TRUE(std::isnan(d.ess_ratio));
+    EXPECT_TRUE(std::isnan(d.lam_major));
+}
 } // namespace
 } // namespace ugv_trn

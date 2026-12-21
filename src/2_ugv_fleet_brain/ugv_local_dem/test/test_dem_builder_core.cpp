@@ -122,5 +122,102 @@ TEST(DEMProvenance, DistinguishesNewlyObservedRetainedAndFilledCells) {
     EXPECT_EQ(p2.newly_observed_cells + p2.retained_cells + p2.filled_morph_cells + p2.unobserved_cells, p2.total_cells);
     EXPECT_GT(p2.mean_cell_age_scans, 0.0);
 }
+TEST(DEMProvenance, TracksUniqueScansMixedCellsAndWeightedHistory) {
+    auto c = config();
+    c.track_provenance = true;
+    DEMBuilderCore core(c);
+    const Eigen::Vector3f pose(0, 0, 0);
+
+    // Scan 1 covers x in [1..4], y in [1..4] at t=10.0
+    Eigen::MatrixXf s1(400, 3);
+    for (int i = 0; i < 400; ++i) s1.row(i) << 1.0f + (i % 20) * 0.15f, 1.0f + (i / 20) * 0.15f, 0.0f;
+    ASSERT_TRUE(core.accumulate_ground_cloud(s1, Eigen::Vector3f::Zero(), pose, 0.0, 0.0, 10.0));
+    Eigen::MatrixXf g1; double ox, oy;
+    ASSERT_TRUE(core.build_dem(pose, g1, ox, oy));
+
+    // Scan 2 partially overlaps [2.5..5.5, 1..4] at t=12.5 -> creates retained_only + mixed + new_only!
+    Eigen::MatrixXf s2(400, 3);
+    for (int i = 0; i < 400; ++i) s2.row(i) << 2.5f + (i % 20) * 0.15f, 1.0f + (i / 20) * 0.15f, 0.0f;
+    ASSERT_TRUE(core.accumulate_ground_cloud(s2, Eigen::Vector3f::Zero(), pose, 0.0, 0.0, 12.5));
+    Eigen::MatrixXf g2;
+    ASSERT_TRUE(core.build_dem(pose, g2, ox, oy));
+    auto p2 = core.get_last_provenance_summary();
+    EXPECT_GT(p2.retained_cells, 0);
+    EXPECT_GT(p2.mixed_cells, 0);
+    EXPECT_GT(p2.new_only_cells, 0);
+    EXPECT_EQ(p2.new_only_cells + p2.mixed_cells + p2.retained_cells + p2.filled_morph_cells + p2.unobserved_cells, p2.total_cells);
+    EXPECT_GT(p2.weighted_historical_frac, 0.05);
+    EXPECT_LT(p2.weighted_historical_frac, 0.95);
+    EXPECT_GE(p2.max_unique_scans_per_cell, 2.0);
+    EXPECT_LE(p2.max_unique_scans_per_cell, 2.0 + 1e-6);  // EXACT unique scan count (only 2 scans exist!)
+    EXPECT_NEAR(p2.oldest_scan_stamp_s, 10.0, 1e-6);
+    EXPECT_NEAR(p2.newest_scan_stamp_s, 12.5, 1e-6);
+    EXPECT_GT(p2.max_cell_age_s, 2.0);
+}
+TEST(DEMProvenance, EnablingProvenanceDoesNotChangeDemValues) {
+    auto c_off = config(); c_off.track_provenance = false;
+    auto c_on = config(); c_on.track_provenance = true;
+    DEMBuilderCore core_off(c_off), core_on(c_on);
+    const Eigen::Vector3f pose(0, 0, 0);
+    Eigen::MatrixXf s(400, 3);
+    for (int i = 0; i < 400; ++i) s.row(i) << 1.0f + (i % 20) * 0.2f, 1.0f + (i / 20) * 0.2f, 0.05f * (i % 10);
+    ASSERT_TRUE(core_off.accumulate_ground_cloud(s, Eigen::Vector3f::Zero(), pose, 0.0, 0.0, 1.0));
+    ASSERT_TRUE(core_on.accumulate_ground_cloud(s, Eigen::Vector3f::Zero(), pose, 0.0, 0.0, 1.0));
+    Eigen::MatrixXf ga, gb; double oxa, oya, oxb, oyb;
+    ASSERT_TRUE(core_off.build_dem(pose, ga, oxa, oya));
+    ASSERT_TRUE(core_on.build_dem(pose, gb, oxb, oyb));
+    ASSERT_EQ(ga.rows(), gb.rows());
+    ASSERT_EQ(ga.cols(), gb.cols());
+    for (int i = 0; i < ga.size(); ++i) {
+        if (std::isnan(ga.data()[i])) EXPECT_TRUE(std::isnan(gb.data()[i]));
+        else EXPECT_FLOAT_EQ(ga.data()[i], gb.data()[i]);
+    }
+}
+TEST(DEMGeometry, HeightGateAfterGravityPreservesTiltedSlope) {
+    auto c_pre = config();
+    c_pre.ground_height_min = -0.5; c_pre.ground_height_max = 1.5;
+    c_pre.height_gate_after_gravity = false;
+    auto c_post = c_pre;
+    c_post.height_gate_after_gravity = true;
+    DEMBuilderCore core_pre(c_pre), core_post(c_post);
+    const float pitch = 0.35f; // ~20 deg nose-down
+    core_pre.update_imu_orientation(0.0, pitch);
+    core_post.update_imu_orientation(0.0, pitch);
+    // Horizontal gravity-aligned ground plane at z=0.0, x in [2..8], y in [-2..2]
+    Eigen::Matrix3f R = Eigen::AngleAxisf(pitch, Eigen::Vector3f::UnitY()).toRotationMatrix();
+    Eigen::MatrixXf level(400, 3);
+    for (int i = 0; i < 400; ++i) level.row(i) << 2.0f + (i % 20) * 0.3f, -2.0f + (i / 20) * 0.2f, 0.0f;
+    Eigen::MatrixXf body = level * R; // rotated into tilted body frame (x=8 -> body z = +2.74 m!)
+    const Eigen::Vector3f pose(0, 0, 0);
+    ASSERT_TRUE(core_pre.accumulate_ground_cloud(body, Eigen::Vector3f::Zero(), pose, 0.0, 0.0, 5.0));
+    ASSERT_TRUE(core_post.accumulate_ground_cloud(body, Eigen::Vector3f::Zero(), pose, 0.0, 0.0, 5.0));
+    Eigen::MatrixXf gp, gq; double ox, oy;
+    ASSERT_TRUE(core_pre.build_dem(pose, gp, ox, oy));
+    ASSERT_TRUE(core_post.build_dem(pose, gq, ox, oy));
+    int n_pre = 0, n_post = 0;
+    for (int i = 0; i < gp.size(); ++i) if (std::isfinite(gp.data()[i])) ++n_pre;
+    for (int i = 0; i < gq.size(); ++i) if (std::isfinite(gq.data()[i])) ++n_post;
+    // Leveling before height-gating retains far more valid terrain cells than body-frame gating!
+    EXPECT_GT(n_post, n_pre);
+}
+TEST(DEMGeometry, AcquisitionWindowTracksContributingScanStamps) {
+    auto c = config();
+    DEMBuilderCore core(c);
+    const Eigen::Vector3f pose(0, 0, 0);
+    Eigen::MatrixXf s1(200, 3), s2(200, 3);
+    for (int i = 0; i < 200; ++i) {
+        s1.row(i) << 1.0f + (i % 20) * 0.1f, 1.0f + (i / 20) * 0.1f, 0.0f;
+        s2.row(i) << 2.0f + (i % 20) * 0.1f, 1.0f + (i / 20) * 0.1f, 0.0f;
+    }
+    ASSERT_TRUE(core.accumulate_ground_cloud(s1, Eigen::Vector3f::Zero(), pose, 0.0, 0.0, 100.0));
+    ASSERT_TRUE(core.accumulate_ground_cloud(s2, Eigen::Vector3f::Zero(), pose, 0.0, 0.0, 104.0));
+    Eigen::MatrixXf g; double ox, oy;
+    ASSERT_TRUE(core.build_dem(pose, g, ox, oy));
+    double oldest = 0, newest = 0, repr = 0;
+    ASSERT_TRUE(core.get_last_acquisition_window(oldest, newest, repr));
+    EXPECT_NEAR(oldest, 100.0, 1e-6);
+    EXPECT_NEAR(newest, 104.0, 1e-6);
+    EXPECT_NEAR(repr, 102.0, 1e-6);
+}
 }
 }

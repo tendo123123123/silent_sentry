@@ -366,7 +366,7 @@ Eigen::MatrixXf DEMBuilderCore::segment_ground(const Eigen::MatrixXf& points, st
     return ground;
 }
 
-void DEMBuilderCore::index_submap_chunk(double travel, const Eigen::MatrixXf& points_odom, const Eigen::VectorXf& weights)
+void DEMBuilderCore::index_submap_chunk(double travel, const Eigen::MatrixXf& points_odom, const Eigen::VectorXf& weights, double scan_stamp_s)
 {
     const uint64_t chunk_id = next_chunk_id_++;
     const uint64_t scan_id = ++next_scan_id_;
@@ -389,6 +389,7 @@ void DEMBuilderCore::index_submap_chunk(double travel, const Eigen::MatrixXf& po
         chunk.points.resize(indices.size(), 3);
         chunk.weights.resize(indices.size());
         chunk.scan_id = scan_id;
+        chunk.scan_stamp_s = scan_stamp_s;
 
         for (size_t i = 0; i < indices.size(); ++i) {
             chunk.points.row(i) = points_odom.row(indices[i]);
@@ -401,6 +402,35 @@ void DEMBuilderCore::index_submap_chunk(double travel, const Eigen::MatrixXf& po
 
     chunk_bin_keys_[chunk_id] = std::move(recorded_keys);
     submap_chunks_.push_back({travel, chunk_id});
+}
+
+void DEMBuilderCore::reset_state()
+{
+    std::lock_guard<std::mutex> lock(mtx_);
+    pending_clouds_.clear();
+    submap_chunks_.clear();
+    chunk_bin_keys_.clear();
+    submap_spatial_bins_.clear();
+    next_chunk_id_ = 0;
+    next_scan_id_ = 0;
+    last_published_scan_id_ = 0;
+    last_provenance_ = {};
+    last_acq_oldest_s_ = -1.0;
+    last_acq_newest_s_ = -1.0;
+    last_acq_repr_s_ = -1.0;
+    cumulative_travel_ = 0.0;
+    last_chunk_pose_xy_ = Eigen::Vector2f::Zero();
+    last_chunk_pose_initialized_ = false;
+}
+
+bool DEMBuilderCore::get_last_acquisition_window(double& oldest_s, double& newest_s, double& representative_s) const
+{
+    std::lock_guard<std::mutex> lock(mtx_);
+    if (last_acq_oldest_s_ < 0.0 || last_acq_newest_s_ < 0.0) return false;
+    oldest_s = last_acq_oldest_s_;
+    newest_s = last_acq_newest_s_;
+    representative_s = last_acq_repr_s_;
+    return true;
 }
 
 size_t DEMBuilderCore::submap_chunk_count() const
@@ -444,7 +474,8 @@ bool DEMBuilderCore::accumulate_ground_cloud(
     const Eigen::MatrixXf& points_base, 
     const Eigen::Vector3f& sensor_origin, 
     const Eigen::Vector3f& robot_pose_odom, 
-    double odom_travel, double robot_elevation)
+    double odom_travel, double robot_elevation,
+    double scan_stamp_s)
 {
     std::lock_guard<std::mutex> lock(mtx_);
     if (points_base.rows() < 20) {
@@ -485,34 +516,46 @@ bool DEMBuilderCore::accumulate_ground_cloud(
         ranged_times(i) = rel_times(clean_indices[range_indices[i]]);
     }
 
-    // 4. Kinematic-Prior Terrain Splatting (KPTS) Prep: Pure Height-Gating
-    // We completely remove RANSAC here because it destroys curved dune manifolds by assuming flat planes.
-    // Instead, we just filter out extremely high/low outliers relative to the chassis, and let
-    // the continuous Gaussian splatting handle the rest.
-    std::vector<int> h_indices;
-    h_indices.reserve(ranged_pts.rows());
-    for (int i = 0; i < ranged_pts.rows(); ++i) {
-        float z = ranged_pts(i, 2);
-        if (z >= config_.ground_height_min && z <= config_.ground_height_max) {
-            h_indices.push_back(i);
+    // 4 & 5. Height-gating and Gravity Alignment
+    // Task 22 P1: when height_gate_after_gravity is enabled, level the cloud BEFORE
+    // height gating so steep slopes do not clip valid terrain faces asymmetrically.
+    Eigen::MatrixXf aligned_ground;
+    Eigen::VectorXf ground_times;
+    if (config_.height_gate_after_gravity) {
+        Eigen::MatrixXf leveled = gravity_align_points(ranged_pts);
+        std::vector<int> h_indices;
+        h_indices.reserve(leveled.rows());
+        for (int i = 0; i < leveled.rows(); ++i) {
+            float z = leveled(i, 2);
+            if (z >= config_.ground_height_min && z <= config_.ground_height_max) {
+                h_indices.push_back(i);
+            }
         }
-    }
-
-    if (h_indices.size() < 10) {
-        return false;
-    }
-
-    Eigen::MatrixXf ground(h_indices.size(), 3);
-    Eigen::VectorXf ground_times(h_indices.size());
-    for (size_t i = 0; i < h_indices.size(); ++i) {
-        ground.row(i) = ranged_pts.row(h_indices[i]);
-        ground_times(i) = ranged_times(h_indices[i]);
-    }
-
-    // 5. Gravity Alignment
-    Eigen::MatrixXf aligned_ground = gravity_align_points(ground);
-    if (aligned_ground.rows() < 10) {
-        return false;
+        if (h_indices.size() < 10) return false;
+        aligned_ground.resize(h_indices.size(), 3);
+        ground_times.resize(h_indices.size());
+        for (size_t i = 0; i < h_indices.size(); ++i) {
+            aligned_ground.row(i) = leveled.row(h_indices[i]);
+            ground_times(i) = ranged_times(h_indices[i]);
+        }
+    } else {
+        std::vector<int> h_indices;
+        h_indices.reserve(ranged_pts.rows());
+        for (int i = 0; i < ranged_pts.rows(); ++i) {
+            float z = ranged_pts(i, 2);
+            if (z >= config_.ground_height_min && z <= config_.ground_height_max) {
+                h_indices.push_back(i);
+            }
+        }
+        if (h_indices.size() < 10) return false;
+        Eigen::MatrixXf ground(h_indices.size(), 3);
+        ground_times.resize(h_indices.size());
+        for (size_t i = 0; i < h_indices.size(); ++i) {
+            ground.row(i) = ranged_pts.row(h_indices[i]);
+            ground_times(i) = ranged_times(h_indices[i]);
+        }
+        aligned_ground = gravity_align_points(ground);
+        if (aligned_ground.rows() < 10) return false;
     }
 
     // 6. Transform to Local Odometry Frame using robot odom pose
@@ -552,7 +595,7 @@ bool DEMBuilderCore::accumulate_ground_cloud(
     }
 
     // Register chunk in spatial bins
-    index_submap_chunk(cumulative_travel_, ground_odom, ground_weights);
+    index_submap_chunk(cumulative_travel_, ground_odom, ground_weights, scan_stamp_s);
     
     // Prune expired elements
     prune_submap_chunks(cumulative_travel_);
@@ -621,18 +664,42 @@ bool DEMBuilderCore::build_dem(
         return false;
     }
 
+    // Track true acquisition timestamp window of all candidate chunks in this ROI
+    double acq_oldest = -1.0, acq_newest = -1.0, acq_wsum = 0.0, acq_tsum = 0.0;
+    for (const auto& chunk : candidates) {
+        if (chunk.scan_stamp_s >= 0.0) {
+            if (acq_oldest < 0.0 || chunk.scan_stamp_s < acq_oldest) acq_oldest = chunk.scan_stamp_s;
+            if (acq_newest < 0.0 || chunk.scan_stamp_s > acq_newest) acq_newest = chunk.scan_stamp_s;
+            const double cw = static_cast<double>(chunk.points.rows());
+            acq_tsum += chunk.scan_stamp_s * cw;
+            acq_wsum += cw;
+        }
+    }
+    last_acq_oldest_s_ = acq_oldest;
+    last_acq_newest_s_ = acq_newest;
+    last_acq_repr_s_ = (acq_wsum > 0.0) ? (acq_tsum / acq_wsum) : acq_newest;
+
     // 4.5 Sub-grid Voxel Downsampling (0.25m) to prevent O(N) Gaussian splat explosion
     // This slashes point count by 10x-50x while perfectly retaining the sub-pixel topology
     // because we track the exact centroid of the points within each fine voxel.
     const bool do_prov = config_.track_provenance;
     const float voxel_res = 0.25f;
+    struct VoxelProv {
+        uint64_t max_scan_id = 0;
+        uint32_t hit_count = 0;
+        double new_weight = 0.0;
+        double hist_weight = 0.0;
+        std::vector<uint64_t> scan_ids;
+        double max_scan_stamp_s = -1.0;
+    };
     std::unordered_map<uint64_t, std::pair<Eigen::Vector3f, float>> voxel_map;
-    std::unordered_map<uint64_t, std::pair<uint64_t, uint32_t>> voxel_prov; // (max_scan_id, scan_count)
+    std::unordered_map<uint64_t, VoxelProv> voxel_prov;
     // Pre-allocate to prevent re-hashing overhead
     voxel_map.reserve(40000);
     if (do_prov) voxel_prov.reserve(40000);
 
     for (const auto& chunk : candidates) {
+        const bool is_new_scan = (chunk.scan_id > last_published_scan_id_);
         for (int i = 0; i < chunk.points.rows(); ++i) {
             float px = chunk.points(i, 0);
             float py = chunk.points(i, 1);
@@ -650,16 +717,23 @@ bool DEMBuilderCore::build_dem(
             if (entry.second == 0.0f) {
                 entry.first = Eigen::Vector3f(px, py, pz);
                 entry.second = pw;
-                if (do_prov) voxel_prov[key] = {chunk.scan_id, 1u};
             } else {
                 // Iterative weighted moving average for precise centroid tracking
                 float new_w = entry.second + pw;
                 entry.first = (entry.first * entry.second + Eigen::Vector3f(px, py, pz) * pw) / new_w;
                 entry.second = new_w;
-                if (do_prov) {
-                    auto& vp = voxel_prov[key];
-                    if (chunk.scan_id > vp.first) vp.first = chunk.scan_id;
-                    if (vp.second < 1000000u) ++vp.second;
+            }
+            if (do_prov) {
+                auto& vp = voxel_prov[key];
+                if (chunk.scan_id > vp.max_scan_id) vp.max_scan_id = chunk.scan_id;
+                if (vp.hit_count < 1000000u) ++vp.hit_count;
+                if (is_new_scan) vp.new_weight += static_cast<double>(pw);
+                else vp.hist_weight += static_cast<double>(pw);
+                if (chunk.scan_stamp_s > vp.max_scan_stamp_s) vp.max_scan_stamp_s = chunk.scan_stamp_s;
+                if (vp.scan_ids.empty() || vp.scan_ids.back() != chunk.scan_id) {
+                    if (std::find(vp.scan_ids.begin(), vp.scan_ids.end(), chunk.scan_id) == vp.scan_ids.end()) {
+                        vp.scan_ids.push_back(chunk.scan_id);
+                    }
                 }
             }
         }
@@ -673,8 +747,13 @@ bool DEMBuilderCore::build_dem(
 
     Eigen::MatrixXd weight_grid = Eigen::MatrixXd::Zero(ny, nx);
     Eigen::MatrixXd weighted_sum_grid = Eigen::MatrixXd::Zero(ny, nx);
-    std::vector<uint64_t> cell_max_scan(do_prov ? static_cast<size_t>(ny * nx) : 0u, 0u);
-    std::vector<uint32_t> cell_scan_hits(do_prov ? static_cast<size_t>(ny * nx) : 0u, 0u);
+    const size_t n_cells_tot = static_cast<size_t>(ny * nx);
+    std::vector<uint64_t> cell_max_scan(do_prov ? n_cells_tot : 0u, 0u);
+    std::vector<uint32_t> cell_scan_hits(do_prov ? n_cells_tot : 0u, 0u);
+    std::vector<double> cell_new_w(do_prov ? n_cells_tot : 0u, 0.0);
+    std::vector<double> cell_hist_w(do_prov ? n_cells_tot : 0u, 0.0);
+    std::vector<double> cell_max_stamp_s(do_prov ? n_cells_tot : 0u, -1.0);
+    std::vector<std::vector<uint64_t>> cell_unique_scans(do_prov ? n_cells_tot : 0u);
 
     const float res = static_cast<float>(config_.grid_resolution);
     const float sigma = res * 0.75f; // Splat variance spread
@@ -689,12 +768,15 @@ bool DEMBuilderCore::build_dem(
         float py = kv.second.first.y();
         float pz = kv.second.first.z();
         float pw = kv.second.second; // Kinematic prior confidence weight
-        uint64_t v_max_scan = 0;
-        uint32_t v_scan_hits = 0;
+        const VoxelProv* vp_ptr = nullptr;
+        double vp_new_frac = 0.0, vp_hist_frac = 0.0;
         if (do_prov) {
-            const auto& vp = voxel_prov.at(kv.first);
-            v_max_scan = vp.first;
-            v_scan_hits = vp.second;
+            vp_ptr = &voxel_prov.at(kv.first);
+            const double wt = vp_ptr->new_weight + vp_ptr->hist_weight;
+            if (wt > 0.0) {
+                vp_new_frac = vp_ptr->new_weight / wt;
+                vp_hist_frac = vp_ptr->hist_weight / wt;
+            }
         }
 
         // Center cell of the splat
@@ -722,10 +804,15 @@ bool DEMBuilderCore::build_dem(
                     if (splat_weight > 1e-4f) {
                         weight_grid(gy, gx) += splat_weight;
                         weighted_sum_grid(gy, gx) += pz * splat_weight;
-                        if (do_prov) {
+                        if (do_prov && vp_ptr != nullptr) {
                             const size_t idx = static_cast<size_t>(gy * nx + gx);
-                            if (v_max_scan > cell_max_scan[idx]) cell_max_scan[idx] = v_max_scan;
-                            cell_scan_hits[idx] += v_scan_hits;
+                            if (vp_ptr->max_scan_id > cell_max_scan[idx]) cell_max_scan[idx] = vp_ptr->max_scan_id;
+                            if (vp_ptr->max_scan_stamp_s > cell_max_stamp_s[idx]) cell_max_stamp_s[idx] = vp_ptr->max_scan_stamp_s;
+                            cell_scan_hits[idx] += vp_ptr->hit_count;
+                            cell_new_w[idx] += static_cast<double>(splat_weight) * vp_new_frac;
+                            cell_hist_w[idx] += static_cast<double>(splat_weight) * vp_hist_frac;
+                            auto& cids = cell_unique_scans[idx];
+                            cids.insert(cids.end(), vp_ptr->scan_ids.begin(), vp_ptr->scan_ids.end());
                         }
                     }
                 }
@@ -758,9 +845,15 @@ bool DEMBuilderCore::build_dem(
         ps.scan_id_latest = next_scan_id_;
         ps.last_published_scan_id = last_published_scan_id_;
         ps.total_cells = ny * nx;
-        ps.cell_tag.assign(static_cast<size_t>(ny * nx), 0u);
-        double age_sum = 0.0, hits_sum = 0.0;
-        int aged_n = 0;
+        ps.oldest_scan_stamp_s = last_acq_oldest_s_;
+        ps.newest_scan_stamp_s = last_acq_newest_s_;
+        ps.representative_scan_stamp_s = last_acq_repr_s_;
+        ps.cell_tag.assign(n_cells_tot, 0u);
+        double age_sum = 0.0, age_s_sum = 0.0, hits_sum = 0.0, uniq_sum = 0.0;
+        double total_new_w = 0.0, total_hist_w = 0.0;
+        int aged_n = 0, aged_s_n = 0;
+        std::vector<double> ages_scans;
+        ages_scans.reserve(n_cells_tot);
         for (int r = 0; r < ny; ++r) {
             for (int c = 0; c < nx; ++c) {
                 const size_t idx = static_cast<size_t>(r * nx + c);
@@ -775,20 +868,39 @@ bool DEMBuilderCore::build_dem(
                 } else if (!obs_pre && obs_pm) {
                     ps.cell_tag[idx] = 3u;
                     ++ps.filled_morph_cells;
-                } else if (cell_max_scan[idx] > last_published_scan_id_) {
-                    ps.cell_tag[idx] = 1u;
-                    ++ps.newly_observed_cells;
-                    const double age = static_cast<double>(next_scan_id_ - cell_max_scan[idx]);
-                    age_sum += age;
-                    if (age > ps.max_cell_age_scans) ps.max_cell_age_scans = age;
-                    hits_sum += static_cast<double>(cell_scan_hits[idx]);
-                    ++aged_n;
                 } else {
-                    ps.cell_tag[idx] = 2u;
-                    ++ps.retained_cells;
+                    const bool has_new = cell_new_w[idx] > 0.0;
+                    const bool has_hist = cell_hist_w[idx] > 0.0;
+                    if (has_new && has_hist) {
+                        ps.cell_tag[idx] = 4u;
+                        ++ps.mixed_cells;
+                        ++ps.newly_observed_cells;
+                    } else if (has_new) {
+                        ps.cell_tag[idx] = 1u;
+                        ++ps.new_only_cells;
+                        ++ps.newly_observed_cells;
+                    } else {
+                        ps.cell_tag[idx] = 2u;
+                        ++ps.retained_cells;
+                    }
+                    total_new_w += cell_new_w[idx];
+                    total_hist_w += cell_hist_w[idx];
+                    auto& cids = cell_unique_scans[idx];
+                    std::sort(cids.begin(), cids.end());
+                    cids.erase(std::unique(cids.begin(), cids.end()), cids.end());
+                    const double nuniq = static_cast<double>(cids.size());
+                    uniq_sum += nuniq;
+                    if (nuniq > ps.max_unique_scans_per_cell) ps.max_unique_scans_per_cell = nuniq;
                     const double age = static_cast<double>(next_scan_id_ - cell_max_scan[idx]);
+                    ages_scans.push_back(age);
                     age_sum += age;
                     if (age > ps.max_cell_age_scans) ps.max_cell_age_scans = age;
+                    if (last_acq_newest_s_ >= 0.0 && cell_max_stamp_s[idx] >= 0.0) {
+                        const double age_s = std::max(0.0, last_acq_newest_s_ - cell_max_stamp_s[idx]);
+                        age_s_sum += age_s;
+                        if (age_s > ps.max_cell_age_s) ps.max_cell_age_s = age_s;
+                        ++aged_s_n;
+                    }
                     hits_sum += static_cast<double>(cell_scan_hits[idx]);
                     ++aged_n;
                 }
@@ -798,9 +910,22 @@ bool DEMBuilderCore::build_dem(
         if (aged_n > 0) {
             ps.mean_cell_age_scans = age_sum / static_cast<double>(aged_n);
             ps.mean_source_scans_per_cell = hits_sum / static_cast<double>(aged_n);
+            ps.mean_unique_scans_per_cell = uniq_sum / static_cast<double>(aged_n);
+            std::sort(ages_scans.begin(), ages_scans.end());
+            ps.p50_cell_age_scans = ages_scans[ages_scans.size() / 2];
+            const size_t p95_idx = std::min(ages_scans.size() - 1, static_cast<size_t>(std::floor(0.95 * (ages_scans.size() - 1))));
+            ps.p95_cell_age_scans = ages_scans[p95_idx];
+        }
+        if (aged_s_n > 0) {
+            ps.mean_cell_age_s = age_s_sum / static_cast<double>(aged_s_n);
         }
         if (valid_fin > 0) {
             ps.reuse_fraction = static_cast<double>(ps.retained_cells + ps.filled_morph_cells) / static_cast<double>(valid_fin);
+            ps.retained_only_fraction = static_cast<double>(ps.retained_cells) / static_cast<double>(valid_fin);
+            ps.mixed_fraction = static_cast<double>(ps.mixed_cells) / static_cast<double>(valid_fin);
+        }
+        if (total_new_w + total_hist_w > 0.0) {
+            ps.weighted_historical_frac = total_hist_w / (total_new_w + total_hist_w);
         }
         last_provenance_ = std::move(ps);
         last_published_scan_id_ = next_scan_id_;

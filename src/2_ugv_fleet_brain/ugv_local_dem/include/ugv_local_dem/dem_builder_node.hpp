@@ -122,6 +122,12 @@ private:
     Eigen::Vector3f body_linear_velocity_ = Eigen::Vector3f::Zero();
     Eigen::Vector3f body_angular_velocity_ = Eigen::Vector3f::Zero();
     double robot_elevation_ = 0.0;
+    double local_elevation_ = 0.0;
+    double last_imu_pitch_ = 0.0;
+    bool imu_pitch_initialized_ = false;
+    bool use_local_elevation_tracking_ = false;
+    double last_odom_x_ = 0.0;
+    double last_odom_y_ = 0.0;
 
     // Tracker States
     Eigen::Vector3f robot_pose_odom_;                                                                 ///< Active (x, y, yaw) pose in odom frame
