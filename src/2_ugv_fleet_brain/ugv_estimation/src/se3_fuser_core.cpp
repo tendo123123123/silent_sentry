@@ -209,7 +209,13 @@ gtsam::Pose3 SE3FuserCore::optimize_keyframe(
     last_corr_diag_.prev_vz = current_velocity_.z();
     last_corr_diag_.imu_preint_dt_s = pim_->deltaTij();
     last_corr_diag_.imu_sample_count = imu_sample_count_;
-    last_corr_diag_.slip_active = (std::abs(wheel_accel_x - imu_accel_x) > config_.slip_accel_threshold);
+    last_corr_diag_.mean_wheel_accel = wheel_accel_x;
+    last_corr_diag_.mean_imu_accel = imu_accel_x;
+    last_corr_diag_.slip_accel_diff = std::abs(wheel_accel_x - imu_accel_x);
+    last_corr_diag_.slip_active = (last_corr_diag_.slip_accel_diff > config_.slip_accel_threshold);
+    last_corr_diag_.wheel_sigma_x = last_corr_diag_.slip_active
+        ? config_.odom_sigmas(3) * config_.slip_cov_multiplier
+        : config_.odom_sigmas(3);
     last_corr_diag_.trn_factor_enabled = config_.enable_trn_factors;
     last_corr_diag_.has_trn_prior = has_trn_prior;
 
@@ -344,6 +350,12 @@ gtsam::Pose3 SE3FuserCore::optimize_keyframe(
     last_corr_diag_.opt_vx = current_velocity_.x();
     last_corr_diag_.opt_vy = current_velocity_.y();
     last_corr_diag_.opt_vz = current_velocity_.z();
+    last_corr_diag_.bias_ax = current_bias_.accelerometer().x();
+    last_corr_diag_.bias_ay = current_bias_.accelerometer().y();
+    last_corr_diag_.bias_az = current_bias_.accelerometer().z();
+    last_corr_diag_.bias_gx = current_bias_.gyroscope().x();
+    last_corr_diag_.bias_gy = current_bias_.gyroscope().y();
+    last_corr_diag_.bias_gz = current_bias_.gyroscope().z();
     last_corr_diag_.all_finite =
         std::isfinite(current_pose_.x()) && std::isfinite(current_pose_.y()) &&
         std::isfinite(current_pose_.z()) && std::isfinite(current_pose_.rotation().yaw()) &&

@@ -157,3 +157,111 @@ TEST(QuaternionReporting, WarmStartAndTfEchoConversionsAgree) {
     EXPECT_NEAR(q_tf.pitch() * kRadToDeg, 24.463, 0.1);
     EXPECT_NEAR(q_tf.yaw() * kRadToDeg, 3.294, 0.1);
 }
+
+TEST(GravityCompensatedSlip, StaticAttitudesConstantSpeedAccelSlipAndInvalidInputs) {
+    using ugv_estimation::gravity_removed_accel;
+    using ugv_estimation::gravity_removed_accel_x;
+    constexpr double kG = 9.81;
+    constexpr double kDeg = M_PI / 180.0;
+    constexpr double kSlipThresh = 1.5;
+
+    auto q_from_rpy = [](double roll_deg, double pitch_deg, double yaw_deg = 0.0) {
+        const auto r = gtsam::Rot3::Ypr(yaw_deg * kDeg, pitch_deg * kDeg, roll_deg * kDeg);
+        return r.toQuaternion();
+    };
+    auto stationary_specific_force = [&](const Eigen::Quaterniond& q_wb) {
+        return q_wb.conjugate() * Eigen::Vector3d(0.0, 0.0, kG);
+    };
+
+    // 1. Horizontal stationary
+    {
+        auto q = q_from_rpy(0.0, 0.0);
+        bool ok = false;
+        double ax = gravity_removed_accel_x(stationary_specific_force(q), q, kG, &ok);
+        EXPECT_TRUE(ok);
+        EXPECT_NEAR(ax, 0.0, 1e-12);
+    }
+    // 2-3. Positive & negative pitch (+15 deg, -15 deg) — raw triggers false slip (>1.5), compensated is 0!
+    for (double pdeg : {10.0, 15.0, -10.0, -15.0, 25.0, -25.0}) {
+        auto q = q_from_rpy(0.0, pdeg, 37.0);
+        auto a_raw = stationary_specific_force(q);
+        bool ok = false;
+        double ax_comp = gravity_removed_accel_x(a_raw, q, kG, &ok);
+        EXPECT_TRUE(ok);
+        EXPECT_GT(std::abs(a_raw.x()), kSlipThresh) << "raw pitch=" << pdeg;
+        EXPECT_NEAR(ax_comp, 0.0, 1e-12) << "comp pitch=" << pdeg;
+    }
+    // 4. Positive & negative roll (+20 deg, -20 deg)
+    for (double rdeg : {20.0, -20.0}) {
+        auto q = q_from_rpy(rdeg, 0.0);
+        bool ok = false;
+        auto a_lin = gravity_removed_accel(stationary_specific_force(q), q, kG, &ok);
+        EXPECT_TRUE(ok);
+        EXPECT_NEAR(a_lin.norm(), 0.0, 1e-12);
+    }
+    // 5. Combined roll + pitch (18 deg roll, -16 deg pitch, 125 deg yaw)
+    {
+        auto q = q_from_rpy(18.0, -16.0, 125.0);
+        bool ok = false;
+        auto a_lin = gravity_removed_accel(stationary_specific_force(q), q, kG, &ok);
+        EXPECT_TRUE(ok);
+        EXPECT_NEAR(a_lin.norm(), 0.0, 1e-12);
+    }
+    // 6. Constant-speed inclined motion (body linear accel = 0, wheel accel = 0)
+    {
+        auto q = q_from_rpy(5.0, 14.0);
+        bool ok = false;
+        double ax = gravity_removed_accel_x(stationary_specific_force(q), q, kG, &ok);
+        EXPECT_TRUE(ok);
+        EXPECT_LT(std::abs(0.0 - ax), kSlipThresh);
+    }
+    // 7. Forward acceleration & deceleration on a 14 deg slope
+    for (double a_true : {1.2, -1.2}) {
+        auto q = q_from_rpy(0.0, 14.0);
+        Eigen::Vector3d a_raw = stationary_specific_force(q) + Eigen::Vector3d(a_true, 0.0, 0.0);
+        bool ok = false;
+        double ax = gravity_removed_accel_x(a_raw, q, kG, &ok);
+        EXPECT_TRUE(ok);
+        EXPECT_NEAR(ax, a_true, 1e-12);
+        EXPECT_LT(std::abs(a_true - ax), kSlipThresh);
+    }
+    // 8. Reverse motion (constant speed & braking on slope)
+    {
+        auto q = q_from_rpy(-4.0, -12.0);
+        Eigen::Vector3d a_raw = stationary_specific_force(q) + Eigen::Vector3d(-0.8, 0.0, 0.0);
+        bool ok = false;
+        double ax = gravity_removed_accel_x(a_raw, q, kG, &ok);
+        EXPECT_TRUE(ok);
+        EXPECT_NEAR(ax, -0.8, 1e-12);
+    }
+    // 9. Genuine wheel slip (wheel accelerates at +2.5 m/s^2 while robot stays stationary on 12 deg slope)
+    {
+        auto q = q_from_rpy(0.0, 12.0);
+        bool ok = false;
+        double ax = gravity_removed_accel_x(stationary_specific_force(q), q, kG, &ok);
+        EXPECT_TRUE(ok);
+        EXPECT_GT(std::abs(2.5 - ax), kSlipThresh);
+    }
+    // 10. Invalid orientation quaternion (zero norm & NaN) -> returns NaN and ok=false
+    {
+        bool ok = true;
+        double ax0 = gravity_removed_accel_x(Eigen::Vector3d(0, 0, kG), Eigen::Quaterniond(0, 0, 0, 0), kG, &ok);
+        EXPECT_FALSE(ok);
+        EXPECT_TRUE(std::isnan(ax0));
+
+        ok = true;
+        const double nan = std::numeric_limits<double>::quiet_NaN();
+        double axn = gravity_removed_accel_x(Eigen::Vector3d(0, 0, kG), Eigen::Quaterniond(nan, 0, 0, 1), kG, &ok);
+        EXPECT_FALSE(ok);
+        EXPECT_TRUE(std::isnan(axn));
+    }
+    // 11. Recorded Gazebo stationary verification (T20:on_E 2..20s: pitch=-1.96, roll=-5.54)
+    {
+        auto q = q_from_rpy(-5.54, -1.96);
+        Eigen::Vector3d a_obs(0.3345, -0.9425, 9.7488);
+        bool ok = false;
+        auto a_lin = gravity_removed_accel(a_obs, q, kG, &ok);
+        EXPECT_TRUE(ok);
+        EXPECT_LT(a_lin.norm(), 0.05);
+    }
+}

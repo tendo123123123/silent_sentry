@@ -136,6 +136,9 @@ private:
     rclcpp_lifecycle::LifecyclePublisher<std_msgs::msg::String>::SharedPtr corr_diag_pub_; ///< Optional correction diagnostic publisher
     bool publish_diagnostics_ = false;
     bool enable_trn_factors_ = true;
+    bool gravity_compensate_slip_ = true;
+    double gravity_mps2_ = 9.81;
+    bool accumulate_mahal_dist_across_local_kfs_ = true;
     double trn_cov_scale_ = 1.0;
     double max_trn_innovation_mahal_ = 5.0;
     double local_keyframe_period_s_ = 2.0;
@@ -172,7 +175,8 @@ private:
     // State Tracking
     std::mutex state_mtx_;                    ///< Mutex protecting local odometry state
     gtsam::Pose3 pure_odom_to_base_;          ///< Continuous, jump-free wheel odometry frame
-    gtsam::Pose3 odom_at_last_keyframe_;      ///< Snapshot of odom frame at the last global correction
+    gtsam::Pose3 odom_at_last_keyframe_;      ///< Snapshot of odom frame at the last graph keyframe
+    gtsam::Pose3 odom_at_last_trn_kf_;        ///< Snapshot of odom frame at the last accepted TRN factor
 };
 
 } // namespace ugv_estimation

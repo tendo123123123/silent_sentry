@@ -1,10 +1,48 @@
 #ifndef UGV_ESTIMATION__FUSER_STATS_HPP_
 #define UGV_ESTIMATION__FUSER_STATS_HPP_
 
+#include <Eigen/Dense>
+#include <Eigen/Geometry>
 #include <cmath>
 #include <cstdint>
+#include <limits>
 
 namespace ugv_estimation {
+
+/// Remove gravity specific-force projection from a body-frame IMU acceleration vector.
+/// Verified against Gazebo Harmonic + Madgwick ROS convention:
+///   stationary body accelerometer reads a_meas_body = R_wb^T * [0, 0, +g],
+///   where R_wb maps body -> world (ENU/Z-up).
+/// Returns gravity-removed body linear acceleration, or quiet NaN vector if inputs are invalid.
+/// NEVER pass this output into GTSAM PreintegratedImuMeasurements (which expects raw specific force).
+inline Eigen::Vector3d gravity_removed_accel(
+    const Eigen::Vector3d& accel_body,
+    const Eigen::Quaterniond& q_wb,
+    double gravity_mps2 = 9.81,
+    bool* out_valid = nullptr)
+{
+    const double q_norm_sq = q_wb.squaredNorm();
+    if (!accel_body.allFinite() || !std::isfinite(q_norm_sq) || q_norm_sq < 0.5 ||
+        !std::isfinite(gravity_mps2) || gravity_mps2 < 0.0) {
+        if (out_valid) *out_valid = false;
+        const double nan = std::numeric_limits<double>::quiet_NaN();
+        return Eigen::Vector3d(nan, nan, nan);
+    }
+    const Eigen::Quaterniond qn = q_wb.normalized();
+    const Eigen::Vector3d g_world(0.0, 0.0, gravity_mps2);
+    const Eigen::Vector3d g_body = qn.conjugate() * g_world;
+    if (out_valid) *out_valid = true;
+    return accel_body - g_body;
+}
+
+inline double gravity_removed_accel_x(
+    const Eigen::Vector3d& accel_body,
+    const Eigen::Quaterniond& q_wb,
+    double gravity_mps2 = 9.81,
+    bool* out_valid = nullptr)
+{
+    return gravity_removed_accel(accel_body, q_wb, gravity_mps2, out_valid).x();
+}
 
 enum class AccelStreamStatus {
     MISSING,

@@ -43,7 +43,9 @@ struct FuserConfig {
     double initial_bias_sigma;   ///< Standard deviation for initial bias prior
 
     double slip_accel_threshold; ///< Slip gate trigger threshold (m/s^2)
-    double slip_cov_multiplier;  ///< Factor by which wheel covariance is inflated during slip
+    double slip_cov_multiplier;  ///< Std-dev multiplier during slip (variance multiplied by multiplier^2)
+    bool gravity_compensate_slip = true; ///< Remove gravity projection from IMU accel_x ONLY for slip gating
+    double gravity_mps2 = 9.81;  ///< Gravity magnitude used in slip-gate compensation (m/s^2)
     double max_imu_preint_dt_s = 5.0; ///< Skip IMU factor across long gaps to avoid quadratic drift blowup
     double ahrs_yaw_sigma = 1e6;      ///< Yaw prior sigma for local AHRS (1e6 keeps non-mag yaw decoupled from map frame)
     double nonholonomic_sigma_y = 0.50; ///< Shared lateral non-holonomic constraint on wheel BetweenFactor (m); >=1e5 disables
@@ -65,6 +67,12 @@ struct CorrectionDiagnostics {
     uint64_t imu_sample_count = 0;
     double opt_x = 0.0, opt_y = 0.0, opt_z = 0.0, opt_yaw = 0.0;
     double opt_vx = 0.0, opt_vy = 0.0, opt_vz = 0.0;
+    double bias_ax = 0.0, bias_ay = 0.0, bias_az = 0.0;
+    double bias_gx = 0.0, bias_gy = 0.0, bias_gz = 0.0;
+    double mean_wheel_accel = 0.0;
+    double mean_imu_accel = 0.0;
+    double slip_accel_diff = 0.0;
+    double wheel_sigma_x = 0.0;
     double opt_duration_ms = 0.0;
     bool slip_active = false;
     bool imu_gap_guarded = false;

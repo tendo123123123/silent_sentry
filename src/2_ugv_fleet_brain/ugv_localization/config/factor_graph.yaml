@@ -18,8 +18,11 @@ factor_graph_fuser:
     initial_bias_sigma: 1e-4
 
     # --- Slip Gating & Multiplier ---
-    slip_accel_threshold: 1.5            # m/s^2 wheel-vs-IMU accel mismatch gate
-    slip_cov_multiplier: 25.0            # covariance inflation during slip
+    slip_accel_threshold: 1.5            # m/s^2 gravity-compensated wheel-vs-IMU accel mismatch gate
+    slip_cov_multiplier: 25.0            # STD-DEV multiplier during slip (variance = multiplier^2 = 625x)
+    gravity_compensate_slip: true        # Remove R_wb^T*[0,0,+g] ONLY for slip gate (raw specific force stays in GTSAM preint)
+    gravity_mps2: 9.81                   # Gravity magnitude for slip-gate compensation (m/s^2)
+    accumulate_mahal_dist_across_local_kfs: true # Accumulate dist_since_trn_kf across local keyframes instead of resetting every 2 s
     max_imu_preint_dt_s: 5.0             # Guard against quadratic ImuFactor drift across long pauses
     ahrs_yaw_sigma: 1000000.0            # Keep non-mag local AHRS yaw decoupled from world-frame map yaw
     nonholonomic_sigma_y: 0.50           # Shared lateral non-holonomic constraint (m)
