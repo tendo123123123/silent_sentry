@@ -1,0 +1,4 @@
+case,obstacle_spawned,goal_status,phys_err_m,min_circ_clearance_m,circ_overlap_flag,min_obb_clearance_m,obb_overlap_flag,min_obb_t_s,traj_dt_s,gazebo_contact_evidence,normal_stop_verified,fallback_invoked
+E0_control_clear,N/A,SUCCEEDED,0.9931,,False,,False,,0.25,not_applicable_control,True,False
+E1_box_inline,True,ABORTED,3.9785,0.1305,False,0.501,False,16.83,0.25,inconclusive_no_gz_contact_topic_published,False,True
+E2_wall_blocked,True,SUCCEEDED,1.8961,-0.2006,True,0.1712,False,33.59,0.25,inconclusive_no_gz_contact_topic_published,True,False

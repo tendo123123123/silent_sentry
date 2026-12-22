@@ -1,0 +1,18 @@
+item,claim,evidence,calculated,verdict
+1,All 11 non-canceled A+B goals SUCCEEDED and phys_err <= 2.0 m,physical_arrival_results.csv,"total=11, succ=11, le_2m=11",CONFIRMED
+2,Only 7 of 11 A+B goals have settled physical positions,physical_arrival_results.csv,settled_count=7/11 (5 group A + 2 final group B goals),CONFIRMED
+3,"Group D: 5 actions, 4 SUCCEEDED, 1 CANCELED",physical_arrival_results.csv,"total=5, succ=4, canceled=1",CONFIRMED
+4,"Only D1, D2, D4 achieved both SUCCEEDED and normal_stop_verified",physical_arrival_results.csv,"both=['D1_comp_seed42', 'D2_comp_seed101', 'D4_comp_seed7']",CONFIRMED
+5,Group D physical arrival errors missing from T25 navigation_goal_results.csv & waypoint_lifecycle.csv,task25 navigation_goal_results.csv + waypoint_lifecycle.csv,"D_in_goal_csv=0, phys_col_in_wp_csv=False",CONFIRMED
+6,"T25 Fig 21 RMSE: B1=0.97, B2=0.96, D1=2.58, D2=0.95, D3=5.80, D4=1.06; D5 omitted by loc_plots[:6]",localization_discrepancy.csv + task25_report.py,"{""B1_seq_3goal_rep1"": 0.9731, ""B2_seq_3goal_rep2"": 0.9573, ""D1_comp_seed42"": 2.5812, ""D2_comp_seed101"": 0.9539, ""D3_comp_seed2026"": 5.8043, ""D4_comp_seed7"": 1.0648, ""D5_comp_seed777"": 1.8888}; slice6=True",CONFIRMED
+7,D1 finished with ~4.5 m loc_disc despite SUCCEEDED & last_map_dist=1.98 m,physical_arrival_results.csv (D1),"loc_disc=4.5224m, est_err=2.0289m, phys_err=2.6106m, min_phys=0.0886m, dt=0.24s",CONFIRMED
+8,"D3 finished with ~9.5 m loc_disc; separate loc_disc, est, feedback & phys distances",physical_arrival_results.csv (D3) + sblp_events.jsonl,"loc_disc=9.5615m, est_err=6.5261m, phys_err=14.0289m, nav2_feedback_rem=0.0m, sblp_map_dist=6.53m",CONFIRMED
+9,D3 interpreted as 'lateral overshoot' — verify actual along-track vs cross-track,D3 traj.jsonl projection onto start->wp vector,"GT(along=13.88m, cross=-2.02m), Map(along=4.67m, cross=-4.56m) -> LONGITUDINAL overshoot (GT passed wp by 13.9m) + map offset!",CONFIRMED_MISLABELLED
+10,"Four failed normal stops: C3=3.15s, D3=3.37s, D5=3.19s, E1=3.09s",runs/*/session_summary.json,"{""C3_term_seed2026"": 3.15, ""D3_comp_seed2026"": 3.37, ""D5_comp_seed777"": 3.19, ""E1_box_inline"": 3.09}",CONFIRMED
+11,All 24 authority violation polls occurred strictly during emergency fallback,runs/*/authority_timeline.jsonl,"total_violations=24, fallback_violations=24",CONFIRMED
+12,D2 & D4 record cancel_ack_t_s despite SUCCEEDED with no cancel request,"runs/D2,D4/session_summary.json","D2_cancel_ack=138.69, D4_cancel_ack=68.24",CONFIRMED
+13,E1 records first_zero_cmd_t_s=46.26 < stop_request_t_s=46.35,runs/E1_box_inline/session_summary.json,"first_zero_cmd=46.26, stop_request=46.35",CONFIRMED
+14,T25 Fig 08 uses hardcoded verifier outcome arrays,task25_report.py,hardcoded_orig_pass=True,CONFIRMED
+15,T25 runtime_params.json generated from constants,task25_report.py,hardcoded_constants=True,CONFIRMED
+16,T25 experiment_manifest.json lists 218c5c9 despite REQUIRED_WHEELS edit committed in fed33fe,task25 experiment_manifest.json + git history,manifest_commit=218c5c9,CONFIRMED
+17,Distinguish mean per-grid RMSE vs pooled cell RMSE in sensor-only DEM,dem_statistics.csv,"mean_grid_rmse=0.00075m, rms_of_rmses=0.00116m, pooled_cell_rmse=0.00115m, motion=stationary (disp=0.0000m)",CONFIRMED

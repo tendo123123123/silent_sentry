@@ -1,0 +1,22 @@
+{
+  "task": "task26_navigation_integrity",
+  "ros_domain_id": 99,
+  "baseline_task25_unique_tests": 247,
+  "total_unique_tests": 254,
+  "total_ctest_wrappers_excluded": 7,
+  "delta_vs_task25_unique": 7,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {"package": "ugv_estimation", "runner": "gtest", "unique_passed": 21, "ctest_wrappers": 2, "failed": 0, "skipped": 0},
+    {"package": "ugv_local_dem", "runner": "gtest", "unique_passed": 14, "ctest_wrappers": 1, "failed": 0, "skipped": 0},
+    {"package": "ugv_obstacle", "runner": "gtest", "unique_passed": 6, "ctest_wrappers": 1, "failed": 0, "skipped": 0},
+    {"package": "ugv_trn", "runner": "gtest", "unique_passed": 13, "ctest_wrappers": 1, "failed": 0, "skipped": 0},
+    {"package": "bot_navigation", "runner": "gtest", "unique_passed": 11, "ctest_wrappers": 2, "failed": 0, "skipped": 0},
+    {"package": "sim_test_supervisor", "runner": "pytest", "unique_passed": 98, "failed": 0, "skipped": 0, "delta": "+7 (test_task26_integrity.py)"},
+    {"package": "sblp_planner", "runner": "pytest", "unique_passed": 54, "failed": 0, "skipped": 0, "warnings": 1},
+    {"package": "silent_sentry_eval", "runner": "pytest", "unique_passed": 24, "failed": 0, "skipped": 0},
+    {"package": "silent_sentry_recorder", "runner": "pytest", "unique_passed": 13, "failed": 0, "skipped": 0}
+  ]
+}

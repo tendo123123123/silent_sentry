@@ -119,16 +119,21 @@ def _check_stream_integrity(
     max_gap_s: float,
     eval_t: float | None,
     max_stale_s: float,
+    max_future_skew_s: float = 0.05,
 ) -> tuple[bool, str | None]:
     if len(ts) < 2:
         return False, "insufficient_samples"
     for i in range(len(ts)):
         if not math.isfinite(ts[i]):
             return False, "non_finite_timestamp"
+        if eval_t is not None and ts[i] > eval_t + max_future_skew_s:
+            return False, "future_timestamp"
         if i > 0:
             dt = ts[i] - ts[i - 1]
             if dt < 0.0:
                 return False, "timestamp_reversal"
+            if dt == 0.0:
+                return False, "duplicate_timestamp"
             if dt > max_gap_s:
                 return False, f"inter_sample_gap_{dt:.3f}s"
     if eval_t is not None and (eval_t - ts[-1]) > max_stale_s:
@@ -151,15 +156,14 @@ def verify_sustained_stop(
     required_wheels: tuple[str, ...] = REQUIRED_WHEELS,
     cancel_ack_t: float | None = None,
     first_zero_cmd_t: float | None = None,
+    last_zero_cmd_before_stop_t: float | None = None,
+    max_future_skew_s: float = 0.05,
 ) -> dict[str, Any]:
-    """Strict independent physical stop verification (Task 25 P2).
+    """Strict independent physical stop verification (Task 26 P2).
 
-    Requires:
-      1. Fresh, finite, monotonic, gap-bounded wheel telemetry post-stop.
-      2. Fresh, finite, monotonic, gap-bounded independent chassis telemetry post-stop.
-      3. Complete required wheel joints if `wheel_complete_hist` is supplied.
-      4. A *common overlapping contiguous final window* >= `min_sustained_s` where
-         BOTH wheels and chassis remain continuously stationary with no subsequent motion.
+    Inspects FULL streams for non-finite timestamps, reversals across the stop
+    boundary, duplicate timestamps, and future timestamps BEFORE slicing to the
+    post-stop interval. Also verifies wheel-completeness timestamp alignment.
     """
     base = {
         "verified_stopped": False,
@@ -168,6 +172,7 @@ def verify_sustained_stop(
         "reason": "uninitialized",
         "stop_request_t_s": round(stop_request_t, 4),
         "cancel_ack_t_s": round(cancel_ack_t, 4) if cancel_ack_t is not None else None,
+        "last_zero_cmd_before_stop_t_s": round(last_zero_cmd_before_stop_t, 4) if last_zero_cmd_before_stop_t is not None else None,
         "first_zero_cmd_t_s": round(first_zero_cmd_t, 4) if first_zero_cmd_t is not None else None,
         "first_stationary_wheel_t_s": None,
         "first_stationary_chassis_t_s": None,
@@ -184,8 +189,22 @@ def verify_sustained_stop(
         "post_zero_yaw_deg": None,
     }
 
-    w_raw = [(t, v) for t, v in wheel_hist if math.isfinite(t) and t >= stop_request_t]
-    c_raw = [(t, x, y, yaw) for t, x, y, yaw in chassis_hist if math.isfinite(t) and t >= stop_request_t]
+    # Pre-slice checks: NEVER silently drop non-finite timestamps or cross-boundary reversals!
+    for label, stream in (("wheel", wheel_hist), ("chassis", chassis_hist)):
+        for i, row in enumerate(stream):
+            t = row[0]
+            if not math.isfinite(t):
+                base["reason"] = f"{label}_non_finite_timestamp"
+                return base
+            if eval_t is not None and t > eval_t + max_future_skew_s:
+                base["reason"] = f"{label}_future_timestamp"
+                return base
+            if i > 0 and t < stream[i - 1][0]:
+                base["reason"] = f"{label}_timestamp_reversal"
+                return base
+
+    w_raw = [(t, v) for t, v in wheel_hist if t >= stop_request_t]
+    c_raw = [(t, x, y, yaw) for t, x, y, yaw in chassis_hist if t >= stop_request_t]
     base["wheel_sample_count"] = len(w_raw)
     base["chassis_sample_count"] = len(c_raw)
 
@@ -193,7 +212,6 @@ def verify_sustained_stop(
         base["reason"] = "missing_post_zero_telemetry"
         return base
 
-    # Reject non-finite values
     if any(not math.isfinite(v) for _, v in w_raw):
         base["reason"] = "non_finite_wheel_sample"
         return base
@@ -201,21 +219,27 @@ def verify_sustained_stop(
         base["reason"] = "non_finite_chassis_sample"
         return base
 
-    # Reject timestamp reversals/gaps/staleness across the full post-stop streams
-    w_ok_int, w_err = _check_stream_integrity([t for t, _ in w_raw], max_gap_s, eval_t, max_stale_s)
+    w_ok_int, w_err = _check_stream_integrity([t for t, _ in w_raw], max_gap_s, eval_t, max_stale_s, max_future_skew_s)
     if not w_ok_int:
         base["reason"] = f"wheel_{w_err}"
         return base
-    c_ok_int, c_err = _check_stream_integrity([t for t, *_ in c_raw], max_gap_s, eval_t, max_stale_s)
+    c_ok_int, c_err = _check_stream_integrity([t for t, *_ in c_raw], max_gap_s, eval_t, max_stale_s, max_future_skew_s)
     if not c_ok_int:
         base["reason"] = f"chassis_{c_err}"
         return base
 
-    # Verify required wheels are all present and finite in post-stop joint states
+    # Verify required wheels are all present, finite, and aligned to wheel_hist timestamps
     if wheel_complete_hist is not None:
-        wc_post = [(t, d) for t, d in wheel_complete_hist if math.isfinite(t) and t >= stop_request_t]
+        for t, _ in wheel_complete_hist:
+            if not math.isfinite(t):
+                base["reason"] = "wheel_complete_non_finite_timestamp"
+                return base
+        wc_post = [(t, d) for t, d in wheel_complete_hist if t >= stop_request_t]
         if not wc_post:
             base["reason"] = "missing_wheel_joint_map"
+            return base
+        if len(wc_post) != len(w_raw) or any(abs(wc_post[i][0] - w_raw[i][0]) > 1e-6 for i in range(len(w_raw))):
+            base["reason"] = "wheel_completeness_timestamp_mismatch"
             return base
         for _, d in wc_post:
             for wn in required_wheels:
@@ -445,11 +469,15 @@ class ClosedLoopSupervisor(Node):
             self.authority_violations.append(rec)
         return res
 
-    def _first_zero_cmd_since(self, t_start: float) -> float | None:
+    def _first_zero_cmd_at_or_after(self, t_start: float) -> float | None:
         for e in self.cmd_events:
             if e["t"] >= t_start and abs(e["vx"]) <= 1e-4 and abs(e["wz"]) <= 1e-4:
                 return float(e["t"])
         return None
+
+    def _last_zero_cmd_before(self, t_stop: float) -> float | None:
+        cand = [float(e["t"]) for e in self.cmd_events if e["t"] < t_stop and abs(e["vx"]) <= 1e-4 and abs(e["wz"]) <= 1e-4]
+        return cand[-1] if cand else None
 
     def _wait_ready(self, require_nav: bool = True, wall_timeout_s: float = 12.0) -> bool:
         t0 = time.monotonic()
@@ -496,7 +524,8 @@ class ClosedLoopSupervisor(Node):
                 self.poll_cmd_authority(phase)
                 last_auth = self.rel_t()
         self.poll_cmd_authority(f"{phase}_end")
-        first_z = self._first_zero_cmd_since(max(0.0, stop_request_t - 0.1))
+        first_z = self._first_zero_cmd_at_or_after(stop_request_t)
+        last_z_before = self._last_zero_cmd_before(stop_request_t)
         return verify_sustained_stop(
             self.wheel_hist,
             self.chassis_hist,
@@ -505,6 +534,7 @@ class ClosedLoopSupervisor(Node):
             wheel_complete_hist=self.wheel_complete_hist,
             cancel_ack_t=cancel_ack_t,
             first_zero_cmd_t=first_z,
+            last_zero_cmd_before_stop_t=last_z_before,
         )
 
     def _write_outputs(self, out_dir: Path, summary: dict[str, Any]):
@@ -705,7 +735,7 @@ class ClosedLoopSupervisor(Node):
         while (time.monotonic() - tw) < 6.0 and (self.rel_t() - term_req_t) < 4.0:
             rclpy.spin_once(self, timeout_sec=0.04)
             if cancel_ack_t is None and any(
-                e.get("event") in ("CANCELED", "SUCCEEDED", "ABORTED", "REJECTED") and e.get("recv_sim_rel_s", 0) >= term_req_t
+                e.get("event") == "CANCELED" and e.get("cancel_reason") is not None and e.get("recv_sim_rel_s", 0) >= term_req_t
                 for e in self.sblp_events
             ):
                 cancel_ack_t = self.rel_t()

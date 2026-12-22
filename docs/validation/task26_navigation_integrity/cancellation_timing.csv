@@ -1,0 +1,10 @@
+session_id,terminal_status,t25_recorded_cancel_ack_t_s,t25_stop_req_t_s,t25_first_zero_cmd_t_s,zero_before_stop_bug,bogus_ack_on_succeeded
+A6_goal_cancel_mid,CANCELED,10.0,10.0,10.25,False,False
+C1_term_seed42,CANCELED,120.02,120.0,120.35,False,False
+C2_term_seed101,CANCELED,120.03,120.0,120.32,False,False
+C3_term_seed2026,CANCELED,120.03,120.0,120.1,False,False
+D1_comp_seed42,SUCCEEDED,,193.49,193.57,False,False
+D2_comp_seed101,SUCCEEDED,138.69,138.69,138.77,False,True
+D3_comp_seed2026,CANCELED,360.02,360.0,360.06,False,False
+D4_comp_seed7,SUCCEEDED,68.24,68.23,68.34,False,True
+D5_comp_seed777,SUCCEEDED,,72.36,72.45,False,False

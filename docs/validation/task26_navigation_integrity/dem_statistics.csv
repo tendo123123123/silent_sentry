@@ -1,0 +1,2 @@
+n_scans,n_live_dems,unique_replay_grids_associated,mean_per_grid_mae_m,mean_per_grid_rmse_m,rms_of_per_grid_rmse_m,pooled_valid_cell_rmse_m,median_per_grid_rmse_m,p95_per_grid_rmse_m,max_abs_diff_m,mask_iou_min,mask_iou_mean,max_stamp_sep_s,max_odom_disp_m,total_odom_travel_m,capture_motion_class,resolution_m,origin_x_span,origin_y_span
+176,36,36,0.00064,0.00075,0.00116,0.00115,0.0004,0.00251,0.01507,0.995,0.9997,0.12,0.0,0.0,stationary,1.0,-10.000..-10.000,-10.000..-10.000

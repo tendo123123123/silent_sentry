@@ -1,0 +1,12 @@
+{
+  "source_dump": "task25/runs/A1_goal_6_6_rep1/runtime_params_controller.yaml",
+  "controller_plugin": "bot_navigation::APFController",
+  "controller_frequency_hz": 10.0,
+  "max_linear_vel_m_s": 0.5,
+  "xy_goal_tolerance_m": 2.0,
+  "min_turning_radius_m": 3.36,
+  "wheelbase_m": 0.9,
+  "creep_speed_m_s": 0.08,
+  "avoidance_horizon_m": 6.0,
+  "localization_profile": "task24"
+}
