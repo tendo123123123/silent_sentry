@@ -1,0 +1,95 @@
+{
+  "task": "task29_sensor_timestamp_validation",
+  "clean_header_totals": {
+    "gt_2d_path_m": 15.9547,
+    "gt_3d_path_m": 15.9907,
+    "raw_wheel_arc_m": 32.4813,
+    "terra_path_m": 31.0494,
+    "filt_path_m": 31.0494,
+    "clock_msgs": 8801,
+    "tf_msgs": 19360,
+    "cmd_msgs": 86282,
+    "stall_true_total": 3419,
+    "zupt_true_total": 1906,
+    "slip_max_abs": 0.95
+  },
+  "clean_legacy_totals": {
+    "gt_2d_path_m": 15.7684,
+    "gt_3d_path_m": 15.8026,
+    "raw_wheel_arc_m": 32.4813,
+    "terra_path_m": 31.0772,
+    "filt_path_m": 31.0772,
+    "clock_msgs": 8801,
+    "tf_msgs": 19360,
+    "cmd_msgs": 84039,
+    "stall_true_total": 4367,
+    "zupt_true_total": 1905,
+    "slip_max_abs": 0.95
+  },
+  "identical_input_replay_deterministic": true,
+  "identical_input_replay": {
+    "reception_clock": {
+      "mode": "reception_clock",
+      "js_input_count": 8801,
+      "imu_input_count": 8801,
+      "js_dups": 20,
+      "js_accepted": 8780,
+      "js_rejected": 20,
+      "accel_hits_total": 500,
+      "odom_outputs": 4392,
+      "final_x_m": 13.61221,
+      "final_y_m": 11.34336,
+      "path_len_m": 30.7947
+    },
+    "source_header_stamp": {
+      "mode": "source_header_stamp",
+      "js_input_count": 8801,
+      "imu_input_count": 8801,
+      "js_dups": 0,
+      "js_accepted": 8800,
+      "js_rejected": 0,
+      "accel_hits_total": 477,
+      "odom_outputs": 4392,
+      "final_x_m": 13.6079,
+      "final_y_m": 11.34593,
+      "path_len_m": 30.81909
+    }
+  },
+  "param_dumps_valid": "5/5",
+  "regression_tests": "273/273 passed",
+  "rviz_load_comparison": {
+    "clean_0rviz_header": {
+      "terra_cpu_pct": 40.0,
+      "terra_rss_mib": 71.51,
+      "obs_js_dups_recv": 20,
+      "obs_js_max_mono_ms": 62.364,
+      "prod_js_dups_recv": 1,
+      "prod_js_dups_src": 0
+    },
+    "clean_0rviz_nodiag": {
+      "terra_cpu_pct": 37.3,
+      "terra_rss_mib": 71.82,
+      "obs_js_dups_recv": 9,
+      "obs_js_max_mono_ms": 34.857,
+      "prod_js_dups_recv": 0,
+      "prod_js_dups_src": 0
+    },
+    "rviz_1_sub": {
+      "terra_cpu_pct": 39.0,
+      "terra_rss_mib": 72.09,
+      "obs_js_dups_recv": 16,
+      "obs_js_max_mono_ms": 63.954,
+      "prod_js_dups_recv": 1,
+      "prod_js_dups_src": 0
+    },
+    "rviz_2_sub": {
+      "terra_cpu_pct": 40.4,
+      "terra_rss_mib": 72.3,
+      "obs_js_dups_recv": 14,
+      "obs_js_max_mono_ms": 46.544,
+      "prod_js_dups_recv": 3,
+      "prod_js_dups_src": 0
+    }
+  },
+  "figures_generated": 20
+}

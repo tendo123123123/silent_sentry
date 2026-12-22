@@ -1,0 +1,11 @@
+case,timestamp_source,output_x_m,output_y_m,output_theta_rad,raw_wheel_dist_m,accel_hits_total
+stationary_10s,reception_clock,0.0,0.0,0.0,0.0,0
+stationary_10s,source_header_stamp,0.0,0.0,0.0,0.0,0
+forward_0p5_10s,reception_clock,4.96833,0.0,0.0,5.0,18
+forward_0p5_10s,source_header_stamp,4.96833,0.0,0.0,5.0,18
+reverse_m0p4_10s,reception_clock,-3.97867,0.0,0.0,-4.0,16
+reverse_m0p4_10s,source_header_stamp,-3.97867,0.0,0.0,-4.0,16
+variable_ramp_10s,reception_clock,3.98599,0.0,0.0,4.0,8
+variable_ramp_10s,source_header_stamp,3.98599,0.0,0.0,4.0,8
+curved_steer_m0p2_10s,reception_clock,4.15258,2.31791,1.02019,5.0,18
+curved_steer_m0p2_10s,source_header_stamp,4.15258,2.31791,1.02019,5.0,18

@@ -1,0 +1,75 @@
+{
+  "task": "task29_sensor_timestamp_validation",
+  "ros_domain_id": 99,
+  "total_unique_tests": 273,
+  "total_failed": 0,
+  "total_errors": 0,
+  "total_skipped": 0,
+  "gtest_subtotal": 65,
+  "pytest_subtotal": 208,
+  "suites": [
+    {
+      "package": "ugv_estimation",
+      "runner": "gtest",
+      "unique_passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "package": "ugv_local_dem",
+      "runner": "gtest",
+      "unique_passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "package": "ugv_obstacle",
+      "runner": "gtest",
+      "unique_passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "package": "ugv_trn",
+      "runner": "gtest",
+      "unique_passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "package": "bot_navigation",
+      "runner": "gtest",
+      "unique_passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "package": "sim_test_supervisor",
+      "runner": "pytest",
+      "unique_passed": 117,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "package": "sblp_planner",
+      "runner": "pytest",
+      "unique_passed": 54,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "package": "silent_sentry_eval",
+      "runner": "pytest",
+      "unique_passed": 24,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "package": "silent_sentry_recorder",
+      "runner": "pytest",
+      "unique_passed": 13,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}

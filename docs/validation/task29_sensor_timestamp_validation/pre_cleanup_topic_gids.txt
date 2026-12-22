@@ -1,0 +1,60 @@
+=== TOPIC /clock ===
+Publisher count: 0
+Subscription count: 2
+Node name: robot_state_publisher
+Node namespace: /
+Topic type: rosgraph_msgs/msg/Clock
+Endpoint type: SUBSCRIPTION
+GID: 01.10.76.05.63.de.92.bd.8d.54.d3.dd.00.00.14.04
+Node name: robot_state_publisher
+Node namespace: /
+Topic type: rosgraph_msgs/msg/Clock
+Endpoint type: SUBSCRIPTION
+GID: 01.10.88.16.2b.9a.3e.91.02.6e.bb.d8.00.00.14.04
+=== TOPIC /joint_states ===
+Publisher count: 0
+Subscription count: 2
+Node name: robot_state_publisher
+Node namespace: /
+Topic type: sensor_msgs/msg/JointState
+Endpoint type: SUBSCRIPTION
+GID: 01.10.76.05.63.de.92.bd.8d.54.d3.dd.00.00.1b.04
+Node name: robot_state_publisher
+Node namespace: /
+Topic type: sensor_msgs/msg/JointState
+Endpoint type: SUBSCRIPTION
+GID: 01.10.88.16.2b.9a.3e.91.02.6e.bb.d8.00.00.1b.04
+=== TOPIC /imu ===
+=== TOPIC /imu/data_filtered ===
+=== TOPIC /ground_truth/pose ===
+=== TOPIC /terramechanic_odom ===
+=== TOPIC /odometry/filtered ===
+=== TOPIC /trn/global_correction ===
+=== TOPIC /cmd_vel ===
+=== TOPIC /cmd_vel_nav ===
+=== TOPIC /tf ===
+Publisher count: 2
+Node name: robot_state_publisher
+Node namespace: /
+Topic type: tf2_msgs/msg/TFMessage
+Endpoint type: PUBLISHER
+GID: 01.10.76.05.63.de.92.bd.8d.54.d3.dd.00.00.18.03
+Node name: robot_state_publisher
+Node namespace: /
+Topic type: tf2_msgs/msg/TFMessage
+Endpoint type: PUBLISHER
+GID: 01.10.88.16.2b.9a.3e.91.02.6e.bb.d8.00.00.18.03
+Subscription count: 0
+=== TOPIC /tf_static ===
+Publisher count: 2
+Node name: robot_state_publisher
+Node namespace: /
+Topic type: tf2_msgs/msg/TFMessage
+Endpoint type: PUBLISHER
+GID: 01.10.76.05.63.de.92.bd.8d.54.d3.dd.00.00.19.03
+Node name: robot_state_publisher
+Node namespace: /
+Topic type: tf2_msgs/msg/TFMessage
+Endpoint type: PUBLISHER
+GID: 01.10.88.16.2b.9a.3e.91.02.6e.bb.d8.00.00.19.03
+Subscription count: 0

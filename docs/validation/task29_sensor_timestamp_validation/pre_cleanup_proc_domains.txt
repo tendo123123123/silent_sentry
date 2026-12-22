@@ -1,0 +1,2 @@
+PID=488390 ROS_DOMAIN_ID=0 CMD=/opt/ros/jazzy/lib/robot_state_publisher/robot_state_publisher --ros-args --params-file /tmp/launch_
+PID=498120 ROS_DOMAIN_ID=0 CMD=/opt/ros/jazzy/lib/robot_state_publisher/robot_state_publisher --ros-args --params-file /tmp/launch_

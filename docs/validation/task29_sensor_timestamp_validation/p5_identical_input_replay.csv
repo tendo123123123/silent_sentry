@@ -1,0 +1,3 @@
+mode,js_input_count,imu_input_count,js_dups,js_accepted,js_rejected,accel_hits_total,odom_outputs,final_x_m,final_y_m,path_len_m
+reception_clock,8801,8801,20,8780,20,500,4392,13.61221,11.34336,30.7947
+source_header_stamp,8801,8801,0,8800,0,477,4392,13.6079,11.34593,30.81909
