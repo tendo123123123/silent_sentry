@@ -1,0 +1,4 @@
+wp_id,goal_x,goal_y,status,action_dur_s,path_dist_m,phys_err_m,est_err_m,loc_disc_m,settled_phys_err_m
+T30_B1_seq_3goal_g01,6.0,6.0,SUCCEEDED,19.53,7.8908,0.8597,1.9793,1.2342,
+T30_B1_seq_3goal_g02,0.0,12.0,SUCCEEDED,21.74,8.273,1.8022,1.9743,0.8711,
+T30_B1_seq_3goal_g03,-6.0,4.0,SUCCEEDED,33.43,11.5046,1.6804,1.9792,0.3061,1.6599

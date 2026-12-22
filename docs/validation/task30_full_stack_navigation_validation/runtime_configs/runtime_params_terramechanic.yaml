@@ -1,0 +1,57 @@
+[WARN] [1797957626.109401930] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1797957626.109453098] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+/terramechanic_odometry_node:
+  ros__parameters:
+    base_frame: base_footprint
+    base_orientation_variance: 0.01
+    base_position_variance: 0.005
+    base_velocity_variance: 0.01
+    bekker_kc: 0.9
+    bekker_kphi: 1528.0
+    bekker_n: 1.1
+    cornering_stiffness: 500.0
+    deadzone_threshold: 0.003
+    enable_replay_capture: true
+    enable_timing_diagnostics: true
+    front_axle_distance: 0.45
+    gyro_fusion_alpha: 0.15
+    gyro_kf_meas_noise_imu: 0.01
+    gyro_kf_meas_noise_kinematic: 0.5
+    gyro_kf_process_noise_bias: 0.001
+    gyro_kf_process_noise_omega: 0.1
+    imu_accel_bias_alpha: 0.001
+    imu_velocity_alpha: 0.98
+    left_steering_joint: base_front_left_steering_joint
+    left_wheel_joint: base_back_left_wheel_joint
+    max_imu_velocity: 5.0
+    max_slip_ratio: 0.95
+    max_wheel_acceleration: 5.0
+    min_wheel_omega: 0.05
+    odom_frame: odom
+    publish_rate: 50.0
+    rear_axle_distance: 0.45
+    right_steering_joint: base_front_right_steering_joint
+    right_wheel_joint: base_back_right_wheel_joint
+    sand_slip_coefficient: 0.4
+    slip_covariance_gain: 50.0
+    stall_covariance_multiplier: 100.0
+    stall_detection_enabled: true
+    stall_duration_threshold: 0.5
+    stall_encoder_velocity_threshold: 0.1
+    stall_imu_velocity_threshold: 0.15
+    stall_slip_ratio_threshold: 0.7
+    start_type_description_service: true
+    tilt_covariance_gain: 3.0
+    timestamp_source: header_stamp
+    tire_width: 0.1
+    track_width: 0.67
+    understeer_gradient: 0.08
+    use_sim_time: true
+    vehicle_mass: 85.0
+    velocity_filter_alpha: 0.3
+    wheel_count: 4
+    wheel_radius_nominal: 0.175
+    wheelbase: 0.9
+    yaw_sign: 1.0
+    zupt_accel_threshold: 0.3
+    zupt_omega_threshold: 0.02
