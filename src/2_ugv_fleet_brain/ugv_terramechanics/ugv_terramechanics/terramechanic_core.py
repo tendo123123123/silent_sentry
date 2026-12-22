@@ -148,6 +148,18 @@ class TerramechanicOdometryCore:
 
         self.debug_counter = 0
 
+        # Read-only timing & diagnostic accounting (Task 29 P2/P3; zero math impact)
+        self.last_accel_limited = {'left': False, 'right': False}
+        self.last_js_dt_s: Optional[float] = None
+        self.last_js_reject_reason = 'none'
+        self.last_js_wheel_complete = False
+        self.last_odom_dt_s: Optional[float] = None
+        self.accel_limit_count_left = 0
+        self.accel_limit_count_right = 0
+        self.js_accepted_count = 0
+        self.js_rejected_count = 0
+        self.clock_reset_count = 0
+
     def _log_info(self, message: str):
         if self.logger is not None:
             self.logger.info(message)
@@ -207,7 +219,11 @@ class TerramechanicOdometryCore:
 
         if self.last_imu_time is not None:
             dt_imu = current_time_s - self.last_imu_time
-            if 0.0 < dt_imu < 0.1:
+            if dt_imu < -1.0:
+                # Simulated clock reset: re-anchor without integrating across reset jump
+                self.v_true_imu = 0.0
+                self.clock_reset_count += 1
+            elif 0.0 < dt_imu < 0.1:
                 a_forward = a_true[0] - self.imu_accel_bias
                 if self.is_zupt and abs(a_forward) < self.zupt_accel_threshold:
                     self.v_true_imu = 0.0
@@ -411,6 +427,14 @@ class TerramechanicOdometryCore:
         positions: Sequence[float],
         current_time_s: float,
     ) -> bool:
+        self.last_js_reject_reason = 'none'
+        self.last_js_dt_s = None
+        self.last_accel_limited = {'left': False, 'right': False}
+        if not math.isfinite(current_time_s):
+            self.last_js_reject_reason = 'non_finite_timestamp'
+            self.js_rejected_count += 1
+            return False
+
         if not self.initialized:
             self.joint_names = list(joint_names)
             self._log_info(f'Available joints: {self.joint_names}')
@@ -422,8 +446,11 @@ class TerramechanicOdometryCore:
                 self.right_steering_joint,
             ]
             missing = [name for name in required if name not in self.joint_names]
+            self.last_js_wheel_complete = len(missing) == 0
             if missing:
                 self._log_warn(f'Missing joints: {missing}')
+                self.last_js_reject_reason = 'missing_joints'
+                self.js_rejected_count += 1
                 return False
 
             try:
@@ -433,12 +460,17 @@ class TerramechanicOdometryCore:
                 self.last_wheel_pos['right'] = positions[right_index]
                 self.last_time = current_time_s
                 self.initialized = True
+                self.last_js_reject_reason = 'initialized_anchor'
                 self._log_info('Terramechanic odometry initialized')
+                return False
             except (ValueError, IndexError) as exc:
                 self._log_error(f'Init failed: {exc}')
+                self.last_js_reject_reason = 'init_error'
+                self.js_rejected_count += 1
                 return False
 
         dt = current_time_s - self.last_time
+        self.last_js_dt_s = dt
         self.joint_names = list(joint_names)
 
         try:
@@ -446,6 +478,7 @@ class TerramechanicOdometryCore:
             right_index = self.joint_names.index(self.right_wheel_joint)
             left_steer_index = self.joint_names.index(self.left_steering_joint)
             right_steer_index = self.joint_names.index(self.right_steering_joint)
+            self.last_js_wheel_complete = True
 
             left_pos = positions[left_index]
             right_pos = positions[right_index]
@@ -453,6 +486,28 @@ class TerramechanicOdometryCore:
             # joint states mean a RIGHT turn, but kinematics expect positive for LEFT.
             left_steer = -positions[left_steer_index]
             right_steer = -positions[right_steer_index]
+
+            if dt < -1.0:
+                # Explicit simulated clock reset handling: re-anchor cleanly
+                self.last_wheel_pos['left'] = left_pos
+                self.last_wheel_pos['right'] = right_pos
+                self.last_time = current_time_s
+                self.last_odom_time = None
+                self.last_imu_time = None
+                self.clock_reset_count += 1
+                self.last_js_reject_reason = 'clock_reset_reanchor'
+                self.js_rejected_count += 1
+                return False
+
+            if dt <= 0.001:
+                if dt < 0.0:
+                    self.last_js_reject_reason = 'timestamp_reversal'
+                elif dt == 0.0:
+                    self.last_js_reject_reason = 'duplicate_timestamp'
+                else:
+                    self.last_js_reject_reason = 'dt_below_min_0.001s'
+                self.js_rejected_count += 1
+                return False
 
             if dt > 0.001:
                 delta_left = left_pos - self.last_wheel_pos['left']
@@ -480,9 +535,12 @@ class TerramechanicOdometryCore:
                             max_dv,
                             delta_vel,
                         )
+                        self.last_accel_limited[side] = True
                         if side == 'left':
+                            self.accel_limit_count_left += 1
                             raw_left_vel = limited
                         else:
+                            self.accel_limit_count_right += 1
                             raw_right_vel = limited
 
                 alpha = self.velocity_filter_alpha
@@ -577,9 +635,13 @@ class TerramechanicOdometryCore:
                 self.last_wheel_pos['left'] = left_pos
                 self.last_wheel_pos['right'] = right_pos
                 self.last_time = current_time_s
+                self.js_accepted_count += 1
                 return True
         except (ValueError, IndexError) as exc:
             self._log_warn(f'Joint not found: {exc}')
+            self.last_js_wheel_complete = False
+            self.last_js_reject_reason = 'missing_joints'
+            self.js_rejected_count += 1
 
         return False
 
@@ -595,6 +657,11 @@ class TerramechanicOdometryCore:
             return None
 
         dt = current_time_s - self.last_odom_time
+        self.last_odom_dt_s = dt
+        if dt < -1.0:
+            self.clock_reset_count += 1
+            self.last_odom_time = current_time_s
+            return None
         if 0.001 < dt < 0.1:
             dx = self.current_linear_velocity * math.cos(self.theta) * dt
             dy = self.current_linear_velocity * math.sin(self.theta) * dt

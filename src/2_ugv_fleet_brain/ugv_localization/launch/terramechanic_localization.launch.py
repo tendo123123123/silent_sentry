@@ -191,6 +191,16 @@ def generate_launch_description():
         description='Task 24: align TRN PriorFactor roll/pitch to AHRS to eliminate SE(3) Logmap Z coupling'
     )
 
+    timestamp_source_arg = DeclareLaunchArgument(
+        'timestamp_source', default_value='header_stamp',
+        description='Task 29 P2: terramechanic_odometry timestamp source (header_stamp | reception_clock)'
+    )
+
+    enable_timing_diag_arg = DeclareLaunchArgument(
+        'enable_timing_diagnostics', default_value='false',
+        description='Task 29 P3: publish optional read-only JSON timing diagnostics on /terramechanic/timing_diag'
+    )
+
     def _resolve_profile(context, *args, **kwargs):
         prof = context.launch_configurations.get('localization_profile', 'custom')
         presets = {
@@ -283,7 +293,11 @@ def generate_launch_description():
         name='terramechanic_odometry_node',
         parameters=[
             terramech_config,
-            {'use_sim_time': LaunchConfiguration('use_sim_time')},
+            {
+                'use_sim_time': LaunchConfiguration('use_sim_time'),
+                'timestamp_source': LaunchConfiguration('timestamp_source'),
+                'enable_timing_diagnostics': LaunchConfiguration('enable_timing_diagnostics'),
+            },
         ],
         additional_env=custom_pkg_env,
         output='screen',
@@ -536,6 +550,8 @@ def generate_launch_description():
         use_trn_z_arg,
         use_trn_yaw_arg,
         align_trn_rp_arg,
+        timestamp_source_arg,
+        enable_timing_diag_arg,
         profile_arg,
         resolve_profile_action,
 

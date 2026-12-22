@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """ROS wrapper for the terramechanic odometry estimator."""
 
+import json
+import math
+import time
 import numpy as np
 
 import rclpy
@@ -10,7 +13,7 @@ from rclpy.node import Node
 
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import Imu, JointState
-from std_msgs.msg import Bool, Float64
+from std_msgs.msg import Bool, Float64, String
 from tf_transformations import quaternion_from_euler
 
 from .terramechanic_core import (
@@ -87,6 +90,10 @@ class TerramechanicOdometryNode(Node):
         self.declare_parameter('velocity_filter_alpha', 0.3)
         self.declare_parameter('max_wheel_acceleration', 5.0)
         self.declare_parameter('deadzone_threshold', 0.003)
+
+        # Task 29 P2/P3: Backward-compatible timestamp selection & optional read-only diagnostics
+        self.declare_parameter('timestamp_source', 'header_stamp')  # 'header_stamp' | 'reception_clock'
+        self.declare_parameter('enable_timing_diagnostics', False)
 
         self.core_config = TerramechanicConfig(
             wheelbase=self._p('wheelbase'),
@@ -168,6 +175,22 @@ class TerramechanicOdometryNode(Node):
         )
         self.stall_pub = self.create_publisher(Bool, '/terramechanic/stall_active', 10)
 
+        self._timestamp_source = self._string_param('timestamp_source')
+        if self._timestamp_source not in ('header_stamp', 'reception_clock'):
+            self.get_logger().warn(
+                f"Unknown timestamp_source='{self._timestamp_source}'; defaulting to 'header_stamp'"
+            )
+            self._timestamp_source = 'header_stamp'
+        self._enable_timing_diag = self._bool_param('enable_timing_diagnostics')
+        self.timing_diag_pub = (
+            self.create_publisher(String, '/terramechanic/timing_diag', 50)
+            if self._enable_timing_diag
+            else None
+        )
+        self._ts_fallback_counts: dict[str, int] = {}
+        self._active_clock_domain: dict[str, str] = {}
+        self._last_pub_sim_ns: int | None = None
+
         self.create_subscription(JointState, '/joint_states', self.joint_state_callback, 10)
         self.create_subscription(Imu, '/imu/data_filtered', self.imu_callback, 10)
 
@@ -183,6 +206,8 @@ class TerramechanicOdometryNode(Node):
         self.get_logger().info(
             'Slip-Aware Terramechanic Odometry Node initialized - '
             f'Bekker-Wong model, '
+            f'timestamp_source={self._timestamp_source}, '
+            f'timing_diag={self._enable_timing_diag}, '
             f'K_us={self.core_config.K_us} rad*s^2/m^2, '
             f'k_slip={self.core_config.k_slip}, '
             f'stall_detect={self.core_config.stall_detection_enabled}, '
@@ -204,6 +229,61 @@ class TerramechanicOdometryNode(Node):
 
     def _now_seconds(self) -> float:
         return self.get_clock().now().nanoseconds / 1e9
+
+    def _now_ns(self) -> int:
+        return int(self.get_clock().now().nanoseconds)
+
+    def _select_timestamp(self, stream: str, msg) -> tuple[int, int | None, int, int, str, str]:
+        """Select measurement timestamp preserving integer ns & separating recv time.
+
+        Returns (selected_ns, src_ns, recv_sim_ns, recv_mono_ns, sel_source, fallback_reason).
+        Prevents silent mixing of incompatible clock domains.
+        """
+        recv_sim_ns = self._now_ns()
+        recv_mono_ns = time.monotonic_ns()
+        hdr = getattr(msg, 'header', None)
+        st = getattr(hdr, 'stamp', None) if hdr is not None else None
+        src_ns: int | None = None
+        if st is not None:
+            sec = int(getattr(st, 'sec', 0))
+            nsec = int(getattr(st, 'nanosec', 0))
+            if sec > 0 or (sec == 0 and nsec > 0):
+                src_ns = sec * 1_000_000_000 + nsec
+
+        if self._timestamp_source == 'reception_clock':
+            sel_ns = recv_sim_ns
+            sel_src = 'reception_clock'
+            fb = 'legacy_reception_clock'
+        elif src_ns is not None and math.isfinite(src_ns * 1e-9):
+            sel_ns = src_ns
+            sel_src = 'header_stamp'
+            fb = 'none'
+        else:
+            sel_ns = recv_sim_ns
+            sel_src = 'reception_clock_fallback'
+            fb = 'missing_or_zero_header'
+            self._ts_fallback_counts[fb] = self._ts_fallback_counts.get(fb, 0) + 1
+
+        prev_domain = self._active_clock_domain.get(stream)
+        if prev_domain is not None and prev_domain != sel_src:
+            # Do not silently mix incompatible timestamp domains for the same stream
+            self._ts_fallback_counts['clock_domain_mismatch'] = (
+                self._ts_fallback_counts.get('clock_domain_mismatch', 0) + 1
+            )
+            if prev_domain == 'header_stamp':
+                fb = 'clock_domain_mismatch_kept_header_rejected'
+                return -1, src_ns, recv_sim_ns, recv_mono_ns, sel_src, fb
+        else:
+            self._active_clock_domain[stream] = sel_src
+
+        return sel_ns, src_ns, recv_sim_ns, recv_mono_ns, sel_src, fb
+
+    def _emit_timing_diag(self, payload: dict):
+        if self.timing_diag_pub is None:
+            return
+        msg = String()
+        msg.data = json.dumps(payload, separators=(',', ':'))
+        self.timing_diag_pub.publish(msg)
 
     def _log_wait_once(self, key: str, message: str):
         if key in self._wait_logs:
@@ -242,19 +322,54 @@ class TerramechanicOdometryNode(Node):
             ],
             dtype=np.float64,
         )
-        self.core.process_imu(
-            orientation,
-            angular_velocity,
-            linear_acceleration,
-            self._now_seconds(),
-        )
+        sel_ns, src_ns, recv_sim_ns, recv_mono_ns, sel_src, fb = self._select_timestamp('imu', msg)
+        if sel_ns >= 0:
+            self.core.process_imu(
+                orientation,
+                angular_velocity,
+                linear_acceleration,
+                sel_ns * 1e-9,
+            )
+        if self.timing_diag_pub is not None:
+            self._emit_timing_diag({
+                'kind': 'imu',
+                'src_ns': src_ns,
+                'recv_sim_ns': recv_sim_ns,
+                'recv_mono_ns': recv_mono_ns,
+                'sel_ns': sel_ns if sel_ns >= 0 else None,
+                'sel_src': sel_src,
+                'fb': fb,
+                'accepted': sel_ns >= 0,
+            })
 
     def joint_state_callback(self, msg: JointState):
-        updated = self.core.process_joint_state(
-            list(msg.name),
-            list(msg.position),
-            self._now_seconds(),
-        )
+        sel_ns, src_ns, recv_sim_ns, recv_mono_ns, sel_src, fb = self._select_timestamp('joint_states', msg)
+        if sel_ns < 0:
+            updated = False
+            rej_reason = fb
+        else:
+            updated = self.core.process_joint_state(
+                list(msg.name),
+                list(msg.position),
+                sel_ns * 1e-9,
+            )
+            rej_reason = self.core.last_js_reject_reason
+        if self.timing_diag_pub is not None:
+            self._emit_timing_diag({
+                'kind': 'joint_state',
+                'src_ns': src_ns,
+                'recv_sim_ns': recv_sim_ns,
+                'recv_mono_ns': recv_mono_ns,
+                'sel_ns': sel_ns if sel_ns >= 0 else None,
+                'sel_src': sel_src,
+                'fb': fb,
+                'dt_s': round(self.core.last_js_dt_s, 6) if self.core.last_js_dt_s is not None else None,
+                'accepted': updated,
+                'reason': rej_reason,
+                'accel_lim_l': bool(self.core.last_accel_limited['left']),
+                'accel_lim_r': bool(self.core.last_accel_limited['right']),
+                'wheel_complete': bool(self.core.last_js_wheel_complete),
+            })
         if updated:
             if not self._joint_state_ready:
                 self._joint_state_ready = True
@@ -317,6 +432,19 @@ class TerramechanicOdometryNode(Node):
             0.0, 0.0, 0.0, 0.0, 0.0, output.vel_var * 2.0,
         ]
         self.odom_pub.publish(odom)
+        if self.timing_diag_pub is not None:
+            odom_ns = int(current_time.sec) * 1_000_000_000 + int(current_time.nanosec)
+            pub_dt = (odom_ns - self._last_pub_sim_ns) * 1e-9 if self._last_pub_sim_ns is not None else None
+            self._last_pub_sim_ns = odom_ns
+            self._emit_timing_diag({
+                'kind': 'odom_out',
+                'odom_ns': odom_ns,
+                'pub_dt_s': round(pub_dt, 6) if pub_dt is not None else None,
+                'core_dt_s': round(self.core.last_odom_dt_s, 6) if self.core.last_odom_dt_s is not None else None,
+                'x': round(output.x, 5),
+                'y': round(output.y, 5),
+                'v': round(output.linear_velocity, 5),
+            })
 
     def _publish_diagnostics(self):
         diagnostics = self.core.diagnostics()

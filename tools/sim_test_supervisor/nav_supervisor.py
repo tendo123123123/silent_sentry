@@ -646,6 +646,8 @@ class ClosedLoopSupervisor(Node):
             cancel_resp_t = None
             cancel_resp_code = None
             cancel_resp_n_canceling = None
+            cancel_resp_uuids: list[str] = []
+            cancel_uuid_matched: bool | None = None
             cancel_reason = None
             while not rf.done():
                 rclpy.spin_once(self, timeout_sec=0.04)
@@ -655,8 +657,11 @@ class ClosedLoopSupervisor(Node):
                     try:
                         cresp = cancel_future.result()
                         cancel_resp_code = int(getattr(cresp, "return_code", -1))
-                        cancel_resp_n_canceling = len(getattr(cresp, "goals_canceling", []))
-                        if cancel_resp_code == 0:
+                        gc_list = list(getattr(cresp, "goals_canceling", []))
+                        cancel_resp_n_canceling = len(gc_list)
+                        cancel_resp_uuids = [bytes(gi_msg.goal_id.uuid).hex() for gi_msg in gc_list if hasattr(gi_msg, "goal_id")]
+                        cancel_uuid_matched = bool(uuid_hex and uuid_hex.lower() in [u.lower() for u in cancel_resp_uuids])
+                        if cancel_resp_code == 0 and cancel_uuid_matched:
                             cancel_ack_t = cancel_resp_t
                     except Exception:
                         cancel_resp_code = -1
@@ -689,8 +694,11 @@ class ClosedLoopSupervisor(Node):
                 try:
                     cresp = cancel_future.result()
                     cancel_resp_code = int(getattr(cresp, "return_code", -1))
-                    cancel_resp_n_canceling = len(getattr(cresp, "goals_canceling", []))
-                    if cancel_resp_code == 0:
+                    gc_list = list(getattr(cresp, "goals_canceling", []))
+                    cancel_resp_n_canceling = len(gc_list)
+                    cancel_resp_uuids = [bytes(gi_msg.goal_id.uuid).hex() for gi_msg in gc_list if hasattr(gi_msg, "goal_id")]
+                    cancel_uuid_matched = bool(uuid_hex and uuid_hex.lower() in [u.lower() for u in cancel_resp_uuids])
+                    if cancel_resp_code == 0 and cancel_uuid_matched:
                         cancel_ack_t = cancel_resp_t
                 except Exception:
                     cancel_resp_code = -1
@@ -720,6 +728,8 @@ class ClosedLoopSupervisor(Node):
                 "cancel_resp_t_s": cancel_resp_t,
                 "cancel_resp_return_code": cancel_resp_code,
                 "cancel_resp_goals_canceling_count": cancel_resp_n_canceling,
+                "cancel_resp_canceling_uuids": cancel_resp_uuids,
+                "cancel_uuid_matched": cancel_uuid_matched,
                 "cancel_ack_t_s": round(cancel_ack_t, 4) if (cancelled and cancel_ack_t is not None) else None,
                 "first_move_goal_s": first_move_goal_s,
                 "first_move_session_s": first_move_session_s,

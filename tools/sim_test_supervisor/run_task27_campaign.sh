@@ -26,10 +26,16 @@ mkdir -p "${OUT_DIR}"
 
 echo "=== [T27 ${RUN_NAME}] mode=${MODE} loc=${LOC_PROFILE} arg4=${ARG4} arg5=${ARG5} arg6=${ARG6} ==="
 
-STALE=$(ps -eo pid,cmd | grep -E "parameter_bridge|ros2_control_node|ackermann_twist|fuser_node|trn_node|dem_builder_node|terramechanic_odometry|imu_filter_madgwick|controller_server|behavior_server|velocity_smoother|sblp_goal_generator" | grep -v grep || true)
+STALE=$(ps -eo pid,cmd | grep -E "rviz2|robot_state_publisher|parameter_bridge|ros2_control_node|ackermann_twist|fuser_node|trn_node|dem_builder_node|terramechanic_odometry|imu_filter_madgwick|controller_server|behavior_server|velocity_smoother|sblp_goal_generator" | grep -v grep || true)
 if [ -n "${STALE}" ]; then
   echo "FATAL: stale processes detected:" >&2
   echo "${STALE}" >&2
+  exit 1
+fi
+DUP_NODES=$(timeout 6 ros2 node list --no-daemon 2>/dev/null | grep '^/' | sort | uniq -cd || true)
+if [ -n "${DUP_NODES}" ]; then
+  echo "FATAL: duplicate ROS node names detected:" >&2
+  echo "${DUP_NODES}" >&2
   exit 1
 fi
 
@@ -55,7 +61,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-setsid ros2 launch fleet_bringup robot_only.launch.xml bot_name:=alpha \
+setsid ros2 launch fleet_bringup robot_only.launch.xml bot_name:=alpha launch_rviz:=false \
   > "${OUT_DIR}/01_robot.log" 2>&1 &
 ROBOT_PID=$!
 for i in $(seq 1 40); do

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import datetime
 import hashlib
+import json
 import math
 import platform
 import subprocess
@@ -120,6 +121,57 @@ def _sha256_file(p: Path) -> str | None:
     if not p.exists() or not p.is_file():
         return None
     return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def validate_param_dump_yaml(text: str) -> tuple[bool, str]:
+    """Fail preflight if ros2 param dump returned error text instead of YAML params."""
+    lines = [l for l in text.splitlines() if l.strip() and not l.startswith("[WARN]")]
+    if not lines:
+        return False, "empty_param_dump"
+    joined = "\n".join(lines)
+    for bad in ("Node not found", "Exception", "ERROR", "Timed out", "Traceback"):
+        if bad in joined:
+            return False, f"error_text:{bad}"
+    if "ros__parameters:" not in joined:
+        return False, "missing_ros__parameters"
+    return True, "valid_yaml"
+
+
+def normalize_directional_discrepancy(
+    start_xy: tuple[float, float],
+    goal_xy: tuple[float, float],
+    end_gt_xy: tuple[float, float],
+    end_map_xy: tuple[float, float],
+) -> dict[str, float | None]:
+    """Compute directional discrepancy projections using consistent origin and start frames."""
+    dx = end_gt_xy[0] - end_map_xy[0]
+    dy = end_gt_xy[1] - end_map_xy[1]
+    od = math.hypot(goal_xy[0], goal_xy[1])
+    sd = math.hypot(goal_xy[0] - start_xy[0], goal_xy[1] - start_xy[1])
+    po = ((dx * goal_xy[0] + dy * goal_xy[1]) / od) if od > 1e-9 else None
+    ps = ((dx * (goal_xy[0] - start_xy[0]) + dy * (goal_xy[1] - start_xy[1])) / sd) if sd > 1e-9 else None
+    return {
+        "origin_dist_m": round(od, 4),
+        "start_dist_m": round(sd, 4),
+        "proj_origin_to_goal_m": round(po, 4) if po is not None else None,
+        "proj_start_to_goal_m": round(ps, 4) if ps is not None else None,
+        "origin_proj_over_origin_dist_pct": round(po / od * 100.0, 2) if (po is not None and od > 1e-9) else None,
+        "origin_proj_over_start_dist_pct": round(po / sd * 100.0, 2) if (po is not None and sd > 1e-9) else None,
+        "start_proj_over_start_dist_pct": round(ps / sd * 100.0, 2) if (ps is not None and sd > 1e-9) else None,
+    }
+
+
+def verify_cancel_uuid_match(requested_uuid_hex: str | None, canceling_uuids_hex: list[str]) -> dict[str, Any]:
+    """Verify requested goal UUID matches the goals_canceling list returned by CancelGoal."""
+    req = (requested_uuid_hex or "").lower()
+    cands = [u.lower() for u in canceling_uuids_hex]
+    matched = bool(req and req in cands)
+    return {
+        "requested_uuid": req or None,
+        "canceling_uuids": cands,
+        "matched": matched,
+        "canceling_count": len(cands),
+    }
 
 
 def build_dynamic_manifest(
