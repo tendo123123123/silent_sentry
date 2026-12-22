@@ -388,3 +388,32 @@ TEST(PartialTrnDimensions, RelaxingZAndYawPreservesSPDAndPreventsDatumOffsetPull
     EXPECT_LT(std::abs(p_xy_only.z()), 0.05);
     EXPECT_LT(std::abs(p_xy_only.rotation().yaw()), 0.01);
 }
+
+TEST(PartialTrnDimensions, Se3PitchCouplingEliminatedWhenAlignedToAhrs) {
+    auto run_slope = [&](bool align_rp) {
+        auto cfg = make_aniso_cfg(1e6);
+        cfg.initial_pose_sigma = 1e-3;
+        cfg.initial_vel_sigma = 1e-3;
+        cfg.initial_bias_sigma = 1e-3;
+        cfg.align_trn_rp_to_ahrs = align_rp;
+        const gtsam::Rot3 slope_rot = gtsam::Rot3::Ypr(0.0, 0.35, -0.15); // ~20 deg pitch, -8.6 deg roll
+        ugv_estimation::SE3FuserCore core(cfg);
+        core.initialize_graph(slope_rot);
+        const Eigen::Vector3d a_stat = slope_rot.matrix().transpose() * Eigen::Vector3d(0.0, 0.0, 9.81);
+        for (int i = 0; i < 20; ++i) {
+            core.add_imu_measurement(0.05, a_stat, Eigen::Vector3d::Zero());
+        }
+        Eigen::Matrix<double, 6, 6> cov = Eigen::Matrix<double, 6, 6>::Zero();
+        cov(0, 0) = 1e6; cov(1, 1) = 1e6; cov(2, 2) = 0.02;
+        cov(3, 3) = 0.04; cov(4, 4) = 0.04; cov(5, 5) = 1e6;
+        // Planar TRN pose with zero roll/pitch and a 2.0 m horizontal correction on a 20 deg slope
+        const gtsam::Pose3 trn(gtsam::Rot3::Yaw(0.0), gtsam::Point3(2.0, 0.5, 0.0));
+        return core.add_global_correction(trn, cov, gtsam::Pose3(), 0.0, 0.0, slope_rot, 0.0, true);
+    };
+    const auto p_raw = run_slope(false);
+    const auto p_aligned = run_slope(true);
+    // Aligning TRN roll/pitch to AHRS suppresses the spurious SE(3) Logmap Z excursion
+    EXPECT_LT(std::abs(p_aligned.z()), std::abs(p_raw.z()));
+    EXPECT_LT(std::abs(p_aligned.z()), 0.12);
+    EXPECT_GT(p_aligned.x(), 0.7);
+}

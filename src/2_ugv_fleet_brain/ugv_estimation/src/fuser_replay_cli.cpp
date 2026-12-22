@@ -117,6 +117,7 @@ struct Options {
     bool use_cum_dist_mahal = false;
     bool use_trn_z = true;
     bool use_trn_yaw = true;
+    bool align_trn_rp = false;
     int skip_trn_idx = -1;
     int64_t common_kf_skip_near_ns = 0;
     std::string common_kf_path;
@@ -177,6 +178,7 @@ int main(int argc, char** argv) {
         else if (a == "--common-kf-skip-near-ms") opt.common_kf_skip_near_ns = static_cast<int64_t>(std::atoll(need().c_str())) * 1000000LL;
         else if (a == "--use-trn-z") opt.use_trn_z = (std::atoi(need().c_str()) != 0);
         else if (a == "--use-trn-yaw") opt.use_trn_yaw = (std::atoi(need().c_str()) != 0);
+        else if (a == "--align-trn-rp") opt.align_trn_rp = (std::atoi(need().c_str()) != 0);
         else if (a == "--skip-trn-idx") opt.skip_trn_idx = std::atoi(need().c_str());
         else if (a == "--slip-mult") opt.slip_cov_multiplier = std::atof(need().c_str());
         else if (a == "--slip-thresh") opt.slip_accel_threshold = std::atof(need().c_str());
@@ -212,6 +214,7 @@ int main(int argc, char** argv) {
     cfg.continuity_sigma_yaw = opt.continuity_sigma_yaw;
     cfg.continuity_sigma_z = opt.continuity_sigma_z;
     cfg.enable_trn_factors = enable_trn_factors;
+    cfg.align_trn_rp_to_ahrs = opt.align_trn_rp;
     cfg.odom_sigmas << 1000.0, 1000.0, 1000.0, 0.25, 1000.0, 1000.0;
 
     // Redirect GTSAM/core cerr spam to avoid slowing down deterministic replay

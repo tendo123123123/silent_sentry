@@ -286,8 +286,16 @@ gtsam::Pose3 SE3FuserCore::optimize_keyframe(
     // block (and any cross-covariance) by R_trn^T so anisotropic axes remain world-aligned
     // at nonzero robot headings.
     if (has_trn_prior) {
+        gtsam::Pose3 eff_trn_pose = trn_pose;
+        if (config_.align_trn_rp_to_ahrs) {
+            // Task 24: Eliminate SE(3) Logmap cross-coupling between zero roll/pitch in trn_pose
+            // and the robot's nonzero slope pitch/roll (J_l^{-1}(d_omega) * d_t leaks into Z).
+            eff_trn_pose = gtsam::Pose3(
+                gtsam::Rot3::Ypr(trn_pose.rotation().yaw(), ahrs_rotation.pitch(), ahrs_rotation.roll()),
+                trn_pose.translation());
+        }
         Eigen::Matrix<double, 6, 6> trn_cov_body = trn_covariance;
-        const Eigen::Matrix3d R_trn_T = trn_pose.rotation().matrix().transpose();
+        const Eigen::Matrix3d R_trn_T = eff_trn_pose.rotation().matrix().transpose();
         trn_cov_body.block<3, 3>(3, 3).noalias() =
             R_trn_T * trn_covariance.block<3, 3>(3, 3) * R_trn_T.transpose();
         trn_cov_body.block<3, 3>(0, 3).noalias() =
@@ -297,7 +305,7 @@ gtsam::Pose3 SE3FuserCore::optimize_keyframe(
         trn_cov_body = 0.5 * (trn_cov_body + trn_cov_body.transpose());
         auto trn_noise = gtsam::noiseModel::Gaussian::Covariance(trn_cov_body);
         graph_.emplace_shared<gtsam::PriorFactor<gtsam::Pose3>>(
-            X(next_idx), trn_pose, trn_noise);
+            X(next_idx), eff_trn_pose, trn_noise);
     }
 
     // 4.5 Add gravity-referenced orientation prior from AHRS filter.

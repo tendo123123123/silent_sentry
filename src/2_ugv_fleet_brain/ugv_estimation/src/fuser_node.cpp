@@ -91,6 +91,7 @@ FuserNode::FuserNode(const rclcpp::NodeOptions& options)
     this->declare_parameter<bool>("enable_trn_factors", true);
     this->declare_parameter<bool>("use_trn_z_prior", true);
     this->declare_parameter<bool>("use_trn_yaw_prior", true);
+    this->declare_parameter<bool>("align_trn_rp_to_ahrs", false);
     this->declare_parameter<double>("trn_cov_scale", 1.0);
     this->declare_parameter<double>("max_trn_innovation_mahal", 5.0);
 
@@ -135,6 +136,7 @@ FuserNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     enable_trn_factors_ = config.enable_trn_factors;
     this->get_parameter("use_trn_z_prior", use_trn_z_prior_);
     this->get_parameter("use_trn_yaw_prior", use_trn_yaw_prior_);
+    this->get_parameter("align_trn_rp_to_ahrs", config.align_trn_rp_to_ahrs);
     this->get_parameter("trn_cov_scale", trn_cov_scale_);
     this->get_parameter("max_trn_innovation_mahal", max_trn_innovation_mahal_);
 

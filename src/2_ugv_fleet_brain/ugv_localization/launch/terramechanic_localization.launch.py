@@ -183,7 +183,12 @@ def generate_launch_description():
 
     profile_arg = DeclareLaunchArgument(
         'localization_profile', default_value='custom',
-        description='Versioned localization profile: custom | legacy_t21 | task22 | task23'
+        description='Versioned localization profile: custom | legacy_t21 | task22 | task23 | task24'
+    )
+
+    align_trn_rp_arg = DeclareLaunchArgument(
+        'align_trn_rp_to_ahrs', default_value='false',
+        description='Task 24: align TRN PriorFactor roll/pitch to AHRS to eliminate SE(3) Logmap Z coupling'
     )
 
     def _resolve_profile(context, *args, **kwargs):
@@ -215,6 +220,17 @@ def generate_launch_description():
                 'rolling_submap_distance': '10.0',
                 'use_trn_z_prior': 'false',
                 'use_trn_yaw_prior': 'true',
+                'align_trn_rp_to_ahrs': 'false',
+            },
+            'task24': {
+                'use_local_elevation_tracking': 'true',
+                'height_gate_after_gravity': 'true',
+                'ground_height_min': '-3.0',
+                'ground_height_max': '3.0',
+                'rolling_submap_distance': '10.0',
+                'use_trn_z_prior': 'false',
+                'use_trn_yaw_prior': 'true',
+                'align_trn_rp_to_ahrs': 'true',
             },
         }
         if prof == 'custom':
@@ -385,6 +401,7 @@ def generate_launch_description():
                 'enable_trn_factors': LaunchConfiguration('enable_trn_factors'),
                 'use_trn_z_prior': LaunchConfiguration('use_trn_z_prior'),
                 'use_trn_yaw_prior': LaunchConfiguration('use_trn_yaw_prior'),
+                'align_trn_rp_to_ahrs': LaunchConfiguration('align_trn_rp_to_ahrs'),
                 'gravity_compensate_slip': LaunchConfiguration('gravity_compensate_slip'),
                 'accumulate_mahal_dist_across_local_kfs': LaunchConfiguration('accumulate_mahal_dist_across_local_kfs'),
             },
@@ -518,6 +535,7 @@ def generate_launch_description():
         rolling_dist_arg,
         use_trn_z_arg,
         use_trn_yaw_arg,
+        align_trn_rp_arg,
         profile_arg,
         resolve_profile_action,
 

@@ -51,7 +51,8 @@ struct FuserConfig {
     double nonholonomic_sigma_y = 0.50; ///< Shared lateral non-holonomic constraint on wheel BetweenFactor (m); >=1e5 disables
     double continuity_sigma_yaw = 0.25; ///< Shared yaw continuity constraint on wheel BetweenFactor (rad); >=1e5 disables
     double continuity_sigma_z = 0.50;   ///< Shared vertical continuity constraint during IMU gaps (m); >=1e5 disables
-    bool enable_trn_factors = true;   ///< Set false for controlled terrain-disabled ablation baseline
+    bool enable_trn_factors = true;
+    bool align_trn_rp_to_ahrs = false;   ///< Set false for controlled terrain-disabled ablation baseline
 
     Eigen::Matrix<double, 6, 1> odom_sigmas; ///< Base standard deviations for wheel factors [rot, trans]
 };

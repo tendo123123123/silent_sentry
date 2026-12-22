@@ -65,3 +65,16 @@ def test_profile_task23():
     assert cfg["rolling_submap_distance"] == "10.0"
     assert cfg["use_trn_z_prior"] == "false"
     assert cfg["use_trn_yaw_prior"] == "true"
+    assert cfg["align_trn_rp_to_ahrs"] == "false"
+
+
+def test_profile_task24():
+    cfg = _resolve_params("task24")
+    assert cfg["use_local_elevation_tracking"] == "true"
+    assert cfg["height_gate_after_gravity"] == "true"
+    assert cfg["ground_height_min"] == "-3.0"
+    assert cfg["ground_height_max"] == "3.0"
+    assert cfg["rolling_submap_distance"] == "10.0"
+    assert cfg["use_trn_z_prior"] == "false"
+    assert cfg["use_trn_yaw_prior"] == "true"
+    assert cfg["align_trn_rp_to_ahrs"] == "true"
