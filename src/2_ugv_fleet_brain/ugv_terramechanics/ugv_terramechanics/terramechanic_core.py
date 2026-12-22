@@ -160,6 +160,17 @@ class TerramechanicOdometryCore:
         self.js_rejected_count = 0
         self.clock_reset_count = 0
 
+        # Task 30 P1: explicit sensor freshness tracking (distinct from ZUPT)
+        self.joint_state_stale_timeout_s = 0.5
+        self.imu_stale_timeout_s = 0.5
+        self.last_valid_js_time: Optional[float] = None
+        self.last_valid_imu_time: Optional[float] = None
+        self.joint_state_stale = False
+        self.imu_stale = False
+        self.last_odom_valid = False
+        self.stale_js_event_count = 0
+        self.stale_imu_event_count = 0
+
     def _log_info(self, message: str):
         if self.logger is not None:
             self.logger.info(message)
@@ -199,15 +210,22 @@ class TerramechanicOdometryCore:
         linear_acceleration: np.ndarray,
         current_time_s: float,
     ):
-        self.imu_orientation_q = np.asarray(orientation_q, dtype=np.float64)
+        if not math.isfinite(current_time_s):
+            return
+        q_arr = np.asarray(orientation_q, dtype=np.float64)
+        w_arr = np.asarray(angular_velocity, dtype=np.float64)
+        a_arr = np.asarray(linear_acceleration, dtype=np.float64)
+        if not (np.all(np.isfinite(q_arr)) and np.all(np.isfinite(w_arr)) and np.all(np.isfinite(a_arr))):
+            return
+        self.imu_orientation_q = q_arr
 
         roll, pitch, _ = euler_from_quaternion(self.imu_orientation_q.tolist())
         self.ahrs_roll = roll
         self.ahrs_pitch = pitch
 
-        self.imu_gyro_yaw_rate = float(angular_velocity[2]) * self.yaw_sign
+        self.imu_gyro_yaw_rate = float(w_arr[2]) * self.yaw_sign
 
-        a_body = np.asarray(linear_acceleration, dtype=np.float64)
+        a_body = a_arr
         g_world = np.array([0.0, 0.0, 9.81], dtype=np.float64)
         g_body = self._rotate_vector_by_quaternion_inverse(
             g_world,
@@ -240,6 +258,8 @@ class TerramechanicOdometryCore:
                 )
 
         self.last_imu_time = current_time_s
+        self.last_valid_imu_time = current_time_s
+        self.imu_stale = False
         self.imu_received = True
 
     @staticmethod
@@ -430,6 +450,7 @@ class TerramechanicOdometryCore:
         self.last_js_reject_reason = 'none'
         self.last_js_dt_s = None
         self.last_accel_limited = {'left': False, 'right': False}
+        self.last_js_wheel_complete = False
         if not math.isfinite(current_time_s):
             self.last_js_reject_reason = 'non_finite_timestamp'
             self.js_rejected_count += 1
@@ -456,9 +477,17 @@ class TerramechanicOdometryCore:
             try:
                 left_index = self.joint_names.index(self.left_wheel_joint)
                 right_index = self.joint_names.index(self.right_wheel_joint)
-                self.last_wheel_pos['left'] = positions[left_index]
-                self.last_wheel_pos['right'] = positions[right_index]
+                lp0 = float(positions[left_index])
+                rp0 = float(positions[right_index])
+                if not (math.isfinite(lp0) and math.isfinite(rp0)):
+                    self.last_js_reject_reason = 'non_finite_joint_position'
+                    self.js_rejected_count += 1
+                    return False
+                self.last_wheel_pos['left'] = lp0
+                self.last_wheel_pos['right'] = rp0
                 self.last_time = current_time_s
+                self.last_valid_js_time = current_time_s
+                self.joint_state_stale = False
                 self.initialized = True
                 self.last_js_reject_reason = 'initialized_anchor'
                 self._log_info('Terramechanic odometry initialized')
@@ -470,7 +499,6 @@ class TerramechanicOdometryCore:
                 return False
 
         dt = current_time_s - self.last_time
-        self.last_js_dt_s = dt
         self.joint_names = list(joint_names)
 
         try:
@@ -478,14 +506,21 @@ class TerramechanicOdometryCore:
             right_index = self.joint_names.index(self.right_wheel_joint)
             left_steer_index = self.joint_names.index(self.left_steering_joint)
             right_steer_index = self.joint_names.index(self.right_steering_joint)
-            self.last_js_wheel_complete = True
 
-            left_pos = positions[left_index]
-            right_pos = positions[right_index]
+            left_pos = float(positions[left_index])
+            right_pos = float(positions[right_index])
+            left_steer_raw = float(positions[left_steer_index])
+            right_steer_raw = float(positions[right_steer_index])
+            if not (math.isfinite(left_pos) and math.isfinite(right_pos) and math.isfinite(left_steer_raw) and math.isfinite(right_steer_raw)):
+                self.last_js_reject_reason = 'non_finite_joint_position'
+                self.js_rejected_count += 1
+                return False
+            self.last_js_wheel_complete = True
+            self.last_js_dt_s = dt
             # Invert steering polarity: On this machine's URDF/Gazebo setup, positive 
             # joint states mean a RIGHT turn, but kinematics expect positive for LEFT.
-            left_steer = -positions[left_steer_index]
-            right_steer = -positions[right_steer_index]
+            left_steer = -left_steer_raw
+            right_steer = -right_steer_raw
 
             if dt < -1.0:
                 # Explicit simulated clock reset handling: re-anchor cleanly
@@ -635,6 +670,8 @@ class TerramechanicOdometryCore:
                 self.last_wheel_pos['left'] = left_pos
                 self.last_wheel_pos['right'] = right_pos
                 self.last_time = current_time_s
+                self.last_valid_js_time = current_time_s
+                self.joint_state_stale = False
                 self.js_accepted_count += 1
                 return True
         except (ValueError, IndexError) as exc:
@@ -661,7 +698,41 @@ class TerramechanicOdometryCore:
         if dt < -1.0:
             self.clock_reset_count += 1
             self.last_odom_time = current_time_s
+            self.last_odom_valid = False
             return None
+
+        # Task 30 P1 Defect A: NEVER integrate stale wheel velocity when /joint_states stops!
+        js_stale = (
+            self.last_valid_js_time is None
+            or (current_time_s - self.last_valid_js_time) > self.joint_state_stale_timeout_s
+        )
+        imu_stale = (
+            self.last_valid_imu_time is None
+            or (current_time_s - self.last_valid_imu_time) > self.imu_stale_timeout_s
+        )
+        self.joint_state_stale = js_stale
+        self.imu_stale = imu_stale
+        if imu_stale:
+            self.stale_imu_event_count += 1
+        if js_stale:
+            self.stale_js_event_count += 1
+            self.last_odom_time = current_time_s
+            self.last_odom_valid = False
+            return TerramechanicOdometryOutput(
+                x=self.x,
+                y=self.y,
+                theta=self.theta,
+                linear_velocity=0.0,
+                lateral_velocity=0.0,
+                angular_velocity=0.0,
+                pos_var=1e6,
+                orient_var=1e6,
+                vel_var=1e6,
+                vel_lateral_var=1e6,
+                vel_vertical_var=1e6,
+            )
+
+        self.last_odom_valid = True
         if 0.001 < dt < 0.1:
             dx = self.current_linear_velocity * math.cos(self.theta) * dt
             dy = self.current_linear_velocity * math.sin(self.theta) * dt

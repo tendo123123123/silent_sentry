@@ -201,6 +201,11 @@ def generate_launch_description():
         description='Task 29 P3: publish optional read-only JSON timing diagnostics on /terramechanic/timing_diag'
     )
 
+    enable_replay_capture_arg = DeclareLaunchArgument(
+        'enable_replay_capture', default_value='false',
+        description='Task 30 P2: include exact input vectors in /terramechanic/timing_diag for production-event replay'
+    )
+
     def _resolve_profile(context, *args, **kwargs):
         prof = context.launch_configurations.get('localization_profile', 'custom')
         presets = {
@@ -297,6 +302,7 @@ def generate_launch_description():
                 'use_sim_time': LaunchConfiguration('use_sim_time'),
                 'timestamp_source': LaunchConfiguration('timestamp_source'),
                 'enable_timing_diagnostics': LaunchConfiguration('enable_timing_diagnostics'),
+                'enable_replay_capture': LaunchConfiguration('enable_replay_capture'),
             },
         ],
         additional_env=custom_pkg_env,
@@ -552,6 +558,7 @@ def generate_launch_description():
         align_trn_rp_arg,
         timestamp_source_arg,
         enable_timing_diag_arg,
+        enable_replay_capture_arg,
         profile_arg,
         resolve_profile_action,
 

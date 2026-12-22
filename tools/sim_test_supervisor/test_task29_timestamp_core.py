@@ -206,10 +206,9 @@ def test_directional_discrepancy_and_cancel_uuid_and_param_dump_validators():
     from eval_helpers import validate_param_dump_yaml, normalize_directional_discrepancy, verify_cancel_uuid_match
     assert not validate_param_dump_yaml("Node not found\n")[0]
     assert validate_param_dump_yaml("/factor_graph_fuser:\n  ros__parameters:\n    use_sim_time: true\n")[0]
-    # Consistent normalization check for B1 g03 (-6, 4) using its TRUE leg start (g02 end_gt ~ (2.34, 11.79))
+    # Use committed deterministic fixture (no private historical runs/ dependency!)
     import json
-    b1_ss = json.loads((REPO / "docs" / "validation" / "task27_navigation_measurement_integrity" / "runs" / "B1_seq_3goal_rep1" / "session_summary.json").read_text())
-    g3 = b1_ss["goals"][-1]
+    g3 = json.loads((REPO / "tools" / "sim_test_supervisor" / "fixtures" / "b1_g03_sample.json").read_text())
     res_dir = normalize_directional_discrepancy(tuple(g3["start_gt"]), tuple(g3["goal"]), tuple(g3["end_gt"]), tuple(g3["end_map"]))
     assert math.isclose(res_dir["proj_origin_to_goal_m"], 1.0431, abs_tol=1e-3)
     assert math.isclose(res_dir["proj_start_to_goal_m"], 4.1184, abs_tol=1e-3)

@@ -174,6 +174,43 @@ def verify_cancel_uuid_match(requested_uuid_hex: str | None, canceling_uuids_hex
     }
 
 
+def read_proc_start_ticks(pid: int) -> int | None:
+    """Read /proc/<pid>/stat field 22 (starttime in clock ticks) to verify ownership."""
+    try:
+        raw = Path(f"/proc/{int(pid)}/stat").read_text(encoding="utf-8")
+        rparen = raw.rfind(")")
+        if rparen < 0:
+            return None
+        fields = raw[rparen + 2:].split()
+        return int(fields[19])  # field 22 overall (0-indexed after comm = 19)
+    except Exception:
+        return None
+
+
+def verify_owned_proc(record: dict[str, Any], current_start_ticks: int | None = None) -> bool:
+    """Verify PID still matches recorded starttime before sending any signal."""
+    pid = record.get("pid")
+    expected = record.get("start_ticks")
+    if pid is None or expected is None:
+        return False
+    actual = read_proc_start_ticks(int(pid)) if current_start_ticks is None else current_start_ticks
+    return actual is not None and int(actual) == int(expected)
+
+
+def allocate_unique_run_dir(base_dir: Path, label: str) -> Path:
+    """Never delete or overwrite an existing run directory."""
+    cand = base_dir / label
+    if not cand.exists():
+        cand.mkdir(parents=True, exist_ok=False)
+        return cand
+    for idx in range(2, 1000):
+        c2 = base_dir / f"{label}__r{idx:03d}"
+        if not c2.exists():
+            c2.mkdir(parents=True, exist_ok=False)
+            return c2
+    raise RuntimeError(f"Could not allocate unique run dir for {label}")
+
+
 def build_dynamic_manifest(
     repo_root: Path,
     task_name: str,
