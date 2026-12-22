@@ -31,7 +31,7 @@ def generate_launch_description():
     map_yaml = LaunchConfiguration('map')
 
     # Nav2 servers WITHOUT amcl (TRN owns map->odom) and WITHOUT global planner
-    # (RPP controller performs direct local navigation to SBLP waypoints).
+    # (GoalToPath BT + reactive APFController navigate directly to SBLP waypoints).
     lifecycle_nodes = [
         'controller_server',
         'smoother_server',

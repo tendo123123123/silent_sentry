@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Task 24 P0: Reusable closed-loop Nav2 + SBLP supervisor & sustained-stop verifier.
+"""Task 25 P1-P3: Closed-loop Nav2 + SBLP supervisor with strict session termination,
+endpoint-GID command authority auditing, simultaneous sustained stop verification,
+and canonical waypoint-lifecycle accounting.
 
 Key guarantees:
-  - Read-only during normal navigation (ZERO /cmd_vel publisher created until emergency
-    or post-action supervisory stop is explicitly requested!).
-  - Continuously monitors /cmd_vel and /cmd_vel_nav publisher identities & GIDs.
-  - Verifies TF ownership (no multi-parent conflicts) and publisher identities.
-  - Records exact timestamps for goal dispatch, acceptance, first motion, action result,
-    first zero command, first stationary sample, sustained final stationary window, and
-    verified stop (integrating Watchdog v3 wheel + chassis checks).
-  - Supports direct single goal, sequential multi-goal, goal cancellation, and read-only
-    observation of autonomous SBLP sessions.
+  - Read-only during normal navigation & normal stop verification (ZERO /cmd_vel
+    publisher created unless explicit emergency fallback stop is invoked).
+  - Never overwrites a failed normal stop with a successful fallback stop.
+  - Preserves individual publisher endpoint records (including GIDs) — duplicate
+    endpoints sharing the same node name are ALWAYS detected.
+  - Enforces a common overlapping contiguous final stationary window with fresh,
+    finite, monotonic, gap-bounded wheel AND independent chassis telemetry.
   - Ground truth (/ground_truth/pose) is strictly evaluation/supervision-only.
 """
 
@@ -36,8 +36,17 @@ from rclpy.parameter import Parameter
 from rclpy.qos import QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import JointState
 from std_msgs.msg import String
+from std_srvs.srv import Trigger
 from tf2_msgs.msg import TFMessage
 from tf2_ros import Buffer, TransformListener
+
+
+REQUIRED_WHEELS = (
+    "front_left_wheel_joint",
+    "front_right_wheel_joint",
+    "back_left_wheel_joint",
+    "back_right_wheel_joint",
+)
 
 
 def wrap_rad(a: float) -> float:
@@ -53,7 +62,6 @@ def tf_induced_displacement_at_point(
     mo_b: tuple[float, float, float],
     p_odom: tuple[float, float],
 ) -> dict[str, float]:
-    """Compute SE(2) map->odom change decomposed into origin, rotation, and rover-frame jump."""
     tx_a, ty_a, th_a = mo_a
     tx_b, ty_b, th_b = mo_b
     ox, oy = p_odom
@@ -69,95 +77,256 @@ def tf_induced_displacement_at_point(
 
 
 def check_command_authority(
-    cmd_vel_pubs: list[str],
+    cmd_vel_endpoints: list[Any],
     allowed_final: set[str] | None = None,
 ) -> dict[str, Any]:
-    """Verify exactly one authorized publisher owns /cmd_vel."""
+    """Verify EXACTLY ONE publisher endpoint owns /cmd_vel.
+
+    NEVER deduplicates by node name! Accepts either:
+      - list[str]: node names (each entry counts as a distinct endpoint)
+      - list[dict]: {'node': str, 'gid': str}
+    """
     allowed = allowed_final or {"/velocity_smoother"}
-    uniq = sorted(set(cmd_vel_pubs))
-    unauthorized = [p for p in uniq if p not in allowed]
+    names: list[str] = []
+    gids: list[str] = []
+    for idx, ep in enumerate(cmd_vel_endpoints):
+        if isinstance(ep, dict):
+            names.append(str(ep.get("node", "")))
+            gids.append(str(ep.get("gid", f"idx_{idx}")))
+        else:
+            names.append(str(ep))
+            gids.append(f"idx_{idx}")
+    seen: dict[str, int] = {}
+    for n in names:
+        seen[n] = seen.get(n, 0) + 1
+    duplicates = sorted(n for n, c in seen.items() if c > 1)
+    unauthorized = [n for n in names if n not in allowed]
+    single_ok = (len(names) == 1) and (not unauthorized)
+    missing = len(names) == 0
     return {
-        "publishers": uniq,
-        "count": len(uniq),
-        "unauthorized": unauthorized,
-        "single_authorized": len(uniq) == 1 and len(unauthorized) == 0,
+        "endpoints": [{"node": n, "gid": g} for n, g in zip(names, gids)],
+        "publishers": sorted(names),
+        "count": len(names),
+        "duplicate_names": duplicates,
+        "unauthorized": sorted(set(unauthorized)),
+        "missing_authority": missing,
+        "single_authorized": single_ok,
     }
+
+
+def _check_stream_integrity(
+    ts: list[float],
+    max_gap_s: float,
+    eval_t: float | None,
+    max_stale_s: float,
+) -> tuple[bool, str | None]:
+    if len(ts) < 2:
+        return False, "insufficient_samples"
+    for i in range(len(ts)):
+        if not math.isfinite(ts[i]):
+            return False, "non_finite_timestamp"
+        if i > 0:
+            dt = ts[i] - ts[i - 1]
+            if dt < 0.0:
+                return False, "timestamp_reversal"
+            if dt > max_gap_s:
+                return False, f"inter_sample_gap_{dt:.3f}s"
+    if eval_t is not None and (eval_t - ts[-1]) > max_stale_s:
+        return False, f"stale_telemetry_{eval_t - ts[-1]:.3f}s"
+    return True, None
 
 
 def verify_sustained_stop(
     wheel_hist: list[tuple[float, float]],
     chassis_hist: list[tuple[float, float, float, float]],
-    cmd_zero_t: float,
+    stop_request_t: float,
     wheel_thresh_rad_s: float = 0.05,
     chassis_disp_thresh_m: float = 0.03,
+    chassis_yaw_thresh_deg: float = 1.0,
     min_sustained_s: float = 1.0,
+    max_gap_s: float = 0.35,
+    eval_t: float | None = None,
+    max_stale_s: float = 0.5,
+    wheel_complete_hist: list[tuple[float, dict[str, float]]] | None = None,
+    required_wheels: tuple[str, ...] = REQUIRED_WHEELS,
+    cancel_ack_t: float | None = None,
+    first_zero_cmd_t: float | None = None,
 ) -> dict[str, Any]:
-    """Independent final sustained-stop verification over wheel AND chassis histories.
+    """Strict independent physical stop verification (Task 25 P2).
 
-    wheel_hist: [(sim_t, max_abs_wheel_rad_s), ...]
-    chassis_hist: [(sim_t, gt_x, gt_y, gt_yaw_rad), ...]
-    Requires a contiguous *final* window >= min_sustained_s with fresh samples.
+    Requires:
+      1. Fresh, finite, monotonic, gap-bounded wheel telemetry post-stop.
+      2. Fresh, finite, monotonic, gap-bounded independent chassis telemetry post-stop.
+      3. Complete required wheel joints if `wheel_complete_hist` is supplied.
+      4. A *common overlapping contiguous final window* >= `min_sustained_s` where
+         BOTH wheels and chassis remain continuously stationary with no subsequent motion.
     """
-    w_post = [(t, v) for t, v in wheel_hist if t >= cmd_zero_t and math.isfinite(v)]
-    c_post = [(t, x, y, yaw) for t, x, y, yaw in chassis_hist if t >= cmd_zero_t and math.isfinite(x) and math.isfinite(y)]
-    if not w_post or not c_post:
-        return {
-            "verified_stopped": False, "wheel_verified": False, "chassis_verified": False,
-            "reason": "missing_post_zero_telemetry",
-            "first_stationary_t": None, "sustained_start_t": None,
-            "final_wheel_rad_s": None, "post_zero_disp_m": None,
-        }
-    # Find earliest sample of the FINAL contiguous stationary wheel streak
+    base = {
+        "verified_stopped": False,
+        "wheel_verified": False,
+        "chassis_verified": False,
+        "reason": "uninitialized",
+        "stop_request_t_s": round(stop_request_t, 4),
+        "cancel_ack_t_s": round(cancel_ack_t, 4) if cancel_ack_t is not None else None,
+        "first_zero_cmd_t_s": round(first_zero_cmd_t, 4) if first_zero_cmd_t is not None else None,
+        "first_stationary_wheel_t_s": None,
+        "first_stationary_chassis_t_s": None,
+        "common_window_start_t_s": None,
+        "common_window_end_t_s": None,
+        "common_sustained_s": 0.0,
+        "verified_stop_t_s": None,
+        "wheel_sustained_s": 0.0,
+        "chassis_sustained_s": 0.0,
+        "wheel_sample_count": 0,
+        "chassis_sample_count": 0,
+        "final_wheel_rad_s": None,
+        "post_zero_disp_m": None,
+        "post_zero_yaw_deg": None,
+    }
+
+    w_raw = [(t, v) for t, v in wheel_hist if math.isfinite(t) and t >= stop_request_t]
+    c_raw = [(t, x, y, yaw) for t, x, y, yaw in chassis_hist if math.isfinite(t) and t >= stop_request_t]
+    base["wheel_sample_count"] = len(w_raw)
+    base["chassis_sample_count"] = len(c_raw)
+
+    if not w_raw or not c_raw:
+        base["reason"] = "missing_post_zero_telemetry"
+        return base
+
+    # Reject non-finite values
+    if any(not math.isfinite(v) for _, v in w_raw):
+        base["reason"] = "non_finite_wheel_sample"
+        return base
+    if any(not (math.isfinite(x) and math.isfinite(y) and math.isfinite(yaw)) for _, x, y, yaw in c_raw):
+        base["reason"] = "non_finite_chassis_sample"
+        return base
+
+    # Reject timestamp reversals/gaps/staleness across the full post-stop streams
+    w_ok_int, w_err = _check_stream_integrity([t for t, _ in w_raw], max_gap_s, eval_t, max_stale_s)
+    if not w_ok_int:
+        base["reason"] = f"wheel_{w_err}"
+        return base
+    c_ok_int, c_err = _check_stream_integrity([t for t, *_ in c_raw], max_gap_s, eval_t, max_stale_s)
+    if not c_ok_int:
+        base["reason"] = f"chassis_{c_err}"
+        return base
+
+    # Verify required wheels are all present and finite in post-stop joint states
+    if wheel_complete_hist is not None:
+        wc_post = [(t, d) for t, d in wheel_complete_hist if math.isfinite(t) and t >= stop_request_t]
+        if not wc_post:
+            base["reason"] = "missing_wheel_joint_map"
+            return base
+        for _, d in wc_post:
+            for wn in required_wheels:
+                if wn not in d or not math.isfinite(d[wn]):
+                    base["reason"] = f"missing_or_invalid_wheel_{wn}"
+                    return base
+
+    # Final contiguous stationary wheel streak
     w_streak_start = None
-    for t, v in reversed(w_post):
-        if v <= wheel_thresh_rad_s:
+    for t, v in reversed(w_raw):
+        if abs(v) <= wheel_thresh_rad_s:
             w_streak_start = t
         else:
             break
-    w_dur = (w_post[-1][0] - w_streak_start) if w_streak_start is not None else 0.0
-    w_ok = w_streak_start is not None and w_dur >= min_sustained_s
+    w_end = w_raw[-1][0]
+    w_dur = (w_end - w_streak_start) if w_streak_start is not None else 0.0
+    w_ok = (w_streak_start is not None) and (w_dur >= min_sustained_s)
 
-    # Find earliest sample of the FINAL contiguous stationary chassis window (against final pose)
-    fx, fy, fyaw = c_post[-1][1], c_post[-1][2], c_post[-1][3]
+    # Final contiguous stationary chassis streak (relative to final pose)
+    fx, fy, fyaw = c_raw[-1][1], c_raw[-1][2], c_raw[-1][3]
     c_streak_start = None
-    for t, x, y, yaw in reversed(c_post):
-        if math.hypot(x - fx, y - fy) <= chassis_disp_thresh_m and abs(math.degrees(wrap_rad(yaw - fyaw))) <= 1.0:
+    for t, x, y, yaw in reversed(c_raw):
+        if (math.hypot(x - fx, y - fy) <= chassis_disp_thresh_m
+                and abs(math.degrees(wrap_rad(yaw - fyaw))) <= chassis_yaw_thresh_deg):
             c_streak_start = t
         else:
             break
-    c_dur = (c_post[-1][0] - c_streak_start) if c_streak_start is not None else 0.0
-    c_ok = c_streak_start is not None and c_dur >= min_sustained_s
+    c_end = c_raw[-1][0]
+    c_dur = (c_end - c_streak_start) if c_streak_start is not None else 0.0
+    c_ok = (c_streak_start is not None) and (c_dur >= min_sustained_s)
 
-    first_stat = next((t for t, v in w_post if v <= wheel_thresh_rad_s), None)
-    post_disp = math.hypot(c_post[-1][1] - c_post[0][1], c_post[-1][2] - c_post[0][2])
-    post_yaw_deg = abs(math.degrees(wrap_rad(c_post[-1][3] - c_post[0][3])))
-    both_ok = w_ok and c_ok
-    return {
-        "verified_stopped": both_ok,
+    # Common overlapping final stationary window!
+    common_start = max(w_streak_start, c_streak_start) if (w_streak_start is not None and c_streak_start is not None) else None
+    common_end = min(w_end, c_end)
+    common_dur = (common_end - common_start) if (common_start is not None and common_end >= common_start) else 0.0
+
+    # First stationary timestamps
+    first_w = next((t for t, v in w_raw if abs(v) <= wheel_thresh_rad_s), None)
+    # First chassis sample within final tolerance of its own next-sample (stationary)
+    first_c = None
+    for i in range(1, len(c_raw)):
+        dt = c_raw[i][0] - c_raw[i - 1][0]
+        if dt > 0:
+            v_lin = math.hypot(c_raw[i][1] - c_raw[i - 1][1], c_raw[i][2] - c_raw[i - 1][2]) / dt
+            if v_lin <= 0.03:
+                first_c = c_raw[i][0]
+                break
+
+    post_disp = math.hypot(c_raw[-1][1] - c_raw[0][1], c_raw[-1][2] - c_raw[0][2])
+    post_yaw_deg = abs(math.degrees(wrap_rad(c_raw[-1][3] - c_raw[0][3])))
+
+    # Also confirm both streaks have dense coverage inside the common window
+    common_ok = False
+    if w_ok and c_ok and common_start is not None and common_dur >= min_sustained_s:
+        w_in = [t for t, _ in w_raw if common_start <= t <= common_end]
+        c_in = [t for t, *_ in c_raw if common_start <= t <= common_end]
+        common_ok = (len(w_in) >= 3) and (len(c_in) >= 3)
+
+    if common_ok:
+        reason = "verified_stopped"
+    elif not w_ok:
+        reason = "wheel_not_sustained"
+    elif not c_ok:
+        reason = "chassis_not_sustained"
+    elif common_dur < min_sustained_s:
+        reason = "non_overlapping_stationary_windows"
+    else:
+        reason = "sparse_common_window"
+
+    base.update({
+        "verified_stopped": common_ok,
         "wheel_verified": w_ok,
         "chassis_verified": c_ok,
-        "reason": "verified_stopped" if both_ok else ("wheel_not_sustained" if not w_ok else "chassis_not_sustained"),
-        "first_stationary_t": round(first_stat, 3) if first_stat is not None else None,
-        "sustained_start_t": round(max(w_streak_start, c_streak_start), 3) if (w_streak_start is not None and c_streak_start is not None) else None,
-        "wheel_sustained_s": round(w_dur, 3),
-        "chassis_sustained_s": round(c_dur, 3),
-        "final_wheel_rad_s": round(w_post[-1][1], 6),
+        "reason": reason,
+        "first_stationary_wheel_t_s": round(first_w, 4) if first_w is not None else None,
+        "first_stationary_chassis_t_s": round(first_c, 4) if first_c is not None else None,
+        "common_window_start_t_s": round(common_start, 4) if common_start is not None else None,
+        "common_window_end_t_s": round(common_end, 4),
+        "common_sustained_s": round(common_dur, 4),
+        "verified_stop_t_s": round(common_end, 4) if common_ok else None,
+        "wheel_sustained_s": round(w_dur, 4),
+        "chassis_sustained_s": round(c_dur, 4),
+        "final_wheel_rad_s": round(abs(w_raw[-1][1]), 6),
         "post_zero_disp_m": round(post_disp, 4),
         "post_zero_yaw_deg": round(post_yaw_deg, 3),
-    }
+    })
+    return base
+
+
+def _uuid_hex(goal_handle) -> str | None:
+    try:
+        gid = getattr(goal_handle, "goal_id", None)
+        if gid is not None and hasattr(gid, "uuid"):
+            return bytes(gid.uuid).hex()
+    except Exception:
+        pass
+    return None
 
 
 class ClosedLoopSupervisor(Node):
-    def __init__(self, read_only: bool = True):
+    def __init__(self, session_id: str = "nav_session"):
         super().__init__(
-            "task24_nav_supervisor",
+            "task25_nav_supervisor",
             parameter_overrides=[Parameter("use_sim_time", Parameter.Type.BOOL, True)],
         )
-        self.read_only = read_only
-        self._stop_pub = None  # created ONLY if supervisory stop is explicitly invoked!
+        self.session_id = session_id
+        self._stop_pub = None  # created ONLY if emergency fallback stop is explicitly invoked!
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
         self.action_client = ActionClient(self, NavigateToPose, "navigate_to_pose")
+        self.term_cli = self.create_client(Trigger, "/sblp/terminate_session")
 
         self.gt_pose: tuple[float, float, float, float] | None = None
         self.odom_pose: tuple[float, float, float] | None = None
@@ -165,10 +334,14 @@ class ClosedLoopSupervisor(Node):
         self.cmd_events: list[dict[str, Any]] = []
         self.cmd_nav_events: list[dict[str, Any]] = []
         self.tf_parents: dict[str, set[str]] = {}
+        self.authority_timeline: list[dict[str, Any]] = []
         self.authority_violations: list[dict[str, Any]] = []
         self.sblp_waypoints: list[dict[str, Any]] = []
         self.sblp_statuses: list[dict[str, Any]] = []
+        self.sblp_events: list[dict[str, Any]] = []
+        self.sblp_states: list[dict[str, Any]] = []
         self.wheel_hist: list[tuple[float, float]] = []
+        self.wheel_complete_hist: list[tuple[float, dict[str, float]]] = []
         self.chassis_hist: list[tuple[float, float, float, float]] = []
         self.traj: list[dict[str, Any]] = []
         self._t0_sim: float | None = None
@@ -177,20 +350,25 @@ class ClosedLoopSupervisor(Node):
         self.create_subscription(Pose, "/ground_truth/pose", self._gt_cb, be)
         self.create_subscription(Odometry, "/odometry/filtered", self._odom_cb, 10)
         self.create_subscription(JointState, "/joint_states", self._js_cb, 20)
-        self.create_subscription(Twist, "/cmd_vel", self._cmd_cb, 20)
-        self.create_subscription(Twist, "/cmd_vel_nav", self._cmd_nav_cb, 20)
+        self.create_subscription(Twist, "/cmd_vel", self._cmd_cb, 30)
+        self.create_subscription(Twist, "/cmd_vel_nav", self._cmd_nav_cb, 30)
         self.create_subscription(TFMessage, "/tf", self._tf_cb, 50)
         self.create_subscription(PoseStamped, "/sblp/current_waypoint", self._wp_cb, 20)
         self.create_subscription(String, "/sblp/status", self._sblp_st_cb, 20)
+        self.create_subscription(String, "/sblp/event", self._sblp_ev_cb, 30)
+        self.create_subscription(String, "/sblp/session_state", self._sblp_ss_cb, 20)
 
     def sim_now(self) -> float:
         return self.get_clock().now().nanoseconds * 1e-9
+
+    def rel_t(self) -> float:
+        return (self.sim_now() - self._t0_sim) if self._t0_sim is not None else 0.0
 
     def _gt_cb(self, msg: Pose):
         p = msg.position
         self.gt_pose = (float(p.x), float(p.y), float(p.z), yaw_from_q(msg.orientation))
         if self._t0_sim is not None:
-            self.chassis_hist.append((self.sim_now() - self._t0_sim, self.gt_pose[0], self.gt_pose[1], self.gt_pose[3]))
+            self.chassis_hist.append((self.rel_t(), self.gt_pose[0], self.gt_pose[1], self.gt_pose[3]))
 
     def _odom_cb(self, msg: Odometry):
         p = msg.pose.pose.position
@@ -201,33 +379,47 @@ class ClosedLoopSupervisor(Node):
             self.wheel_vels = {n: float(v) for n, v in zip(msg.name, msg.velocity)}
             ws = [abs(v) for k, v in self.wheel_vels.items() if "wheel" in k]
             if ws and self._t0_sim is not None:
-                self.wheel_hist.append((self.sim_now() - self._t0_sim, max(ws)))
+                t = self.rel_t()
+                self.wheel_hist.append((t, max(ws)))
+                self.wheel_complete_hist.append((t, {wn: self.wheel_vels[wn] for wn in REQUIRED_WHEELS if wn in self.wheel_vels}))
 
     def _cmd_cb(self, msg: Twist):
-        t = (self.sim_now() - self._t0_sim) if self._t0_sim is not None else 0.0
-        self.cmd_events.append({"t": round(t, 3), "vx": round(msg.linear.x, 4), "wz": round(msg.angular.z, 4)})
+        self.cmd_events.append({"t": round(self.rel_t(), 4), "vx": round(msg.linear.x, 4), "wz": round(msg.angular.z, 4)})
 
     def _cmd_nav_cb(self, msg: Twist):
-        t = (self.sim_now() - self._t0_sim) if self._t0_sim is not None else 0.0
-        self.cmd_nav_events.append({"t": round(t, 3), "vx": round(msg.linear.x, 4), "wz": round(msg.angular.z, 4)})
+        self.cmd_nav_events.append({"t": round(self.rel_t(), 4), "vx": round(msg.linear.x, 4), "wz": round(msg.angular.z, 4)})
 
     def _tf_cb(self, msg: TFMessage):
         for tr in msg.transforms:
             self.tf_parents.setdefault(tr.child_frame_id, set()).add(tr.header.frame_id)
 
     def _wp_cb(self, msg: PoseStamped):
-        t = (self.sim_now() - self._t0_sim) if self._t0_sim is not None else 0.0
         p = msg.pose.position
-        self.sblp_waypoints.append({"t": round(t, 3), "frame": msg.header.frame_id, "x": round(p.x, 3), "y": round(p.y, 3)})
+        self.sblp_waypoints.append({"t": round(self.rel_t(), 4), "frame": msg.header.frame_id, "x": round(p.x, 4), "y": round(p.y, 4)})
 
     def _sblp_st_cb(self, msg: String):
-        t = (self.sim_now() - self._t0_sim) if self._t0_sim is not None else 0.0
         try:
             d = json.loads(msg.data)
         except Exception:
             d = {"raw": msg.data}
-        d["t"] = round(t, 3)
+        d["t"] = round(self.rel_t(), 4)
         self.sblp_statuses.append(d)
+
+    def _sblp_ev_cb(self, msg: String):
+        try:
+            d = json.loads(msg.data)
+        except Exception:
+            d = {"raw": msg.data}
+        d["recv_sim_rel_s"] = round(self.rel_t(), 4)
+        self.sblp_events.append(d)
+
+    def _sblp_ss_cb(self, msg: String):
+        try:
+            d = json.loads(msg.data)
+        except Exception:
+            d = {"raw": msg.data}
+        d["recv_sim_rel_s"] = round(self.rel_t(), 4)
+        self.sblp_states.append(d)
 
     def map_pose(self) -> tuple[float, float, float] | None:
         try:
@@ -237,14 +429,27 @@ class ClosedLoopSupervisor(Node):
         except Exception:
             return None
 
-    def poll_cmd_authority(self) -> dict[str, Any]:
+    def poll_cmd_authority(self, phase: str = "nav") -> dict[str, Any]:
         info = self.get_publishers_info_by_topic("/cmd_vel")
-        pubs = [f"{i.node_namespace.rstrip('/')}/{i.node_name}" for i in info]
-        res = check_command_authority(pubs, {"/velocity_smoother"})
+        endpoints = [
+            {
+                "node": f"{i.node_namespace.rstrip('/')}/{i.node_name}",
+                "gid": bytes(i.endpoint_gid).hex(),
+            }
+            for i in info
+        ]
+        res = check_command_authority(endpoints, {"/velocity_smoother"})
+        rec = {"t": round(self.rel_t(), 4), "phase": phase, **res}
+        self.authority_timeline.append(rec)
         if not res["single_authorized"]:
-            t = (self.sim_now() - self._t0_sim) if self._t0_sim is not None else 0.0
-            self.authority_violations.append({"t": round(t, 3), **res})
+            self.authority_violations.append(rec)
         return res
+
+    def _first_zero_cmd_since(self, t_start: float) -> float | None:
+        for e in self.cmd_events:
+            if e["t"] >= t_start and abs(e["vx"]) <= 1e-4 and abs(e["wz"]) <= 1e-4:
+                return float(e["t"])
+        return None
 
     def _wait_ready(self, require_nav: bool = True, wall_timeout_s: float = 12.0) -> bool:
         t0 = time.monotonic()
@@ -257,40 +462,85 @@ class ClosedLoopSupervisor(Node):
                 return True
         return False
 
-    def _verify_stop_after(self, wait_s: float = 3.5, active_zero_stop: bool = False) -> dict[str, Any]:
-        t_zero = self.sim_now() - self._t0_sim
-        if active_zero_stop:
-            # Explicit supervisory stop channel — only created when needed!
+    def _sample_traj(self, wp_id: str | None = None, goal_idx: int | None = None):
+        mp = self.map_pose()
+        if mp and self.gt_pose:
+            self.traj.append({
+                "sim_rel_s": round(self.rel_t(), 4),
+                "wp_id": wp_id, "goal_idx": goal_idx,
+                "gt_x": round(self.gt_pose[0], 4), "gt_y": round(self.gt_pose[1], 4), "gt_z": round(self.gt_pose[2], 4),
+                "gt_yaw": round(self.gt_pose[3], 4),
+                "map_x": round(mp[0], 4), "map_y": round(mp[1], 4), "map_yaw": round(mp[2], 4),
+                "odom_x": round(self.odom_pose[0], 4) if self.odom_pose else None,
+                "odom_y": round(self.odom_pose[1], 4) if self.odom_pose else None,
+            })
+
+    def _verify_stop_phase(
+        self,
+        phase: str,
+        stop_request_t: float,
+        cancel_ack_t: float | None = None,
+        wait_s: float = 4.0,
+        emergency_fallback_pub: bool = False,
+    ) -> dict[str, Any]:
+        if emergency_fallback_pub and self._stop_pub is None:
             self._stop_pub = self.create_publisher(Twist, "/cmd_vel", 10)
         z = Twist()
         t0_w = time.monotonic()
-        while (self.sim_now() - self._t0_sim - t_zero) < wait_s and (time.monotonic() - t0_w) < 12.0:
-            if self._stop_pub is not None:
+        last_auth = -1.0
+        while (self.rel_t() - stop_request_t) < wait_s and (time.monotonic() - t0_w) < 15.0:
+            if emergency_fallback_pub and self._stop_pub is not None:
                 self._stop_pub.publish(z)
-            rclpy.spin_once(self, timeout_sec=0.05)
-        res = verify_sustained_stop(self.wheel_hist, self.chassis_hist, t_zero, min_sustained_s=1.0)
-        res["cmd_zero_t"] = round(t_zero, 3)
-        return res
+            rclpy.spin_once(self, timeout_sec=0.04)
+            if self.rel_t() - last_auth >= 0.8:
+                self.poll_cmd_authority(phase)
+                last_auth = self.rel_t()
+        self.poll_cmd_authority(f"{phase}_end")
+        first_z = self._first_zero_cmd_since(max(0.0, stop_request_t - 0.1))
+        return verify_sustained_stop(
+            self.wheel_hist,
+            self.chassis_hist,
+            stop_request_t=stop_request_t,
+            eval_t=self.rel_t(),
+            wheel_complete_hist=self.wheel_complete_hist,
+            cancel_ack_t=cancel_ack_t,
+            first_zero_cmd_t=first_z,
+        )
+
+    def _write_outputs(self, out_dir: Path, summary: dict[str, Any]):
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "session_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+        (out_dir / "traj.jsonl").write_text("\n".join(json.dumps(r) for r in self.traj) + "\n")
+        (out_dir / "cmd_vel.jsonl").write_text("\n".join(json.dumps(r) for r in self.cmd_events) + "\n")
+        (out_dir / "cmd_vel_nav.jsonl").write_text("\n".join(json.dumps(r) for r in self.cmd_nav_events) + "\n")
+        (out_dir / "authority_timeline.jsonl").write_text("\n".join(json.dumps(r) for r in self.authority_timeline) + "\n")
+        (out_dir / "sblp_events.jsonl").write_text("\n".join(json.dumps(r) for r in self.sblp_events) + "\n")
+        (out_dir / "sblp_states.jsonl").write_text("\n".join(json.dumps(r) for r in self.sblp_states) + "\n")
 
     def run_goals(self, goals: list[tuple[float, float]], goal_timeout_s: float, cancel_after_s: float | None, out_dir: Path):
         out_dir.mkdir(parents=True, exist_ok=True)
         ready = self._wait_ready(require_nav=True)
         self._t0_sim = self.sim_now()
-        init_auth = self.poll_cmd_authority()
-        results = []
+        init_auth = self.poll_cmd_authority("startup")
         if not ready:
-            summary = {"ready": False, "init_auth": init_auth, "goals": []}
-            (out_dir / "session_summary.json").write_text(json.dumps(summary, indent=2))
+            summary = {"session_id": self.session_id, "ready": False, "mode": "goals", "init_auth": init_auth, "goals": []}
+            self._write_outputs(out_dir, summary)
             print(json.dumps(summary, indent=2))
             return
 
+        results = []
         last_auth_t = 0.0
         last_rec_t = -1.0
+        cancel_ack_t = None
         for gi, (gx, gy) in enumerate(goals):
-            self.poll_cmd_authority()
+            wp_id = f"{self.session_id}_g{gi+1:02d}"
+            self.poll_cmd_authority(f"goal_{gi+1}_pre")
             start_gt = self.gt_pose
             start_map = self.map_pose()
-            t_disp = self.sim_now() - self._t0_sim
+            t_disp = self.rel_t()
+            prev_gt = start_gt
+            path_dist_m = 0.0
+
             msg = NavigateToPose.Goal()
             msg.pose.header.frame_id = "map"
             msg.pose.header.stamp = self.get_clock().now().to_msg()
@@ -300,168 +550,223 @@ class ClosedLoopSupervisor(Node):
             sf = self.action_client.send_goal_async(msg)
             tw0 = time.monotonic()
             while not sf.done() and (time.monotonic() - tw0) < 10.0:
-                rclpy.spin_once(self, timeout_sec=0.05)
+                rclpy.spin_once(self, timeout_sec=0.04)
             gh = sf.result() if sf.done() else None
-            t_acc = self.sim_now() - self._t0_sim
+            t_acc = self.rel_t()
+            uuid_hex = _uuid_hex(gh) if gh is not None else None
             if gh is None or not gh.accepted:
-                results.append({"goal_idx": gi, "goal": [gx, gy], "status": "rejected", "t_dispatch_s": round(t_disp, 3)})
+                results.append({"wp_id": wp_id, "action_uuid": uuid_hex, "goal_idx": gi, "goal": [gx, gy], "status": "REJECTED", "t_dispatch_s": round(t_disp, 3)})
                 continue
             rf = gh.get_result_async()
-            status_str = "unknown"
-            first_move_t = None
+            status_str = "UNKNOWN"
+            first_move_goal_s = None
+            first_move_session_s = None
             cancelled = False
+            cancel_req_t = None
+            cancel_reason = None
             while not rf.done():
-                rclpy.spin_once(self, timeout_sec=0.05)
-                rel = self.sim_now() - self._t0_sim
-                if first_move_t is None and self.gt_pose and start_gt and math.hypot(self.gt_pose[0] - start_gt[0], self.gt_pose[1] - start_gt[1]) > 0.05:
-                    first_move_t = round(rel, 3)
+                rclpy.spin_once(self, timeout_sec=0.04)
+                rel = self.rel_t()
+                if self.gt_pose and prev_gt:
+                    path_dist_m += math.hypot(self.gt_pose[0] - prev_gt[0], self.gt_pose[1] - prev_gt[1])
+                    prev_gt = self.gt_pose
+                if first_move_goal_s is None and self.gt_pose and start_gt and math.hypot(self.gt_pose[0] - start_gt[0], self.gt_pose[1] - start_gt[1]) > 0.05:
+                    first_move_session_s = round(rel, 3)
+                    first_move_goal_s = round(rel - t_acc, 3)
                 if rel - last_auth_t >= 2.0:
-                    self.poll_cmd_authority()
+                    self.poll_cmd_authority(f"goal_{gi+1}_nav")
                     last_auth_t = rel
                 if rel - last_rec_t >= 0.25:
-                    mp = self.map_pose()
-                    if mp and self.gt_pose:
-                        self.traj.append({
-                            "sim_rel_s": round(rel, 3), "goal_idx": gi,
-                            "gt_x": round(self.gt_pose[0], 4), "gt_y": round(self.gt_pose[1], 4), "gt_z": round(self.gt_pose[2], 4),
-                            "map_x": round(mp[0], 4), "map_y": round(mp[1], 4), "map_yaw": round(mp[2], 4),
-                            "odom_x": round(self.odom_pose[0], 4) if self.odom_pose else None,
-                            "odom_y": round(self.odom_pose[1], 4) if self.odom_pose else None,
-                        })
-                        last_rec_t = rel
+                    self._sample_traj(wp_id=wp_id, goal_idx=gi)
+                    last_rec_t = rel
                 if cancel_after_s is not None and not cancelled and (rel - t_acc) >= cancel_after_s:
                     gh.cancel_goal_async()
                     cancelled = True
+                    cancel_req_t = round(rel, 4)
+                    cancel_reason = "planned_mid_goal_cancel"
                 if (rel - t_acc) >= goal_timeout_s and not cancelled:
                     gh.cancel_goal_async()
                     cancelled = True
-                    status_str = "timeout_cancelled"
+                    cancel_req_t = round(rel, 4)
+                    cancel_reason = "goal_timeout"
+                    status_str = "TIMEOUT_CANCELED"
             if rf.done():
                 st = rf.result().status
-                if status_str == "unknown":
+                if cancelled:
+                    cancel_ack_t = self.rel_t()
+                if status_str == "UNKNOWN":
                     status_str = {
-                        GoalStatus.STATUS_SUCCEEDED: "succeeded",
-                        GoalStatus.STATUS_ABORTED: "aborted",
-                        GoalStatus.STATUS_CANCELED: "canceled",
-                    }.get(st, f"code_{st}")
-            t_res = self.sim_now() - self._t0_sim
+                        GoalStatus.STATUS_SUCCEEDED: "SUCCEEDED",
+                        GoalStatus.STATUS_ABORTED: "ABORTED",
+                        GoalStatus.STATUS_CANCELED: "CANCELED",
+                    }.get(st, f"CODE_{st}")
+            t_res = self.rel_t()
             end_gt = self.gt_pose
             end_map = self.map_pose()
             phys_err = math.hypot(end_gt[0] - gx, end_gt[1] - gy) if end_gt else None
             est_err = math.hypot(end_map[0] - gx, end_map[1] - gy) if end_map else None
             loc_disc = math.hypot(end_gt[0] - end_map[0], end_gt[1] - end_map[1]) if (end_gt and end_map) else None
             results.append({
-                "goal_idx": gi, "goal": [gx, gy], "status": status_str,
-                "start_gt": [round(start_gt[0], 3), round(start_gt[1], 3)] if start_gt else None,
-                "start_map": [round(start_map[0], 3), round(start_map[1], 3)] if start_map else None,
+                "wp_id": wp_id, "action_uuid": uuid_hex, "goal_idx": gi, "goal": [gx, gy],
+                "status": status_str, "cancel_reason": cancel_reason,
+                "start_gt": [round(start_gt[0], 4), round(start_gt[1], 4)] if start_gt else None,
+                "start_map": [round(start_map[0], 4), round(start_map[1], 4)] if start_map else None,
                 "end_gt": [round(end_gt[0], 4), round(end_gt[1], 4)] if end_gt else None,
                 "end_map": [round(end_map[0], 4), round(end_map[1], 4)] if end_map else None,
-                "t_dispatch_s": round(t_disp, 3), "t_accept_s": round(t_acc, 3),
-                "first_move_s": first_move_t, "t_result_s": round(t_res, 3),
-                "action_dur_s": round(t_res - t_acc, 3),
+                "t_dispatch_s": round(t_disp, 4), "t_accept_s": round(t_acc, 4),
+                "cancel_req_t_s": cancel_req_t,
+                "first_move_goal_s": first_move_goal_s,
+                "first_move_session_s": first_move_session_s,
+                "t_result_s": round(t_res, 4),
+                "action_dur_s": round(t_res - t_acc, 4),
+                "path_dist_m": round(path_dist_m, 4),
                 "phys_err_m": round(phys_err, 4) if phys_err is not None else None,
                 "est_err_m": round(est_err, 4) if est_err is not None else None,
                 "loc_disc_m": round(loc_disc, 4) if loc_disc is not None else None,
             })
 
-        # Pure read-only sustained stop check (no supervisor /cmd_vel needed if Nav2 already stopped!)
-        stop = self._verify_stop_after(wait_s=4.0, active_zero_stop=False)
-        if not stop["verified_stopped"]:
-            stop = self._verify_stop_after(wait_s=4.0, active_zero_stop=True)
-            stop["supervisory_zero_invoked"] = True
-        else:
-            stop["supervisory_zero_invoked"] = False
+        stop_req_t = self.rel_t()
+        normal_stop = self._verify_stop_phase("normal_stop", stop_req_t, cancel_ack_t=cancel_ack_t, wait_s=4.0, emergency_fallback_pub=False)
+        fallback_stop = None
+        if not normal_stop["verified_stopped"]:
+            fallback_stop = self._verify_stop_phase("fallback_emergency_stop", self.rel_t(), cancel_ack_t=cancel_ack_t, wait_s=4.0, emergency_fallback_pub=True)
+        # Attach settled pose of final goal
+        if results and self.gt_pose and self.map_pose():
+            fg = results[-1]
+            fg["settled_gt"] = [round(self.gt_pose[0], 4), round(self.gt_pose[1], 4)]
+            fg["settled_map"] = [round(self.map_pose()[0], 4), round(self.map_pose()[1], 4)]
+            fg["settled_phys_err_m"] = round(math.hypot(self.gt_pose[0] - fg["goal"][0], self.gt_pose[1] - fg["goal"][1]), 4)
 
         summary = {
-            "ready": True,
-            "mode": "goals",
+            "session_id": self.session_id, "ready": True, "mode": "goals",
+            "sim_s": round(self.rel_t(), 3),
             "init_auth": init_auth,
             "authority_violation_count": len(self.authority_violations),
+            "authority_poll_count": len(self.authority_timeline),
             "tf_multi_parent_conflicts": {k: sorted(v) for k, v in self.tf_parents.items() if len(v) > 1},
             "cmd_vel_msgs": len(self.cmd_events),
             "cmd_vel_nav_msgs": len(self.cmd_nav_events),
             "goals": results,
-            "stop": stop,
+            "normal_stop": normal_stop,
+            "fallback_stop": fallback_stop,
+            "emergency_fallback_invoked": fallback_stop is not None,
+            "stop": normal_stop,  # NEVER overwrite failed normal stop with fallback!
         }
-        (out_dir / "session_summary.json").write_text(json.dumps(summary, indent=2))
-        (out_dir / "traj.jsonl").write_text("\n".join(json.dumps(r) for r in self.traj) + "\n")
-        (out_dir / "cmd_vel.jsonl").write_text("\n".join(json.dumps(r) for r in self.cmd_events) + "\n")
-        (out_dir / "cmd_vel_nav.jsonl").write_text("\n".join(json.dumps(r) for r in self.cmd_nav_events) + "\n")
+        self._write_outputs(out_dir, summary)
         print(json.dumps(summary, indent=2))
 
     def observe_sblp(self, duration_s: float, max_waypoints: int, out_dir: Path):
         out_dir.mkdir(parents=True, exist_ok=True)
         ready = self._wait_ready(require_nav=True)
         self._t0_sim = self.sim_now()
-        init_auth = self.poll_cmd_authority()
+        init_auth = self.poll_cmd_authority("startup")
         last_auth_t = 0.0
         last_rec_t = -1.0
         t0_w = time.monotonic()
+        end_reason = "budget_reached"
         while ready:
-            rclpy.spin_once(self, timeout_sec=0.05)
-            rel = self.sim_now() - self._t0_sim
+            rclpy.spin_once(self, timeout_sec=0.04)
+            rel = self.rel_t()
             if rel - last_auth_t >= 2.0:
-                self.poll_cmd_authority()
+                self.poll_cmd_authority("sblp_nav")
                 last_auth_t = rel
             if rel - last_rec_t >= 0.25:
-                mp = self.map_pose()
-                if mp and self.gt_pose:
-                    self.traj.append({
-                        "sim_rel_s": round(rel, 3),
-                        "gt_x": round(self.gt_pose[0], 4), "gt_y": round(self.gt_pose[1], 4), "gt_z": round(self.gt_pose[2], 4),
-                        "map_x": round(mp[0], 4), "map_y": round(mp[1], 4), "map_yaw": round(mp[2], 4),
-                    })
-                    last_rec_t = rel
-            if rel >= duration_s or len(self.sblp_waypoints) > max_waypoints or (time.monotonic() - t0_w) > duration_s * 3.0 + 30.0:
+                active_wp = self.sblp_events[-1].get("wp_id") if self.sblp_events else None
+                self._sample_traj(wp_id=active_wp)
+                last_rec_t = rel
+            n_fin = sum(1 for e in self.sblp_events if e.get("event") in ("SUCCEEDED", "ABORTED", "CANCELED", "REJECTED"))
+            if rel >= duration_s:
+                end_reason = "budget_reached"
                 break
-        # Cancel any active Nav2 goal cleanly via action service so velocity_smoother
-        # itself commands zero without introducing a competing /cmd_vel publisher!
-        cancel_cli = self.create_client(CancelGoal, "navigate_to_pose/_action/cancel_goal")
-        if cancel_cli.wait_for_service(timeout_sec=1.0):
-            req = CancelGoal.Request()  # empty UUID + zero stamp cancels all active goals
-            fut = cancel_cli.call_async(req)
+            if max_waypoints > 0 and n_fin >= max_waypoints:
+                end_reason = "max_completed_waypoints"
+                break
+            if (time.monotonic() - t0_w) > duration_s * 3.0 + 60.0:
+                end_reason = "wall_timeout"
+                break
+
+        # Explicit P1 session termination via /sblp/terminate_session!
+        term_req_t = self.rel_t()
+        n_dispatched_at_term = sum(1 for e in self.sblp_events if e.get("event") == "DISPATCHED")
+        term_srv_ok = False
+        term_srv_msg = ""
+        self.poll_cmd_authority("pre_terminate")
+        if self.term_cli.wait_for_service(timeout_sec=2.0):
+            fut = self.term_cli.call_async(Trigger.Request())
             tw = time.monotonic()
-            while not fut.done() and (time.monotonic() - tw) < 2.0:
-                rclpy.spin_once(self, timeout_sec=0.05)
-        stop = self._verify_stop_after(wait_s=4.0, active_zero_stop=False)
-        if not stop["verified_stopped"]:
-            stop = self._verify_stop_after(wait_s=4.0, active_zero_stop=True)
-            stop["supervisory_zero_invoked"] = True
-        else:
-            stop["supervisory_zero_invoked"] = False
+            while not fut.done() and (time.monotonic() - tw) < 3.0:
+                rclpy.spin_once(self, timeout_sec=0.04)
+            if fut.done() and fut.result() is not None:
+                term_srv_ok = bool(fut.result().success)
+                term_srv_msg = fut.result().message
+        # Wait up to 4 s for TERMINATED state & cancel ack
+        cancel_ack_t = None
+        tw = time.monotonic()
+        while (time.monotonic() - tw) < 6.0 and (self.rel_t() - term_req_t) < 4.0:
+            rclpy.spin_once(self, timeout_sec=0.04)
+            if cancel_ack_t is None and any(
+                e.get("event") in ("CANCELED", "SUCCEEDED", "ABORTED", "REJECTED") and e.get("recv_sim_rel_s", 0) >= term_req_t
+                for e in self.sblp_events
+            ):
+                cancel_ack_t = self.rel_t()
+            if self.sblp_states and self.sblp_states[-1].get("state") == "TERMINATED":
+                break
+        self.poll_cmd_authority("post_terminate")
+        # Pure read-only normal stop verification (NO competing /cmd_vel publisher!)
+        normal_stop = self._verify_stop_phase("normal_stop", term_req_t, cancel_ack_t=cancel_ack_t, wait_s=4.0, emergency_fallback_pub=False)
+        fallback_stop = None
+        if not normal_stop["verified_stopped"]:
+            fallback_stop = self._verify_stop_phase("fallback_emergency_stop", self.rel_t(), cancel_ack_t=cancel_ack_t, wait_s=4.0, emergency_fallback_pub=True)
+
+        # Count ANY post-termination dispatches (target MUST be 0!)
+        post_term_dispatches = [
+            e for e in self.sblp_events
+            if e.get("event") == "DISPATCHED" and e.get("recv_sim_rel_s", 0) > term_req_t + 0.01
+        ]
         summary = {
-            "ready": ready, "mode": "sblp_observe",
-            "sim_s": round(self.sim_now() - self._t0_sim, 2) if self._t0_sim else 0.0,
+            "session_id": self.session_id, "ready": ready, "mode": "sblp_observe",
+            "end_reason": end_reason,
+            "budget_s": duration_s,
+            "sim_s": round(self.rel_t(), 3),
+            "terminate_req_t_s": round(term_req_t, 4),
+            "terminate_srv_ok": term_srv_ok,
+            "terminate_srv_msg": term_srv_msg,
+            "final_session_state": self.sblp_states[-1].get("state") if self.sblp_states else "UNKNOWN",
+            "dispatched_before_term": n_dispatched_at_term,
+            "post_term_dispatch_count": len(post_term_dispatches),
             "init_auth": init_auth,
             "authority_violation_count": len(self.authority_violations),
+            "authority_poll_count": len(self.authority_timeline),
             "tf_multi_parent_conflicts": {k: sorted(v) for k, v in self.tf_parents.items() if len(v) > 1},
             "cmd_vel_msgs": len(self.cmd_events),
             "cmd_vel_nav_msgs": len(self.cmd_nav_events),
             "n_waypoints": len(self.sblp_waypoints),
+            "n_sblp_events": len(self.sblp_events),
             "waypoints": self.sblp_waypoints,
             "statuses": self.sblp_statuses,
-            "stop": stop,
+            "normal_stop": normal_stop,
+            "fallback_stop": fallback_stop,
+            "emergency_fallback_invoked": fallback_stop is not None,
+            "stop": normal_stop,
         }
-        (out_dir / "session_summary.json").write_text(json.dumps(summary, indent=2))
-        (out_dir / "traj.jsonl").write_text("\n".join(json.dumps(r) for r in self.traj) + "\n")
-        (out_dir / "cmd_vel.jsonl").write_text("\n".join(json.dumps(r) for r in self.cmd_events) + "\n")
-        (out_dir / "cmd_vel_nav.jsonl").write_text("\n".join(json.dumps(r) for r in self.cmd_nav_events) + "\n")
+        self._write_outputs(out_dir, summary)
         print(json.dumps(summary, indent=2))
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["goals", "sblp_observe"], required=True)
-    ap.add_argument("--goals", default="6,6", help="Semicolon-separated x,y pairs")
+    ap.add_argument("--session-id", default="nav_session")
+    ap.add_argument("--goals", default="6,6")
     ap.add_argument("--goal-timeout-s", type=float, default=65.0)
     ap.add_argument("--cancel-after-s", type=float, default=None)
     ap.add_argument("--duration-s", type=float, default=120.0)
-    ap.add_argument("--max-waypoints", type=int, default=5)
+    ap.add_argument("--max-waypoints", type=int, default=0)
     ap.add_argument("--out-dir", type=Path, required=True)
     args = ap.parse_args()
 
     rclpy.init()
-    node = ClosedLoopSupervisor(read_only=True)
+    node = ClosedLoopSupervisor(session_id=args.session_id)
     try:
         if args.mode == "goals":
             goals = [tuple(map(float, g.split(","))) for g in args.goals.split(";") if g.strip()]

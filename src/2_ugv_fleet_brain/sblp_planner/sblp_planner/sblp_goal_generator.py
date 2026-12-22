@@ -3,25 +3,18 @@
 SBLP Nav2 Goal Generator
 ========================
 Runs the Spatially-Bounded Lévy Patrol as a *behavior layer on top of Nav2*.
-Instead of publishing raw /cmd_vel (no obstacle awareness), it generates
-heavy-tailed, geo-fenced, terrain-gated Lévy waypoints and dispatches each one
-as a nav2_msgs/NavigateToPose goal. The current Nav2 launch uses a direct
-GoalToPath behavior and a reactive APF controller; it has no global planner.
-When a goal succeeds, aborts, or times out, the next Lévy waypoint is generated.
+Generates heavy-tailed, geo-fenced, terrain-gated Lévy waypoints and dispatches
+each one as a nav2_msgs/NavigateToPose goal. The active Nav2 stack uses a
+direct GoalToPath behavior and reactive APFController (no global planner).
 
-This keeps concerns cleanly separated:
-  * SBLP  -> WHERE to go (unpredictable, sector-bounded, terrain-gated endpoint)
-  * Nav2  -> HOW to drive there (reactive obstacle and slope avoidance)
-
-Subscribes:
-  /sblp/micro_burst  (std_msgs/String) — Base Station elastic geo-fence stretch
-Publishes:
-  /sblp/current_waypoint (geometry_msgs/PoseStamped) — active goal (RViz)
-  /sblp/status           (std_msgs/String)           — telemetry
-Action client:
-  navigate_to_pose (nav2_msgs/action/NavigateToPose)
-TF:
-  map -> base_footprint (current pose for waypoint generation)
+Session termination vs single-goal cancellation:
+  - /sblp/cancel_goal (std_srvs/srv/Trigger) cancels ONLY the active action.
+  - /sblp/terminate_session (std_srvs/srv/Trigger) transitions the session to
+    TERMINATING -> TERMINATED, cancels any active/pending goal, and guarantees
+    zero subsequent waypoint generation or dispatch even under late callbacks.
+  - /sblp/session_state (std_msgs/String, JSON) publishes state transitions.
+  - /sblp/event (std_msgs/String, JSON) publishes per-waypoint lifecycle events
+    keyed by stable `wp_id` and `action_uuid`.
 """
 import json
 import math
@@ -31,13 +24,25 @@ import rclpy
 from rclpy.action import ActionClient
 from rclpy.node import Node
 from std_msgs.msg import String
+from std_srvs.srv import Trigger
 from geometry_msgs.msg import PoseStamped
 
 import tf2_ros
 from nav2_msgs.action import NavigateToPose
 
 from sblp_planner.sblp_core import NoValidWaypoint, SBLPConfig, SBLPCore, reshape_flat_polygon
+from sblp_planner.sblp_session import SBLPSessionManager
 from sblp_planner.sblp_terrain import load_terrain_costmap
+
+
+def _uuid_hex(goal_handle) -> str | None:
+    try:
+        gid = getattr(goal_handle, 'goal_id', None)
+        if gid is not None and hasattr(gid, 'uuid'):
+            return bytes(gid.uuid).hex()
+    except Exception:  # noqa: BLE001
+        pass
+    return None
 
 
 class SBLPGoalGenerator(Node):
@@ -49,12 +54,12 @@ class SBLPGoalGenerator(Node):
         self.declare_parameter('max_angular_vel', 0.6)
         self.declare_parameter('levy_beta', 1.8)
         self.declare_parameter('l_min', 6.0)
-        # The launch config bounds steps to 80 m within the 300 m sector.
         self.declare_parameter('l_max', 35.0)
         self.declare_parameter('turn_sigma_rad', 1.4)
         self.declare_parameter('reorient_probability', 0.05)
         self.declare_parameter('max_rejection_attempts', 50)
         self.declare_parameter('seed', -1)
+        self.declare_parameter('session_id', '')
         self.declare_parameter('goal_frame', 'map')
         self.declare_parameter('base_frame', 'base_footprint')
         self.declare_parameter('goal_timeout_s', 45.0)
@@ -64,21 +69,20 @@ class SBLPGoalGenerator(Node):
         self.declare_parameter('terrain_path_resolution_m', 1.0)
         self.declare_parameter('geofence_polygon',
                                [-100.0, -75.0, 100.0, -75.0, 100.0, 75.0, -100.0, 75.0])
-        # Terrain gating (optional): reject waypoints on lethal-slope terrain.
         self.declare_parameter('use_terrain_gating', False)
         self.declare_parameter('terrain_costmap_path', '')
         self.declare_parameter('terrain_origin_x', -450.0)
         self.declare_parameter('terrain_origin_y', -150.0)
         self.declare_parameter('terrain_resolution', 1.0)
         self.declare_parameter('terrain_cost_threshold', 0.7)
-        # True = match nav2_map_server's row order (image row 0 = max y), so
-        # SBLP agrees with the planner's static layer. See sblp_terrain.py for
-        # the unresolved TRN-vs-map_server orientation inconsistency.
         self.declare_parameter('terrain_flip_y', True)
 
         gp = self.get_parameter
         seed = gp('seed').value
         rng = random.Random(seed) if seed is not None and seed >= 0 else random.Random()
+        self.seed = int(seed) if seed is not None else -1
+        sid_param = str(gp('session_id').value or '').strip()
+        self.session_id = sid_param if sid_param else f'sblp_seed{self.seed}'
         self.goal_frame = gp('goal_frame').value
         self.base_frame = gp('base_frame').value
         self.goal_timeout_s = gp('goal_timeout_s').value
@@ -116,12 +120,12 @@ class SBLPGoalGenerator(Node):
                 f'threshold={gp("terrain_cost_threshold").value})')
 
         self.core = SBLPCore(config, rng=rng, terrain_cost_fn=terrain_fn)
+        self.session = SBLPSessionManager(session_id=self.session_id, seed=self.seed)
 
-        # ── State ─────────────────────────────────────────────────────────
+        # ── Runtime state ─────────────────────────────────────────────────
         self.busy = False
         self._goal_start = None
         self._goal_handle = None
-        self._cancel_requested = False
         self._last_distance_remaining = None
         self._best_distance_remaining = None
         self._last_recoveries = 0
@@ -138,10 +142,60 @@ class SBLPGoalGenerator(Node):
         self.create_subscription(String, '/sblp/micro_burst', self._micro_burst_cb, 10)
         self._wp_pub = self.create_publisher(PoseStamped, '/sblp/current_waypoint', 10)
         self._status_pub = self.create_publisher(String, '/sblp/status', 10)
+        self._state_pub = self.create_publisher(String, '/sblp/session_state', 10)
+        self._event_pub = self.create_publisher(String, '/sblp/event', 20)
+
+        self.create_service(Trigger, '/sblp/terminate_session', self._srv_terminate_session)
+        self.create_service(Trigger, '/sblp/cancel_goal', self._srv_cancel_goal)
 
         self._nav = ActionClient(self, NavigateToPose, 'navigate_to_pose')
         self.create_timer(1.0, self._tick)
-        self.get_logger().info('SBLP Nav2 goal generator ready (waiting for Nav2 action server)')
+        self._publish_session_state('initialized')
+        self.get_logger().info(
+            f'SBLP Nav2 goal generator ready (session={self.session_id}, seed={self.seed})')
+
+    def _sim_now_s(self) -> float:
+        return self.get_clock().now().nanoseconds * 1e-9
+
+    def _publish_session_state(self, last_event: str):
+        snap = self.session.snapshot()
+        snap['last_event'] = last_event
+        snap['sim_t_s'] = round(self._sim_now_s(), 4)
+        self._state_pub.publish(String(data=json.dumps(snap)))
+
+    def _publish_event(self, rec, event_name: str):
+        if rec is None:
+            return
+        self._event_pub.publish(String(data=json.dumps(
+            rec.to_event(self.session_id, self.seed, event_name, self._sim_now_s()))))
+
+    def _srv_terminate_session(self, _req, res):
+        should_cancel, state = self.session.request_terminate('service_request', self._sim_now_s())
+        if should_cancel and self._goal_handle is not None:
+            self.get_logger().info(
+                f'SBLP: terminating session {self.session_id}; canceling active goal.')
+            self._goal_handle.cancel_goal_async()
+            self._publish_event(self.session.active_goal, 'CANCEL_REQUESTED')
+        else:
+            self.get_logger().info(
+                f'SBLP: terminate_session idempotent (session={self.session_id}, state={state}).')
+        self._publish_session_state('terminate_requested')
+        res.success = True
+        res.message = f'session={self.session_id} state={state}'
+        return res
+
+    def _srv_cancel_goal(self, _req, res):
+        should_cancel = self.session.request_cancel_goal('service_cancel_goal', self._sim_now_s())
+        if should_cancel and self._goal_handle is not None:
+            self._goal_handle.cancel_goal_async()
+            self._publish_event(self.session.active_goal, 'CANCEL_REQUESTED')
+            res.success = True
+            res.message = f'canceled active goal (session={self.session_id} remains {self.session.state.value})'
+        else:
+            res.success = False
+            res.message = f'no cancelable accepted goal (state={self.session.state.value})'
+        self._publish_session_state('cancel_goal_requested')
+        return res
 
     # ── Current pose via TF ─────────────────────────────────────────────
     def _current_pose(self):
@@ -170,7 +224,12 @@ class SBLPGoalGenerator(Node):
 
     # ── Main loop ────────────────────────────────────────────────────────
     def _tick(self):
-        # Enforce a per-goal timeout so a hard-to-reach waypoint never stalls patrol.
+        # Enforce strict session termination: never generate or dispatch again.
+        sess = getattr(self, 'session', None)
+        if sess is not None and sess.is_terminating_or_terminated:
+            self._publish_session_state('terminated_idle')
+            return
+
         if self.busy and self._goal_start is not None:
             age = (self.get_clock().now() - self._goal_start).nanoseconds / 1e9
             distance = self._map_distance_to_goal()
@@ -184,15 +243,29 @@ class SBLPGoalGenerator(Node):
             reason = ('pose unavailable or stale' if distance is None else
                       'no map-frame goal progress' if stalled else
                       'goal timeout' if age > self.goal_timeout_s else None)
-            if reason and not self._cancel_requested and self._goal_handle is not None:
-                self.get_logger().warn(
-                    f'SBLP: canceling: {reason} after {age:.0f}s '
-                    f'(last remaining={self._last_distance_remaining}, '
-                    f'best remaining={self._best_distance_remaining}, '
-                    f'map distance={self._map_distance_to_goal()}, '
-                    f'recoveries={self._last_recoveries}); canceling and reselecting.')
-                self._goal_handle.cancel_goal_async()
-                self._cancel_requested = True
+            if reason and not getattr(self, '_cancel_requested', False) and self._goal_handle is not None:
+                if sess is not None:
+                    if sess.request_cancel_goal(reason, self._sim_now_s()):
+                        self.get_logger().warn(
+                            f'SBLP: canceling [{sess.active_goal.wp_id if sess.active_goal else "?"}]: '
+                            f'{reason} after {age:.0f}s '
+                            f'(last remaining={self._last_distance_remaining}, '
+                            f'best remaining={self._best_distance_remaining}, '
+                            f'map distance={self._map_distance_to_goal()}, '
+                            f'recoveries={self._last_recoveries}); canceling and reselecting.')
+                        self._goal_handle.cancel_goal_async()
+                        self._publish_event(sess.active_goal, 'CANCEL_REQUESTED')
+                else:
+                    self.get_logger().warn(
+                        f'SBLP: canceling: {reason} after {age:.0f}s '
+                        f'(last remaining={self._last_distance_remaining}, '
+                        f'best remaining={self._best_distance_remaining}, '
+                        f'map distance={self._map_distance_to_goal()}, '
+                        f'recoveries={self._last_recoveries}); canceling and reselecting.')
+                    self._goal_handle.cancel_goal_async()
+                    self._cancel_requested = True
+            return
+        if sess is not None and not sess.can_dispatch():
             return
         if self.busy:
             return
@@ -217,6 +290,10 @@ class SBLPGoalGenerator(Node):
         self._send_goal(wp)
 
     def _send_goal(self, wp):
+        rec = self.session.begin_goal(wp.x, wp.y, wp.step_len, wp.source, self._sim_now_s())
+        if rec is None:
+            return
+
         goal = NavigateToPose.Goal()
         goal.pose.header.frame_id = self.goal_frame
         goal.pose.header.stamp = self.get_clock().now().to_msg()
@@ -227,6 +304,9 @@ class SBLPGoalGenerator(Node):
 
         self._wp_pub.publish(goal.pose)
         self._status_pub.publish(String(data=json.dumps({
+            'session_id': self.session_id,
+            'seed': self.seed,
+            'wp_id': rec.wp_id,
             'scenario': 'levy_patrol_nav2',
             'source': wp.source,
             'levy_beta': self.core.beta,
@@ -240,12 +320,13 @@ class SBLPGoalGenerator(Node):
         self._best_distance_remaining = None
         self._last_recoveries = 0
         self._feedback_last_log = None
-        self._cancel_requested = False
         self._active_goal_xy = (wp.x, wp.y)
         self._progress_distance = self._map_distance_to_goal()
         self._progress_time = self._goal_start
+        self._publish_event(rec, 'DISPATCHED')
+        self._publish_session_state('dispatched')
         self.get_logger().info(
-            f'SBLP: dispatching Lévy goal ({wp.x:.1f}, {wp.y:.1f}) '
+            f'SBLP: dispatching Lévy goal [{rec.wp_id}] ({wp.x:.1f}, {wp.y:.1f}) '
             f'[{wp.source}, l={wp.step_len:.1f}m] to Nav2')
         self._nav.send_goal_async(
             goal, feedback_callback=self._feedback_cb).add_done_callback(
@@ -260,6 +341,10 @@ class SBLPGoalGenerator(Node):
             self._best_distance_remaining = min(
                 self._best_distance_remaining, self._last_distance_remaining)
         self._last_recoveries = feedback.number_of_recoveries
+        if self.session.active_goal is not None:
+            self.session.active_goal.remaining_m = self._last_distance_remaining
+            self.session.active_goal.map_dist_m = self._map_distance_to_goal()
+            self.session.active_goal.recoveries = self._last_recoveries
         now = self.get_clock().now()
         if (self._feedback_last_log is None or
                 (now - self._feedback_last_log).nanoseconds >= 10_000_000_000):
@@ -272,31 +357,55 @@ class SBLPGoalGenerator(Node):
 
     def _goal_response_cb(self, future):
         handle = future.result()
-        if not handle.accepted:
-            self.get_logger().warn('SBLP: Nav2 rejected goal; reselecting next tick.')
+        uuid_hex = _uuid_hex(handle)
+        rec = self.session.active_goal
+        outcome = self.session.on_goal_response(
+            bool(handle.accepted), self._sim_now_s(), action_uuid=uuid_hex)
+        if outcome['rejected']:
+            self.get_logger().warn('SBLP: Nav2 rejected goal.')
+            self._publish_event(rec, 'REJECTED')
+            self._publish_session_state('rejected')
             self.busy = False
             self._active_goal_xy = None
             return
-        self.get_logger().info('SBLP: Nav2 accepted goal.')
         self._goal_handle = handle
+        self._publish_event(rec, 'ACCEPTED')
+        self.get_logger().info(
+            f'SBLP: Nav2 accepted goal [{rec.wp_id if rec else "?"}] uuid={uuid_hex}.')
+        if outcome['cancel_immediately']:
+            self.get_logger().info('SBLP: session terminating; immediately canceling late-accepted goal.')
+            handle.cancel_goal_async()
+            self._publish_event(rec, 'CANCEL_REQUESTED')
+        self._publish_session_state('accepted')
         handle.get_result_async().add_done_callback(self._result_cb)
 
     def _result_cb(self, future):
         status = future.result().status
-        # 4=SUCCEEDED, 5=CANCELED, 6=ABORTED (action_msgs/GoalStatus)
         label = {4: 'SUCCEEDED', 5: 'CANCELED', 6: 'ABORTED'}.get(status, str(status))
+        md = self._map_distance_to_goal()
+        rec = self.session.on_goal_result(
+            label, self._sim_now_s(),
+            remaining_m=self._last_distance_remaining,
+            map_dist_m=md,
+            recoveries=self._last_recoveries,
+        )
+        self._publish_event(rec, label)
+        suffix = ('session TERMINATED; no further waypoints.'
+                  if self.session.is_terminating_or_terminated
+                  else 'generating next Lévy waypoint.')
         self.get_logger().info(
-            f'SBLP: goal finished [{label}] '
+            f'SBLP: goal [{rec.wp_id if rec else "?"}] finished [{label}] '
             f'(last remaining={self._last_distance_remaining}, '
             f'best remaining={self._best_distance_remaining}, '
-            f'map distance={self._map_distance_to_goal()}, '
-            f'recoveries={self._last_recoveries}); generating next Lévy waypoint.')
+            f'map distance={md}, recoveries={self._last_recoveries}); {suffix}')
         self.busy = False
         self._goal_handle = None
-        self._cancel_requested = False
         self._active_goal_xy = None
+        self._publish_session_state(label.lower())
 
     def _micro_burst_cb(self, msg: String):
+        if self.session.is_terminating_or_terminated:
+            return
         try:
             applied = self.core.apply_micro_burst(msg.data)
             self.get_logger().warn(f'SBLP: elastic geo-fence micro-burst applied: {applied}')
