@@ -641,11 +641,25 @@ class ClosedLoopSupervisor(Node):
             first_move_goal_s = None
             first_move_session_s = None
             cancelled = False
+            cancel_future = None
             cancel_req_t = None
+            cancel_resp_t = None
+            cancel_resp_code = None
+            cancel_resp_n_canceling = None
             cancel_reason = None
             while not rf.done():
                 rclpy.spin_once(self, timeout_sec=0.04)
                 rel = self.rel_t()
+                if cancel_future is not None and cancel_resp_t is None and cancel_future.done():
+                    cancel_resp_t = round(rel, 4)
+                    try:
+                        cresp = cancel_future.result()
+                        cancel_resp_code = int(getattr(cresp, "return_code", -1))
+                        cancel_resp_n_canceling = len(getattr(cresp, "goals_canceling", []))
+                        if cancel_resp_code == 0:
+                            cancel_ack_t = cancel_resp_t
+                    except Exception:
+                        cancel_resp_code = -1
                 if self.gt_pose and prev_gt:
                     path_dist_m += math.hypot(self.gt_pose[0] - prev_gt[0], self.gt_pose[1] - prev_gt[1])
                     prev_gt = self.gt_pose
@@ -659,20 +673,29 @@ class ClosedLoopSupervisor(Node):
                     self._sample_traj(wp_id=wp_id, goal_idx=gi)
                     last_rec_t = rel
                 if cancel_after_s is not None and not cancelled and (rel - t_acc) >= cancel_after_s:
-                    gh.cancel_goal_async()
+                    cancel_future = gh.cancel_goal_async()
                     cancelled = True
                     cancel_req_t = round(rel, 4)
                     cancel_reason = "planned_mid_goal_cancel"
                 if (rel - t_acc) >= goal_timeout_s and not cancelled:
-                    gh.cancel_goal_async()
+                    cancel_future = gh.cancel_goal_async()
                     cancelled = True
                     cancel_req_t = round(rel, 4)
                     cancel_reason = "goal_timeout"
                     status_str = "TIMEOUT_CANCELED"
+            # Check cancel response future once more without conflating it with terminal action result!
+            if cancel_future is not None and cancel_resp_t is None and cancel_future.done():
+                cancel_resp_t = round(self.rel_t(), 4)
+                try:
+                    cresp = cancel_future.result()
+                    cancel_resp_code = int(getattr(cresp, "return_code", -1))
+                    cancel_resp_n_canceling = len(getattr(cresp, "goals_canceling", []))
+                    if cancel_resp_code == 0:
+                        cancel_ack_t = cancel_resp_t
+                except Exception:
+                    cancel_resp_code = -1
             if rf.done():
                 st = rf.result().status
-                if cancelled:
-                    cancel_ack_t = self.rel_t()
                 if status_str == "UNKNOWN":
                     status_str = {
                         GoalStatus.STATUS_SUCCEEDED: "SUCCEEDED",
@@ -694,6 +717,10 @@ class ClosedLoopSupervisor(Node):
                 "end_map": [round(end_map[0], 4), round(end_map[1], 4)] if end_map else None,
                 "t_dispatch_s": round(t_disp, 4), "t_accept_s": round(t_acc, 4),
                 "cancel_req_t_s": cancel_req_t,
+                "cancel_resp_t_s": cancel_resp_t,
+                "cancel_resp_return_code": cancel_resp_code,
+                "cancel_resp_goals_canceling_count": cancel_resp_n_canceling,
+                "cancel_ack_t_s": round(cancel_ack_t, 4) if (cancelled and cancel_ack_t is not None) else None,
                 "first_move_goal_s": first_move_goal_s,
                 "first_move_session_s": first_move_session_s,
                 "t_result_s": round(t_res, 4),

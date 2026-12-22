@@ -1,0 +1,7 @@
+campaign,wp_id,goal_idx,goal_x,goal_y,status,t_accept_s,t_result_s,path_dist_m,phys_err_m,est_err_m,loc_disc_m,settled_phys_err_m,settlement_status,phys_le_2m
+T25,B1_seq_3goal_rep1_g01,0,6.0,6.0,SUCCEEDED,0.0,19.73,8.0238,0.7194,1.9796,1.3496,,not_recorded_intermediate,True
+T25,B1_seq_3goal_rep1_g02,1,0.0,12.0,SUCCEEDED,19.73,41.96,8.4702,1.789,1.9847,1.114,,not_recorded_intermediate,True
+T25,B1_seq_3goal_rep1_g03,2,-6.0,4.0,SUCCEEDED,41.96,76.4,11.8717,1.592,1.9883,0.421,1.5716,not_recorded_intermediate,True
+T27,T27_B1_seq_3goal_rep1_g01,0,6.0,6.0,SUCCEEDED,0.0,24.13,10.075,1.3441,1.9849,3.3118,,not_recorded_intermediate,True
+T27,T27_B1_seq_3goal_rep1_g02,1,0.0,12.0,SUCCEEDED,24.13,56.06,12.0808,2.3407,1.977,2.2035,,not_recorded_intermediate,False
+T27,T27_B1_seq_3goal_rep1_g03,2,-6.0,4.0,SUCCEEDED,56.07,89.0,14.7968,2.7231,1.9834,4.2863,2.736,settled_normal_stop,False

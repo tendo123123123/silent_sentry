@@ -1,0 +1,13 @@
+item,claim,evidence,calculated,verdict
+1,All 5 runs in T27 Fig 17 deteriorated in physical arrival accuracy,T26 phys CSV vs T27 full_lifecycle_arrival_results.csv,"{""A1_goal_6_6_rep1"": {""t25_m"": 0.7911, ""t27_m"": 1.7987, ""delta_m"": 1.0076, ""worse"": true}, ""B1_seq_3goal_rep1"": {""t25_m"": 1.592, ""t27_m"": 2.7231, ""delta_m"": 1.1311, ""worse"": true}, ""D1_comp_seed42"": {""t25_m"": 2.6106, ""t27_m"": 31.3126, ""delta_m"": 28.702, ""worse"": true}, ""D2_comp_seed101"": {""t25_m"": 0.7307, ""t27_m"": 2.9136, ""delta_m"": 2.1829, ""worse"": true}, ""D4_comp_seed7"": {""t25_m"": 0.8045, ""t27_m"": 8.4498, ""delta_m"": 7.6453, ""worse"": true}}",CONFIRMED
+2,Estimated arrival errors across all 7 T27 runs fall in 1.9724-1.9927 m,T27 full_lifecycle_arrival_results.csv,"min=1.9724, max=1.9927",CONFIRMED
+3,Only 2/7 evaluated final arrivals were physically <= 2 m at settlement,T27 full_lifecycle_arrival_results.csv,"count=2/7 ['A1_goal_6_6_rep1', 'E1_box_inline']",CONFIRMED
+4,T27 D1 never entered physical 2 m radius,T27 D1 traj.jsonl & full_lifecycle_arrival_results.csv,"first_entry_2m_s='', closest_d_m=3.7387",CONFIRMED
+5,"T27 D1 closest approach 3.7387 m, final phys error 31.3126 m",T27 full_lifecycle_arrival_results.csv,"closest=3.7387, final=31.3126",CONFIRMED
+6,T27 Fig 07 plots historical T25 projections; T27 projections independently computed,task27_report.py:306 + task27_signed_projections.csv,T27 Fig 07 read t26_phys/T25_RUNS; all 7 T27 projections now computed,CONFIRMED
+7,T27 Fig 06 plots historical T25 D3 data,task27_report.py:292,Reads T25_RUNS/D3_comp_seed2026/traj.jsonl,CONFIRMED
+8,task27_report.py selects ss['goals'][-1] omitting intermediate B1 goals,task27_report.py:110 + sequential_b1_goals.csv,"T27 B1 individual phys_err=[1.3441, 2.3407, 2.7231]",CONFIRMED
+9,T27 experiment_manifest.json hardcodes 776895a despite post-776895a edits,task27_report.py + experiment_manifest.json,"hardcoded_776895a=True, manifest=776895ad8b356ba2f758b20678183793c1196062",CONFIRMED
+10,"143 TRN rejection messages are throttled logs (1000 ms), NOT total cycle counts",trn_node.cpp:454 RCLCPP_WARN_THROTTLE(1000) vs 333ms timer,"throttle_1000ms=True, timer_333ms=True, warn_qr=143, median_gap_s=1.0",CONFIRMED
+11,CancelGoal service response not captured independently from terminal action result,nav_supervisor.py run_goals() discards gh.cancel_goal_async() future,future_discarded=True,CONFIRMED
+12,"All compared T25 vs T27 runs used identical start, waypoints, config & world state",cross_campaign_comparison.csv,"same_wp=False, same_ctrl_yaml=False, diff_sim_time=True, loc/trn/odom_yaml_dumps_missing=True",INCONCLUSIVE

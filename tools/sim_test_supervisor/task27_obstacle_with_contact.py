@@ -13,6 +13,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from eval_helpers import evaluate_contact_recorder_health  # noqa: E402
 from nav_supervisor import ClosedLoopSupervisor  # noqa: E402
 import rclpy  # noqa: E402
 
@@ -85,6 +86,9 @@ def main():
         oz = z_ground + obs["sz"] * 0.5 + 0.15
         spawned = spawn_sdf(obstacle_with_contact_sdf(obs["name"], obs["x"], obs["y"], oz, obs["sx"], obs["sy"], obs["sz"]))
         time.sleep(1.0)
+        t_rec_start = time.monotonic()
+        topic_list = subprocess.run(["gz", "topic", "-l"], capture_output=True, text=True, check=False).stdout
+        topic_advertised = topic in topic_list
         cf = contact_log.open("w", encoding="utf-8")
         rec_proc = subprocess.Popen(
             ["stdbuf", "-oL", "-eL", "gz", "topic", "-e", "-t", topic],
@@ -96,10 +100,11 @@ def main():
         time.sleep(0.5)
         rec_proc.send_signal(signal.SIGINT)
         try:
-            rec_proc.wait(timeout=2.0)
+            rec_exit = rec_proc.wait(timeout=2.0)
         except subprocess.TimeoutExpired:
             rec_proc.terminate()
-            rec_proc.wait(timeout=3.0)
+            rec_exit = rec_proc.wait(timeout=3.0)
+        rec_dur_s = time.monotonic() - t_rec_start
         cf.flush()
         cf.close()
 
@@ -111,9 +116,19 @@ def main():
             closest_gt_xy = [closest["gt_x"], closest["gt_y"]]
 
         raw_txt = contact_log.read_text(errors="replace")
+        raw_bytes = contact_log.stat().st_size if contact_log.exists() else 0
         alpha_hits = raw_txt.count("alpha::")
         terrain_hits = raw_txt.count("terrain")
         total_blocks = raw_txt.count("contact {")
+        health = evaluate_contact_recorder_health(
+            recorder_started=True,
+            recorder_exit_code=rec_exit,
+            recorder_duration_s=rec_dur_s,
+            topic_advertised=topic_advertised,
+            raw_bytes=raw_bytes,
+            total_contact_blocks=total_blocks,
+            alpha_contact_hits=alpha_hits,
+        )
         res = {
             "case": args.case,
             "obstacle": obs,
@@ -126,6 +141,7 @@ def main():
             "alpha_contact_hits": alpha_hits,
             "terrain_contact_hits": terrain_hits,
             "alpha_collision_confirmed": alpha_hits > 0,
+            "recorder_health": health,
         }
         (args.out_dir / "contact_summary.json").write_text(json.dumps(res, indent=2) + "\n")
         print(json.dumps(res, indent=2))

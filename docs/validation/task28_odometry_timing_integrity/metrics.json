@@ -1,0 +1,48 @@
+{
+  "task": "task28_odometry_timing_integrity",
+  "p0_audit_counts": {
+    "confirmed": 11,
+    "inconclusive": 1,
+    "total": 12
+  },
+  "live_probe_sim_duration_s": 88.01,
+  "live_probe_joint_states_source_dups": 0,
+  "live_probe_joint_states_recv_dups": 10,
+  "live_probe_trn_accounting": {
+    "total_eval_diag_msgs": 175,
+    "unique_grid_ids": 175,
+    "outcome_counts": {
+      "rejected_motion_gate": 114,
+      "accepted": 38,
+      "rejected_ambiguous_mode": 7,
+      "rejected_quality_or_residual": 16
+    },
+    "published_corrections": 38,
+    "fuser_total_diag_msgs": 54,
+    "fuser_src_counts": {
+      "local": 16,
+      "trn": 38
+    },
+    "fuser_trn_applied": 38,
+    "fuser_trn_gated": 0,
+    "canonical_matched_pub_keys": 38,
+    "unmatched_pub_keys": 0,
+    "unmatched_fuser_trn": 0
+  },
+  "live_probe_throttled_vs_actual": {
+    "warn_qr_log": 8,
+    "actual_qr_eval_diag": 16,
+    "warn_amb_log": 7,
+    "actual_amb_eval_diag": 7,
+    "pub_info_log": 39,
+    "actual_pub_eval_diag": 38
+  },
+  "regression_tests": {
+    "total_unique_passed": 269,
+    "failed": 0,
+    "skipped": 0,
+    "gtest_subtotal": 65,
+    "pytest_subtotal": 204
+  },
+  "figures_generated": 18
+}
