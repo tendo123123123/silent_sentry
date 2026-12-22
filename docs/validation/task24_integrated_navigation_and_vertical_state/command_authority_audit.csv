@@ -1,0 +1,12 @@
+run,mode,publishers,pub_count,unauthorized,single_authorized,authority_violation_count,tf_multi_parent_conflicts,cmd_vel_msgs,cmd_vel_nav_msgs
+A1_goal_6_6_rep1,goals,/velocity_smoother,1,,True,0,0,631,200
+A2_goal_6_6_rep2,goals,/velocity_smoother,1,,True,0,0,639,203
+A3_goal_6_6_rep3,goals,/velocity_smoother,1,,True,0,0,627,199
+A4_goal_straight_10_0,goals,/velocity_smoother,1,,True,0,0,855,274
+A5_goal_right_6_m6,goals,/velocity_smoother,1,,True,0,0,600,190
+A6_goal_cancel_mid,goals,/velocity_smoother,1,,True,0,0,333,101
+B1_seq_3goal_rep1,goals,/velocity_smoother,1,,True,0,0,2375,779
+B2_seq_3goal_rep2,goals,/velocity_smoother,1,,True,0,0,2384,782
+C1_sblp_seed42,sblp_observe,/velocity_smoother,1,,True,0,0,8167,1265
+C2_sblp_seed101,sblp_observe,/velocity_smoother,1,,True,0,0,8300,1265
+C3_sblp_seed2026,sblp_observe,/velocity_smoother,1,,True,0,0,8310,1269

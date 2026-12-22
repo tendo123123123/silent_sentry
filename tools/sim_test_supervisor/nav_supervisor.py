@@ -26,6 +26,7 @@ from typing import Any
 
 import rclpy
 from action_msgs.msg import GoalStatus
+from action_msgs.srv import CancelGoal
 from geometry_msgs.msg import Pose, PoseStamped, Twist
 from nav2_msgs.action import NavigateToPose
 from nav_msgs.msg import Odometry
@@ -413,7 +414,21 @@ class ClosedLoopSupervisor(Node):
                     last_rec_t = rel
             if rel >= duration_s or len(self.sblp_waypoints) > max_waypoints or (time.monotonic() - t0_w) > duration_s * 3.0 + 30.0:
                 break
-        stop = self._verify_stop_after(wait_s=4.0, active_zero_stop=True)
+        # Cancel any active Nav2 goal cleanly via action service so velocity_smoother
+        # itself commands zero without introducing a competing /cmd_vel publisher!
+        cancel_cli = self.create_client(CancelGoal, "navigate_to_pose/_action/cancel_goal")
+        if cancel_cli.wait_for_service(timeout_sec=1.0):
+            req = CancelGoal.Request()  # empty UUID + zero stamp cancels all active goals
+            fut = cancel_cli.call_async(req)
+            tw = time.monotonic()
+            while not fut.done() and (time.monotonic() - tw) < 2.0:
+                rclpy.spin_once(self, timeout_sec=0.05)
+        stop = self._verify_stop_after(wait_s=4.0, active_zero_stop=False)
+        if not stop["verified_stopped"]:
+            stop = self._verify_stop_after(wait_s=4.0, active_zero_stop=True)
+            stop["supervisory_zero_invoked"] = True
+        else:
+            stop["supervisory_zero_invoked"] = False
         summary = {
             "ready": ready, "mode": "sblp_observe",
             "sim_s": round(self.sim_now() - self._t0_sim, 2) if self._t0_sim else 0.0,

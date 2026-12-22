@@ -1,0 +1,2 @@
+group,total_goals,succeeded,success_rate,phys_le_2m,phys_le_1m,phys_err_mean_m,phys_err_max_m,est_err_mean_m,loc_disc_mean_m,cancel_goals,cancel_ok,sblp_sessions,sblp_total_waypoints,all_single_cmd_authority,total_authority_violations,total_tf_conflicts,all_stops_verified
+direct_and_seq_goals_excl_cancel,11,11,1.0,10,5,1.1969,2.0074,1.9819,1.0723,1,1,3,6,True,0,0,False

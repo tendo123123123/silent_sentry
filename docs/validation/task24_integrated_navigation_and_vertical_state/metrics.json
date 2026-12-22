@@ -1,0 +1,49 @@
+{
+  "task": "task24_integrated_navigation_and_vertical_state",
+  "navigation_summary": {
+    "group": "direct_and_seq_goals_excl_cancel",
+    "total_goals": 11,
+    "succeeded": 11,
+    "success_rate": 1.0,
+    "phys_le_2m": 10,
+    "phys_le_1m": 5,
+    "phys_err_mean_m": 1.1969,
+    "phys_err_max_m": 2.0074,
+    "est_err_mean_m": 1.9819,
+    "loc_disc_mean_m": 1.0723,
+    "cancel_goals": 1,
+    "cancel_ok": 1,
+    "sblp_sessions": 3,
+    "sblp_total_waypoints": 6,
+    "all_single_cmd_authority": true,
+    "total_authority_violations": 0,
+    "total_tf_conflicts": 0,
+    "all_stops_verified": false
+  },
+  "audit_confirmed": "10/10",
+  "regression_tests": "230/230 passed, 0 failed",
+  "vertical_rp_align_ho_n2_z_m": {
+    "t22": 0.6096,
+    "t23_unaligned_noz": 1.52,
+    "t24_aligned_noz": 0.2412
+  },
+  "sensor_only_dem": {
+    "ok": true,
+    "sensor_only": true,
+    "n_scans": 180,
+    "n_live_dems": 36,
+    "matched_scan_idx": 179,
+    "live_valid_cells": 400,
+    "replay_valid_cells": 400,
+    "mask_iou": 1.0,
+    "mean_abs_diff_m": 0.00055,
+    "max_abs_diff_m": 0.00132
+  },
+  "t24_live_ext_nw": {
+    "map_world_rmse_m": 1.0738,
+    "z_rel_rmse_m": 0.629,
+    "z_rel_max_m": 1.3468,
+    "filt_se2_rmse_m": 2.8156
+  },
+  "figures_generated": 22
+}

@@ -1,0 +1,11 @@
+finding,claim,independent_value,verdict
+A,"D_t22 vs C_common_kf wins: XY 8/9, yaw 9/9, Z 0/9, RPE5 0/9, RPE10 1/9","XY=8/9, yaw=9/9, Z=0/9, RPE5=0/9, RPE10=1/9",CONFIRMED
+B,fresh_sw first post-outage event is idx=16 (not idx=17),"events=[{'idx': 14, 'kf': 23, 'src_ns': 19537260000000, 't_rel_s': 35.16, 'cum_d_m': 8.5}, {'idx': 15, 'kf': 24, 'src_ns': 19538590000000, 't_rel_s': 36.49, 'cum_d_m': 9.06}, {'idx': 16, 'kf': 85, 'src_ns': 19659800000000, 't_rel_s': 157.7, 'cum_d_m': 46.58}, {'idx': 17, 'kf': 100, 'src_ns': 19688770000000, 't_rel_s': 186.67, 'cum_d_m': 58.38}]; cf16_10s=-1.4808m(rmse_d=-0.12023); cf17_10s=-0.563m(rmse_d=-0.0466)",CONFIRMED
+C,"20 counterfactuals: 2 beneficial, 8 harmful, 10 neutral","{""beneficial"": 2, ""harmful"": 8, ""neutral"": 10}",CONFIRMED
+D,Task 23 fig17 blank because T21_on_E_mixed_600s != T21_dev_E_mixed_600s,"T21_on_E_exists=False, T21_dev_E_exists=True",CONFIRMED
+E,Task 23 fig25 plotted DEM ROI IoU & retained-only cells (not scan-ID reuse between accepted obs),task23_report.py:629-630 plotted consec_dem_roi_iou and retained_only_frac_mean,CONFIRMED
+F,T22_dev_ext_nw TF jump: 6.2895 m is map->odom ORIGIN change; induced rover disp is ~0.5 m,"max_mo_origin=6.2895m (t=268.4s), max_rot=5.905deg, max_induced_at_rover=0.5161m, max_map_base=0.6411m, max_odom_step=0.2271m",CONFIRMED
+G,task23_dem_ablation.py fed GT poses/yaw/dist/z0 into C++ dem_replay_cli,"task23_dem_ablation.py:76-89 writes gt[0],gt[1],gt[5],cum_d(GT),gt[2] into SSDM binary",CONFIRMED
+H,3x replay determinism checked only ext_nw F_xy_yaw_noz,"{   ""identical"": true,   ""shas"": [     ""86ddecab305cb3a5007fe2a28b9e240e03c30271d5b4a5114632c8a443c14dab"",     ""86ddecab305cb3a5007fe2a28b9e240e03c30271d5b4a5114632c8a443c14dab"",     ""86ddecab305cb3a5007fe2a28b9e240e03c30271d5b4a5114632c8a443c14dab""   ] }",CONFIRMED
+I,"Nav smoke goal (6,6): phys_err=0.8207m, est_err=1.9604m, final loc_disc=1.2304m","phys=0.8207m, est=1.9604m, loc_disc=1.2304m, action_s=22.53s",CONFIRMED
+J,0/3 Task 23 unseen scripted routes completed,"terminations=['immobilized', 'oscillating_no_progress', 'oscillating_no_progress']",CONFIRMED

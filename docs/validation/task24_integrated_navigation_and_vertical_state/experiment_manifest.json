@@ -1,0 +1,21 @@
+{
+  "task": "task24_integrated_navigation_and_vertical_state",
+  "code_commit": "1ca524c365a7e4c683cf349f2e9fc1f9a946d2dd",
+  "localization_profile": "task24",
+  "nav_sessions": [
+    "A1_goal_6_6_rep1",
+    "A2_goal_6_6_rep2",
+    "A3_goal_6_6_rep3",
+    "A4_goal_straight_10_0",
+    "A5_goal_right_6_m6",
+    "A6_goal_cancel_mid",
+    "B1_seq_3goal_rep1",
+    "B2_seq_3goal_rep2",
+    "C1_sblp_seed42",
+    "C2_sblp_seed101",
+    "C3_sblp_seed2026"
+  ],
+  "t24_live_ext_nw_present": true,
+  "sensor_only_dem_present": true,
+  "figures_generated": 22
+}

@@ -1,0 +1,12 @@
+run,mode,first_cmd_nav_t_s,first_cmd_vel_t_s,first_move_gt_s,cmd_vel_mean_dt_ms,cmd_vel_max_dt_ms,cmd_vel_msgs,cmd_vel_nav_msgs
+A1_goal_6_6_rep1,goals,0.0,0.01,0.32,33.0,40.0,631,200
+A2_goal_6_6_rep2,goals,0.0,0.02,0.33,33.01,40.0,639,203
+A3_goal_6_6_rep3,goals,0.0,0.02,0.33,33.0,40.0,627,199
+A4_goal_straight_10_0,goals,0.01,0.02,0.32,33.0,40.0,855,274
+A5_goal_right_6_m6,goals,0.0,0.03,0.34,33.01,40.0,600,190
+A6_goal_cancel_mid,goals,0.0,0.04,0.35,32.98,40.0,333,101
+B1_seq_3goal_rep1,goals,0.0,0.0,0.32,33.0,50.0,2375,779
+B2_seq_3goal_rep2,goals,0.0,0.02,0.32,32.38,60.0,2384,782
+C1_sblp_seed42,sblp_observe,0.85,0.86,,15.57,50.0,8167,1265
+C2_sblp_seed101,sblp_observe,1.38,1.4,,15.25,50.0,8300,1265
+C3_sblp_seed2026,sblp_observe,1.17,1.18,,15.26,40.0,8310,1269
