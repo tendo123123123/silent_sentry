@@ -115,6 +115,10 @@ struct Options {
     double wheel_stale_timeout_s = 0.5;
     bool sort_chronological = true;
     bool use_cum_dist_mahal = false;
+    bool use_trn_z = true;
+    bool use_trn_yaw = true;
+    int skip_trn_idx = -1;
+    int64_t common_kf_skip_near_ns = 0;
     std::string common_kf_path;
 };
 
@@ -126,6 +130,10 @@ void print_usage() {
               << "  --cum-dist-mahal 0|1 (default 0; 1 uses cumulative path instead of net displacement)\n"
               << "  --preserve-file-order (disable chronological src_ns sorting)\n"
               << "  --common-kf-from <events.jsonl> (insert local KFs at reference event timestamps)\n"
+              << "  --common-kf-skip-near-ms <ms> (skip common local KF within ms of a TRN KF)\n"
+              << "  --use-trn-z 0|1 (default 1; 0 relaxes Z variance to 1e6)\n"
+              << "  --use-trn-yaw 0|1 (default 1; 0 relaxes yaw variance to 1e6)\n"
+              << "  --skip-trn-idx <k> (counterfactual: replace kth TRN factor with local KF)\n"
               << "  --slip-mult <double> (default 25.0)\n"
               << "  --slip-thresh <double> (default 1.5)\n"
               << "  --local-kf-period <double> (default 2.0)\n"
@@ -166,6 +174,10 @@ int main(int argc, char** argv) {
         else if (a == "--cum-dist-mahal") opt.use_cum_dist_mahal = (std::atoi(need().c_str()) != 0);
         else if (a == "--preserve-file-order") opt.sort_chronological = false;
         else if (a == "--common-kf-from") opt.common_kf_path = need();
+        else if (a == "--common-kf-skip-near-ms") opt.common_kf_skip_near_ns = static_cast<int64_t>(std::atoll(need().c_str())) * 1000000LL;
+        else if (a == "--use-trn-z") opt.use_trn_z = (std::atoi(need().c_str()) != 0);
+        else if (a == "--use-trn-yaw") opt.use_trn_yaw = (std::atoi(need().c_str()) != 0);
+        else if (a == "--skip-trn-idx") opt.skip_trn_idx = std::atoi(need().c_str());
         else if (a == "--slip-mult") opt.slip_cov_multiplier = std::atof(need().c_str());
         else if (a == "--slip-thresh") opt.slip_accel_threshold = std::atof(need().c_str());
         else if (a == "--local-kf-period") opt.local_kf_period_s = std::atof(need().c_str());
@@ -277,7 +289,8 @@ int main(int argc, char** argv) {
     uint64_t imu_seen = 0, whl_seen = 0, trn_seen = 0;
     uint64_t imu_used = 0, whl_used = 0, trn_used = 0;
     uint64_t imu_rej = 0, whl_rej = 0, trn_rej = 0;
-    uint64_t n_local_kf = 0, n_trn_kf = 0, n_trn_gated = 0, n_slip_kf = 0, seq = 0, last_kf_idx = 0;
+    uint64_t n_local_kf = 0, n_trn_kf = 0, n_trn_gated = 0, n_trn_skipped_cf = 0, n_slip_kf = 0, seq = 0, last_kf_idx = 0;
+    int64_t last_trn_kf_ns = -1;
     double cum_path_since_trn_kf = 0.0;
 
     auto maybe_sample = [&](int64_t sim_ns) {
@@ -299,6 +312,10 @@ int main(int argc, char** argv) {
         if (use_common_kf) {
             while (common_kf_idx < common_kf_ns.size() && common_kf_ns[common_kf_idx] <= now_ns) {
                 const int64_t trig_ns = common_kf_ns[common_kf_idx++];
+                if (opt.common_kf_skip_near_ns > 0 && last_trn_kf_ns >= 0 &&
+                    std::llabs(trig_ns - last_trn_kf_ns) <= opt.common_kf_skip_near_ns) {
+                    continue;
+                }
                 const gtsam::Pose3 wd = odom_at_last_kf.between(pure_odom);
                 const bool whl_fresh = whl_init && std::isfinite(last_whl_vx) && ((now_s - last_whl_t) <= opt.wheel_stale_timeout_s);
                 const gtsam::Rot3 ahrs = gtsam::Rot3::Ypr(last_ahrs_rot.yaw() - ahrs_yaw_offset, last_ahrs_rot.pitch(), last_ahrs_rot.roll());
@@ -362,6 +379,7 @@ int main(int argc, char** argv) {
                    << ",\"opt_xyzy\":[" << fmt(cd.opt_x, 4) << "," << fmt(cd.opt_y, 4) << "," << fmt(cd.opt_z, 4) << "," << fmt(cd.opt_yaw, 4) << "]"
                    << ",\"opt_v\":[" << fmt(cd.opt_vx, 4) << "," << fmt(cd.opt_vy, 4) << "," << fmt(cd.opt_vz, 4) << "]"
                    << ",\"map_odom\":[" << fmt(lf.map_to_odom.x(), 4) << "," << fmt(lf.map_to_odom.y(), 4) << "," << fmt(lf.map_to_odom.rotation().yaw(), 4) << "]"
+                   << ",\"map_odom_z\":" << fmt(lf.map_to_odom.z(), 4)
                    << ",\"finite\":" << (cd.all_finite ? "true" : "false") << "}\n";
         }
     };
@@ -459,6 +477,8 @@ int main(int argc, char** argv) {
             tcov *= std::max(0.01, opt.trn_cov_scale);
             tcov(0, 0) = 1e6;
             tcov(1, 1) = 1e6;
+            if (!opt.use_trn_yaw) tcov(2, 2) = 1e6;
+            if (!opt.use_trn_z) tcov(5, 5) = 1e6;
 
             const gtsam::Pose3 wd = odom_at_last_kf.between(pure_odom);
             const gtsam::Pose3 tgd = odom_at_last_trn_kf.between(pure_odom);
@@ -493,20 +513,31 @@ int main(int argc, char** argv) {
             const gtsam::Pose3 tp(gtsam::Rot3::Quaternion(qa[3], qa[0], qa[1], qa[2]), gtsam::Point3(pa[0], pa[1], pa[2]));
             const bool whl_fresh = whl_init && std::isfinite(last_whl_vx) && ((ts - last_whl_t) <= opt.wheel_stale_timeout_s);
             const gtsam::Rot3 ahrs = gtsam::Rot3::Ypr(last_ahrs_rot.yaw() - ahrs_yaw_offset, last_ahrs_rot.pitch(), last_ahrs_rot.roll());
-            const gtsam::Pose3 opt_p = fuser.add_global_correction(
-                tp, tcov, wd, accum.mean_wheel_accel(), accum.mean_imu_accel(), ahrs, last_whl_vx, whl_fresh);
+            const bool drop_for_cf = (opt.skip_trn_idx >= 0 && static_cast<int>(n_trn_kf + n_trn_skipped_cf) == opt.skip_trn_idx);
+            const gtsam::Pose3 opt_p = drop_for_cf
+                ? fuser.add_local_keyframe(wd, accum.mean_wheel_accel(), accum.mean_imu_accel(), ahrs, last_whl_vx, whl_fresh)
+                : fuser.add_global_correction(tp, tcov, wd, accum.mean_wheel_accel(), accum.mean_imu_accel(), ahrs, last_whl_vx, whl_fresh);
             const auto cd = fuser.get_last_correction_diagnostics();
             const auto lf = localization_frames(opt_p, pure_odom);
             odom_at_last_kf = pure_odom;
-            odom_at_last_trn_kf = pure_odom;
-            cum_path_since_trn_kf = 0.0;
+            if (!drop_for_cf) {
+                odom_at_last_trn_kf = pure_odom;
+                cum_path_since_trn_kf = 0.0;
+                last_trn_kf_ns = ns;
+                ++n_trn_kf;
+            } else {
+                ++n_trn_skipped_cf;
+                ++n_local_kf;
+            }
             accum.reset();
             last_kf_sim_t = ts;
             last_kf_idx = cd.keyframe_idx;
-            ++n_trn_kf;
             if (cd.slip_active) ++n_slip_kf;
             ev_out << "{\"seq\":" << ++seq << ",\"src_ns\":" << ns << ",\"kf\":" << cd.keyframe_idx
-                   << ",\"src\":\"trn\",\"trn_fac\":" << (cd.has_trn_prior ? "true" : "false") << ",\"gated\":false"
+                   << ",\"src\":\"" << (drop_for_cf ? "trn_cf_dropped" : "trn") << "\",\"trn_fac\":" << (cd.has_trn_prior ? "true" : "false")
+                   << ",\"use_z\":" << (opt.use_trn_z ? "true" : "false")
+                   << ",\"use_yaw\":" << (opt.use_trn_yaw ? "true" : "false")
+                   << ",\"gated\":false"
                    << ",\"mahal\":" << fmt(mahal, 3) << ",\"dist_kf\":" << fmt(dist_kf, 3)
                    << ",\"dist_kf_net\":" << fmt(dist_kf_net, 3)
                    << ",\"dist_kf_cum\":" << fmt(cum_path_since_trn_kf, 3)
@@ -522,6 +553,7 @@ int main(int argc, char** argv) {
                    << ",\"opt_xyzy\":[" << fmt(cd.opt_x, 4) << "," << fmt(cd.opt_y, 4) << "," << fmt(cd.opt_z, 4) << "," << fmt(cd.opt_yaw, 4) << "]"
                    << ",\"opt_v\":[" << fmt(cd.opt_vx, 4) << "," << fmt(cd.opt_vy, 4) << "," << fmt(cd.opt_vz, 4) << "]"
                    << ",\"map_odom\":[" << fmt(lf.map_to_odom.x(), 4) << "," << fmt(lf.map_to_odom.y(), 4) << "," << fmt(lf.map_to_odom.rotation().yaw(), 4) << "]"
+                   << ",\"map_odom_z\":" << fmt(lf.map_to_odom.z(), 4)
                    << ",\"finite\":" << (cd.all_finite ? "true" : "false") << "}\n";
         }
     }
@@ -540,6 +572,9 @@ int main(int argc, char** argv) {
         << "  \"gravity_compensate_slip\": " << (opt.gravity_comp_slip ? "true" : "false") << ",\n"
         << "  \"accumulate_mahal_dist\": " << (opt.accumulate_mahal_dist ? "true" : "false") << ",\n"
         << "  \"use_cum_dist_mahal\": " << (opt.use_cum_dist_mahal ? "true" : "false") << ",\n"
+        << "  \"use_trn_z\": " << (opt.use_trn_z ? "true" : "false") << ",\n"
+        << "  \"use_trn_yaw\": " << (opt.use_trn_yaw ? "true" : "false") << ",\n"
+        << "  \"skip_trn_idx\": " << opt.skip_trn_idx << ",\n"
         << "  \"sort_chronological\": " << (opt.sort_chronological ? "true" : "false") << ",\n"
         << "  \"common_kf_schedule\": " << (use_common_kf ? "true" : "false") << ",\n"
         << "  \"slip_cov_multiplier\": " << fmt(opt.slip_cov_multiplier, 3) << ",\n"

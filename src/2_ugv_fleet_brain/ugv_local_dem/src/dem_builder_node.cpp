@@ -384,12 +384,14 @@ void LocalDEMBuilderNode::publish_timer_callback()
             static_cast<int64_t>(dem_msg.header.stamp.sec) * 1000000000LL + dem_msg.header.stamp.nanosec;
         const int64_t acq_old_ns = (ps.oldest_scan_stamp_s >= 0.0) ? static_cast<int64_t>(std::llround(ps.oldest_scan_stamp_s * 1e9)) : -1;
         const int64_t acq_new_ns = (ps.newest_scan_stamp_s >= 0.0) ? static_cast<int64_t>(std::llround(ps.newest_scan_stamp_s * 1e9)) : -1;
-        char buf[1024];
+        char buf[1280];
         std::snprintf(buf, sizeof(buf),
             "{\"grid_ns\":%ld,\"acq_old_ns\":%ld,\"acq_new_ns\":%ld,\"scan_latest\":%lu,\"scan_prev\":%lu,"
             "\"total\":%d,\"new\":%d,\"new_only\":%d,\"mixed\":%d,\"retained\":%d,\"filled_morph\":%d,"
             "\"obs_rej\":%d,\"unobs\":%d,\"reuse_frac\":%.4f,\"retained_only_frac\":%.4f,\"mixed_frac\":%.4f,"
             "\"weighted_hist_frac\":%.4f,\"mean_uniq_scans\":%.3f,\"max_uniq_scans\":%.1f,"
+            "\"uniq_exact\":%s,\"uniq_ovf\":%s,\"ovf_cnt\":%d,"
+            "\"chunks\":%zu,\"chunk_lim\":%s,\"ret_dist_m\":%.3f,"
             "\"mean_age_scans\":%.3f,\"p50_age_scans\":%.1f,\"p95_age_scans\":%.1f,\"max_age_scans\":%.1f,"
             "\"mean_age_s\":%.3f,\"max_age_s\":%.3f,\"mean_scans_per_cell\":%.3f,\"local_elev_m\":%.4f,"
             "\"cx\":%.3f,\"cy\":%.3f}",
@@ -400,6 +402,12 @@ void LocalDEMBuilderNode::publish_timer_callback()
             ps.filled_morph_cells, ps.rejected_obstacle_cells, ps.unobserved_cells,
             ps.reuse_fraction, ps.retained_only_fraction, ps.mixed_fraction,
             ps.weighted_historical_frac, ps.mean_unique_scans_per_cell, ps.max_unique_scans_per_cell,
+            ps.unique_scans_exact ? "true" : "false",
+            ps.unique_scan_overflow ? "true" : "false",
+            ps.overflow_unique_scan_count,
+            ps.chunk_count,
+            ps.chunk_limit_hit ? "true" : "false",
+            ps.retained_travel_span_m,
             ps.mean_cell_age_scans, ps.p50_cell_age_scans, ps.p95_cell_age_scans, ps.max_cell_age_scans,
             ps.mean_cell_age_s, ps.max_cell_age_s,
             ps.mean_source_scans_per_cell, use_local_elevation_tracking_ ? local_elevation_ : robot_elevation_,

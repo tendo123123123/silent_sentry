@@ -345,3 +345,46 @@ TEST(FuserOutageAndTerminalVel, TerminalWheelVelocityCoversStopAccelReversalAndS
     EXPECT_EQ(c_stale.gap_vel_source, "stale_wheel_loose");
     EXPECT_FALSE(c_stale.imu_gap_vel_from_wheel);
 }
+
+TEST(PartialTrnDimensions, RelaxingZAndYawPreservesSPDAndPreventsDatumOffsetPull) {
+    auto cfg = make_aniso_cfg(1e6);
+    cfg.initial_pose_sigma = 1e-3;
+    cfg.initial_vel_sigma = 1e-3;
+    cfg.initial_bias_sigma = 1e-3;
+    cfg.max_imu_preint_dt_s = 5.0;
+    cfg.enable_trn_factors = true;
+
+    auto run_case = [&](bool use_z, bool use_yaw) {
+        ugv_estimation::SE3FuserCore core(cfg);
+        core.initialize_graph(gtsam::Rot3::Identity());
+        for (int i = 0; i < 20; ++i) {
+            core.add_imu_measurement(0.05, Eigen::Vector3d(0.0, 0.0, 9.81), Eigen::Vector3d::Zero());
+        }
+        Eigen::Matrix<double, 6, 6> cov = Eigen::Matrix<double, 6, 6>::Zero();
+        cov(0, 0) = 1e6;
+        cov(1, 1) = 1e6;
+        cov(2, 2) = use_yaw ? 0.02 : 1e6;
+        cov(3, 3) = 0.04;
+        cov(4, 4) = 0.04;
+        cov(5, 5) = use_z ? 0.04 : 1e6;
+        Eigen::LLT<Eigen::Matrix<double, 6, 6>> llt(cov);
+        EXPECT_EQ(llt.info(), Eigen::Success);
+        // Bogus datum-offset Z = +2.5 m while robot moved flat at Z = 0.0 m; yaw = +0.2 rad
+        const gtsam::Pose3 trn(gtsam::Rot3::Yaw(0.2), gtsam::Point3(1.0, 0.0, 2.5));
+        const gtsam::Pose3 wd(gtsam::Rot3::Identity(), gtsam::Point3(1.0, 0.0, 0.0));
+        return core.add_global_correction(trn, cov, wd, 0.0, 0.0, gtsam::Rot3::Identity(), 1.0, true);
+    };
+
+    const auto p_legacy = run_case(true, true);
+    const auto p_noz = run_case(false, true);
+    const auto p_xy_only = run_case(false, false);
+    // Legacy Z factor pulls robot Z > 1.0 m toward bogus datum offset +2.5 m
+    EXPECT_GT(p_legacy.z(), 1.0);
+    // Relaxing Z prevents the datum offset from corrupting robot elevation
+    EXPECT_LT(std::abs(p_noz.z()), 0.05);
+    EXPECT_GT(p_noz.x(), 0.5);
+    EXPECT_GT(p_noz.rotation().yaw(), p_xy_only.rotation().yaw() + 0.03);
+    // XY-only keeps Z flat AND ignores TRN yaw
+    EXPECT_LT(std::abs(p_xy_only.z()), 0.05);
+    EXPECT_LT(std::abs(p_xy_only.rotation().yaw()), 0.01);
+}

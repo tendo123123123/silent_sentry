@@ -80,8 +80,14 @@ struct CellProvenanceSummary {
     double retained_only_fraction = 0.0;      ///< retained_only / valid_fin
     double mixed_fraction = 0.0;              ///< mixed / valid_fin
     double weighted_historical_frac = 0.0;    ///< hist_splat_weight / (hist_splat_weight + new_splat_weight)
-    double mean_unique_scans_per_cell = 0.0;  ///< True count of unique scan_ids contributing to each cell
+    double mean_unique_scans_per_cell = 0.0;  ///< Count of unique scan_ids contributing to each cell (exact iff unique_scans_exact)
     double max_unique_scans_per_cell = 0.0;
+    bool unique_scan_overflow = false;        ///< True if >256 unique scan IDs appeared in one ROI
+    bool unique_scans_exact = true;           ///< False when capacity overflow prevented exact unique-scan counting
+    int overflow_unique_scan_count = 0;       ///< Number of distinct scan IDs beyond the 256-bit capacity
+    size_t chunk_count = 0;                   ///< Total retained submap chunks at build_dem() time
+    bool chunk_limit_hit = false;             ///< True if chunk_count >= max_submap_chunks
+    double retained_travel_span_m = 0.0;      ///< Travel distance span between oldest and newest retained chunk
     double mean_source_scans_per_cell = 0.0;  ///< Legacy voxel-point hit count (NOT unique scans)
     double oldest_scan_stamp_s = 0.0;
     double newest_scan_stamp_s = 0.0;

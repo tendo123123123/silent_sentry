@@ -219,5 +219,82 @@ TEST(DEMGeometry, AcquisitionWindowTracksContributingScanStamps) {
     EXPECT_NEAR(newest, 104.0, 1e-6);
     EXPECT_NEAR(repr, 102.0, 1e-6);
 }
+TEST(DEMProvenance, OverflowFlagsExplicitlyWhenUniqueScansExceed256) {
+    auto c = config();
+    c.track_provenance = true;
+    c.max_submap_chunks = 270;
+    c.rolling_submap_distance = 100.0;
+    DEMBuilderCore core(c);
+    const Eigen::Vector3f pose(0, 0, 0);
+    Eigen::MatrixXf s(64, 3);
+    for (int i = 0; i < 64; ++i) s.row(i) << 1.0f + (i % 8) * 0.25f, 1.0f + (i / 8) * 0.25f, 0.0f;
+    for (int k = 0; k < 262; ++k) {
+        ASSERT_TRUE(core.accumulate_ground_cloud(s, Eigen::Vector3f::Zero(), pose, 0.0, 0.0, 1.0 + k * 0.1));
+    }
+    Eigen::MatrixXf g; double ox, oy;
+    ASSERT_TRUE(core.build_dem(pose, g, ox, oy));
+    auto ps = core.get_last_provenance_summary();
+    EXPECT_TRUE(ps.unique_scan_overflow);
+    EXPECT_FALSE(ps.unique_scans_exact);
+    EXPECT_EQ(ps.overflow_unique_scan_count, 6);
+    EXPECT_EQ(ps.chunk_count, 262u);
+}
+TEST(DEMGeometry, ConstantVerticalDatumShiftProducesIdenticalShape) {
+    auto c1 = config(); c1.spawn_elevation = 0.0;
+    auto c2 = config(); c2.spawn_elevation = 7.2;
+    DEMBuilderCore a(c1), b(c2);
+    const Eigen::Vector3f pose(0, 0, 0);
+    Eigen::MatrixXf s(400, 3);
+    for (int i = 0; i < 400; ++i) {
+        const float x = -3.0f + (i % 20) * 0.35f;
+        const float y = -3.0f + (i / 20) * 0.35f;
+        s.row(i) << x, y, 0.2f * std::sin(x) + 0.15f * std::cos(y);
+    }
+    ASSERT_TRUE(a.accumulate_ground_cloud(s, Eigen::Vector3f::Zero(), pose, 0.0, 0.0, 1.0));
+    ASSERT_TRUE(b.accumulate_ground_cloud(s, Eigen::Vector3f::Zero(), pose, 0.0, 0.0, 1.0));
+    Eigen::MatrixXf ga, gb; double oxa, oya, oxb, oyb;
+    ASSERT_TRUE(a.build_dem(pose, ga, oxa, oya));
+    ASSERT_TRUE(b.build_dem(pose, gb, oxb, oyb));
+    for (int i = 0; i < ga.size(); ++i) {
+        if (std::isnan(ga.data()[i])) EXPECT_TRUE(std::isnan(gb.data()[i]));
+        else EXPECT_NEAR(gb.data()[i] - ga.data()[i], 7.2f, 1e-4f);
+    }
+}
+TEST(DEMGeometry, ResetStateClearsChunksAndProvenance) {
+    auto c = config(); c.track_provenance = true;
+    DEMBuilderCore core(c);
+    const Eigen::Vector3f pose(0, 0, 0);
+    Eigen::MatrixXf s(200, 3);
+    for (int i = 0; i < 200; ++i) s.row(i) << 1.0f + (i % 20) * 0.15f, 1.0f + (i / 20) * 0.15f, 0.0f;
+    ASSERT_TRUE(core.accumulate_ground_cloud(s, Eigen::Vector3f::Zero(), pose, 1.0, 0.5, 5.0));
+    Eigen::MatrixXf g; double ox, oy;
+    ASSERT_TRUE(core.build_dem(pose, g, ox, oy));
+    EXPECT_GT(core.submap_chunk_count(), 0u);
+    core.reset_state();
+    EXPECT_EQ(core.submap_chunk_count(), 0u);
+    double oldest = 0, newest = 0, repr = 0;
+    EXPECT_FALSE(core.get_last_acquisition_window(oldest, newest, repr));
+    EXPECT_FALSE(core.build_dem(pose, g, ox, oy));
+}
+TEST(DEMGeometry, ElevationOffsetAppliesEquallyToUphillDownhillAndReverse) {
+    auto c = config(); c.spawn_elevation = 7.2;
+    DEMBuilderCore core(c);
+    Eigen::MatrixXf flat(200, 3);
+    for (int i = 0; i < 200; ++i) flat.row(i) << 1.0f + (i % 20) * 0.2f, -2.0f + (i / 20) * 0.4f, 0.0f;
+    const float pitch_up = -0.25f;   // REP-103: negative pitch = nose UP
+    const float ds_fwd = 2.0f;
+    const float z_up = -ds_fwd * std::sin(pitch_up);  // > 0
+    EXPECT_GT(z_up, 0.4f);
+    const float z_rev_down = -(-ds_fwd) * std::sin(pitch_up); // reverse down nose-up slope -> < 0
+    EXPECT_LT(z_rev_down, -0.4f);
+    const Eigen::Vector3f pose(0, 0, 0);
+    ASSERT_TRUE(core.accumulate_ground_cloud(flat, Eigen::Vector3f::Zero(), pose, 2.0, z_up, 1.0));
+    Eigen::MatrixXf g; double ox, oy;
+    ASSERT_TRUE(core.build_dem(pose, g, ox, oy));
+    double sum = 0.0; int cnt = 0;
+    for (int i = 0; i < g.size(); ++i) if (std::isfinite(g.data()[i])) { sum += g.data()[i]; ++cnt; }
+    ASSERT_GT(cnt, 5);
+    EXPECT_NEAR(sum / cnt, 7.2 + z_up, 1e-3);
+}
 }
 }

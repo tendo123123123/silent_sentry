@@ -136,6 +136,8 @@ private:
     rclcpp_lifecycle::LifecyclePublisher<std_msgs::msg::String>::SharedPtr corr_diag_pub_; ///< Optional correction diagnostic publisher
     bool publish_diagnostics_ = false;
     bool enable_trn_factors_ = true;
+    bool use_trn_z_prior_ = true;
+    bool use_trn_yaw_prior_ = true;
     bool gravity_compensate_slip_ = true;
     double gravity_mps2_ = 9.81;
     bool accumulate_mahal_dist_across_local_kfs_ = true;

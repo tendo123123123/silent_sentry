@@ -25,7 +25,7 @@ import os
 from launch import LaunchDescription
 from launch.events import matches_action
 from launch_ros.actions import Node, LifecycleNode
-from launch.actions import DeclareLaunchArgument, LogInfo, RegisterEventHandler, EmitEvent
+from launch.actions import DeclareLaunchArgument, LogInfo, OpaqueFunction, RegisterEventHandler, EmitEvent, SetLaunchConfiguration
 from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessStart
 from launch_ros.event_handlers import OnStateTransition
@@ -170,6 +170,63 @@ def generate_launch_description():
         'rolling_submap_distance', default_value='50.0',
         description='LocalDEM rolling submap retention distance (m)'
     )
+
+    use_trn_z_arg = DeclareLaunchArgument(
+        'use_trn_z_prior', default_value='true',
+        description='Task 23 P0: trust TRN Z field (mean_z_offset) as robot Z prior (false relaxes Z var to 1e6)'
+    )
+
+    use_trn_yaw_arg = DeclareLaunchArgument(
+        'use_trn_yaw_prior', default_value='true',
+        description='Task 23 P1: trust TRN yaw field in factor graph (false relaxes yaw var to 1e6)'
+    )
+
+    profile_arg = DeclareLaunchArgument(
+        'localization_profile', default_value='custom',
+        description='Versioned localization profile: custom | legacy_t21 | task22 | task23'
+    )
+
+    def _resolve_profile(context, *args, **kwargs):
+        prof = context.launch_configurations.get('localization_profile', 'custom')
+        presets = {
+            'legacy_t21': {
+                'use_local_elevation_tracking': 'false',
+                'height_gate_after_gravity': 'false',
+                'ground_height_min': '-0.5',
+                'ground_height_max': '1.5',
+                'rolling_submap_distance': '50.0',
+                'use_trn_z_prior': 'true',
+                'use_trn_yaw_prior': 'true',
+            },
+            'task22': {
+                'use_local_elevation_tracking': 'true',
+                'height_gate_after_gravity': 'true',
+                'ground_height_min': '-3.0',
+                'ground_height_max': '3.0',
+                'rolling_submap_distance': '10.0',
+                'use_trn_z_prior': 'true',
+                'use_trn_yaw_prior': 'true',
+            },
+            'task23': {
+                'use_local_elevation_tracking': 'true',
+                'height_gate_after_gravity': 'true',
+                'ground_height_min': '-3.0',
+                'ground_height_max': '3.0',
+                'rolling_submap_distance': '10.0',
+                'use_trn_z_prior': 'false',
+                'use_trn_yaw_prior': 'true',
+            },
+        }
+        if prof == 'custom':
+            return []
+        if prof not in presets:
+            raise RuntimeError(f"Unknown localization_profile: {prof}")
+        actions = [LogInfo(msg=f'terramechanic_localization: applying profile={prof}')]
+        for k, v in presets[prof].items():
+            actions.append(SetLaunchConfiguration(k, v))
+        return actions
+
+    resolve_profile_action = OpaqueFunction(function=_resolve_profile)
 
     # ====================================================================
     # NODE 1: IMU Filter Madgwick (from imu_tools package)
@@ -326,6 +383,8 @@ def generate_launch_description():
                 'use_sim_time': LaunchConfiguration('use_sim_time'),
                 'publish_diagnostics': LaunchConfiguration('publish_diagnostics'),
                 'enable_trn_factors': LaunchConfiguration('enable_trn_factors'),
+                'use_trn_z_prior': LaunchConfiguration('use_trn_z_prior'),
+                'use_trn_yaw_prior': LaunchConfiguration('use_trn_yaw_prior'),
                 'gravity_compensate_slip': LaunchConfiguration('gravity_compensate_slip'),
                 'accumulate_mahal_dist_across_local_kfs': LaunchConfiguration('accumulate_mahal_dist_across_local_kfs'),
             },
@@ -457,6 +516,10 @@ def generate_launch_description():
         ground_hmin_arg,
         ground_hmax_arg,
         rolling_dist_arg,
+        use_trn_z_arg,
+        use_trn_yaw_arg,
+        profile_arg,
+        resolve_profile_action,
 
         # Nodes start immediately; each node blocks on its own runtime prerequisites.
         imu_filter_node,

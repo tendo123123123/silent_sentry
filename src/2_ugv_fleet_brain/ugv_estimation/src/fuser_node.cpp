@@ -89,6 +89,8 @@ FuserNode::FuserNode(const rclcpp::NodeOptions& options)
     this->declare_parameter<double>("local_keyframe_period_s", 2.0);
     this->declare_parameter<double>("wheel_stale_timeout_s", 0.5);
     this->declare_parameter<bool>("enable_trn_factors", true);
+    this->declare_parameter<bool>("use_trn_z_prior", true);
+    this->declare_parameter<bool>("use_trn_yaw_prior", true);
     this->declare_parameter<double>("trn_cov_scale", 1.0);
     this->declare_parameter<double>("max_trn_innovation_mahal", 5.0);
 
@@ -131,6 +133,8 @@ FuserNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("wheel_stale_timeout_s", wheel_stale_timeout_s_);
     this->get_parameter("enable_trn_factors", config.enable_trn_factors);
     enable_trn_factors_ = config.enable_trn_factors;
+    this->get_parameter("use_trn_z_prior", use_trn_z_prior_);
+    this->get_parameter("use_trn_yaw_prior", use_trn_yaw_prior_);
     this->get_parameter("trn_cov_scale", trn_cov_scale_);
     this->get_parameter("max_trn_innovation_mahal", max_trn_innovation_mahal_);
 
@@ -461,17 +465,19 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
     const double trn_cov_scale = std::max(0.01, trn_cov_scale_);
     trn_covariance *= trn_cov_scale;
 
-    // FIX: TRN SLAM only does 2D position and 1D yaw matching, but publishes a Pose3 with 
-    // Identity roll/pitch and 1e-5 variance. This conflicts violently with the 
-    // IMU's initialized orientation (w=-0.21, etc), causing GTSAM to crash with 
-    // a double-free during isam2 update due to the massive initial error.
-    // We inflate the Roll/Pitch rotational covariance to 1e6 so the graph ignores TRN's roll/pitch.
-    // However, we DO trust the TRN's calculated Yaw (index 2).
+    // Relax roll and pitch (TRN is planar XY + yaw only).
     trn_covariance(0,0) = 1e6; // Roll
-    trn_covariance(1,1) = 1e6; // Pitch (CRITICAL FIX: Prevents TRN from forcing robot to face East!)
-    
-    // We also trust the TRN's calculated absolute Z translation (index 5) 
-    // which is computed via zero-mean normalized elevation offsets.
+    trn_covariance(1,1) = 1e6; // Pitch
+    // Optional partial-dimension controls (Task 23 P0 vertical-datum audit):
+    // TRNNode passes odom_prior.z() = 0.0, so TRN's Z field is mean_z_offset = median(G - L)
+    // (residual datum registration offset), NOT robot map-frame elevation.
+    // Setting use_trn_z_prior:=false relaxes index 5 (Z) to 1e6 so it cannot fight IMU Z.
+    if (!use_trn_yaw_prior_) {
+        trn_covariance(2,2) = 1e6;
+    }
+    if (!use_trn_z_prior_) {
+        trn_covariance(5,5) = 1e6;
+    }
 
     std::cerr << "[DIAG] trn_callback: cov swapped and scaled, diag=(" 
               << trn_covariance(0,0) << "," << trn_covariance(1,1) << ","
@@ -628,6 +634,8 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
         js += ",\"gap_vsrc\":\"" + cd.gap_vel_source + "\"";
         js += ",\"src\":\"trn\"";
         js += ",\"trn_fac\":" + std::string(cd.has_trn_prior ? "true" : "false");
+        js += ",\"use_z\":" + std::string(use_trn_z_prior_ ? "true" : "false");
+        js += ",\"use_yaw\":" + std::string(use_trn_yaw_prior_ ? "true" : "false");
         js += ",\"gated\":false,\"mahal\":" + fn(mahal_2d, 3);
         js += ",\"dist_kf\":" + fn(dist_since_kf, 3);
         js += ",\"opt_xyzy\":[" + fn(cd.opt_x) + "," + fn(cd.opt_y) + "," + fn(cd.opt_z) + "," + fn(cd.opt_yaw) + "]";
@@ -638,6 +646,7 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
         js += ",\"whl_sig_x\":" + fn(cd.wheel_sigma_x, 3);
         js += ",\"gcomp\":" + std::string(gravity_compensate_slip_ ? "true" : "false");
         js += ",\"map_odom\":[" + fn(frames.map_to_odom.x()) + "," + fn(frames.map_to_odom.y()) + "," + fn(frames.map_to_odom.rotation().yaw()) + "]";
+        js += ",\"map_odom_z\":" + fn(frames.map_to_odom.z());
         js += ",\"opt_ms\":" + fn(cd.opt_duration_ms, 2);
         js += ",\"slip\":" + std::string(cd.slip_active ? "true" : "false");
         js += ",\"whl_st\":\"" + std::string(accel_status_label(wheel_status)) + "\"";

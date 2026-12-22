@@ -468,6 +468,60 @@ def get_profile(name: str) -> Tuple[float, callable]:
             return "stat_end", 0.0, 0.0
         return 540.0, fn
 
+    if name == "T23_stat_level_60s":
+        def fn(t: float):
+            return "stat_level", 0.0, 0.0
+        return 60.0, fn
+
+    if name == "T23_unseen_w_arc_420s":
+        # Task 23 frozen holdout 1: sweeping W->WNW->reverse E gentle dune arc
+        def fn(t: float):
+            if t < 15.0:   return "stat_init", 0.0, 0.0
+            if t < 65.0:   return "leg_w_init", 0.42, 0.0
+            if t < 105.0:  return "arc_r_wnw", 0.42, -0.09
+            if t < 170.0:  return "leg_wnw", 0.42, 0.0
+            if t < 200.0:  return "stat_mid_1", 0.0, 0.0
+            if t < 245.0:  return "arc_l_w", 0.40, 0.08
+            if t < 305.0:  return "rev_w_1", -0.38, 0.0
+            if t < 345.0:  return "rev_arc_ne", -0.38, 0.08
+            if t < 405.0:  return "rev_w_2", -0.38, 0.0
+            return "stat_end", 0.0, 0.0
+        return 420.0, fn
+
+    if name == "T23_unseen_nw_fig8_480s":
+        # Task 23 frozen holdout 2: wide N/NW gentle S-curve + crest/valley reversal
+        def fn(t: float):
+            if t < 15.0:   return "stat_init", 0.0, 0.0
+            if t < 50.0:   return "arc_l_nw", 0.42, 0.10
+            if t < 115.0:  return "leg_nw_a", 0.43, 0.0
+            if t < 155.0:  return "arc_r_nnw", 0.42, -0.09
+            if t < 215.0:  return "leg_n_b", 0.43, 0.0
+            if t < 245.0:  return "stat_mid_1", 0.0, 0.0
+            if t < 295.0:  return "arc_l_w2", 0.42, 0.09
+            if t < 355.0:  return "leg_w_c", 0.42, 0.0
+            if t < 385.0:  return "stat_mid_2", 0.0, 0.0
+            if t < 445.0:  return "rev_w_c", -0.38, 0.0
+            if t < 465.0:  return "rev_tail", -0.36, 0.0
+            return "stat_end", 0.0, 0.0
+        return 480.0, fn
+
+    if name == "T23_unseen_nw_long_540s":
+        # Task 23 frozen holdout 3: longer 540 s wide NW traverse (different arc & headings from T22)
+        def fn(t: float):
+            if t < 15.0:   return "stat_init", 0.0, 0.0
+            if t < 55.0:   return "arc_l_n", 0.44, 0.10
+            if t < 130.0:  return "leg_n_1", 0.44, 0.0
+            if t < 160.0:  return "stat_mid_1", 0.0, 0.0
+            if t < 210.0:  return "arc_l_wnw", 0.44, 0.08
+            if t < 285.0:  return "leg_wnw_2", 0.44, 0.0
+            if t < 315.0:  return "stat_mid_2", 0.0, 0.0
+            if t < 365.0:  return "arc_r_nw", 0.42, -0.07
+            if t < 435.0:  return "leg_nw_3", 0.44, 0.0
+            if t < 465.0:  return "stat_mid_3", 0.0, 0.0
+            if t < 525.0:  return "rev_nw_3", -0.38, 0.0
+            return "stat_end", 0.0, 0.0
+        return 540.0, fn
+
     # Extended 900 s reliability run
     if name == "G_reliability_900s":
         def fn(t: float):

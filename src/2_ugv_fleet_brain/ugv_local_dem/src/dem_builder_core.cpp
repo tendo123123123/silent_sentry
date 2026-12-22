@@ -691,6 +691,7 @@ bool DEMBuilderCore::build_dem(
     using ScanBits = std::array<uint64_t, kBitWords>;
     std::unordered_map<uint64_t, uint16_t> scan_id_to_slot;
     bool slot_overflow = false;
+    std::unordered_map<uint64_t, uint8_t> overflow_scan_ids;
     std::vector<uint16_t> cand_slots;
     if (do_prov) {
         scan_id_to_slot.reserve(candidates.size() + 4);
@@ -706,6 +707,7 @@ bool DEMBuilderCore::build_dem(
                     cand_slots[ci] = slot;
                 } else {
                     slot_overflow = true;
+                    overflow_scan_ids.emplace(sid, 1u);
                     cand_slots[ci] = static_cast<uint16_t>(kBitWords * 64 - 1);
                 }
             } else {
@@ -875,8 +877,15 @@ bool DEMBuilderCore::build_dem(
     out_grid = reject_obstacle_cells(out_grid);
 
     if (do_prov) {
-        (void)slot_overflow;
         CellProvenanceSummary ps{};
+        ps.unique_scan_overflow = slot_overflow;
+        ps.unique_scans_exact = !slot_overflow;
+        ps.overflow_unique_scan_count = static_cast<int>(overflow_scan_ids.size());
+        ps.chunk_count = submap_chunks_.size();
+        ps.chunk_limit_hit = (config_.max_submap_chunks > 0 && submap_chunks_.size() >= config_.max_submap_chunks);
+        if (submap_chunks_.size() >= 2) {
+            ps.retained_travel_span_m = std::max(0.0, submap_chunks_.back().first - submap_chunks_.front().first);
+        }
         ps.scan_id_latest = next_scan_id_;
         ps.last_published_scan_id = last_published_scan_id_;
         ps.total_cells = ny * nx;
