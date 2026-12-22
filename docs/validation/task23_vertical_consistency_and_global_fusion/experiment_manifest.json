@@ -1,0 +1,27 @@
+{
+  "task": "task23_vertical_consistency_and_global_fusion",
+  "starting_head": "d5f92ef7ebffe49551994c25c7b4cd7810396045",
+  "environment": {
+    "ros_distro": "jazzy",
+    "gazebo": "harmonic",
+    "physics": "bullet-featherstone (100 Hz, step 10 ms)",
+    "world": "thar_desert",
+    "robot": "alpha",
+    "headless": true,
+    "ros_domain_live": 0,
+    "ros_domain_tests": 99
+  },
+  "ground_truth_in_runtime_loop": false,
+  "t22_valid_runs_audited": 11,
+  "t22_excluded_runs": 7,
+  "t23_live_runs": [
+    "T23_stat_level_60s",
+    "T23_unseen_w_arc_420s",
+    "T23_unseen_nw_fig8_480s",
+    "T23_unseen_nw_long_540s",
+    "T23_dev_ext_nw_480s"
+  ],
+  "t23_nav_smoke": "nav_smoke (goal=[6.0, 6.0], succeeded, phys_err=0.8207 m)",
+  "replay_determinism_3x_identical": true,
+  "replay_determinism_sha256_prefix": "86ddecab305cb3a5"
+}

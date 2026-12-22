@@ -1,0 +1,2 @@
+goal_x,goal_y,goal_status,single_cmd_authority,tf_conflicts,sim_s,path_disp_m,physical_goal_err_m,estimated_goal_err_m,final_max_wheel_rad_s
+6.0,6.0,succeeded,False,0,22.53,7.6001,0.8207,1.9604,0.0
