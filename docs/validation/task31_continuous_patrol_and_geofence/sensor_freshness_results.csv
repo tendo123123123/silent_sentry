@@ -1,0 +1,7 @@
+scenario,drift_m,js_stale,imu_stale,is_zupt,odom_valid,vel_var
+1_wheel_blackout_2s,0.25,True,False,False,False,1000000.0
+2_imu_blackout_2s,1.0,False,True,False,True,46.625
+3_both_blackout_2s,0.25,True,True,False,False,1000000.0
+4_recovery_after_wheel_blackout,0.0,False,False,False,True,46.4689
+5_clock_reset_reanchor,0.0,False,False,False,True,
+6_out_of_order_rejected,0.0,False,False,False,True,

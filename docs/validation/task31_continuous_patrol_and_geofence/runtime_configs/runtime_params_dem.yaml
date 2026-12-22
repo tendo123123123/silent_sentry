@@ -1,0 +1,36 @@
+/local_dem_builder:
+  ros__parameters:
+    base_frame: base_footprint
+    cloud_queue_size: 20
+    deskew_clockwise: false
+    deskew_scan_period: 0.0
+    enable_provenance_diagnostics: true
+    grid_resolution: 1.0
+    grid_size_x: 20.0
+    grid_size_y: 20.0
+    ground_height_max: 3.0
+    ground_height_min: -3.0
+    height_gate_after_gravity: true
+    lidar_topic: /scan/points
+    max_range: 30.0
+    min_points_per_cell: 2
+    min_range: 0.5
+    obstacle_height_threshold: 0.5
+    odom_frame: odom
+    publish_rate: 2.0
+    qos_overrides:
+      /clock:
+        subscription:
+          depth: 1
+          durability: volatile
+          history: keep_last
+          reliability: best_effort
+    ransac_distance_threshold: 0.15
+    ransac_iterations: 50
+    rolling_submap_distance: 10.0
+    spawn_elevation: 7.2
+    start_type_description_service: true
+    submap_spatial_bin_size: 5.0
+    uamc_drift_variance: 0.01
+    use_local_elevation_tracking: true
+    use_sim_time: true

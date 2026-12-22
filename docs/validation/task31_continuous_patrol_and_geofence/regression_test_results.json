@@ -1,0 +1,94 @@
+{
+  "ros_domain_id": 99,
+  "suites": [
+    {
+      "name": "ugv_estimation",
+      "kind": "gtest_xml",
+      "xml_count": 2,
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "ugv_local_dem",
+      "kind": "gtest_xml",
+      "xml_count": 1,
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "ugv_obstacle",
+      "kind": "gtest_xml",
+      "xml_count": 1,
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "ugv_trn",
+      "kind": "gtest_xml",
+      "xml_count": 1,
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "bot_navigation",
+      "kind": "gtest_xml",
+      "xml_count": 2,
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "sim_test_supervisor",
+      "kind": "pytest_junit",
+      "xml_count": 1,
+      "tests": 132,
+      "passed": 132,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "sblp_planner",
+      "kind": "pytest_junit",
+      "xml_count": 1,
+      "tests": 54,
+      "passed": 54,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "silent_sentry_eval",
+      "kind": "pytest_junit",
+      "xml_count": 1,
+      "tests": 24,
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "silent_sentry_recorder",
+      "kind": "pytest_junit",
+      "xml_count": 1,
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "totals": {
+    "tests": 288,
+    "passed": 288,
+    "failed": 0,
+    "skipped": 0,
+    "gtest_subtotal": 65,
+    "pytest_subtotal": 223
+  }
+}

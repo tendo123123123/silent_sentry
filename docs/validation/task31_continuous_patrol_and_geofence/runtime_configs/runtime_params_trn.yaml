@@ -1,0 +1,43 @@
+/trn_slam_node:
+  ros__parameters:
+    amcl_random_fraction: 0.1
+    base_frame: base_footprint
+    base_search_radius: 5.0
+    bilateral_d: 9
+    bilateral_sigma_color: 15.0
+    bilateral_sigma_space: 75.0
+    entropy_threshold: 0.8
+    ess_threshold: 0.4
+    flatness_std_threshold: 0.05
+    global_dem_flip_y: true
+    global_dem_origin_x: -450.0
+    global_dem_origin_y: -150.0
+    global_dem_path: <WORKSPACE>/install/bot_navigation/share/bot_navigation/maps/synthetic_dem.bin
+    global_dem_res: 1.0
+    initial_search_radius: 5.0
+    map_frame: map
+    max_match_residual_m: 0.12
+    max_posterior_anisotropy: 5.0
+    max_posterior_lambda_major: 2.0
+    max_search_radius: 30.0
+    min_mode_mass: 0.55
+    min_observation_translation_m: 0.5
+    min_observation_yaw_rad: 0.1
+    min_peak_quality: 0.6
+    mode_radius_m: 3.0
+    motion_noise_xy_frac: 0.15
+    motion_noise_yaw_frac: 0.1
+    num_particles: 800
+    odom_frame: odom
+    publish_diagnostics: true
+    qos_overrides:
+      /clock:
+        subscription:
+          depth: 1
+          durability: volatile
+          history: keep_last
+          reliability: best_effort
+    robust_trim_fraction: 0.8
+    start_type_description_service: true
+    terrain_residual_sigma_m: 0.08
+    use_sim_time: true
