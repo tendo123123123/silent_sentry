@@ -368,19 +368,29 @@ void FuserNode::wheel_callback(const nav_msgs::msg::Odometry::ConstSharedPtr msg
     }
 
     const double dt = timestamp - last_wheel_time_;
-    last_wheel_time_ = timestamp;
-
     if (!std::isfinite(dt) || dt <= 0.0 || dt > 1.0) {
+        last_wheel_time_ = timestamp;
         return;
     }
 
     const double vx = msg->twist.twist.linear.x;
     const double omega_z = msg->twist.twist.angular.z;
+    const double vel_var = msg->twist.covariance[0];
 
     if (!std::isfinite(vx) || !std::isfinite(omega_z)) {
         RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000, "FuserNode [wheel_callback]: Non-finite Odometry velocity. Dropping message.");
         return;
     }
+
+    // Task 31 P2: Respect high-variance stale/invalid wheel sentinel from terramechanic_odometry
+    // (vel_var >= 1e5 or non-finite). Do NOT refresh last_wheel_time_ or treat unavailable
+    // wheel data as measured ZUPT!
+    if (!std::isfinite(vel_var) || vel_var >= 1e5) {
+        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+            "FuserNode [wheel_callback]: Ignoring stale/invalid wheel sample (vel_var=%g).", vel_var);
+        return;
+    }
+    last_wheel_time_ = timestamp;
 
     // Wheel odometry natively provides zero-velocity updates when stationary.
     // We do NOT reset pim_ here because it destroys the continuous IMU factor

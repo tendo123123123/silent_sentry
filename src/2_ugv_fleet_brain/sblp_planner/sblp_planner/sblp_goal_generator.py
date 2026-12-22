@@ -409,8 +409,30 @@ class SBLPGoalGenerator(Node):
         try:
             applied = self.core.apply_micro_burst(msg.data)
             self.get_logger().warn(f'SBLP: elastic geo-fence micro-burst applied: {applied}')
+            # Task 31 P4 (D6): if a valid polygon update invalidates the active goal, cancel it!
+            if (
+                'polygon_vertices' in applied
+                and self.busy
+                and self._active_goal_xy is not None
+                and self._goal_handle is not None
+            ):
+                tx, ty = self._active_goal_xy
+                pose = self._current_pose()
+                route_valid = (
+                    self.core._route_ok(pose[0], pose[1], tx, ty)
+                    if pose is not None
+                    else False
+                )
+                if not route_valid and self.session.request_cancel_goal(
+                    'geofence_invalidated_goal', self._sim_now_s()
+                ):
+                    self.get_logger().warn(
+                        f'SBLP: active goal ({tx:.2f}, {ty:.2f}) invalidated by geofence update; canceling.')
+                    self._goal_handle.cancel_goal_async()
+                    self._publish_event(self.session.active_goal, 'CANCEL_REQUESTED')
+                    self._publish_session_state('geofence_invalidated_goal')
         except Exception as e:  # noqa: BLE001
-            self.get_logger().error(f'SBLP: failed to parse micro-burst: {e}')
+            self.get_logger().error(f'SBLP: failed to parse micro-burst (state unchanged): {e}')
 
 
 def main(args=None):

@@ -26,26 +26,255 @@ from dataclasses import dataclass, field
 
 
 # ── Geometry helpers ────────────────────────────────────────────────────────
-def point_in_polygon(x: float, y: float, polygon) -> bool:
-    """Ray-casting point-in-polygon test. ``polygon`` is a list of (x, y)."""
+# Exact URDF footprint bounds for Alpha in base_footprint frame (from bot.urdf.xacro):
+#   chassis box 1.37 x 0.37 m centered at (0,0) -> x in [-0.685, +0.685]
+#   front wheels x=+0.39, y=±0.34, width=0.13   -> y in [-0.405, +0.405]
+#   rear wheels  x=-0.51, y=±0.335, r=0.175     -> x_min=-0.685, y in [-0.400, +0.400]
+ALPHA_FOOTPRINT_BOUNDS = (-0.685, 0.685, -0.405, 0.405)  # (x_min, x_max, y_min, y_max)
+_GEOM_EPS = 1e-9
+_ALLOWED_MICRO_BURST_KEYS = frozenset({'beta', 'l_max', 'polygon'})
+
+
+def _point_to_segment_distance(px: float, py: float, ax: float, ay: float, bx: float, by: float) -> float:
+    dx, dy = bx - ax, by - ay
+    len_sq = dx * dx + dy * dy
+    if len_sq <= _GEOM_EPS * _GEOM_EPS:
+        return math.hypot(px - ax, py - ay)
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / len_sq))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
+def _point_on_segment(px: float, py: float, ax: float, ay: float, bx: float, by: float, eps: float = _GEOM_EPS) -> bool:
+    return _point_to_segment_distance(px, py, ax, ay, bx, by) <= eps
+
+
+def _cross(ax: float, ay: float, bx: float, by: float, cx: float, cy: float) -> float:
+    return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+
+
+def _segments_properly_or_touch_intersect(
+    a1: tuple[float, float], a2: tuple[float, float],
+    b1: tuple[float, float], b2: tuple[float, float],
+    eps: float = _GEOM_EPS,
+) -> bool:
+    o1 = _cross(a1[0], a1[1], a2[0], a2[1], b1[0], b1[1])
+    o2 = _cross(a1[0], a1[1], a2[0], a2[1], b2[0], b2[1])
+    o3 = _cross(b1[0], b1[1], b2[0], b2[1], a1[0], a1[1])
+    o4 = _cross(b1[0], b1[1], b2[0], b2[1], a2[0], a2[1])
+    if ((o1 > eps and o2 < -eps) or (o1 < -eps and o2 > eps)) and (
+        (o3 > eps and o4 < -eps) or (o3 < -eps and o4 > eps)
+    ):
+        return True
+    return (
+        _point_on_segment(b1[0], b1[1], a1[0], a1[1], a2[0], a2[1], eps)
+        or _point_on_segment(b2[0], b2[1], a1[0], a1[1], a2[0], a2[1], eps)
+        or _point_on_segment(a1[0], a1[1], b1[0], b1[1], b2[0], b2[1], eps)
+        or _point_on_segment(a2[0], a2[1], b1[0], b1[1], b2[0], b2[1], eps)
+    )
+
+
+def polygon_signed_area(polygon) -> float:
+    """Shoelace signed area (>0 CCW, <0 CW)."""
+    n = len(polygon)
+    if n < 3:
+        return 0.0
+    s = 0.0
+    for i in range(n):
+        x1, y1 = polygon[i]
+        x2, y2 = polygon[(i + 1) % n]
+        s += x1 * y2 - x2 * y1
+    return 0.5 * s
+
+
+def validate_polygon(polygon) -> list[tuple[float, float]]:
+    """Strictly validate a simple polygon (CW or CCW). Raises ValueError on defect."""
+    if not isinstance(polygon, (list, tuple)) or len(polygon) < 3:
+        raise ValueError('polygon must have at least 3 vertices')
+    pts: list[tuple[float, float]] = []
+    for v in polygon:
+        if not isinstance(v, (list, tuple)) or len(v) != 2:
+            raise ValueError('each polygon vertex must be a 2-element coordinate pair')
+        x, y = float(v[0]), float(v[1])
+        if not (math.isfinite(x) and math.isfinite(y)):
+            raise ValueError('polygon coordinates must be finite')
+        pts.append((x, y))
+    # Reject duplicate consecutive vertices (including closing duplicate) & degenerate edges
+    n = len(pts)
+    for i in range(n):
+        p1, p2 = pts[i], pts[(i + 1) % n]
+        if math.hypot(p2[0] - p1[0], p2[1] - p1[1]) <= _GEOM_EPS:
+            raise ValueError('polygon contains duplicate consecutive vertices or zero-length edge')
+    # Reject duplicate non-consecutive vertices
+    if len({(round(x, 9), round(y, 9)) for x, y in pts}) < n:
+        raise ValueError('polygon contains duplicate vertices')
+    if abs(polygon_signed_area(pts)) <= 1e-6:
+        raise ValueError('polygon must have nonzero area')
+    # Reject self-intersections between non-adjacent edges
+    for i in range(n):
+        a1, a2 = pts[i], pts[(i + 1) % n]
+        for j in range(i + 1, n):
+            if j == i or j == (i + 1) % n or i == (j + 1) % n:
+                continue
+            b1, b2 = pts[j], pts[(j + 1) % n]
+            if _segments_properly_or_touch_intersect(a1, a2, b1, b2):
+                raise ValueError('polygon is self-intersecting')
+    return pts
+
+
+def point_in_polygon(x: float, y: float, polygon, include_boundary: bool = True) -> bool:
+    """Consistent ray-casting point-in-polygon test with explicit boundary policy.
+
+    Closed-polygon policy (default ``include_boundary=True``): ANY point lying on
+    ANY edge or vertex returns True consistently regardless of edge orientation.
+    """
+    n = len(polygon)
+    if n < 3 or not (math.isfinite(x) and math.isfinite(y)):
+        return False
+    for i in range(n):
+        ax, ay = polygon[i]
+        bx, by = polygon[(i + 1) % n]
+        if _point_on_segment(x, y, ax, ay, bx, by):
+            return include_boundary
+    inside = False
+    for i in range(n):
+        p1x, p1y = polygon[i]
+        p2x, p2y = polygon[(i + 1) % n]
+        # Half-open vertical interval check strictly excludes horizontal edges
+        if (p1y > y) != (p2y > y):
+            xinters = p1x + (y - p1y) * (p2x - p1x) / (p2y - p1y)
+            if x < xinters:
+                inside = not inside
+    return inside
+
+
+def signed_distance_to_polygon(x: float, y: float, polygon) -> float:
+    """Signed distance to polygon boundary (>0 inside, 0 on boundary, <0 outside)."""
+    n = len(polygon)
+    if n < 3 or not (math.isfinite(x) and math.isfinite(y)):
+        return float('-inf')
+    min_d = min(
+        _point_to_segment_distance(x, y, polygon[i][0], polygon[i][1], polygon[(i + 1) % n][0], polygon[(i + 1) % n][1])
+        for i in range(n)
+    )
+    if min_d <= _GEOM_EPS:
+        return 0.0
+    return min_d if point_in_polygon(x, y, polygon, include_boundary=True) else -min_d
+
+
+def _segment_intersection_params(
+    p0: tuple[float, float], p1: tuple[float, float],
+    e0: tuple[float, float], e1: tuple[float, float],
+) -> list[float]:
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    ex, ey = e1[0] - e0[0], e1[1] - e0[1]
+    denom = dx * ey - dy * ex
+    if abs(denom) > _GEOM_EPS:
+        t = ((e0[0] - p0[0]) * ey - (e0[1] - p0[1]) * ex) / denom
+        u = ((e0[0] - p0[0]) * dy - (e0[1] - p0[1]) * dx) / denom
+        if -_GEOM_EPS <= t <= 1.0 + _GEOM_EPS and -_GEOM_EPS <= u <= 1.0 + _GEOM_EPS:
+            return [max(0.0, min(1.0, t))]
+        return []
+    # Parallel / collinear overlap: project edge endpoints onto segment
+    len_sq = dx * dx + dy * dy
+    if len_sq <= _GEOM_EPS * _GEOM_EPS:
+        return []
+    if abs(_cross(p0[0], p0[1], p1[0], p1[1], e0[0], e0[1])) > _GEOM_EPS * math.sqrt(len_sq):
+        return []
+    out = []
+    for vx, vy in (e0, e1):
+        t = ((vx - p0[0]) * dx + (vy - p0[1]) * dy) / len_sq
+        if -_GEOM_EPS <= t <= 1.0 + _GEOM_EPS:
+            out.append(max(0.0, min(1.0, t)))
+    return out
+
+
+def segment_in_polygon(
+    x1: float, y1: float, x2: float, y2: float, polygon, include_boundary: bool = True,
+) -> bool:
+    """Exact containment of the entire closed segment [(x1,y1), (x2,y2)] in ``polygon``.
+
+    Splits the segment at EVERY intersection parameter t in [0, 1] with every
+    polygon edge and verifies every sub-segment midpoint (plus both endpoints)
+    lies inside the polygon. Immune to narrow concave notches regardless of
+    sampling resolution.
+    """
+    if not (math.isfinite(x1) and math.isfinite(y1) and math.isfinite(x2) and math.isfinite(y2)):
+        return False
     n = len(polygon)
     if n < 3:
         return False
-    inside = False
-    p1x, p1y = polygon[0]
-    for i in range(1, n + 1):
-        p2x, p2y = polygon[i % n]
-        if y > min(p1y, p2y):
-            if y <= max(p1y, p2y):
-                if x <= max(p1x, p2x):
-                    if p1y != p2y:
-                        xinters = (y - p1y) * (p2x - p1x) / (p2y - p1y) + p1x
-                    else:
-                        xinters = x
-                    if p1x == p2x or x <= xinters:
-                        inside = not inside
-        p1x, p1y = p2x, p2y
-    return inside
+    if not point_in_polygon(x1, y1, polygon, include_boundary=include_boundary):
+        return False
+    if not point_in_polygon(x2, y2, polygon, include_boundary=include_boundary):
+        return False
+    p0, p1 = (x1, y1), (x2, y2)
+    params = [0.0, 1.0]
+    for i in range(n):
+        e0, e1 = polygon[i], polygon[(i + 1) % n]
+        params.extend(_segment_intersection_params(p0, p1, e0, e1))
+    params.sort()
+    # Deduplicate close parameters
+    uniq = [params[0]]
+    for t in params[1:]:
+        if t - uniq[-1] > 1e-8:
+            uniq.append(t)
+    for i in range(len(uniq) - 1):
+        tm = 0.5 * (uniq[i] + uniq[i + 1])
+        mx = x1 + (x2 - x1) * tm
+        my = y1 + (y2 - y1) * tm
+        if not point_in_polygon(mx, my, polygon, include_boundary=include_boundary):
+            return False
+    return True
+
+
+def rotated_footprint_corners(
+    x: float, y: float, yaw: float,
+    bounds: tuple[float, float, float, float] = ALPHA_FOOTPRINT_BOUNDS,
+) -> list[tuple[float, float]]:
+    """Return 4 world-frame corners of the rotated URDF footprint rectangle."""
+    xmin, xmax, ymin, ymax = bounds
+    c, s = math.cos(yaw), math.sin(yaw)
+    local = [(xmin, ymin), (xmax, ymin), (xmax, ymax), (xmin, ymax)]
+    return [(x + lx * c - ly * s, y + lx * s + ly * c) for lx, ly in local]
+
+
+def footprint_in_polygon(
+    x: float, y: float, yaw: float, polygon,
+    bounds: tuple[float, float, float, float] = ALPHA_FOOTPRINT_BOUNDS,
+    include_boundary: bool = True,
+) -> bool:
+    """Exact containment of the rotated rectangular footprint in ``polygon``."""
+    corners = rotated_footprint_corners(x, y, yaw, bounds)
+    for i in range(4):
+        c1, c2 = corners[i], corners[(i + 1) % 4]
+        if not segment_in_polygon(c1[0], c1[1], c2[0], c2[1], polygon, include_boundary=include_boundary):
+            return False
+    return True
+
+
+def footprint_signed_distance(
+    x: float, y: float, yaw: float, polygon,
+    bounds: tuple[float, float, float, float] = ALPHA_FOOTPRINT_BOUNDS,
+) -> float:
+    """Conservative signed distance of the rotated footprint to ``polygon`` boundary."""
+    corners = rotated_footprint_corners(x, y, yaw, bounds)
+    if not footprint_in_polygon(x, y, yaw, polygon, bounds=bounds, include_boundary=True):
+        # Negative magnitude = max penetration depth of corners (or 0 edge crossing)
+        dists = [signed_distance_to_polygon(cx, cy, polygon) for cx, cy in corners]
+        return min(dists) if min(dists) < 0.0 else -1e-6
+    n = len(polygon)
+    # Exact min distance between footprint edges and polygon edges (plus vertices)
+    min_d = float('inf')
+    for i in range(4):
+        c1, c2 = corners[i], corners[(i + 1) % 4]
+        for j in range(n):
+            e1, e2 = polygon[j], polygon[(j + 1) % n]
+            min_d = min(
+                min_d,
+                _point_to_segment_distance(c1[0], c1[1], e1[0], e1[1], e2[0], e2[1]),
+                _point_to_segment_distance(e1[0], e1[1], c1[0], c1[1], c2[0], c2[1]),
+            )
+    return min_d
 
 
 def polygon_centroid(polygon):
@@ -61,13 +290,20 @@ def polygon_centroid(polygon):
 def reshape_flat_polygon(flat):
     """Convert a flat ``[x0, y0, x1, y1, ...]`` list into ``[(x0, y0), ...]``.
 
-    Accepts an already-paired list unchanged. Raises ``ValueError`` on a flat
-    list of odd length.
+    Accepts an already-paired list unchanged. Raises ``ValueError`` on odd length
+    or malformed entries.
     """
+    if not isinstance(flat, (list, tuple)):
+        raise ValueError('polygon must be a list')
     if not flat:
         return []
     if isinstance(flat[0], (list, tuple)):
-        return [(float(p[0]), float(p[1])) for p in flat]
+        out = []
+        for p in flat:
+            if not isinstance(p, (list, tuple)) or len(p) != 2:
+                raise ValueError('each polygon vertex must have 2 coordinates')
+            out.append((float(p[0]), float(p[1])))
+        return out
     if len(flat) % 2 != 0:
         raise ValueError('Flat polygon must have an even number of values')
     return [(float(flat[i]), float(flat[i + 1])) for i in range(0, len(flat), 2)]
@@ -141,7 +377,7 @@ class SBLPCore:
         # Runtime-mutable fields (stretched by Base Station micro-bursts).
         self.beta = float(self.cfg.levy_beta)
         self.l_max = float(self.cfg.l_max)
-        self.polygon = reshape_flat_polygon(self.cfg.geofence_polygon)
+        self.polygon = validate_polygon(reshape_flat_polygon(self.cfg.geofence_polygon))
 
     def _terrain_ok(self, x: float, y: float) -> bool:
         """True if terrain at (x, y) is traversable (or no cost fn is set)."""
@@ -155,23 +391,25 @@ class SBLPCore:
             return False
 
     def _route_ok(self, x, y, tx, ty):
-        """Check the endpoint and sampled direct segment used by plannerless Nav2.
+        """Check exact geometric containment AND sampled terrain cost along direct segment.
 
-        This is a conservative selection filter, not a collision-free route
-        guarantee: APF can deviate from the segment and live obstacles can move.
+        Defect G1 fix: ALWAYS validates exact full-segment containment inside
+        ``self.polygon`` when starting inside, independent of ``terrain_path_resolution_m``.
+        This is still a candidate-selection filter, not a physical guarantee: APF
+        can deviate from the direct segment around live obstacles.
         """
         if not point_in_polygon(tx, ty, self.polygon) or not self._terrain_ok(tx, ty):
+            return False
+        started_inside = point_in_polygon(x, y, self.polygon)
+        if started_inside and not segment_in_polygon(x, y, tx, ty, self.polygon):
             return False
         spacing = self.cfg.terrain_path_resolution_m
         if spacing <= 0:
             return True
         n = max(1, math.ceil(math.hypot(tx - x, ty - y) / spacing))
-        started_inside = point_in_polygon(x, y, self.polygon)
         for i in range(1, n):
             px, py = x + (tx - x) * i / n, y + (ty - y) * i / n
             if not self._terrain_ok(px, py):
-                return False
-            if started_inside and not point_in_polygon(px, py, self.polygon):
                 return False
         return True
 
@@ -269,34 +507,57 @@ class SBLPCore:
 
     # ── Micro-burst parameter stretching ─────────────────────────────────
     def apply_micro_burst(self, payload) -> dict:
-        """Apply a Base Station micro-burst (dict or JSON string).
+        """Atomically validate and apply a Base Station micro-burst (dict or JSON string).
 
-        Recognized keys: ``beta``, ``l_max``, ``polygon`` (paired or flat).
-        Returns a dict describing what was applied. Malformed input raises
-        ``ValueError`` (the ROS wrapper catches and logs it).
+        Defect G2 fix: validates ALL keys, types, finiteness, bounds, polygon
+        simplicity, and l_max >= l_min BEFORE mutating any runtime field. A
+        rejected update leaves the previous configuration completely unchanged.
         """
         if isinstance(payload, str):
             payload = json.loads(payload)
         if not isinstance(payload, dict):
             raise ValueError('micro-burst payload must be a JSON object')
 
-        applied = {}
+        unknown = set(payload.keys()) - _ALLOWED_MICRO_BURST_KEYS
+        if unknown:
+            raise ValueError(f'unsupported micro-burst keys: {sorted(unknown)}')
+
+        new_beta = self.beta
+        new_l_max = self.l_max
+        new_polygon = self.polygon
+        applied: dict = {}
+
         if 'beta' in payload:
-            beta = float(payload['beta'])
-            if beta <= 1.0:
-                raise ValueError('beta must be > 1.0')
-            self.beta = beta
-            applied['beta'] = beta
+            raw_b = payload['beta']
+            if isinstance(raw_b, bool) or not isinstance(raw_b, (int, float)):
+                raise ValueError('beta must be a numeric scalar')
+            cand_b = float(raw_b)
+            if not math.isfinite(cand_b) or cand_b <= 1.0:
+                raise ValueError('beta must be finite and > 1.0')
+            new_beta = cand_b
+            applied['beta'] = cand_b
+
         if 'l_max' in payload:
-            l_max = float(payload['l_max'])
-            if l_max <= 0.0:
-                raise ValueError('l_max must be positive')
-            self.l_max = l_max
-            applied['l_max'] = l_max
-        if 'polygon' in payload and isinstance(payload['polygon'], list):
-            poly = reshape_flat_polygon(payload['polygon'])
-            if len(poly) < 3:
-                raise ValueError('polygon must have at least 3 vertices')
-            self.polygon = poly
-            applied['polygon_vertices'] = len(poly)
+            raw_l = payload['l_max']
+            if isinstance(raw_l, bool) or not isinstance(raw_l, (int, float)):
+                raise ValueError('l_max must be a numeric scalar')
+            cand_l = float(raw_l)
+            if not math.isfinite(cand_l) or cand_l <= 0.0:
+                raise ValueError('l_max must be finite and positive')
+            if cand_l < self.cfg.l_min:
+                raise ValueError(f'l_max ({cand_l}) must be >= l_min ({self.cfg.l_min})')
+            new_l_max = cand_l
+            applied['l_max'] = cand_l
+
+        if 'polygon' in payload:
+            if not isinstance(payload['polygon'], list):
+                raise ValueError('polygon must be a list')
+            cand_poly = validate_polygon(reshape_flat_polygon(payload['polygon']))
+            new_polygon = cand_poly
+            applied['polygon_vertices'] = len(cand_poly)
+
+        # Commit atomically ONLY after every validation has succeeded
+        self.beta = new_beta
+        self.l_max = new_l_max
+        self.polygon = new_polygon
         return applied

@@ -392,6 +392,7 @@ class ClosedLoopSupervisor(Node):
         self.sblp_statuses: list[dict[str, Any]] = []
         self.sblp_events: list[dict[str, Any]] = []
         self.sblp_states: list[dict[str, Any]] = []
+        self.emergency_pub_events: list[dict[str, Any]] = []
         self.wheel_hist: list[tuple[float, float]] = []
         self.wheel_complete_hist: list[tuple[float, dict[str, float]]] = []
         self.wheel_stamp_sources: set[str] = set()
@@ -554,6 +555,8 @@ class ClosedLoopSupervisor(Node):
         cancel_ack_t: float | None = None,
         wait_s: float = 4.0,
         emergency_fallback_pub: bool = False,
+        emergency_pub_period_s: float = 0.05,
+        min_sustained_s: float = 1.0,
     ) -> dict[str, Any]:
         if emergency_fallback_pub and self._stop_pub is None:
             self._stop_pub = self.create_publisher(Twist, "/cmd_vel", 10)
@@ -561,9 +564,20 @@ class ClosedLoopSupervisor(Node):
         t0_w = time.monotonic()
         last_auth = -1.0
         last_rec = -1.0
+        last_emg_pub = -1e9
         while (self.rel_t() - stop_request_t) < wait_s and (time.monotonic() - t0_w) < 15.0:
-            if emergency_fallback_pub and self._stop_pub is not None:
+            now_rel = self.rel_t()
+            # Task 31 P2: bounded simulation-time emergency command cadence (default 20 Hz, NO spin-loop flood!)
+            if emergency_fallback_pub and self._stop_pub is not None and (now_rel - last_emg_pub) >= emergency_pub_period_s:
                 self._stop_pub.publish(z)
+                last_emg_pub = now_rel
+                self.emergency_pub_events.append({
+                    "t": round(now_rel, 4),
+                    "phase": phase,
+                    "source": self.get_name(),
+                    "vx": 0.0,
+                    "wz": 0.0,
+                })
             rclpy.spin_once(self, timeout_sec=0.04)
             if self.rel_t() - last_rec >= 0.25:
                 self._sample_traj(phase=phase)
@@ -575,16 +589,22 @@ class ClosedLoopSupervisor(Node):
         self.poll_cmd_authority(f"{phase}_end")
         first_z = self._first_zero_cmd_at_or_after(stop_request_t)
         last_z_before = self._last_zero_cmd_before(stop_request_t)
-        return verify_sustained_stop(
+        res = verify_sustained_stop(
             self.wheel_hist,
             self.chassis_hist,
             stop_request_t=stop_request_t,
+            min_sustained_s=min_sustained_s,
             eval_t=self.rel_t(),
             wheel_complete_hist=self.wheel_complete_hist,
             cancel_ack_t=cancel_ack_t,
             first_zero_cmd_t=first_z,
             last_zero_cmd_before_stop_t=last_z_before,
         )
+        res["min_sustained_required_s"] = min_sustained_s
+        if emergency_fallback_pub:
+            res["emergency_pub_period_s"] = emergency_pub_period_s
+            res["emergency_pub_count"] = len(self.emergency_pub_events)
+        return res
 
     def _write_outputs(self, out_dir: Path, summary: dict[str, Any]):
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -595,6 +615,7 @@ class ClosedLoopSupervisor(Node):
         (out_dir / "authority_timeline.jsonl").write_text("\n".join(json.dumps(r) for r in self.authority_timeline) + "\n")
         (out_dir / "sblp_events.jsonl").write_text("\n".join(json.dumps(r) for r in self.sblp_events) + "\n")
         (out_dir / "sblp_states.jsonl").write_text("\n".join(json.dumps(r) for r in self.sblp_states) + "\n")
+        (out_dir / "emergency_pub_events.jsonl").write_text("\n".join(json.dumps(r) for r in self.emergency_pub_events) + "\n")
 
     def run_goals(self, goals: list[tuple[float, float]], goal_timeout_s: float, cancel_after_s: float | None, out_dir: Path):
         out_dir.mkdir(parents=True, exist_ok=True)
