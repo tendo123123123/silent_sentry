@@ -228,7 +228,9 @@ def verify_sustained_stop(
         base["reason"] = f"chassis_{c_err}"
         return base
 
-    # Verify required wheels are all present, finite, and aligned to wheel_hist timestamps
+    # Verify required wheels are all present, finite, aligned to wheel_hist timestamps,
+    # AND consistent with aggregate wheel velocity (individual wheels are authoritative!).
+    indiv_max_series: list[tuple[float, float]] | None = None
     if wheel_complete_hist is not None:
         for t, _ in wheel_complete_hist:
             if not math.isfinite(t):
@@ -241,20 +243,33 @@ def verify_sustained_stop(
         if len(wc_post) != len(w_raw) or any(abs(wc_post[i][0] - w_raw[i][0]) > 1e-6 for i in range(len(w_raw))):
             base["reason"] = "wheel_completeness_timestamp_mismatch"
             return base
-        for _, d in wc_post:
+        indiv_max_series = []
+        for idx, (tw, d) in enumerate(wc_post):
+            vals = []
             for wn in required_wheels:
-                if wn not in d or not math.isfinite(d[wn]):
+                if wn not in d:
                     base["reason"] = f"missing_or_invalid_wheel_{wn}"
                     return base
+                v_i = d[wn]
+                if not math.isfinite(v_i):
+                    base["reason"] = f"non_finite_individual_wheel_{wn}"
+                    return base
+                vals.append(abs(v_i))
+            indiv_max = max(vals)
+            if abs(indiv_max - abs(w_raw[idx][1])) > 1e-3:
+                base["reason"] = "wheel_aggregate_individual_mismatch"
+                return base
+            indiv_max_series.append((tw, indiv_max))
 
-    # Final contiguous stationary wheel streak
+    # Final contiguous stationary wheel streak (uses AUTHORITATIVE individual max when available)
+    w_eval = indiv_max_series if indiv_max_series is not None else w_raw
     w_streak_start = None
-    for t, v in reversed(w_raw):
+    for t, v in reversed(w_eval):
         if abs(v) <= wheel_thresh_rad_s:
             w_streak_start = t
         else:
             break
-    w_end = w_raw[-1][0]
+    w_end = w_eval[-1][0]
     w_dur = (w_end - w_streak_start) if w_streak_start is not None else 0.0
     w_ok = (w_streak_start is not None) and (w_dur >= min_sustained_s)
 
@@ -490,17 +505,26 @@ class ClosedLoopSupervisor(Node):
                 return True
         return False
 
-    def _sample_traj(self, wp_id: str | None = None, goal_idx: int | None = None):
+    def _sample_traj(self, wp_id: str | None = None, goal_idx: int | None = None, phase: str = "nav"):
         mp = self.map_pose()
+        tf_age_s = None
+        try:
+            tf = self.tf_buffer.lookup_transform("map", "base_footprint", rclpy.time.Time())
+            tf_st = tf.header.stamp.sec + tf.header.stamp.nanosec * 1e-9
+            tf_age_s = round(self.sim_now() - tf_st, 4)
+        except Exception:
+            pass
         if mp and self.gt_pose:
             self.traj.append({
                 "sim_rel_s": round(self.rel_t(), 4),
+                "phase": phase,
                 "wp_id": wp_id, "goal_idx": goal_idx,
                 "gt_x": round(self.gt_pose[0], 4), "gt_y": round(self.gt_pose[1], 4), "gt_z": round(self.gt_pose[2], 4),
                 "gt_yaw": round(self.gt_pose[3], 4),
                 "map_x": round(mp[0], 4), "map_y": round(mp[1], 4), "map_yaw": round(mp[2], 4),
                 "odom_x": round(self.odom_pose[0], 4) if self.odom_pose else None,
                 "odom_y": round(self.odom_pose[1], 4) if self.odom_pose else None,
+                "tf_age_s": tf_age_s,
             })
 
     def _verify_stop_phase(
@@ -516,13 +540,18 @@ class ClosedLoopSupervisor(Node):
         z = Twist()
         t0_w = time.monotonic()
         last_auth = -1.0
+        last_rec = -1.0
         while (self.rel_t() - stop_request_t) < wait_s and (time.monotonic() - t0_w) < 15.0:
             if emergency_fallback_pub and self._stop_pub is not None:
                 self._stop_pub.publish(z)
             rclpy.spin_once(self, timeout_sec=0.04)
+            if self.rel_t() - last_rec >= 0.25:
+                self._sample_traj(phase=phase)
+                last_rec = self.rel_t()
             if self.rel_t() - last_auth >= 0.8:
                 self.poll_cmd_authority(phase)
                 last_auth = self.rel_t()
+        self._sample_traj(phase=f"{phase}_end")
         self.poll_cmd_authority(f"{phase}_end")
         first_z = self._first_zero_cmd_at_or_after(stop_request_t)
         last_z_before = self._last_zero_cmd_before(stop_request_t)
@@ -660,12 +689,20 @@ class ClosedLoopSupervisor(Node):
         fallback_stop = None
         if not normal_stop["verified_stopped"]:
             fallback_stop = self._verify_stop_phase("fallback_emergency_stop", self.rel_t(), cancel_ack_t=cancel_ack_t, wait_s=4.0, emergency_fallback_pub=True)
-        # Attach settled pose of final goal
-        if results and self.gt_pose and self.map_pose():
+        # Attach genuinely settled pose ONLY if a verified stop actually occurred!
+        if results:
             fg = results[-1]
-            fg["settled_gt"] = [round(self.gt_pose[0], 4), round(self.gt_pose[1], 4)]
-            fg["settled_map"] = [round(self.map_pose()[0], 4), round(self.map_pose()[1], 4)]
-            fg["settled_phys_err_m"] = round(math.hypot(self.gt_pose[0] - fg["goal"][0], self.gt_pose[1] - fg["goal"][1]), 4)
+            any_verified = bool(normal_stop["verified_stopped"]) or bool(fallback_stop and fallback_stop["verified_stopped"])
+            if any_verified and self.gt_pose and self.map_pose():
+                fg["settled_gt"] = [round(self.gt_pose[0], 4), round(self.gt_pose[1], 4)]
+                fg["settled_map"] = [round(self.map_pose()[0], 4), round(self.map_pose()[1], 4)]
+                fg["settled_phys_err_m"] = round(math.hypot(self.gt_pose[0] - fg["goal"][0], self.gt_pose[1] - fg["goal"][1]), 4)
+                fg["settlement_status"] = "settled_normal_stop" if normal_stop["verified_stopped"] else "settled_fallback_stop"
+            else:
+                fg["settled_gt"] = None
+                fg["settled_map"] = None
+                fg["settled_phys_err_m"] = None
+                fg["settlement_status"] = "settlement_unobserved"
 
         summary = {
             "session_id": self.session_id, "ready": True, "mode": "goals",

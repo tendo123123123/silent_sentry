@@ -1,0 +1,18 @@
+{
+  "positive_control": {
+    "plate_spawned": true,
+    "cube_spawned": true,
+    "topic_advertised": false,
+    "contact_events_detected": false,
+    "contact_count_in_3_msgs": 0,
+    "sample_excerpt": ""
+  },
+  "negative_control": {
+    "plate_spawned": true,
+    "topic_advertised": false,
+    "contact_events_detected": false,
+    "contact_count_in_3_msgs": 0,
+    "sample_excerpt": ""
+  },
+  "pipeline_validated": false
+}

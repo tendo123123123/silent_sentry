@@ -102,6 +102,7 @@ def test_stop_rejects_timestamp_reversal():
 def test_stop_rejects_brief_stationary_followed_by_motion():
     w, c, wc = _dense_stop(0.0, 2.0, 0.1)
     w[-1] = (2.0, 0.4)
+    wc[-1][1]["base_front_left_wheel_joint"] = 0.4
     res = verify_sustained_stop(w, c, stop_request_t=0.0, wheel_complete_hist=wc)
     assert not res["verified_stopped"]
     assert res["reason"] == "wheel_not_sustained"
