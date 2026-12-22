@@ -77,10 +77,10 @@ def test_stop_rejects_stale_telemetry():
 
 def test_stop_rejects_missing_required_wheel():
     w, c, wc = _dense_stop(0.0, 1.5, 0.1)
-    del wc[-1][1]["front_right_wheel_joint"]
+    del wc[-1][1]["base_front_right_wheel_joint"]
     res = verify_sustained_stop(w, c, stop_request_t=0.0, wheel_complete_hist=wc)
     assert not res["verified_stopped"]
-    assert "missing_or_invalid_wheel_front_right_wheel_joint" in res["reason"]
+    assert "missing_or_invalid_wheel_base_front_right_wheel_joint" in res["reason"]
 
 
 def test_stop_rejects_nan_sample():

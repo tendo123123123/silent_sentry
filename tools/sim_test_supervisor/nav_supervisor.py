@@ -42,10 +42,10 @@ from tf2_ros import Buffer, TransformListener
 
 
 REQUIRED_WHEELS = (
-    "front_left_wheel_joint",
-    "front_right_wheel_joint",
-    "back_left_wheel_joint",
-    "back_right_wheel_joint",
+    "base_front_left_wheel_joint",
+    "base_front_right_wheel_joint",
+    "base_back_left_wheel_joint",
+    "base_back_right_wheel_joint",
 )
 
 

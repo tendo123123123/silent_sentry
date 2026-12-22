@@ -1,0 +1,32 @@
+{
+  "task": "task25_integrated_sblp_apf_validation",
+  "code_commit": "218c5c97c7e805b29a97322d749731aa6ea2fb0f",
+  "localization_profile": "task24",
+  "sessions": [
+    "A1_goal_6_6_rep1",
+    "A2_goal_6_6_rep2",
+    "A3_goal_6_6_rep3",
+    "A4_goal_straight_10_0",
+    "A5_goal_right_6_m6",
+    "A6_goal_cancel_mid",
+    "B1_seq_3goal_rep1",
+    "B2_seq_3goal_rep2",
+    "C1_term_seed42",
+    "C2_term_seed101",
+    "C3_term_seed2026",
+    "D1_comp_seed42",
+    "D2_comp_seed101",
+    "D3_comp_seed2026",
+    "D4_comp_seed7",
+    "D5_comp_seed777",
+    "E0_control_clear",
+    "E1_box_inline",
+    "E2_wall_blocked"
+  ],
+  "diagnostic_archived_sessions": [
+    "diag_wrong_wheel_name_C1_term_seed42",
+    "diag_wrong_wheel_name_C2_term_seed101",
+    "diag_wrong_wheel_name_C3_term_seed2026"
+  ],
+  "figures_generated": 25
+}

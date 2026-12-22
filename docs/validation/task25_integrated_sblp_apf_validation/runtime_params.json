@@ -1,0 +1,10 @@
+{
+  "localization_profile": "task24",
+  "active_controller_plugin": "bot_navigation::APFController",
+  "max_linear_vel_m_s": 0.5,
+  "xy_goal_tolerance_m": 2.0,
+  "sblp_l_min_m": 8.0,
+  "sblp_l_max_m": 80.0,
+  "sblp_terminate_service": "/sblp/terminate_session",
+  "sblp_cancel_goal_service": "/sblp/cancel_goal"
+}

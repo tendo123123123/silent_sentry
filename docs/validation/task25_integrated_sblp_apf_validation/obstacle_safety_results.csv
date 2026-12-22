@@ -1,0 +1,4 @@
+case,goal_status,obstacle_spawned,min_center_to_aabb_m,min_est_surface_clearance_m,rover_circ_radius_m,potential_collision,cmd_wz_sign_flips,phys_err_m,normal_stop_verified,authority_violations
+E0_control_clear,SUCCEEDED,,,,0.806,False,0,0.9931,True,0
+E1_box_inline,ABORTED,True,0.9367,0.1305,0.806,False,0,3.9785,False,6
+E2_wall_blocked,SUCCEEDED,True,0.6056,-0.2006,0.806,True,1,1.8961,True,0

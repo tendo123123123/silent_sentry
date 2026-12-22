@@ -1,0 +1,16 @@
+session_id,group,wp_id,action_uuid,goal_idx,goal_x,goal_y,status,cancel_reason,t_dispatch_s,t_accept_s,first_move_goal_s,first_move_session_s,t_result_s,action_dur_s,path_dist_m,phys_err_m,est_err_m,loc_disc_m,settled_phys_err_m
+A1_goal_6_6_rep1,A,A1_goal_6_6_rep1_g01,4057017210e14b3bb946e75284413b03,0,6.0,6.0,SUCCEEDED,,0.0,0.0,0.33,0.33,19.63,19.63,7.9522,0.7911,1.9731,1.2452,0.7758
+A2_goal_6_6_rep2,A,A2_goal_6_6_rep2_g01,4e01dc34809b4b71b5ea68d7c59d937b,0,6.0,6.0,SUCCEEDED,,0.0,0.0,0.34,0.34,19.53,19.53,7.9164,0.8283,1.9757,1.2318,0.8075
+A3_goal_6_6_rep3,A,A3_goal_6_6_rep3_g01,d3346ec826d8412098f7f6a93d94527e,0,6.0,6.0,SUCCEEDED,,0.0,0.0,0.34,0.34,19.83,19.83,8.0621,0.6852,1.9778,1.385,0.6662
+A4_goal_straight_10_0,A,A4_goal_straight_10_0_g01,3beb56689251472096fa1bd3e52782d2,0,10.0,0.0,SUCCEEDED,,0.0,0.0,0.3,0.3,25.23,25.23,8.6256,1.4432,1.9826,0.9537,1.4276
+A5_goal_right_6_m6,A,A5_goal_right_6_m6_g01,cbd0c3a141c547dba2e6750ac95e8780,0,6.0,-6.0,SUCCEEDED,,0.0,0.0,0.31,0.31,18.83,18.83,7.5362,1.7392,1.9868,0.2584,1.7197
+A6_goal_cancel_mid,A,A6_goal_cancel_mid_g01,c4e5fc5722be4a588033315731bdb213,0,10.0,6.0,CANCELED,planned_mid_goal_cancel,0.0,0.0,0.33,0.33,10.0,10.0,4.5796,7.1023,8.0406,1.0806,7.0249
+B1_seq_3goal_rep1,B,B1_seq_3goal_rep1_g01,58cbc3911daa4169a64e63e9b8a27bea,0,6.0,6.0,SUCCEEDED,,0.0,0.0,0.32,0.32,19.73,19.73,8.0238,0.7194,1.9796,1.3496,
+B1_seq_3goal_rep1,B,B1_seq_3goal_rep1_g02,dfd5022a64154a7595f4b4520c96246e,1,0.0,12.0,SUCCEEDED,,19.73,19.73,0.21,19.94,41.96,22.23,8.4702,1.789,1.9847,1.114,
+B1_seq_3goal_rep1,B,B1_seq_3goal_rep1_g03,1525d648205a43e8ae132429f9346145,2,-6.0,4.0,SUCCEEDED,,41.96,41.96,0.34,42.3,76.4,34.44,11.8717,1.592,1.9883,0.421,1.5716
+B2_seq_3goal_rep2,B,B2_seq_3goal_rep2_g01,9365526570c94c73a744a708ca326bfb,0,6.0,6.0,SUCCEEDED,,0.0,0.0,0.34,0.34,19.85,19.85,8.0545,0.6847,1.9759,1.3364,
+B2_seq_3goal_rep2,B,B2_seq_3goal_rep2_g02,a5512fc0b2704464a3cbeca9c6988abf,1,0.0,12.0,SUCCEEDED,,19.85,19.85,0.21,20.06,42.11,22.26,8.4563,1.8984,1.9849,1.0494,
+B2_seq_3goal_rep2,B,B2_seq_3goal_rep2_g03,f338e8ed359f4bfc954e37acad51d899,2,-6.0,4.0,SUCCEEDED,,42.11,42.11,0.31,42.42,76.89,34.78,12.0793,1.4788,1.9927,0.5867,1.4627
+E0_control_clear,E,E0_control_clear_g01,16334e684b554644ade21e802b99760c,0,10.0,0.0,SUCCEEDED,,0.0,0.0,0.34,0.34,26.23,26.23,9.1225,0.9931,1.9796,1.313,0.975
+E1_box_inline,E,E1_box_inline_g01,24337a979bac4ab7b71ae49a4b0d16ab,0,10.0,0.0,ABORTED,,0.0,0.0,2.94,2.94,46.35,46.35,7.5671,3.9785,4.0756,1.0096,3.9785
+E2_wall_blocked,E,E2_wall_blocked_g01,bf7224efd2c24515bb5d49f9ae995708,0,10.0,0.0,SUCCEEDED,,0.0,0.0,2.95,2.95,51.92,51.92,12.6867,1.8961,1.9854,0.5164,1.8779
