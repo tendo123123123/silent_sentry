@@ -1,0 +1,8 @@
+run,normal_verified,normal_reason,common_sustained_s,stop_request_t_s,cancel_ack_t_s,first_zero_cmd_t_s,last_zero_before_stop_t_s,fallback_invoked,fallback_verified
+A1_goal_6_6_rep1,True,verified_stopped,3.74,25.33,,25.42,,False,
+B1_seq_3goal_rep1,True,verified_stopped,3.71,89.0,,89.1,,False,
+D1_comp_seed42,True,verified_stopped,3.85,227.14,,227.22,,False,
+D2_comp_seed101,True,verified_stopped,3.74,144.48,,144.57,,False,
+D4_comp_seed7,True,verified_stopped,3.8,87.96,,88.04,,False,
+E1_box_inline,True,verified_stopped,3.82,50.1,,50.2,,False,
+E2_wall_blocked,True,verified_stopped,3.75,53.73,,53.83,,False,

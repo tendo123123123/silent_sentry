@@ -86,8 +86,9 @@ def main():
     pos_plate = "t27_pos_plate"
     pos_cube = "t27_pos_cube"
     neg_plate = "t27_neg_plate"
-    pos_topic = "/t27/contact_pos"
-    neg_topic = "/t27/contact_neg"
+    # Gazebo Harmonic auto-publishes contact sensors on /world/<w>/model/<m>/link/<l>/sensor/<s>/contact
+    pos_topic = f"/world/thar_desert/model/{pos_plate}/link/link/sensor/contact_sensor/contact"
+    neg_topic = f"/world/thar_desert/model/{neg_plate}/link/link/sensor/contact_sensor/contact"
 
     try:
         for m in (pos_plate, pos_cube, neg_plate):

@@ -1,0 +1,18 @@
+{
+  "positive_control": {
+    "plate_spawned": true,
+    "cube_spawned": true,
+    "topic_advertised": true,
+    "contact_events_detected": true,
+    "contact_count_in_3_msgs": 3,
+    "sample_excerpt": "header {\n  stamp {\n    sec: 83133\n    nsec: 290000000\n  }\n}\ncontact {\n  header {\n    stamp {\n      sec: 83133\n      nsec: 290000000\n    }\n  }\n  collision1 {\n    id: 3462\n    name: \"t27_pos_plate::link::col\"\n  }\n  collision2 {\n    id: 3467\n    name: \"t27_pos_cube::link::col\"\n  }\n  position {\n    x: -40.2\n    y: -40.2\n    z: 25.085186386125486\n  }\n  position {\n    x: -40.2\n    y: -39.8\n    z: 25.085186386125486\n  }\n  position {\n    x: -39.8\n    y: -39.8\n    z: 25.085186386125486\n  }\n  position {\n "
+  },
+  "negative_control": {
+    "plate_spawned": false,
+    "topic_advertised": true,
+    "contact_events_detected": false,
+    "contact_count_in_3_msgs": 0,
+    "sample_excerpt": ""
+  },
+  "pipeline_validated": true
+}

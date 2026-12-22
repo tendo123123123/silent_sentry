@@ -1,0 +1,14 @@
+{
+  "task": "task27_navigation_measurement_integrity",
+  "code_commit": "776895ad8b356ba2f758b20678183793c1196062",
+  "runs": [
+    "A1_goal_6_6_rep1",
+    "B1_seq_3goal_rep1",
+    "D1_comp_seed42",
+    "D2_comp_seed101",
+    "D4_comp_seed7",
+    "E1_box_inline",
+    "E2_wall_blocked"
+  ],
+  "figures_generated": 18
+}

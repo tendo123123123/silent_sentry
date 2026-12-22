@@ -57,6 +57,19 @@ def yaw_from_q(q) -> float:
     return math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
 
 
+def msg_stamp_s(msg) -> float | None:
+    """Return header.stamp in seconds when present and nonzero, else None."""
+    hdr = getattr(msg, "header", None)
+    st = getattr(hdr, "stamp", None) if hdr is not None else None
+    if st is None:
+        return None
+    sec = int(getattr(st, "sec", 0))
+    nsec = int(getattr(st, "nanosec", 0))
+    if sec == 0 and nsec == 0:
+        return None
+    return sec + nsec * 1e-9
+
+
 def tf_induced_displacement_at_point(
     mo_a: tuple[float, float, float],
     mo_b: tuple[float, float, float],
@@ -381,6 +394,7 @@ class ClosedLoopSupervisor(Node):
         self.sblp_states: list[dict[str, Any]] = []
         self.wheel_hist: list[tuple[float, float]] = []
         self.wheel_complete_hist: list[tuple[float, dict[str, float]]] = []
+        self.wheel_stamp_sources: set[str] = set()
         self.chassis_hist: list[tuple[float, float, float, float]] = []
         self.traj: list[dict[str, Any]] = []
         self._t0_sim: float | None = None
@@ -418,7 +432,13 @@ class ClosedLoopSupervisor(Node):
             self.wheel_vels = {n: float(v) for n, v in zip(msg.name, msg.velocity)}
             ws = [abs(v) for k, v in self.wheel_vels.items() if "wheel" in k]
             if ws and self._t0_sim is not None:
-                t = self.rel_t()
+                st = msg_stamp_s(msg)
+                if st is not None:
+                    t = st - self._t0_sim
+                    self.wheel_stamp_sources.add("header_stamp")
+                else:
+                    t = self.rel_t()
+                    self.wheel_stamp_sources.add("clock_fallback")
                 self.wheel_hist.append((t, max(ws)))
                 self.wheel_complete_hist.append((t, {wn: self.wheel_vels[wn] for wn in REQUIRED_WHEELS if wn in self.wheel_vels}))
 
@@ -714,6 +734,7 @@ class ClosedLoopSupervisor(Node):
             "cmd_vel_msgs": len(self.cmd_events),
             "cmd_vel_nav_msgs": len(self.cmd_nav_events),
             "goals": results,
+            "wheel_stamp_sources": sorted(self.wheel_stamp_sources),
             "normal_stop": normal_stop,
             "fallback_stop": fallback_stop,
             "emergency_fallback_invoked": fallback_stop is not None,
@@ -811,6 +832,7 @@ class ClosedLoopSupervisor(Node):
             "n_sblp_events": len(self.sblp_events),
             "waypoints": self.sblp_waypoints,
             "statuses": self.sblp_statuses,
+            "wheel_stamp_sources": sorted(self.wheel_stamp_sources),
             "normal_stop": normal_stop,
             "fallback_stop": fallback_stop,
             "emergency_fallback_invoked": fallback_stop is not None,

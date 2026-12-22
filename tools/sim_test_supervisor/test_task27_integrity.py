@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from nav_supervisor import REQUIRED_WHEELS, verify_sustained_stop  # noqa: E402
+from nav_supervisor import REQUIRED_WHEELS, msg_stamp_s, verify_sustained_stop  # noqa: E402
 from task27_live_probe import extract_joint_sample  # noqa: E402
 
 
@@ -81,3 +81,23 @@ def test_cancellation_state_matrix_null_without_response():
     assert res["verified_stopped"]
     assert res["cancel_ack_t_s"] is None
     assert math.isclose(res["common_sustained_s"], 1.6, abs_tol=1e-6)
+
+
+def test_msg_stamp_s_extracts_nonzero_header_and_rejects_zero():
+    """Prefers authoritative sensor header.stamp over duplicate /clock reception ticks."""
+    class _St:
+        def __init__(self, s, ns):
+            self.sec, self.nanosec = s, ns
+
+    class _Hdr:
+        def __init__(self, s, ns):
+            self.stamp = _St(s, ns)
+
+    class _Msg:
+        def __init__(self, s, ns):
+            self.header = _Hdr(s, ns)
+
+    assert math.isclose(msg_stamp_s(_Msg(83284, 810000000)), 83284.81, abs_tol=1e-9)
+    assert math.isclose(msg_stamp_s(_Msg(83284, 820000000)), 83284.82, abs_tol=1e-9)
+    assert msg_stamp_s(_Msg(0, 0)) is None
+    assert msg_stamp_s(object()) is None

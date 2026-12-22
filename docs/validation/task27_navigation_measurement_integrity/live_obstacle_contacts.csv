@@ -1,0 +1,3 @@
+case,obstacle_spawned,goal_status,phys_at_result_m,total_contact_blocks,alpha_contact_hits,alpha_collision_confirmed
+E1_box_inline,True,SUCCEEDED,1.9667,0,0,False
+E2_wall_blocked,True,SUCCEEDED,2.4503,0,0,False
