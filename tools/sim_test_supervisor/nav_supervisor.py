@@ -438,6 +438,12 @@ class ClosedLoopSupervisor(Node):
         self.term_cli = self.create_client(Trigger, "/sblp/terminate_session")
 
         self.gt_pose: tuple[float, float, float, float] | None = None
+        self.gt_recv_seq: int = 0
+        self.gt_recv_wall_s: float | None = None
+        self.gt_recv_sim_s: float | None = None
+        self.gt_src_stamp_s: float | None = None
+        self.eval_gt_frozen: bool = False  # diagnostic fault-injection ONLY (P5 B2)
+        self.eval_gt_drop: bool = False    # diagnostic fault-injection ONLY (P5 B1)
         self.odom_pose: tuple[float, float, float] | None = None
         self.wheel_vels: dict[str, float] = {}
         self.cmd_events: list[dict[str, Any]] = []
@@ -476,8 +482,15 @@ class ClosedLoopSupervisor(Node):
         return (self.sim_now() - self._t0_sim) if self._t0_sim is not None else 0.0
 
     def _gt_cb(self, msg: Pose):
+        if self.eval_gt_drop:
+            return
+        if self.eval_gt_frozen and self.gt_pose is not None:
+            return
         p = msg.position
         self.gt_pose = (float(p.x), float(p.y), float(p.z), yaw_from_q(msg.orientation))
+        self.gt_recv_seq += 1
+        self.gt_recv_wall_s = time.monotonic()
+        self.gt_recv_sim_s = self.rel_t() if self._t0_sim is not None else 0.0
         if self._t0_sim is not None:
             self.chassis_hist.append((self.rel_t(), self.gt_pose[0], self.gt_pose[1], self.gt_pose[3]))
 
@@ -877,7 +890,8 @@ class ClosedLoopSupervisor(Node):
         end_reason = "budget_reached"
         wd_intervention: dict[str, Any] | None = None
         wd = None
-        wd_seq = 0
+        last_wd_wall_s = 0.0
+        wd_start_wall_s = time.monotonic()
         if enable_watchdog:
             from watchdog_v3 import SimulationWatchdogV3, TelemetrySampleV3, WatchdogConfigV3
             wd = SimulationWatchdogV3(WatchdogConfigV3(
@@ -886,10 +900,12 @@ class ClosedLoopSupervisor(Node):
                 planned_sim_duration_s=duration_s,
                 immobilization_window_s=wd_immob_window_s,
                 telemetry_timeout_s=3.0,
+                sim_pause_timeout_s=3.0,
                 startup_grace_s=3.0,
             ))
         while ready:
             rclpy.spin_once(self, timeout_sec=0.04)
+            now_w = time.monotonic()
             rel = self.rel_t()
             if rel - last_auth_t >= 2.0:
                 self.poll_cmd_authority("sblp_nav")
@@ -898,32 +914,38 @@ class ClosedLoopSupervisor(Node):
                 active_wp = self.sblp_events[-1].get("wp_id") if self.sblp_events else None
                 self._sample_traj(wp_id=active_wp)
                 last_rec_t = rel
-                if wd is not None:
-                    wd_seq += 1
-                    last_c = self.cmd_events[-1] if self.cmd_events else {"vx": 0.0, "wz": 0.0}
-                    gt_ok = self.gt_pose is not None
-                    st = wd.update(TelemetrySampleV3(
-                        wall_s=time.monotonic(),
-                        sim_s=rel,
-                        gt_x=self.gt_pose[0] if gt_ok else None,
-                        gt_y=self.gt_pose[1] if gt_ok else None,
-                        gt_yaw=self.gt_pose[3] if gt_ok else None,
-                        cmd_v=float(last_c["vx"]),
-                        cmd_w=float(last_c["wz"]),
-                        telemetry_seq=wd_seq,
-                    ))
-                    if st.terminated and st.reason.value not in ("completed",):
-                        end_reason = f"watchdog_{st.reason.value}"
-                        wd_intervention = {
-                            "reason": st.reason.value,
-                            "detail": st.detail,
-                            "fault_onset_sim_s": st.physical_stall_onset_sim_s,
-                            "detection_sim_s": round(rel, 4),
-                            "window_start_sim_s": st.window_start_sim_s,
-                            "window_latency_s": st.window_latency_s,
-                            "pose_at_detection": list(self.gt_pose) if self.gt_pose else None,
-                        }
-                        break
+            # Task 33 P1 fix: evaluate WatchdogV3 on MONOTONIC WALL TIME (stays active
+            # even if sim clock pauses or reverses!) and pass TRUE gt_recv_seq (NEVER
+            # a polling-loop counter that masks stale cached telemetry!).
+            if wd is not None and (now_w - last_wd_wall_s) >= 0.20:
+                last_wd_wall_s = now_w
+                last_c = self.cmd_events[-1] if self.cmd_events else {"vx": 0.0, "wz": 0.0}
+                gt_ok = self.gt_pose is not None
+                st = wd.update(TelemetrySampleV3(
+                    wall_s=now_w,
+                    sim_s=rel,
+                    gt_x=self.gt_pose[0] if gt_ok else None,
+                    gt_y=self.gt_pose[1] if gt_ok else None,
+                    gt_yaw=self.gt_pose[3] if gt_ok else None,
+                    cmd_v=float(last_c["vx"]),
+                    cmd_w=float(last_c["wz"]),
+                    telemetry_seq=self.gt_recv_seq,
+                ))
+                if st.terminated and st.reason.value not in ("completed",):
+                    end_reason = f"watchdog_{st.reason.value}"
+                    wd_intervention = {
+                        "reason": st.reason.value,
+                        "detail": st.detail,
+                        "fault_onset_sim_s": st.physical_stall_onset_sim_s,
+                        "detection_sim_s": round(rel, 4),
+                        "detection_wall_elapsed_s": round(now_w - wd_start_wall_s, 4),
+                        "gt_recv_seq_at_detection": self.gt_recv_seq,
+                        "gt_age_wall_s": round(now_w - self.gt_recv_wall_s, 4) if self.gt_recv_wall_s is not None else None,
+                        "window_start_sim_s": st.window_start_sim_s,
+                        "window_latency_s": st.window_latency_s,
+                        "pose_at_detection": list(self.gt_pose) if self.gt_pose else None,
+                    }
+                    break
             n_fin = sum(1 for e in self.sblp_events if e.get("event") in ("SUCCEEDED", "ABORTED", "CANCELED", "REJECTED"))
             if rel >= duration_s:
                 end_reason = "budget_reached"
