@@ -1,0 +1,13 @@
+case,samples,rate_hz,median_gap_ms,max_gap_ms,dup_src_ns,rev_src_ns,reject_total,observer_exited_unexpectedly
+A1_stationary,597,50.0,20.0,20.0,0,0,0,False
+A2_straight_stop,569,49.912,20.0,30.0,0,0,0,False
+A3_turn_stop,631,50.0,20.0,20.0,0,0,0,False
+A4_mid_cancel,375,50.0,20.0,20.0,0,0,0,False
+A5_stationary_repeat,598,50.0,20.0,20.0,0,0,0,False
+B1_chassis_interrupt,374,35.831,20.0,2960.0,0,0,0,False
+B2_chassis_frozen,373,35.496,20.0,3060.0,0,0,0,False
+B4_observer_kill,149,49.832,20.0,30.0,0,0,0,True
+C1_cancel_before_accept,280,50.0,20.0,20.0,0,0,0,False
+C2_cancel_active,297,50.0,20.0,20.0,0,0,0,False
+C3_repeat_term,252,50.0,20.0,20.0,0,0,0,False
+C4_post_term_obs,247,50.0,20.0,20.0,0,0,0,False

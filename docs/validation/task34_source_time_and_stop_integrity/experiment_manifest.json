@@ -1,0 +1,31 @@
+{
+  "task": "task34_source_time_and_stop_integrity",
+  "generated_utc": "2026-12-23T07:54:16.946120+00:00",
+  "git_head": "413218ca5edc26e83dd0e93d5e63e71bb33a5a3d",
+  "git_branch": "main",
+  "git_dirty_count": 114,
+  "python_version": "3.12.3",
+  "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+  "file_sha256": {
+    "tools/sim_test_supervisor/task34_source_pose_parser.py": "95f4637bbb72c96a1e23931c539b3bc872c84a904b2005cb396a527e7f72b151",
+    "tools/sim_test_supervisor/test_task34_parser.py": "e0e2a53318a36d56e3aa59790f13befcfdbdf914b61274c8b42b704e59c46541",
+    "tools/sim_test_supervisor/task34_live_runner.py": "82143771255b601db1692792ab931cb605d39f3ff3927b71ec48e3199ab36947",
+    "tools/sim_test_supervisor/run_task34_campaign.sh": "364aef5a89ec22749258174d82a3f3af648eeb55d94d70d0b4760dd6b3acbb07",
+    "tools/sim_test_supervisor/task34_report.py": "7f78477d633da44d0e2b6300e181d4a72068f0cbe295710e24cad52f9d13b07c"
+  },
+  "starting_commit": "1b8dbb8fdb9432ea8f6a3aaad43d3c5909650dd2",
+  "runs": [
+    "A1_stationary",
+    "A2_straight_stop",
+    "A3_turn_stop",
+    "A4_mid_cancel",
+    "A5_stationary_repeat",
+    "B1_chassis_interrupt",
+    "B2_chassis_frozen",
+    "B4_observer_kill",
+    "C1_cancel_before_accept",
+    "C2_cancel_active",
+    "C3_repeat_term",
+    "C4_post_term_obs"
+  ]
+}

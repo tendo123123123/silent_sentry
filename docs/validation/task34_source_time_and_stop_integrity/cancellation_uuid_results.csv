@@ -1,0 +1,13 @@
+case,accepted_uuids,canceled_uuids,uuid_matched,at_term_eq,within_10ms,after_10ms,final_state
+A1_stationary,,,,,,,
+A2_straight_stop,f4c5970299a94e4b95759d83bb27493d,,,,,,
+A3_turn_stop,e587413c9faf49ee92a2d4157422c195,,,,,,
+A4_mid_cancel,c135253b34184bc7bcccbec670331f8a,c135253b34184bc7bcccbec670331f8a,True,,,,
+A5_stationary_repeat,,,,,,,
+B1_chassis_interrupt,,,,0,0,0,TERMINATED
+B2_chassis_frozen,,,,0,0,0,TERMINATED
+B4_observer_kill,,,,0,0,0,TERMINATED
+C1_cancel_before_accept,d78c7d332418478e83dbb78db98da114,d78c7d332418478e83dbb78db98da114,True,1,0,0,TERMINATED
+C2_cancel_active,8725498166ca4791b1c222c352c199da,8725498166ca4791b1c222c352c199da,True,0,0,0,TERMINATED
+C3_repeat_term,898951e253b8469c85495d0882514ef2,898951e253b8469c85495d0882514ef2,True,0,0,0,TERMINATED
+C4_post_term_obs,8c2507b3f5d64d199d0aaa7aa7da5e95,8c2507b3f5d64d199d0aaa7aa7da5e95,True,1,0,0,TERMINATED

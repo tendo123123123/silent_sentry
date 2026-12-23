@@ -1,0 +1,9 @@
+case,expected,got,pass
+zero_sec_omitted,ok,ok,True
+nsec_no_sec_substr,ok,ok,True
+missing_timestamp,missing_timestamp,missing_timestamp,True
+invalid_nsec_1e9,invalid_nanoseconds,invalid_nanoseconds,True
+missing_position,missing_position_block,missing_position_block,True
+missing_orientation,missing_orientation_block,missing_orientation_block,True
+empty_orientation_norm0,invalid_quaternion_norm,invalid_quaternion_norm,True
+truncated_msg,truncated_message,truncated_message,True

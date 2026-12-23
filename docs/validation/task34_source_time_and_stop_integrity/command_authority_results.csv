@@ -1,0 +1,13 @@
+case,auth_violations,nonzero_conflict_polls,tf_conflicts,fallback_invoked
+A1_stationary,0,0,0,False
+A2_straight_stop,0,0,0,False
+A3_turn_stop,0,0,0,False
+A4_mid_cancel,0,0,0,False
+A5_stationary_repeat,0,0,0,False
+B1_chassis_interrupt,0,0,0,False
+B2_chassis_frozen,0,0,0,False
+B4_observer_kill,0,0,0,False
+C1_cancel_before_accept,0,0,0,False
+C2_cancel_active,0,0,0,False
+C3_repeat_term,0,0,0,False
+C4_post_term_obs,0,0,0,False

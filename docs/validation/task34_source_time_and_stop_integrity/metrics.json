@@ -1,0 +1,21 @@
+{
+  "live_runs": 12,
+  "total_source_pose_samples": 4742,
+  "observer_normal_stops_verified": 12,
+  "source_normal_stops_verified": 11,
+  "nonzero_conflict_authority_polls": 0,
+  "post_term_within_10ms_total": 0,
+  "post_term_after_10ms_total": 0,
+  "task33_corrected_source_sample_sum": 6295,
+  "task13_14_full_sat_tested": 16045,
+  "task13_14_full_sat_total": 16045,
+  "task13_14_full_sat_chassis_hits": 2,
+  "succulent_probe_closer_sand": 40,
+  "succulent_probe_closer_succulent": 0,
+  "regression_totals": {
+    "passed": 342,
+    "failed": 0,
+    "skipped": 0,
+    "total": 342
+  }
+}

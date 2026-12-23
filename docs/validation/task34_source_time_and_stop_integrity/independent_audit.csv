@@ -1,0 +1,15 @@
+item,verdict,measured
+A_source_pose_sum_6295_vs_6335,CONFIRMED,"CSV sum=6295 (README misstated 6,335; delta=40)"
+B_sec_regex_matches_nsec,CONFIRMED,re 'sec:\s*(\d+)' matched inside 'nsec: 550000000'; fixed with line-anchored regex
+C_missing_pos_ori_default_origin,CONFIRMED,Task 33 initialized origin/identity before checking block presence; fixed strictly
+D_omitted_zero_quat_components,CONFIRMED,"Fixed: present block defaults omitted zeros, then enforces |norm-1|<=0.02"
+E_live_stop_source_unstamped,CONFIRMED,Task 33 A1 recorded observer_clock_unstamped; Task 34 evaluates both dual streams
+F_two_observer_clock_dup_fails,CONFIRMED,Task 33 A1 & A3 both failed normal stop on chassis_observer_clock_duplicate
+G_12_auth_violations_A1_A3,CONFIRMED,total=12; all 12 occurred strictly during fallback_emergency_stop
+H_fig08_name_vs_content,CONFIRMED,"Task 33 fig08 showed common stationary window, not fault-to-stop latency; split in T34"
+I_B1_B2_1p5s_wait,CONFIRMED,Task 33 runner waited 1.5s before normal stop check; removed in Task 34
+J_10ms_post_term_window,CONFIRMED,Task 33 filtered >term_req_t+0.01; Task 34 reports 3 explicit buckets
+K_A4_blank_uuid_in_csv,CONFIRMED,Real UUID present in JSON: 92d0c239efdc4cc483c3e3741c6b5153
+L_fig27_hardcoded_values,CONFIRMED,Replaced with dynamically loaded JSON/CSV tables in Task 34
+M_succulent_4000_of_16045,CONFIRMED,"Re-run 100%: 16045/16045 tested, chassis_hits=2"
+N_succulent_probe_hit_sand,CONFIRMED,40/40 sampled contacts closer to SAND (med=0.0m vs suc=0.3942m)

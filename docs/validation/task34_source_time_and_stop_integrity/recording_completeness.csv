@@ -1,0 +1,13 @@
+case,src_samples,wheel_samples,src_chassis_samples,obs_chassis_samples
+A1_stationary,597,400,199,200
+A2_straight_stop,569,399,200,200
+A3_turn_stop,631,399,200,200
+A4_mid_cancel,375,400,200,200
+A5_stationary_repeat,598,400,200,200
+B1_chassis_interrupt,374,450,224,225
+B2_chassis_frozen,373,450,225,225
+B4_observer_kill,149,449,0,225
+C1_cancel_before_accept,280,450,224,225
+C2_cancel_active,297,450,224,225
+C3_repeat_term,252,450,224,225
+C4_post_term_obs,247,450,225,225

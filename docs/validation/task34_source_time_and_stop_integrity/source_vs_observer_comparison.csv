@@ -1,0 +1,13 @@
+case,observer_verified,observer_reason,source_verified,source_reason,src_chassis_samples
+A1_stationary,True,verified_stopped,True,verified_stopped,597
+A2_straight_stop,True,verified_stopped,True,verified_stopped,569
+A3_turn_stop,True,verified_stopped,True,verified_stopped,630
+A4_mid_cancel,True,verified_stopped,True,verified_stopped,375
+A5_stationary_repeat,True,verified_stopped,True,verified_stopped,598
+B1_chassis_interrupt,True,verified_stopped,True,verified_stopped,373
+B2_chassis_frozen,True,verified_stopped,True,verified_stopped,372
+B4_observer_kill,True,verified_stopped,False,missing_post_zero_telemetry,149
+C1_cancel_before_accept,True,verified_stopped,True,verified_stopped,279
+C2_cancel_active,True,verified_stopped,True,verified_stopped,296
+C3_repeat_term,True,verified_stopped,True,verified_stopped,251
+C4_post_term_obs,True,verified_stopped,True,verified_stopped,247
