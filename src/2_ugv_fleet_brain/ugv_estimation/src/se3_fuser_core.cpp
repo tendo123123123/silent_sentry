@@ -57,7 +57,9 @@ SE3FuserCore::SE3FuserCore(const FuserConfig& config)
     pim_ = std::unique_ptr<gtsam::PreintegratedImuMeasurements>(new gtsam::PreintegratedImuMeasurements(imu_params_, current_bias_));
 }
 
-void SE3FuserCore::initialize_graph(const gtsam::Rot3& initial_rotation)
+void SE3FuserCore::initialize_graph(
+    const gtsam::Rot3& initial_rotation,
+    const gtsam::Point3& initial_position)
 {
     std::cout << "[TRACE] SE3FuserCore: Entering initialize_graph lock." << std::endl;
     std::lock_guard<std::mutex> lock(mtx_);
@@ -66,8 +68,8 @@ void SE3FuserCore::initialize_graph(const gtsam::Rot3& initial_rotation)
     }
 
     std::cout << "[TRACE] SE3FuserCore: Setting initial states." << std::endl;
-    // Set starting states with initial orientation to compensate gravity correctly
-    current_pose_ = gtsam::Pose3(initial_rotation, gtsam::Point3(0.0, 0.0, 0.0));
+    // Set starting states with configured initial map prior and IMU attitude
+    current_pose_ = gtsam::Pose3(initial_rotation, initial_position);
     current_velocity_ = gtsam::Vector3::Zero();
     current_bias_ = gtsam::imuBias::ConstantBias();
 

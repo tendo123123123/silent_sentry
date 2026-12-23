@@ -368,6 +368,31 @@ def evaluate_four_pairs_strict(
     }
 
 
+def check_motion_permission(
+    settled_ok: bool,
+    settled_reason: str,
+    *,
+    preflight_verdict: str = "PASS",
+    imu_pub_ok: bool = True,
+    obs_pipe_ok: bool = True,
+) -> dict[str, Any]:
+    """Task 41 P1.D: Pure permission check — NEVER publishes any velocity command."""
+    reasons: list[str] = []
+    if preflight_verdict not in ("PASS", "PASS_WITH_WARNING"):
+        reasons.append(f"preflight_{preflight_verdict}")
+    if not settled_ok:
+        reasons.append(f"settling_failed:{settled_reason}")
+    if not imu_pub_ok:
+        reasons.append("invalid_imu_publisher_state")
+    if not obs_pipe_ok:
+        reasons.append("invalid_obstacle_pipeline")
+    return {
+        "permitted": len(reasons) == 0,
+        "aborted_reason": ";".join(reasons) if reasons else None,
+        "nonzero_cmds_published": 0,
+    }
+
+
 def run_guarded_motion_gate(
     settled_ok: bool,
     settled_reason: str,

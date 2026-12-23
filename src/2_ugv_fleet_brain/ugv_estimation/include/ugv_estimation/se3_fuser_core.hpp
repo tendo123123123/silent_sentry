@@ -117,7 +117,9 @@ public:
      *   \mathbf{x}_0 \sim \mathcal{N}(\mathbf{0}, \Sigma_0)
      * \f]
      */
-    void initialize_graph(const gtsam::Rot3& initial_rotation = gtsam::Rot3());
+    void initialize_graph(
+        const gtsam::Rot3& initial_rotation = gtsam::Rot3(),
+        const gtsam::Point3& initial_position = gtsam::Point3(0.0, 0.0, 0.0));
 
     /**
      * @brief Integrate a high-frequency IMU sample into the preintegration buffer.

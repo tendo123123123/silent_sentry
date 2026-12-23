@@ -178,6 +178,10 @@ private:
     std::string map_frame_;                   ///< Global map frame ("map")
     std::string odom_frame_;                  ///< Drifting dead-reckoned frame ("odom")
     std::string base_frame_;                  ///< Vehicle body footprint frame ("base_footprint")
+    double initial_map_x_ = 0.0;              ///< Configured one-time initial map prior X (m)
+    double initial_map_y_ = 0.0;              ///< Configured one-time initial map prior Y (m)
+    double initial_map_z_ = 0.0;              ///< Configured one-time initial map prior Z (m)
+    double initial_map_yaw_ = 0.0;            ///< Configured one-time initial map prior yaw (rad)
 
     // State Tracking
     std::mutex state_mtx_;                    ///< Mutex protecting local odometry state

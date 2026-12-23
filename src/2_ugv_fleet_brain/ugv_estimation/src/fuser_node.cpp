@@ -101,6 +101,10 @@ FuserNode::FuserNode(const rclcpp::NodeOptions& options)
     this->declare_parameter<std::string>("map_frame", "map");
     this->declare_parameter<std::string>("odom_frame", "odom");
     this->declare_parameter<std::string>("base_frame", "base_footprint");
+    this->declare_parameter<double>("initial_map_x", 0.0);
+    this->declare_parameter<double>("initial_map_y", 0.0);
+    this->declare_parameter<double>("initial_map_z", 0.0);
+    this->declare_parameter<double>("initial_map_yaw", 0.0);
     this->declare_parameter<bool>("publish_diagnostics", false);
 }
 
@@ -154,6 +158,10 @@ FuserNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("map_frame", map_frame_);
     this->get_parameter("odom_frame", odom_frame_);
     this->get_parameter("base_frame", base_frame_);
+    this->get_parameter("initial_map_x", initial_map_x_);
+    this->get_parameter("initial_map_y", initial_map_y_);
+    this->get_parameter("initial_map_z", initial_map_z_);
+    this->get_parameter("initial_map_yaw", initial_map_yaw_);
     this->get_parameter("publish_diagnostics", publish_diagnostics_);
 
     // Allocate core estimation object (Layer 2) using explicit new to preserve Eigen AVX 32-byte alignment
@@ -298,19 +306,24 @@ void FuserNode::imu_callback(const sensor_msgs::msg::Imu::ConstSharedPtr msg)
                               std::isfinite(msg->angular_velocity.z), 0.01, 0.5);
         }
 
-        // Warm-start core solver with the true pitch and roll of the IMU, but enforce 0.0 starting yaw
-        // so that the map frame perfectly aligns with the odom frame at startup.
+        // Warm-start core solver with configured one-time initial map prior (defaults 0,0,0,0)
+        // and IMU pitch/roll so map->odom aligns local odom (0,0,0) with the global DEM frame
+        // without double-applying spawn translation or feeding continuous ground truth.
         RCLCPP_INFO(get_logger(), "[TRACE] FuserNode: Converting msg->orientation to gtsam::Rot3.");
         gtsam::Rot3 full_rot = gtsam::Rot3::Quaternion(q.w, q.x, q.y, q.z);
-        ahrs_yaw_offset_ = full_rot.yaw();
-        
+        ahrs_yaw_offset_ = full_rot.yaw() - initial_map_yaw_;
+
         RCLCPP_INFO(get_logger(), "[TRACE] FuserNode: Computing Ypr from full_rot.");
-        gtsam::Rot3 initial_rot = gtsam::Rot3::Ypr(0.0, full_rot.pitch(), full_rot.roll());
-        
+        gtsam::Rot3 initial_rot = gtsam::Rot3::Ypr(initial_map_yaw_, full_rot.pitch(), full_rot.roll());
+        gtsam::Point3 initial_pos(initial_map_x_, initial_map_y_, initial_map_z_);
+
         RCLCPP_INFO(get_logger(), "[TRACE] FuserNode: Calling fuser_->initialize_graph().");
-        fuser_->initialize_graph(initial_rot);
-        
-        RCLCPP_INFO(get_logger(), "FuserNode [imu_callback]: Warm-started solver with IMU initial orientation (w=%f, x=%f, y=%f, z=%f)", q.w, q.x, q.y, q.z);
+        fuser_->initialize_graph(initial_rot, initial_pos);
+
+        RCLCPP_INFO(get_logger(),
+                    "FuserNode [imu_callback]: Warm-started solver at map prior (%.3f, %.3f, %.3f, yaw=%.4f rad) with IMU orientation (w=%f, x=%f, y=%f, z=%f)",
+                    initial_map_x_, initial_map_y_, initial_map_z_, initial_map_yaw_,
+                    q.w, q.x, q.y, q.z);
         return;
     }
 

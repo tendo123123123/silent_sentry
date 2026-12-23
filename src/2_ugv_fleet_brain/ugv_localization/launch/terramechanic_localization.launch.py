@@ -206,6 +206,23 @@ def generate_launch_description():
         description='Task 30 P2: include exact input vectors in /terramechanic/timing_diag for production-event replay'
     )
 
+    initial_map_x_arg = DeclareLaunchArgument(
+        'initial_map_x', default_value='0.0',
+        description='Task 41 P0: configured one-time initial map prior X (m) aligning odom (0,0) with global DEM'
+    )
+    initial_map_y_arg = DeclareLaunchArgument(
+        'initial_map_y', default_value='0.0',
+        description='Task 41 P0: configured one-time initial map prior Y (m)'
+    )
+    initial_map_z_arg = DeclareLaunchArgument(
+        'initial_map_z', default_value='0.0',
+        description='Task 41 P0: configured one-time initial map prior Z (m)'
+    )
+    initial_map_yaw_arg = DeclareLaunchArgument(
+        'initial_map_yaw', default_value='0.0',
+        description='Task 41 P0: configured one-time initial map prior yaw (rad)'
+    )
+
     def _resolve_profile(context, *args, **kwargs):
         prof = context.launch_configurations.get('localization_profile', 'custom')
         presets = {
@@ -424,6 +441,10 @@ def generate_launch_description():
                 'align_trn_rp_to_ahrs': LaunchConfiguration('align_trn_rp_to_ahrs'),
                 'gravity_compensate_slip': LaunchConfiguration('gravity_compensate_slip'),
                 'accumulate_mahal_dist_across_local_kfs': LaunchConfiguration('accumulate_mahal_dist_across_local_kfs'),
+                'initial_map_x': LaunchConfiguration('initial_map_x'),
+                'initial_map_y': LaunchConfiguration('initial_map_y'),
+                'initial_map_z': LaunchConfiguration('initial_map_z'),
+                'initial_map_yaw': LaunchConfiguration('initial_map_yaw'),
             },
         ],
         output='screen',
@@ -559,6 +580,10 @@ def generate_launch_description():
         timestamp_source_arg,
         enable_timing_diag_arg,
         enable_replay_capture_arg,
+        initial_map_x_arg,
+        initial_map_y_arg,
+        initial_map_z_arg,
+        initial_map_yaw_arg,
         profile_arg,
         resolve_profile_action,
 

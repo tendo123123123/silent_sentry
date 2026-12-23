@@ -1,6 +1,75 @@
 #include <gtest/gtest.h>
 #include "ugv_estimation/frame_geometry.hpp"
 #include "ugv_estimation/se3_fuser_core.hpp"
+
+TEST(LocalizationFrames, NonOriginMapPriorAndHeadingRoundTripWithoutDoubleTranslation) {
+    // Task 41 P0: Configured startup map prior (sx=74, sy=86, sz=2.85, yaw=pi/4).
+    ugv_estimation::FuserConfig config{};
+    config.imu_accel_noise = 0.1;
+    config.imu_gyro_noise = 0.01;
+    config.imu_integration_noise = 0.01;
+    config.imu_accel_bias_noise = 0.001;
+    config.imu_gyro_bias_noise = 0.001;
+    config.initial_pose_sigma = 0.01;
+    config.initial_vel_sigma = 0.01;
+    config.initial_bias_sigma = 0.01;
+    config.slip_accel_threshold = 1.0;
+    config.slip_cov_multiplier = 10.0;
+    config.odom_sigmas.setConstant(0.1);
+
+    const double yaw0 = M_PI / 4.0;
+    const gtsam::Point3 p0(74.0, 86.0, 2.85);
+    ugv_estimation::SE3FuserCore core(config);
+    core.initialize_graph(gtsam::Rot3::Yaw(yaw0), p0);
+
+    // At startup, wheel odom is (0,0,0), so map->odom MUST equal (74, 86, 2.85, yaw0).
+    const gtsam::Pose3 p_start = core.get_current_pose(gtsam::Pose3());
+    EXPECT_NEAR(p_start.x(), 74.0, 1e-10);
+    EXPECT_NEAR(p_start.y(), 86.0, 1e-10);
+    EXPECT_NEAR(p_start.z(), 2.85, 1e-10);
+    EXPECT_NEAR(p_start.rotation().yaw(), yaw0, 1e-10);
+
+    const auto f0 = ugv_estimation::localization_frames(p_start, gtsam::Pose3());
+    EXPECT_NEAR(f0.map_to_odom.x(), 74.0, 1e-10);
+    EXPECT_NEAR(f0.map_to_odom.y(), 86.0, 1e-10);
+    EXPECT_NEAR(f0.map_to_odom.rotation().yaw(), yaw0, 1e-10);
+    EXPECT_NEAR(f0.odom_to_base.x(), 0.0, 1e-10);
+    EXPECT_NEAR(f0.odom_to_base.y(), 0.0, 1e-10);
+
+    // After moving 2.0 m forward in local odom, map->base moves by 2.0*[cos(yaw0), sin(yaw0)].
+    const gtsam::Pose3 wheel_fwd(gtsam::Rot3::Identity(), gtsam::Point3(2.0, 0.0, 0.0));
+    const gtsam::Pose3 p_fwd = core.get_current_pose(wheel_fwd);
+    EXPECT_NEAR(p_fwd.x(), 74.0 + 2.0 * std::cos(yaw0), 1e-10);
+    EXPECT_NEAR(p_fwd.y(), 86.0 + 2.0 * std::sin(yaw0), 1e-10);
+    const auto f1 = ugv_estimation::localization_frames(p_fwd, wheel_fwd);
+    EXPECT_LT(gtsam::Pose3::Logmap(p_fwd.between(f1.map_to_odom.compose(f1.odom_to_base))).norm(), 1e-10);
+    // Double-translation check: map->odom MUST remain anchored at (74, 86, 2.85), NOT jump!
+    EXPECT_NEAR(f1.map_to_odom.x(), 74.0, 1e-10);
+    EXPECT_NEAR(f1.map_to_odom.y(), 86.0, 1e-10);
+}
+
+TEST(LocalizationFrames, DefaultOriginInitializationPreservesLegacyContract) {
+    ugv_estimation::FuserConfig config{};
+    config.imu_accel_noise = 0.1;
+    config.imu_gyro_noise = 0.01;
+    config.imu_integration_noise = 0.01;
+    config.imu_accel_bias_noise = 0.001;
+    config.imu_gyro_bias_noise = 0.001;
+    config.initial_pose_sigma = 0.01;
+    config.initial_vel_sigma = 0.01;
+    config.initial_bias_sigma = 0.01;
+    config.slip_accel_threshold = 1.0;
+    config.slip_cov_multiplier = 10.0;
+    config.odom_sigmas.setConstant(0.1);
+    ugv_estimation::SE3FuserCore core(config);
+    core.initialize_graph();
+    const gtsam::Pose3 p = core.get_current_pose(gtsam::Pose3());
+    EXPECT_NEAR(p.x(), 0.0, 1e-10);
+    EXPECT_NEAR(p.y(), 0.0, 1e-10);
+    EXPECT_NEAR(p.z(), 0.0, 1e-10);
+    EXPECT_NEAR(p.rotation().yaw(), 0.0, 1e-10);
+}
+
 TEST(LocalizationFrames, PublishedChainEqualsFusedPoseOnTiltedTerrain) {
     const gtsam::Pose3 global(gtsam::Rot3::Ypr(.8,-.2,.15),gtsam::Point3(10,7,2));
     const gtsam::Pose3 wheel(gtsam::Rot3::Yaw(.6),gtsam::Point3(12,5,0));
