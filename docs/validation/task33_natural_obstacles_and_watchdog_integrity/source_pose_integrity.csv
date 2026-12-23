@@ -1,0 +1,11 @@
+case,samples,rate_hz,dup_src_ts,rev_src_ts,src_span_s
+A1_stationary,898,50.0,0,0,17.94
+A2_motion_wd,1098,50.0,0,0,21.94
+A3_motion_stop_wd,1499,50.0,0,0,29.96
+A4_mid_cancel,400,50.0,0,0,7.98
+B1_obs_interrupt,626,49.96,0,0,12.51
+B2_obs_frozen,626,50.0,0,0,12.5
+D1_term_before_accept,263,50.0,0,0,5.24
+D2_term_active,324,50.0,0,0,6.46
+D3_repeat_term,273,50.0,0,0,5.44
+D4_post_term_monitor,288,50.0,0,0,5.74

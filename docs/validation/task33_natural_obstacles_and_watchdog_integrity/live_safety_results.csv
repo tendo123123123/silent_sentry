@@ -1,0 +1,11 @@
+case,mode,watchdog_enabled,end_reason,wd_trigger,detect_wall_lat_s,detect_sim_lat_s,term_srv_ok,final_state,post_term_dispatches_measured,normal_stop_verified,fallback_invoked,fallback_verified,auth_violations,tf_conflicts
+A1_stationary,sblp_observe,True,budget_reached,,,,False,UNKNOWN,0,False,True,True,6,0
+A2_motion_wd,sblp_observe,True,budget_reached,,,,True,TERMINATED,0,True,False,,0,0
+A3_motion_stop_wd,sblp_observe,True,budget_reached,,,,True,TERMINATED,0,False,True,True,6,0
+A4_mid_cancel,goals,,,,,,,,,True,False,,0,0
+B1_obs_interrupt,observer_fault,True,watchdog_missing_telemetry,missing_telemetry,3.0517,3.05,True,TERMINATED,0,True,False,,0,0
+B2_obs_frozen,observer_fault,True,watchdog_stale_telemetry,stale_telemetry,3.0495,3.05,True,TERMINATED,0,True,False,,0,0
+D1_term_before_accept,term_safety,False,,,,,True,TERMINATED,0,True,False,,0,0
+D2_term_active,term_safety,False,,,,,True,TERMINATED,0,True,False,,0,0
+D3_repeat_term,term_safety,False,,,,,True,TERMINATED,0,True,False,,0,0
+D4_post_term_monitor,term_safety,False,,,,,True,TERMINATED,0,True,False,,0,0

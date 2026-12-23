@@ -1,0 +1,30 @@
+{
+  "task": "task33_natural_obstacles_and_watchdog_integrity",
+  "generated_utc": "2026-12-23T07:15:01.105963+00:00",
+  "git_head": "e9b180f7522b81ce7e8cbad34d1f9a109c12322a",
+  "git_branch": "main",
+  "git_dirty_count": 110,
+  "python_version": "3.12.3",
+  "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+  "file_sha256": {
+    "tools/sim_test_supervisor/nav_supervisor.py": "2c08392d1711d8d590ae9536a1f9814acc066b36a8092f22763a9da092b631b1",
+    "tools/sim_test_supervisor/task33_glb_audit.py": "265033fb9a409bf70ce79e9e1a37664ec2119db3fefd74eca349543b695e5334",
+    "tools/sim_test_supervisor/task33_source_pose_observer.py": "93535c1d977e2dd9d927137546064358f4c7a15d36d929ab1db33815029fed56",
+    "tools/sim_test_supervisor/task33_live_safety_runner.py": "a0d4bac95c1c5b83f31d3748d5c8cfd9cb54831850fd25f0be51eb6c3f5575c1",
+    "tools/sim_test_supervisor/run_task33_campaign.sh": "a2675794925ca87105266fb84f3e98c162281b370eae8697297094ec31de67e9",
+    "tools/sim_test_supervisor/test_task33_watchdog.py": "b71712234dd45be1338ef9a0bd188a6adba16153f9d12e679ea79eacd379144f"
+  },
+  "starting_commit": "0fafcbcd56646c7d5802b60209f618ea178c40ab",
+  "runs": [
+    "A1_stationary",
+    "A2_motion_wd",
+    "A3_motion_stop_wd",
+    "A4_mid_cancel",
+    "B1_obs_interrupt",
+    "B2_obs_frozen",
+    "D1_term_before_accept",
+    "D2_term_active",
+    "D3_repeat_term",
+    "D4_post_term_monitor"
+  ]
+}

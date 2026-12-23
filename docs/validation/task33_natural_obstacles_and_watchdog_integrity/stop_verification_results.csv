@@ -1,0 +1,11 @@
+case,normal_verified,normal_reason,normal_common_s,post_zero_disp_m,fallback_invoked,fallback_verified,fallback_reason,emg_pub_count
+A1_stationary,False,chassis_observer_clock_duplicate,0.0,,True,True,verified_stopped,68
+A2_motion_wd,True,verified_stopped,3.59,0.0736,False,,,0
+A3_motion_stop_wd,False,chassis_observer_clock_duplicate,0.0,,True,True,verified_stopped,68
+A4_mid_cancel,True,verified_stopped,3.66,0.0887,False,,,0
+B1_obs_interrupt,True,verified_stopped,3.98,0.0001,False,,,0
+B2_obs_frozen,True,verified_stopped,3.98,0.0001,False,,,0
+D1_term_before_accept,True,verified_stopped,4.24,0.0106,False,,,0
+D2_term_active,True,verified_stopped,4.09,0.1198,False,,,0
+D3_repeat_term,True,verified_stopped,4.24,0.0106,False,,,0
+D4_post_term_monitor,True,verified_stopped,4.22,0.0188,False,,,0
