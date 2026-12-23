@@ -1,0 +1,36 @@
+{
+  "task": "task40_clean_sensor_and_natural_navigation",
+  "pre_restart_alpha_imu_pubs": 1,
+  "pre_restart_alpha_navsat_pubs": 44,
+  "leakage_cycles": 3,
+  "imu_leaked_after_restart": true,
+  "navsat_leaked_after_restart": true,
+  "clean_sensor_fixtures": 7,
+  "clean_sensor_total_imu_dups": 0,
+  "clean_sensor_total_huge_az": 0,
+  "clean_sensor_matched_groups": 427,
+  "tf_total_pt_class_changes": 4659,
+  "tf_total_obs_moved_cell_same_class": 5616,
+  "tf_total_common_grid_changed_cells": 50846,
+  "tf_total_sensor_centered_changed_cells": 36384,
+  "nav_fixtures_total": 13,
+  "nav_phys_arrived_2m": 11,
+  "nav_action_succeeded": 12,
+  "nav_normal_stop_verified": 12,
+  "nav_fallback_stop_invoked": 1,
+  "nav_watchdog_triggered": 0,
+  "nav_total_imu_dups": 0,
+  "regression_totals": {
+    "passed": 417,
+    "failed": 0,
+    "skipped": 0,
+    "total": 417
+  },
+  "replay_verification": {
+    "separate_process": true,
+    "groups_replayed_ok": 427,
+    "groups_replayed_fail": 0,
+    "nav_traces_loaded_ok": 13,
+    "nav_traces_loaded_fail": 0
+  }
+}

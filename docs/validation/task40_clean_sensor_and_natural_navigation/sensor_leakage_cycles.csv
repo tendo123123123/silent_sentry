@@ -1,0 +1,4 @@
+cycle,bot,spawn_rc,pre_imu_pubs,pre_imu_silent,pre_navsat_pubs,pre_navsat_silent,spawned_imu_pubs,spawned_navsat_pubs,absent_confirmed,post_imu_pubs,post_imu_silent,post_imu_emitted,post_navsat_pubs,post_navsat_silent,post_navsat_emitted
+1,alpha,0,0,True,0,True,1,1,False,1,True,0,1,True,0
+2,alpha,0,1,True,1,True,1,1,False,1,True,0,1,True,0
+3,alpha,0,1,True,1,True,0,0,True,0,True,0,0,True,0

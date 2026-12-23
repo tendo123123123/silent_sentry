@@ -1,0 +1,30 @@
+{
+  "task": "task40_clean_sensor_and_natural_navigation",
+  "starting_commit": "069f5792adb7398d9a420b8643aeac2f904dfcb3",
+  "world": "thar_desert",
+  "restarted_cleanly": true,
+  "clean_fixtures": [
+    "M0_stationary_20261223T202026Z",
+    "M1_straight_20261223T202138Z",
+    "M2_start_stop_20261223T202304Z",
+    "M3_reverse_20261223T202432Z",
+    "M4_curved_20261223T202554Z",
+    "M4_curved_repeat_20261223T202721Z",
+    "M5_inclined_stationary_20261223T202849Z"
+  ],
+  "nav_fixtures": [
+    "A1_clear_short_latest_20261223T202952Z",
+    "A1_clear_short_acq_tf_20261223T203034Z",
+    "A2_clear_curved_latest_20261223T203115Z",
+    "A2_clear_curved_acq_tf_20261223T203157Z",
+    "A3_sloped_sand_20261223T203240Z",
+    "B1_boulders_20261223T203321Z",
+    "B2_bushes_20261223T203406Z",
+    "B3_succulents_20261223T203451Z",
+    "B4_yucca_agave_20261223T203537Z",
+    "B5_dracaena_20261223T203622Z",
+    "B6_mixed_veg_20261223T203656Z",
+    "C1_task13_region_20261223T203745Z",
+    "C2_clear_short_repeat_20261223T203827Z"
+  ]
+}
