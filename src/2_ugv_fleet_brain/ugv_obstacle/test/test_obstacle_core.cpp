@@ -275,6 +275,156 @@ TEST(ObstacleCore, OutOfGridAndBoundaryAccounting) {
   EXPECT_EQ(grid.in_grid_valid_points + grid.out_of_grid_valid_points, det.valid_count);
 }
 
+TEST(ObstacleCore, PartialDemOutsideCoverageIsUnknownAtHighConfidence) {
+  // Exact Task 37 P3 external-review counterexample:
+  //   - Partial DEM covers [0, 10] x [0, 10] with 8 valid support cells
+  //   - 2 supported points lie OUTSIDE DEM at (20, 20) with 0.9 m vertical jump
+  //   - Obstacle cloud mask MUST remain unchanged (0 at conf=1.0, 1 at conf=0.5)
+  //   - Auxiliary occupancy MUST be UNKNOWN (-1) at conf=1.0 (NO classification evidence!)
+  //     and OCCUPIED (100) at conf=0.5 (local-jump fallback active!).
+  ObstacleConfig cfg;
+  cfg.tau_prior = 0.4;
+  cfg.tau_local = 0.4;
+  cfg.self_radius = 0.5;
+  cfg.max_range = 100.0;
+  cfg.min_height = -1.0e5;
+  cfg.max_height = 1.0e5;
+  cfg.cell_size = 0.4;
+  cfg.min_points_per_cell = 2;
+  cfg.low_conf_relax = 0.6;
+  ObstacleCore core(cfg);
+  core.set_global_dem(Eigen::MatrixXf::Zero(11, 11), 1.0, 0.0, 0.0);
+
+  Eigen::MatrixXf pts(18, 3);
+  int r = 0;
+  for (int i = 0; i < 8; ++i) {
+    const float x = 2.0f + (i % 4) * 1.5f;
+    const float y = 2.0f + (i / 4) * 1.5f;
+    pts.row(r++) << x, y, 0.0f;
+    pts.row(r++) << x + 0.05f, y, 0.0f;
+  }
+  pts.row(r++) << 20.10f, 20.10f, 0.0f;
+  pts.row(r++) << 20.15f, 20.10f, 0.9f;
+
+  // High confidence (DEM-only rule): outside DEM -> NO evidence -> occupancy = -1!
+  auto hi = core.classify_detailed(pts, 0.0, 0.0, 1.0);
+  EXPECT_TRUE(hi.dem_offset_available);
+  EXPECT_EQ(hi.dem_offset_support, 8u);
+  EXPECT_EQ(hi.supported[17], 1);
+  EXPECT_EQ(hi.dem_covered[17], 0);
+  EXPECT_EQ(hi.local_obs[17], 1);
+  EXPECT_EQ(hi.evidence_available[17], 0);
+  EXPECT_EQ(hi.obstacle[17], 0);  // legacy obstacle-cloud mask preserved!
+  auto g_hi = core.rasterize_grid(pts, hi, 20.0, 20.0, 4.0, 0.5);
+  const int ix = static_cast<int>(std::floor((20.15 - g_hi.origin_x) / g_hi.resolution));
+  const int iy = static_cast<int>(std::floor((20.10 - g_hi.origin_y) / g_hi.resolution));
+  EXPECT_EQ(g_hi.occupancy[iy * g_hi.width + ix], -1);
+  EXPECT_TRUE(std::isnan(g_hi.obstacle[iy * g_hi.width + ix]));
+  EXPECT_TRUE(std::isnan(g_hi.evidence[iy * g_hi.width + ix]));
+
+  // Low confidence (local-jump fallback active): obstacle=1, evidence=1, occupancy=100!
+  auto lo = core.classify_detailed(pts, 0.0, 0.0, 0.5);
+  EXPECT_EQ(lo.evidence_available[17], 1);
+  EXPECT_EQ(lo.obstacle[17], 1);
+  auto g_lo = core.rasterize_grid(pts, lo, 20.0, 20.0, 4.0, 0.5);
+  EXPECT_EQ(g_lo.occupancy[iy * g_lo.width + ix], 100);
+  EXPECT_FLOAT_EQ(g_lo.obstacle[iy * g_lo.width + ix], 100.0f);
+  EXPECT_GT(g_lo.evidence[iy * g_lo.width + ix], 0.0f);
+}
+
+TEST(ObstacleCore, NanInLoadedDemAndInsufficientRegistrationSupportAreUnknown) {
+  ObstacleConfig cfg;
+  cfg.tau_prior = 0.4;
+  cfg.tau_local = 0.4;
+  cfg.self_radius = 0.5;
+  cfg.max_range = 100.0;
+  cfg.min_height = -1.0e5;
+  cfg.max_height = 1.0e5;
+  cfg.cell_size = 0.4;
+  cfg.min_points_per_cell = 2;
+
+  // 1. DEM with internal NaN patch at (5,5): supported points there -> UNKNOWN (-1)
+  Eigen::MatrixXf dem = Eigen::MatrixXf::Zero(20, 20);
+  dem(5, 5) = std::numeric_limits<float>::quiet_NaN();
+  ObstacleCore c_nan(cfg);
+  c_nan.set_global_dem(dem, 1.0, 0.0, 0.0);
+  Eigen::MatrixXf pts(20, 3);
+  int r = 0;
+  for (int i = 0; i < 9; ++i) {
+    const float x = 10.0f + (i % 3) * 1.5f;
+    const float y = 10.0f + (i / 3) * 1.5f;
+    pts.row(r++) << x, y, 0.0f;
+    pts.row(r++) << x + 0.05f, y, 0.0f;
+  }
+  pts.row(r++) << 5.10f, 5.10f, 0.0f;
+  pts.row(r++) << 5.15f, 5.10f, 0.0f;
+  auto det_n = c_nan.classify_detailed(pts, 0.0, 0.0, 1.0);
+  EXPECT_TRUE(det_n.dem_offset_available);
+  EXPECT_EQ(det_n.dem_covered[18], 0);
+  EXPECT_EQ(det_n.evidence_available[18], 0);
+  auto gn = c_nan.rasterize_grid(pts, det_n, 5.0, 5.0, 4.0, 0.5);
+  const int ix = static_cast<int>(std::floor((5.12 - gn.origin_x) / gn.resolution));
+  const int iy = static_cast<int>(std::floor((5.10 - gn.origin_y) / gn.resolution));
+  EXPECT_EQ(gn.occupancy[iy * gn.width + ix], -1);
+
+  // 2. Insufficient registration support (<8 cells) at conf=1.0 -> UNKNOWN (-1), NOT free (0)!
+  ObstacleCore c_few(cfg);
+  c_few.set_global_dem(Eigen::MatrixXf::Zero(20, 20), 1.0, 0.0, 0.0);
+  Eigen::MatrixXf pts_few(4, 3);
+  pts_few << 4.10f, 4.10f, 0.0f,
+             4.15f, 4.10f, 0.0f,
+             8.10f, 8.10f, 0.0f,
+             8.15f, 8.10f, 0.0f;
+  auto det_f = c_few.classify_detailed(pts_few, 0.0, 0.0, 1.0);
+  EXPECT_FALSE(det_f.dem_offset_available);
+  EXPECT_EQ(det_f.evidence_available_count, 0u);
+  auto gf = c_few.rasterize_grid(pts_few, det_f, 6.0, 6.0, 8.0, 0.5);
+  EXPECT_EQ(gf.supported_free_cells, 0u);
+  EXPECT_EQ(gf.occupied_cells, 0u);
+  EXPECT_EQ(gf.unknown_cells, static_cast<size_t>(gf.width * gf.height));
+}
+
+TEST(ObstacleCore, MixedClassifiedNegativeAndUnavailableCellIsUnknown) {
+  // Cell (9.9..10.4, 9.9..10.4) straddles the DEM edge at x = 10.0!
+  // 2 supported points at x=9.92 (inside DEM, negative) + 2 supported points at x=10.12 (outside DEM, no evidence).
+  // Conservative contract: must NOT mark cell FREE (0) -> MUST be UNKNOWN (-1)!
+  ObstacleConfig cfg;
+  cfg.tau_prior = 0.4;
+  cfg.tau_local = 0.4;
+  cfg.self_radius = 0.5;
+  cfg.max_range = 100.0;
+  cfg.min_height = -1.0e5;
+  cfg.max_height = 1.0e5;
+  cfg.cell_size = 0.4;
+  cfg.min_points_per_cell = 2;
+  ObstacleCore core(cfg);
+  core.set_global_dem(Eigen::MatrixXf::Zero(11, 11), 1.0, 0.0, 0.0); // x,y in [0, 10]
+
+  Eigen::MatrixXf pts(20, 3);
+  int r = 0;
+  for (int i = 0; i < 8; ++i) {
+    const float x = 2.0f + (i % 4) * 1.5f;
+    const float y = 2.0f + (i / 4) * 1.5f;
+    pts.row(r++) << x, y, 0.0f;
+    pts.row(r++) << x + 0.05f, y, 0.0f;
+  }
+  // Inside DEM negative (x=9.92, 9.95, y=5.1) -> 1 cell inside [9.75, 10.25)
+  pts.row(r++) << 9.92f, 5.10f, 0.0f;
+  pts.row(r++) << 9.95f, 5.10f, 0.0f;
+  // Outside DEM no-evidence (x=10.12, 10.15, y=5.1) -> SAME grid cell!
+  pts.row(r++) << 10.12f, 5.10f, 0.0f;
+  pts.row(r++) << 10.15f, 5.10f, 0.0f;
+
+  auto det = core.classify_detailed(pts, 0.0, 0.0, 1.0);
+  EXPECT_TRUE(det.dem_offset_available);
+  EXPECT_EQ(det.evidence_available[16], 1);
+  EXPECT_EQ(det.evidence_available[18], 0);
+  auto g = core.rasterize_grid(pts, det, 10.0, 5.0, 4.0, 0.5);
+  const int ix = static_cast<int>(std::floor((10.0 - g.origin_x) / g.resolution));
+  const int iy = static_cast<int>(std::floor((5.1 - g.origin_y) / g.resolution));
+  EXPECT_EQ(g.occupancy[iy * g.width + ix], -1);
+}
+
 int main(int argc, char** argv) {
   ::testing::InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();

@@ -206,7 +206,7 @@ class ObstacleNode : public rclcpp::Node {
     }
 
     publishDiagnostics(scan_ns, msg->header.frame_id, raw_total, pts_s.size(),
-                       conf_source, res, aux, tf_latest_minus_scan_ms,
+                       conf_source, res, aux, tf, tf_latest_minus_scan_ms,
                        tf_stamp_available, tf_stamp_diff_m);
   }
 
@@ -217,7 +217,7 @@ class ObstacleNode : public rclcpp::Node {
     // 1. GridMap with explicit NaN for unknown/unavailable cells & datum-aligned prior.
     grid_map::GridMap map(
         {"elevation", "elevation_prior", "obstacle", "traversability",
-         "elevation_prior_aligned", "support"});
+         "elevation_prior_aligned", "support", "evidence"});
     map.setFrameId(map_frame_);
     map.setGeometry(grid_map::Length(aux.width * aux.resolution,
                                      aux.height * aux.resolution),
@@ -235,6 +235,7 @@ class ObstacleNode : public rclcpp::Node {
         map.at("elevation_prior", gidx) = aux.elevation_prior[k];
         map.at("elevation_prior_aligned", gidx) = aux.elevation_prior_aligned[k];
         map.at("support", gidx) = aux.support[k];
+        map.at("evidence", gidx) = aux.evidence[k];
         map.at("obstacle", gidx) = aux.obstacle[k];
         map.at("traversability", gidx) = aux.traversability[k];  // NaN (unavailable)
       }
@@ -265,18 +266,26 @@ class ObstacleNode : public rclcpp::Node {
                           const std::string& conf_source,
                           const ClassificationResult& res,
                           const AuxiliaryGrid& aux,
+                          const geometry_msgs::msg::TransformStamped& tf,
                           double tf_latest_minus_scan_ms,
                           bool tf_stamp_available, double tf_stamp_diff_m) {
     auto json_num = [](double v) -> std::string {
       if (!std::isfinite(v)) return "null";
       std::ostringstream ss;
-      ss << std::fixed << std::setprecision(6) << v;
+      ss << std::fixed << std::setprecision(9) << v;
       return ss.str();
     };
     std::ostringstream os;
     os << "{\"stamp_ns\":" << scan_ns
        << ",\"scan_frame\":\"" << scan_frame << "\""
        << ",\"map_frame\":\"" << map_frame_ << "\""
+       << ",\"tf_tx\":" << json_num(tf.transform.translation.x)
+       << ",\"tf_ty\":" << json_num(tf.transform.translation.y)
+       << ",\"tf_tz\":" << json_num(tf.transform.translation.z)
+       << ",\"tf_qx\":" << json_num(tf.transform.rotation.x)
+       << ",\"tf_qy\":" << json_num(tf.transform.rotation.y)
+       << ",\"tf_qz\":" << json_num(tf.transform.rotation.z)
+       << ",\"tf_qw\":" << json_num(tf.transform.rotation.w)
        << ",\"confidence_used\":" << json_num(res.confidence_used)
        << ",\"confidence_source\":\"" << conf_source << "\""
        << ",\"tau_prior_eff\":" << json_num(res.tau_prior_eff)
@@ -288,11 +297,15 @@ class ObstacleNode : public rclcpp::Node {
        << ",\"raw_finite\":" << raw_finite
        << ",\"valid_points\":" << res.valid_count
        << ",\"supported_points\":" << res.supported_count
+       << ",\"evidence_available_points\":" << res.evidence_available_count
+       << ",\"supported_no_evidence_points\":" << res.supported_no_evidence_count
        << ",\"obstacle_points\":" << res.obstacle_count
        << ",\"in_grid_valid\":" << aux.in_grid_valid_points
        << ",\"out_of_grid_valid\":" << aux.out_of_grid_valid_points
        << ",\"in_grid_supported\":" << aux.in_grid_supported_points
        << ",\"out_of_grid_supported\":" << aux.out_of_grid_supported_points
+       << ",\"in_grid_evidence\":" << aux.in_grid_evidence_points
+       << ",\"out_of_grid_evidence\":" << aux.out_of_grid_evidence_points
        << ",\"in_grid_obstacle\":" << aux.in_grid_obstacle_points
        << ",\"out_of_grid_obstacle\":" << aux.out_of_grid_obstacle_points
        << ",\"occupied_cells\":" << aux.occupied_cells

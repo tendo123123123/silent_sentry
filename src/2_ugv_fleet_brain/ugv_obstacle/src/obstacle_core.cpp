@@ -87,6 +87,7 @@ ClassificationResult ObstacleCore::classify_detailed(
   res.obstacle.assign(n, 0);
   res.valid.assign(n, 0);
   res.supported.assign(n, 0);
+  res.evidence_available.assign(n, 0);
   res.dem_obs.assign(n, 0);
   res.local_obs.assign(n, 0);
   res.dem_covered.assign(n, 0);
@@ -201,6 +202,23 @@ ClassificationResult ObstacleCore::classify_detailed(
     res.local_obs[i] = local_obs ? 1 : 0;
     res.dem_obs[i] = dem_obs ? 1 : 0;
 
+    // Task 37 P3: Track whether the ACTIVE decision rule actually had valid
+    // classification evidence for this supported point.
+    //   - used_dem_only (has_dem && conf > 0.5): requires finite DEM prior
+    //     AND calibrated datum offset (dem_offset_available).
+    //   - local+DEM fallback (!has_dem || conf <= 0.5): local-jump always has
+    //     evidence for any supported point.
+    const bool has_evidence =
+        enough && (res.used_dem_only
+                       ? (res.dem_covered[i] != 0 && res.dem_offset_available)
+                       : true);
+    if (has_evidence) {
+      res.evidence_available[i] = 1;
+      res.evidence_available_count += 1;
+    } else if (enough) {
+      res.supported_no_evidence_count += 1;
+    }
+
     const bool is_obs = res.used_dem_only ? dem_obs : (local_obs || dem_obs);
     if (is_obs) {
       res.obstacle[i] = 1;
@@ -237,6 +255,7 @@ AuxiliaryGrid ObstacleCore::rasterize_grid(
   g.elevation_prior.assign(total_cells, kNaN);
   g.elevation_prior_aligned.assign(total_cells, kNaN);
   g.support.assign(total_cells, kNaN);
+  g.evidence.assign(total_cells, kNaN);
   g.obstacle.assign(total_cells, kNaN);
   g.traversability.assign(total_cells, kNaN);  // Unavailable until validated!
   g.occupancy.assign(total_cells, static_cast<int8_t>(-1));
@@ -262,8 +281,11 @@ AuxiliaryGrid ObstacleCore::rasterize_grid(
   const int n = static_cast<int>(pts_map.rows());
   const bool aligned = (static_cast<int>(res.obstacle.size()) == n &&
                         static_cast<int>(res.valid.size()) == n &&
-                        static_cast<int>(res.supported.size()) == n);
+                        static_cast<int>(res.supported.size()) == n &&
+                        static_cast<int>(res.evidence_available.size()) == n);
   std::vector<int> sup_cnt(total_cells, 0);
+  std::vector<int> evid_cnt(total_cells, 0);
+  std::vector<int> unclass_sup_cnt(total_cells, 0);
   std::vector<uint8_t> any_obs(total_cells, 0);
 
   if (aligned) {
@@ -279,6 +301,7 @@ AuxiliaryGrid ObstacleCore::rasterize_grid(
       if (ix < 0 || ix >= g.width || iy < 0 || iy >= g.height) {
         g.out_of_grid_valid_points += 1;
         if (res.supported[i]) g.out_of_grid_supported_points += 1;
+        if (res.evidence_available[i]) g.out_of_grid_evidence_points += 1;
         if (res.obstacle[i]) g.out_of_grid_obstacle_points += 1;
         continue;
       }
@@ -290,6 +313,12 @@ AuxiliaryGrid ObstacleCore::rasterize_grid(
       if (res.supported[i]) {
         g.in_grid_supported_points += 1;
         sup_cnt[idx] += 1;
+        if (res.evidence_available[i]) {
+          g.in_grid_evidence_points += 1;
+          evid_cnt[idx] += 1;
+        } else {
+          unclass_sup_cnt[idx] += 1;
+        }
       }
       if (res.obstacle[i]) {
         g.in_grid_obstacle_points += 1;
@@ -298,17 +327,23 @@ AuxiliaryGrid ObstacleCore::rasterize_grid(
     }
   }
 
-  // Finalize tri-state occupancy: -1 unknown, 0 supported non-obstacle, 100 occupied.
-  // Mixed positive + negative returns in one cell conservatively map to 100 (occupied).
+  // Finalize tri-state occupancy: -1 unknown, 0 supported non-obstacle with
+  // complete classification evidence, 100 occupied.
+  // Conservative rules:
+  //   - Mixed obstacle + free -> 100 (occupied).
+  //   - Missing evidence (or mixed classified-free + no-evidence supported) -> -1 (unknown).
   for (size_t idx = 0; idx < total_cells; ++idx) {
     if (sup_cnt[idx] > 0) {
       g.support[idx] = static_cast<float>(sup_cnt[idx]);
+    }
+    if (evid_cnt[idx] > 0) {
+      g.evidence[idx] = static_cast<float>(evid_cnt[idx]);
     }
     if (any_obs[idx]) {
       g.obstacle[idx] = 100.0f;
       g.occupancy[idx] = 100;
       g.occupied_cells += 1;
-    } else if (sup_cnt[idx] > 0) {
+    } else if (evid_cnt[idx] > 0 && unclass_sup_cnt[idx] == 0) {
       g.obstacle[idx] = 0.0f;
       g.occupancy[idx] = 0;
       g.supported_free_cells += 1;

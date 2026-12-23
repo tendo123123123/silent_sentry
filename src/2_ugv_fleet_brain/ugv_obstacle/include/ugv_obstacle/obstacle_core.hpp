@@ -47,13 +47,14 @@ struct ObstacleConfig {
 };
 
 struct ClassificationResult {
-  std::vector<uint8_t> obstacle;     // 1 = classified obstacle (exact legacy mask)
-  std::vector<uint8_t> valid;        // 1 = finite & passed self/range/z-band gates
-  std::vector<uint8_t> supported;    // 1 = valid & cell_count >= min_points_per_cell
-  std::vector<uint8_t> dem_obs;      // 1 = valid & DEM-prior signal fired
-  std::vector<uint8_t> local_obs;    // 1 = valid & local-jump signal fired
-  std::vector<uint8_t> dem_covered;  // 1 = valid & finite DEM prior at (x, y)
-  std::vector<int> cell_count;       // support count in classifier cell_size bin
+  std::vector<uint8_t> obstacle;           // 1 = classified obstacle (exact legacy mask)
+  std::vector<uint8_t> valid;              // 1 = finite & passed self/range/z-band gates
+  std::vector<uint8_t> supported;          // 1 = valid & cell_count >= min_points_per_cell
+  std::vector<uint8_t> evidence_available; // 1 = supported & active rule had valid evidence
+  std::vector<uint8_t> dem_obs;            // 1 = valid & DEM-prior signal fired
+  std::vector<uint8_t> local_obs;          // 1 = valid & local-jump signal fired
+  std::vector<uint8_t> dem_covered;        // 1 = valid & finite DEM prior at (x, y)
+  std::vector<int> cell_count;             // support count in classifier cell_size bin
 
   bool has_dem = false;
   bool dem_offset_available = false;
@@ -65,6 +66,8 @@ struct ClassificationResult {
 
   size_t valid_count = 0;
   size_t supported_count = 0;
+  size_t evidence_available_count = 0;
+  size_t supported_no_evidence_count = 0;
   size_t obstacle_count = 0;
 };
 
@@ -84,6 +87,7 @@ struct AuxiliaryGrid {
   std::vector<float> elevation_prior;         // raw DEM prior, NaN if uncovered
   std::vector<float> elevation_prior_aligned; // DEM prior + dem_offset, NaN if unavailable
   std::vector<float> support;                 // supported point count, NaN if unobserved
+  std::vector<float> evidence;                // supported points with valid evidence, NaN if 0
   std::vector<float> obstacle;                // NaN=unknown, 0=supported free, 100=occupied
   std::vector<float> traversability;          // NaN everywhere (unavailable)
   std::vector<int8_t> occupancy;              // -1=unknown, 0=supported free, 100=occupied
@@ -92,6 +96,8 @@ struct AuxiliaryGrid {
   size_t out_of_grid_valid_points = 0;
   size_t in_grid_supported_points = 0;
   size_t out_of_grid_supported_points = 0;
+  size_t in_grid_evidence_points = 0;
+  size_t out_of_grid_evidence_points = 0;
   size_t in_grid_obstacle_points = 0;
   size_t out_of_grid_obstacle_points = 0;
   size_t occupied_cells = 0;
