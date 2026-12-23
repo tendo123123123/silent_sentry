@@ -1,0 +1,8 @@
+{
+  "replay_groups_match_matched_groups": true,
+  "all_fixtures_settled": true,
+  "all_fixtures_clean": false,
+  "regression_all_passed": true,
+  "alpha_raw_all_dups_diff_payload": true,
+  "beta_control_zero_dups": true
+}

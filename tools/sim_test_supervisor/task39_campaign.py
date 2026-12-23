@@ -185,7 +185,14 @@ def _parse_gz_imu_blocks(txt: str) -> list[dict[str, Any]]:
 
 def _analyze_imu_records(recs: list[dict[str, Any]]) -> dict[str, Any]:
     if not recs:
-        return {"total": 0, "unique_stamps": 0, "dup_excess": 0, "mult_hist": {}, "same_payload_stamps": 0, "diff_payload_stamps": 0}
+        return {
+            "total": 0, "null_stamps": 0, "unique_stamps": 0, "dup_excess": 0,
+            "reversals": 0, "mult_hist": {}, "same_payload_stamps": 0, "diff_payload_stamps": 0,
+            "total_huge_az_gt100": 0, "dup_first_huge": 0, "dup_second_huge": 0,
+            "missing_intervals_gt15ms": 0, "src_dt_median_ms": None, "src_dt_max_ms": None,
+            "src_dt_top5_ms": [], "recv_dt_median_ms": None, "recv_dt_p95_ms": None,
+            "uniq_rate_hz": None, "raw_rate_hz": None, "t_start_ns": None, "t_end_ns": None,
+        }
     by_ns: dict[int, list[dict[str, Any]]] = defaultdict(list)
     reversals = 0
     prev_ns = None
@@ -512,8 +519,13 @@ def run_fixture(spec: dict[str, Any], dem: np.ndarray, commit: str) -> dict[str,
     spawn_z = round(dem_z + 0.75, 3)
     print(f"\n=== [{exp_id}] bot={bot} mode={mode} acq_tf={acq_tf} ({x},{y},z={spawn_z}) ===", flush=True)
 
-    # Pre-flight world check + zombie publisher inventory
-    ok_q, models, rsn_q = query_gz_models_strict_v2("thar_desert")
+    # Pre-flight world check + zombie publisher inventory (bounded retry for transient empty gz reply)
+    ok_q, models, rsn_q = False, None, "not_queried"
+    for _att in range(4):
+        ok_q, models, rsn_q = query_gz_models_strict_v2("thar_desert")
+        if ok_q and models is not None:
+            break
+        time.sleep(0.8)
     assert ok_q and models is not None, f"World query failed before {exp_id}: {rsn_q}"
     if bot in models:
         despawn_and_confirm_strict_v2(bot, "thar_desert")
@@ -614,7 +626,7 @@ def run_fixture(spec: dict[str, Any], dem: np.ndarray, commit: str) -> dict[str,
 
         if mode == "nav_idle":
             owned["nav"] = _spawn_owned(
-                ["ros2", "launch", "bot_navigation", "nav2_trn.launch.py", "use_sim_time:=true", "launch_rviz:=false"],
+                ["ros2", "launch", "bot_navigation", "nav2_trn.launch.py", "use_sim_time:=true"],
                 out_dir / "nav.log",
             )
 
@@ -637,7 +649,7 @@ def run_fixture(spec: dict[str, Any], dem: np.ndarray, commit: str) -> dict[str,
             with obs.lock:
                 ok_s, det_s, rsn_s = check_pose_settled_strict(
                     obs.samples,
-                    window_n=10,
+                    window_n=25,
                     min_duration_s=0.4,
                     max_dz_m=0.005,
                     max_dxy_m=0.005,

@@ -1,0 +1,14 @@
+fixture,bot,mode,pre_gz_imu_pubs,spawned_gz_imu_pubs,spawned_gz_imu_subs,post_gz_imu_pubs,pre_gz_navsat_pubs,post_gz_navsat_pubs,ros_imu_pub_count
+S0_raw_bridge_alpha,alpha,raw_only,1,2,1,1,33,34,1
+S0_raw_bridge_beta,beta,raw_only,0,1,1,0,1,2,1
+S1_loc_alpha,alpha,loc_obs,1,2,1,1,34,35,1
+S1_loc_beta,beta,loc_obs,0,1,1,0,2,3,1
+S2_nav_idle_alpha,alpha,nav_idle,1,2,1,1,35,36,1
+S3_reduced_load_alpha,alpha,raw_only,1,2,1,1,36,37,1
+M1_straight_baseline,alpha,loc_obs,1,2,1,1,37,38,1
+M2_start_stop_baseline,alpha,loc_obs,1,2,1,1,38,39,1
+M3_reverse_baseline,alpha,loc_obs,1,2,1,1,39,40,1
+M4_curved_baseline,alpha,loc_obs,1,2,1,1,40,41,1
+M4_curved_acq_tf,alpha,loc_obs,1,2,1,1,41,42,1
+M4_curved_repeat_baseline,alpha,loc_obs,1,2,1,1,42,43,1
+M5_inclined_stationary,alpha,static_obs,1,2,1,1,43,44,1

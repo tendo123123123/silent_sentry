@@ -208,8 +208,10 @@ def check_pose_settled_strict(
         if not _valid_quat(s, require_quat=require_quat):
             return False, None, "invalid_orientation_quaternion"
 
-        # Strictly increasing integer source timestamp
+        # Strictly increasing integer source timestamp (accepts source_stamp_ns or stamp_ns)
         raw_src = s.get("source_stamp_ns")
+        if raw_src is None and "source_stamp_ns" not in s:
+            raw_src = s.get("stamp_ns")
         if raw_src is None or isinstance(raw_src, bool) or not isinstance(raw_src, int):
             return False, None, "missing_or_invalid_source_stamp_ns"
         if raw_src <= 0:

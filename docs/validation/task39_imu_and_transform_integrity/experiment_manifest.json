@@ -1,0 +1,25 @@
+{
+  "task": "task39_imu_and_transform_integrity",
+  "code_commit": "9812f1d0cd9e29610d8ccd0df667e99d7ac7d52a",
+  "starting_commit": "1b3c808d3184a4d654407788c69d398434e228ca",
+  "world": "thar_desert",
+  "physics_step_s": 0.01,
+  "urdf_imu_nominal_hz": 400.0,
+  "gz_imu_sim_update_rate_hz": 100.0,
+  "ros_domain_id_tests": 99,
+  "fixtures": [
+    "S0_raw_bridge_alpha_20261223T194013Z",
+    "S0_raw_bridge_beta_20261223T194041Z",
+    "S1_loc_alpha_20261223T194107Z",
+    "S1_loc_beta_20261223T194209Z",
+    "S2_nav_idle_alpha_20261223T194311Z",
+    "S3_reduced_load_alpha_20261223T194408Z",
+    "M1_straight_baseline_20261223T194438Z",
+    "M2_start_stop_baseline_20261223T194553Z",
+    "M3_reverse_baseline_20261223T194712Z",
+    "M4_curved_baseline_20261223T194822Z",
+    "M4_curved_acq_tf_20261223T194936Z",
+    "M4_curved_repeat_baseline_20261223T195048Z",
+    "M5_inclined_stationary_20261223T195201Z"
+  ]
+}

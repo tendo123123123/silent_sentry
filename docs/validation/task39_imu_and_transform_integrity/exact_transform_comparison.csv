@@ -1,0 +1,11 @@
+fixture,acq_tf_enabled,groups_compared,tf_age_median_ms,tf_age_max_ms,trans_err_median_m,trans_err_max_m,rot_err_median_deg,rot_err_max_deg,pt_disp_max_m,tf_exact_unavailable_drops
+S1_loc_alpha,False,49,40.0,40.0,6e-06,2.3e-05,0.0003,0.0016,0.001087,0
+S1_loc_beta,False,50,50.0,50.0,6e-06,0.003351,0.0004,0.1972,0.13581,0
+S2_nav_idle_alpha,False,38,50.0,50.0,5e-06,1.3e-05,0.0003,0.0007,0.000514,0
+M1_straight_baseline,False,69,50.0,50.0,0.018992,0.068509,0.0105,0.3717,0.242697,0
+M2_start_stop_baseline,False,67,40.0,40.0,0.015174,0.01732,0.0083,0.2816,0.197048,0
+M3_reverse_baseline,False,63,50.0,50.0,0.016588,0.01759,0.0091,0.2394,0.166474,0
+M4_curved_baseline,False,68,50.0,50.0,0.019379,0.076909,0.2956,0.8739,0.653022,0
+M4_curved_acq_tf,True,64,40.0,40.0,0.015469,0.023061,0.2367,0.4028,0.287769,8
+M4_curved_repeat_baseline,False,66,40.0,40.0,0.015311,0.017789,0.2352,0.324,0.235809,0
+M5_inclined_stationary,False,38,-14899850.0,-14898000.0,0.0,0.0,0.0,0.0,0.0,0
