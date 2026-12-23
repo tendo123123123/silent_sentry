@@ -1,0 +1,13 @@
+case,value,rejected,reason
+code_42,42,True,Invalid actual occupancy: ['actual_invalid_codes_[42]']
+code_255,255,True,Invalid actual occupancy: ['actual_invalid_codes_[255]']
+float_0p5,0.5,True,Invalid actual occupancy: ['actual_non_integral_values_1']
+code_neg2,-2,True,Invalid actual occupancy: ['actual_invalid_codes_[-2]']
+code_101,101,True,Invalid actual occupancy: ['actual_invalid_codes_[101]']
+pos_inf,inf,True,Invalid actual occupancy: ['actual_non_finite_inf']
+neg_inf,-inf,True,Invalid actual occupancy: ['actual_non_finite_inf']
+raw_nan,nan,True,Invalid actual occupancy: ['actual_unexpected_nan_1']
+wrong_origin,identical_array,True,origin_mismatch_0.250000m
+wrong_resolution,identical_array,True,resolution_mismatch_0.250000m
+missing_frame,identical_array,True,missing_frame_id
+frame_mismatch,identical_array,True,frame_mismatch_map_vs_odom

@@ -1,0 +1,12 @@
+{
+  "task": "Task 38 \u2014 Dynamic Sensor Measurement Integrity, Experiment Lifecycle Closure and Reproducible Gazebo Perception Evaluation",
+  "reference_commit": "984a7bf709d5a6d36f63a8abf8534e92a4fb56da",
+  "milestone1_commit": "69af632a55d66caaa1908962785186d3c4a207ca",
+  "world": "thar_desert",
+  "robot": "alpha",
+  "production_code_modified": false,
+  "reproduction_commands": [
+    "python3 tools/sim_test_supervisor/task38_moving_campaign.py",
+    "python3 tools/sim_test_supervisor/task38_report.py"
+  ]
+}

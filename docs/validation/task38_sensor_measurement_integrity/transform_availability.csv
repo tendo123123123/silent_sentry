@@ -1,0 +1,7 @@
+fixture,full_loc,is_moving,travel_m,tf_age_median_ms,tf_age_max_ms,tf_trans_diff_max_m,tf_rot_diff_max_deg
+M0_stationary,True,False,0.0145,30.0,50.0,0.002671,0.1315
+M1_straight,True,True,2.1645,40.0,40.0,0.061826,0.0421
+M2_start_stop,True,True,1.7745,40.0,60.0,0.022792,0.1726
+M3_reverse,True,True,1.593,40.0,40.0,0.067212,0.1178
+M4_curved,True,True,2.0393,50.0,50.0,0.048295,0.7723
+M5_inclined_stationary,False,False,0.1434,,,0.0,

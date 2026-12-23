@@ -1,0 +1,7 @@
+fixture,imu_configured_hz,imu_unique_hz,imu_raw_msgs,imu_dup_stamps,scan_configured_hz,scan_matched_hz,proc_latency_median_ms
+M0_stationary,400.0,88.964,1044,519,10.0,9.661,14.779
+M1_straight,400.0,80.176,1080,533,10.0,9.42,15.9
+M2_start_stop,400.0,82.474,1107,546,10.0,10.0,15.455
+M3_reverse,400.0,81.34,1014,503,10.0,8.906,14.23
+M4_curved,400.0,82.622,1111,549,10.0,9.855,14.162
+M5_inclined_stationary,400.0,90.155,692,343,10.0,10.0,15.208

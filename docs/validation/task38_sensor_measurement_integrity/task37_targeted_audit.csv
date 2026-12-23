@@ -1,0 +1,9 @@
+id,finding,status,detail
+P0.1,"Occupancy validator accepted 42, 255, 0.5",REPRODUCED_AND_FIXED,strict_validate_occupancy_array rejects non-integral/invalid/non-finite BEFORE int cast
+P0.2,Runner ignored validate_occupancy_with_metadata valid verdict,REPRODUCED_AND_FIXED,task38_moving_campaign enforces va/vb/vgm valid verdicts and tracks failures
+P0.3,_kill_pg returned when leader exited with surviving child,REPRODUCED_AND_FIXED,kill_pg_and_confirm_empty scans /proc PGIDs until zero non-zombie PIDs remain
+P0.4,Failed gz model --list returned [] confirming absence,REPRODUCED_AND_FIXED,"parse_gz_model_list_output checks rc, world name, and header"
+P0.5,settled_pose picked 5th-last sample retrospectively,REPRODUCED_AND_FIXED,check_pose_settled records live detection sample & rejects timeout/stale
+P0.6,Independent rasterizer received production dem_offset override,REPRODUCED_AND_FIXED,Mode A (override) vs Mode B (fully independent) reported side by side
+P0.7,Task 37 limitations.md had literal {tot_complete_groups},REPRODUCED,Missing f-string prefix in task37_report.py; historical file preserved
+P0.8,Pinned T36 source already called _stop_owned([sp]) on TimeoutExpired,REPRODUCED,"Verified in git show 7955985:L253-254; task-4314 ran pre-edit script, task-4321 had leader/child exit race"

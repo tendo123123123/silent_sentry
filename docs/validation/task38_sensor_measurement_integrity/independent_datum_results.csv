@@ -1,0 +1,7 @@
+fixture,groups,mode_a_disagree,mode_b_disagree,mode_a_vs_b_disagree,gm_vs_cm_disagree,mode_a_val_failures,mode_b_val_failures,mode_ab_max_off_diff_m,mode_ab_max_obs_pts_diff
+M0_stationary,58,0,0,0,0,0,0,0.0,0
+M1_straight,66,0,0,0,0,0,0,0.0,0
+M2_start_stop,70,0,0,0,0,0,0,0.0,0
+M3_reverse,58,1,0,1,0,1,0,0.0,1
+M4_curved,69,0,0,0,0,0,0,0.0,0
+M5_inclined_stationary,40,0,0,0,0,0,0,0.0,0
