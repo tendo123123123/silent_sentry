@@ -145,6 +145,7 @@ private:
     double max_trn_innovation_mahal_ = 5.0;
     double local_keyframe_period_s_ = 2.0;
     double wheel_stale_timeout_s_ = 0.5;
+    double imu_stale_timeout_s_ = 0.5;
     double last_keyframe_sim_time_ = -1.0;
     uint64_t trn_corr_seq_ = 0;
     std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;                    ///<Authoritative TF broadcaster
@@ -155,11 +156,13 @@ private:
 
     rclcpp::TimerBase::SharedPtr pub_timer_;                                           ///< Publishing rate timer
 
-    // Local State Tracking for Accumulators
-    double last_imu_time_;                    ///< Timestamp of last IMU msg
-    double last_wheel_time_;                  ///< Timestamp of last wheel msg
+    // Local State Tracking for Accumulators & Explicit Sensor Freshness (Task 32 P1)
+    double last_imu_time_;                    ///< Timestamp of last valid IMU msg (integration anchor)
+    double last_wheel_time_;                  ///< Timestamp of last valid wheel msg (integration anchor)
     bool imu_initialized_;                     ///< IMU warm-start tracker
-    bool wheel_initialized_;                   ///< Wheel warm-start tracker
+    bool wheel_initialized_;                   ///< Wheel valid-init tracker
+    SensorFreshnessState wheel_state_;        ///< Explicit wheel freshness/validity/ZUPT tracker
+    SensorFreshnessState imu_state_;          ///< Explicit IMU freshness/validity tracker
 
     gtsam::Rot3 last_ahrs_rot_;               ///< Latest Madgwick filtered orientation
     double ahrs_yaw_offset_;                  ///< Initial yaw offset to align AHRS with Factor Graph

@@ -265,3 +265,149 @@ TEST(GravityCompensatedSlip, StaticAttitudesConstantSpeedAccelSlipAndInvalidInpu
         EXPECT_LT(a_lin.norm(), 0.05);
     }
 }
+
+// ─── Task 32 P1: Production C++ SensorFreshnessState Regression Suite ────────
+using ugv_estimation::SensorFreshnessState;
+using ugv_estimation::SensorIngestStatus;
+
+TEST(SensorFreshness, Task32ExactStaleResurrectionFixture) {
+    SensorFreshnessState ws;
+    auto r0 = ws.ingest(2.00, 0.5, true, 0.01, 1.0);
+    EXPECT_TRUE(r0.accepted);
+    EXPECT_EQ(r0.status, SensorIngestStatus::ACCEPTED_INIT);
+    EXPECT_TRUE(ws.is_fresh(2.00, 0.5));
+    EXPECT_DOUBLE_EQ(ws.last_valid_value, 0.5);
+
+    auto r1 = ws.ingest(2.60, 0.0, false, 1e6, 1.0);
+    EXPECT_FALSE(r1.accepted);
+    EXPECT_EQ(r1.status, SensorIngestStatus::REJECTED_INVALID_PAYLOAD);
+    EXPECT_FALSE(ws.is_fresh(2.60, 0.5));
+    EXPECT_DOUBLE_EQ(ws.last_valid_time_s, 2.00);
+
+    // Previously dt = 3.02 - 2.00 = 1.02 > 1.0 refreshed last_wheel_time_ BEFORE checking vel_var!
+    auto r2 = ws.ingest(3.02, 0.0, false, 1e6, 1.0);
+    EXPECT_FALSE(r2.accepted);
+    EXPECT_FALSE(ws.is_fresh(3.02, 0.5));
+    EXPECT_DOUBLE_EQ(ws.last_valid_time_s, 2.00);
+    EXPECT_DOUBLE_EQ(ws.integration_anchor_s, 2.00);
+
+    auto r3 = ws.ingest(3.06, 0.0, false, 1e6, 1.0);
+    EXPECT_FALSE(r3.accepted);
+    EXPECT_FALSE(ws.is_fresh(3.06, 0.5));
+    EXPECT_DOUBLE_EQ(ws.last_valid_time_s, 2.00);
+    EXPECT_EQ(ws.invalid_count, 3u);
+    EXPECT_FALSE(ws.is_observed_zupt(3.06, 0.5));
+}
+
+TEST(SensorFreshness, InvalidFirstWheelObservationCannotInitialize) {
+    SensorFreshnessState ws;
+    auto r = ws.ingest(1.00, 0.5, false, 1e6, 1.0);
+    EXPECT_FALSE(r.accepted);
+    EXPECT_FALSE(ws.has_valid_init);
+    EXPECT_FALSE(ws.is_fresh(1.00, 0.5));
+    EXPECT_TRUE(std::isnan(ws.last_valid_time_s));
+    EXPECT_TRUE(std::isnan(ws.last_valid_value));
+
+    auto r_nan = ws.ingest(1.02, std::numeric_limits<double>::quiet_NaN(), true, 0.01, 1.0);
+    EXPECT_FALSE(r_nan.accepted);
+    EXPECT_FALSE(ws.has_valid_init);
+
+    auto r_ok = ws.ingest(1.04, 0.25, true, 0.01, 1.0);
+    EXPECT_TRUE(r_ok.accepted);
+    EXPECT_EQ(r_ok.status, SensorIngestStatus::ACCEPTED_INIT);
+    EXPECT_TRUE(ws.has_valid_init);
+    EXPECT_TRUE(ws.is_fresh(1.04, 0.5));
+}
+
+TEST(SensorFreshness, ContinuousInvalidExceedingOneSecondNeverRestoresFreshness) {
+    SensorFreshnessState ws;
+    ws.ingest(10.0, 0.4, true, 0.01, 1.0);
+    for (int i = 1; i <= 40; ++i) {
+        const double t = 10.0 + 0.05 * i;
+        auto r = ws.ingest(t, 0.0, false, 1e6, 1.0);
+        EXPECT_FALSE(r.accepted);
+        EXPECT_FALSE(ws.is_fresh(t, 0.5));
+        EXPECT_DOUBLE_EQ(ws.last_valid_time_s, 10.0);
+    }
+    EXPECT_EQ(ws.invalid_count, 40u);
+    EXPECT_EQ(ws.valid_count, 1u);
+}
+
+TEST(SensorFreshness, TwoSecondWheelImuAndCombinedBlackouts) {
+    SensorFreshnessState ws, ims;
+    ws.ingest(5.0, 0.5, true, 0.01, 1.0);
+    ims.ingest(5.0, 0.1, true, 0.01, 0.5);
+    EXPECT_TRUE(ws.is_fresh(5.4, 0.5));
+    EXPECT_TRUE(ims.is_fresh(5.4, 0.5));
+    // 2.0 s silence (both stale)
+    EXPECT_FALSE(ws.is_fresh(7.0, 0.5));
+    EXPECT_FALSE(ims.is_fresh(7.0, 0.5));
+    // Wheel-only blackout vs IMU-only blackout
+    ws.ingest(7.0, 0.3, true, 0.01, 1.0);
+    EXPECT_TRUE(ws.is_fresh(7.1, 0.5));
+    EXPECT_FALSE(ims.is_fresh(7.1, 0.5));
+    // Recover IMU
+    auto ir = ims.ingest(7.1, 0.02, true, 0.01, 0.5);
+    EXPECT_TRUE(ir.accepted);
+    EXPECT_FALSE(ir.integrate);
+    EXPECT_EQ(ir.status, SensorIngestStatus::ACCEPTED_REANCHOR_AFTER_GAP);
+    EXPECT_TRUE(ims.is_fresh(7.1, 0.5));
+}
+
+TEST(SensorFreshness, DuplicateReversedAndNonFiniteCov) {
+    SensorFreshnessState ws;
+    EXPECT_TRUE(ws.ingest(10.0, 0.3, true, 0.01, 1.0).accepted);
+    auto r_dup = ws.ingest(10.0, 0.4, true, 0.01, 1.0);
+    EXPECT_FALSE(r_dup.accepted);
+    EXPECT_EQ(r_dup.status, SensorIngestStatus::REJECTED_DUPLICATE_TIME);
+    auto r_rev = ws.ingest(9.9, 0.4, true, 0.01, 1.0);
+    EXPECT_FALSE(r_rev.accepted);
+    EXPECT_EQ(r_rev.status, SensorIngestStatus::REJECTED_REVERSED_TIME);
+    // Non-finite covariance sentinel (payload_valid=false)
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const double inf = std::numeric_limits<double>::infinity();
+    EXPECT_FALSE(ws.ingest(10.1, 0.3, std::isfinite(nan), nan, 1.0).accepted);
+    EXPECT_FALSE(ws.ingest(10.2, 0.3, std::isfinite(inf), inf, 1.0).accepted);
+    EXPECT_EQ(ws.dup_or_rev_count, 2u);
+    EXPECT_EQ(ws.invalid_count, 2u);
+    EXPECT_FALSE(ws.is_fresh(10.2, 0.5));
+}
+
+TEST(SensorFreshness, ClockResetClearsStateAndRequiresValidReinit) {
+    SensorFreshnessState ws;
+    ws.ingest(100.0, 0.5, true, 0.01, 1.0);
+    EXPECT_TRUE(ws.is_fresh(100.1, 0.5));
+    auto rr = ws.ingest(1.0, 0.5, true, 0.01, 1.0);
+    EXPECT_FALSE(rr.accepted);
+    EXPECT_EQ(rr.status, SensorIngestStatus::REJECTED_CLOCK_RESET);
+    EXPECT_EQ(ws.clock_reset_count, 1u);
+    EXPECT_FALSE(ws.has_valid_init);
+    EXPECT_FALSE(ws.is_fresh(1.0, 0.5));
+    auto ri = ws.ingest(1.02, 0.0, true, 0.01, 1.0);
+    EXPECT_TRUE(ri.accepted);
+    EXPECT_EQ(ri.status, SensorIngestStatus::ACCEPTED_INIT);
+    EXPECT_TRUE(ws.is_observed_zupt(1.05, 0.5));
+}
+
+TEST(SensorFreshness, RecoveryAfterBlackoutReanchorsWithoutJumpAndDistinguishesZupt) {
+    SensorFreshnessState ws;
+    ws.ingest(2.00, 0.5, true, 0.01, 1.0);
+    ws.ingest(3.02, 0.0, false, 1e6, 1.0);
+    EXPECT_FALSE(ws.is_fresh(3.02, 0.5));
+    EXPECT_FALSE(ws.is_observed_zupt(3.02, 0.5));
+
+    // Valid recovery after blackout: MUST re-anchor without integrating 2.0->4.0!
+    auto rec = ws.ingest(4.00, 0.0, true, 0.01, 1.0);
+    EXPECT_TRUE(rec.accepted);
+    EXPECT_FALSE(rec.integrate);
+    EXPECT_EQ(rec.status, SensorIngestStatus::ACCEPTED_REANCHOR_AFTER_GAP);
+    EXPECT_TRUE(ws.is_fresh(4.00, 0.5));
+    EXPECT_TRUE(ws.is_observed_zupt(4.05, 0.5));
+
+    // Next normal sample integrates cleanly with dt=0.02s
+    auto nxt = ws.ingest(4.02, 0.0, true, 0.01, 1.0);
+    EXPECT_TRUE(nxt.accepted);
+    EXPECT_TRUE(nxt.integrate);
+    EXPECT_NEAR(nxt.dt_s, 0.02, 1e-12);
+    EXPECT_EQ(nxt.status, SensorIngestStatus::ACCEPTED_INTEGRATE);
+}

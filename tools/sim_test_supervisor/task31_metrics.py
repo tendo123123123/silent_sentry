@@ -517,34 +517,44 @@ def compute_stall_confusion(
 def compute_exact_se2_rpe(
     traj: list[dict[str, Any]],
     delta_s: float = 5.0,
+    max_interp_gap_s: float = 1.0,
 ) -> dict[str, Any]:
-    """Exact SE(2) relative pose error over sim-time lag delta_s."""
+    """Exact-time SE(2) relative pose error over sim-time lag delta_s.
+
+    Task 32 P6 fix: linearly interpolates BOTH gt and map poses (with wrapped
+    yaw interpolation) to the exact query timestamp t_i + delta_s instead of
+    picking the first sample >= t_i + delta_s.
+    """
     trans_errs = []
     rot_errs_deg = []
-    j = 0
-    n = len(traj)
-    for i in range(n):
-        ti = float(traj[i]["sim_rel_s"])
-        while j < n and float(traj[j]["sim_rel_s"]) < ti + delta_s:
-            j += 1
-        if j >= n:
+    if len(traj) < 2:
+        return {"delta_s": delta_s, "pairs": 0, "trans_rmse_m": None, "rot_rmse_deg": None, "interpolated": True}
+    t_end = float(traj[-1]["sim_rel_s"])
+
+    def _rel(xa, ya, tya, xb, yb, tyb):
+        dx, dy = xb - xa, yb - ya
+        c, s = math.cos(-tya), math.sin(-tya)
+        return dx * c - dy * s, dx * s + dy * c, _wrap_rad(tyb - tya)
+
+    for s_i in traj:
+        ti = float(s_i["sim_rel_s"])
+        tq = ti + delta_s
+        if tq > t_end + 1e-9:
             break
-        if float(traj[j]["sim_rel_s"]) - (ti + delta_s) > 1.0:
+        gt_q, _ = interpolate_pose(traj, tq, t_key="sim_rel_s", x_key="gt_x", y_key="gt_y", yaw_key="gt_yaw", max_gap_s=max_interp_gap_s)
+        mp_q, _ = interpolate_pose(traj, tq, t_key="sim_rel_s", x_key="map_x", y_key="map_y", yaw_key="map_yaw", max_gap_s=max_interp_gap_s)
+        if gt_q is None or mp_q is None:
             continue
-        # Relative SE(2) transform in initial frame
-        def _rel(xa, ya, tya, xb, yb, tyb):
-            dx, dy = xb - xa, yb - ya
-            c, s = math.cos(-tya), math.sin(-tya)
-            return dx * c - dy * s, dx * s + dy * c, _wrap_rad(tyb - tya)
-        gr = _rel(traj[i]["gt_x"], traj[i]["gt_y"], traj[i]["gt_yaw"], traj[j]["gt_x"], traj[j]["gt_y"], traj[j]["gt_yaw"])
-        mr = _rel(traj[i]["map_x"], traj[i]["map_y"], traj[i]["map_yaw"], traj[j]["map_x"], traj[j]["map_y"], traj[j]["map_yaw"])
+        gr = _rel(float(s_i["gt_x"]), float(s_i["gt_y"]), float(s_i["gt_yaw"]), gt_q[0], gt_q[1], gt_q[2])
+        mr = _rel(float(s_i["map_x"]), float(s_i["map_y"]), float(s_i["map_yaw"]), mp_q[0], mp_q[1], mp_q[2])
         trans_errs.append(math.hypot(mr[0] - gr[0], mr[1] - gr[1]))
         rot_errs_deg.append(abs(math.degrees(_wrap_rad(mr[2] - gr[2]))))
     if not trans_errs:
-        return {"delta_s": delta_s, "pairs": 0, "trans_rmse_m": None, "rot_rmse_deg": None}
+        return {"delta_s": delta_s, "pairs": 0, "trans_rmse_m": None, "rot_rmse_deg": None, "interpolated": True}
     return {
         "delta_s": delta_s,
         "pairs": len(trans_errs),
         "trans_rmse_m": round(math.sqrt(sum(v * v for v in trans_errs) / len(trans_errs)), 4),
         "rot_rmse_deg": round(math.sqrt(sum(v * v for v in rot_errs_deg) / len(rot_errs_deg)), 4),
+        "interpolated": True,
     }
