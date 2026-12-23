@@ -219,11 +219,70 @@ def classify_and_rasterize_reference(
     }
 
 
-def occupancy_confusion_matrix(expected: np.ndarray, actual: np.ndarray) -> dict[str, int]:
-    """Exact 3x3 confusion matrix between expected and actual OccupancyGrid arrays (-1, 0, 100)."""
-    assert expected.shape == actual.shape, f"Shape mismatch: {expected.shape} vs {actual.shape}"
-    e = expected.astype(np.int16)
-    a = actual.astype(np.int16)
+def strict_validate_occupancy_array(
+    arr: np.ndarray,
+    *,
+    name: str = "occupancy",
+    allow_nan_as_unknown: bool = False,
+) -> tuple[np.ndarray | None, list[str]]:
+    """Strictly validate occupancy values BEFORE any integer conversion.
+
+    Accepts ONLY {-1, 0, 100} (plus NaN mapped to -1 when allow_nan_as_unknown=True).
+    Rejects inf, -inf, unexpected NaN, non-integral floats (e.g. 0.5), and invalid codes (e.g. 42, 255).
+    """
+    errors: list[str] = []
+    if arr is None or arr.ndim != 2 or arr.size == 0:
+        return None, [f"{name}_empty_or_non2d"]
+    if np.issubdtype(arr.dtype, np.bool_):
+        return None, [f"{name}_bool_dtype_invalid"]
+
+    a64 = np.asarray(arr, dtype=np.float64)
+    if np.any(np.isinf(a64)):
+        errors.append(f"{name}_non_finite_inf")
+        return None, errors
+
+    nan_mask = np.isnan(a64)
+    if np.any(nan_mask) and not allow_nan_as_unknown:
+        errors.append(f"{name}_unexpected_nan_{int(np.sum(nan_mask))}")
+        return None, errors
+
+    fin = a64[~nan_mask]
+    if fin.size > 0:
+        frac = np.abs(fin - np.rint(fin))
+        n_nonint = int(np.sum(frac > 1e-9))
+        if n_nonint > 0:
+            errors.append(f"{name}_non_integral_values_{n_nonint}")
+            return None, errors
+        fin_i = np.rint(fin).astype(np.int64)
+        bad_mask = (fin_i != -1) & (fin_i != 0) & (fin_i != 100)
+        if np.any(bad_mask):
+            bad_vals = sorted({int(v) for v in np.unique(fin_i[bad_mask])})[:8]
+            errors.append(f"{name}_invalid_codes_{bad_vals}")
+            return None, errors
+
+    out = np.full(arr.shape, -1, dtype=np.int16)
+    if fin.size > 0:
+        out[~nan_mask] = np.rint(fin).astype(np.int16)
+    return out, []
+
+
+def occupancy_confusion_matrix(
+    expected: np.ndarray,
+    actual: np.ndarray,
+    *,
+    allow_expected_nan: bool = False,
+    allow_actual_nan: bool = False,
+) -> dict[str, int]:
+    """Exact 3x3 confusion matrix with STRICT value validation & population conservation."""
+    if expected.shape != actual.shape:
+        raise ValueError(f"Shape mismatch: {expected.shape} vs {actual.shape}")
+    e, e_errs = strict_validate_occupancy_array(expected, name="expected", allow_nan_as_unknown=allow_expected_nan)
+    if e_errs or e is None:
+        raise ValueError(f"Invalid expected occupancy: {e_errs}")
+    a, a_errs = strict_validate_occupancy_array(actual, name="actual", allow_nan_as_unknown=allow_actual_nan)
+    if a_errs or a is None:
+        raise ValueError(f"Invalid actual occupancy: {a_errs}")
+
     cm = {
         "occ_as_occ": int(np.sum((e == 100) & (a == 100))),
         "occ_as_free": int(np.sum((e == 100) & (a == 0))),
@@ -235,12 +294,17 @@ def occupancy_confusion_matrix(expected: np.ndarray, actual: np.ndarray) -> dict
         "unk_as_free": int(np.sum((e == -1) & (a == 0))),
         "unk_as_unk": int(np.sum((e == -1) & (a == -1))),
     }
+    pop_sum = sum(cm.values())
+    total_cells = int(e.size)
+    if pop_sum != total_cells:
+        raise ValueError(f"Confusion population mismatch: sum={pop_sum} != total_cells={total_cells}")
     cm["total_disagreements"] = (
         cm["occ_as_free"] + cm["occ_as_unk"]
         + cm["free_as_occ"] + cm["free_as_unk"]
         + cm["unk_as_occ"] + cm["unk_as_free"]
     )
-    cm["total_cells"] = int(e.size)
+    cm["population_sum"] = pop_sum
+    cm["total_cells"] = total_cells
     return cm
 
 
@@ -252,15 +316,46 @@ def validate_occupancy_with_metadata(
     expected_res: float,
     actual_res: float,
     origin_tol_m: float = 1e-4,
+    *,
+    expected_frame: str | None = None,
+    actual_frame: str | None = None,
+    allow_expected_nan: bool = False,
+    allow_actual_nan: bool = False,
 ) -> dict[str, Any]:
+    """Strictly validate BOTH occupancy values AND spatial/frame metadata."""
+    failures: list[str] = []
     origin_err = math.hypot(expected_origin[0] - actual_origin[0], expected_origin[1] - actual_origin[1])
     res_err = abs(expected_res - actual_res)
-    cm = occupancy_confusion_matrix(expected_occ, actual_occ)
-    ok = (origin_err <= origin_tol_m) and (res_err <= 1e-6) and (cm["total_disagreements"] == 0)
+    if not (math.isfinite(origin_err) and origin_err <= origin_tol_m):
+        failures.append(f"origin_mismatch_{origin_err:.6f}m")
+    if not (math.isfinite(res_err) and res_err <= 1e-6):
+        failures.append(f"resolution_mismatch_{res_err:.6f}m")
+    if expected_occ.shape != actual_occ.shape:
+        failures.append(f"shape_mismatch_{expected_occ.shape}_vs_{actual_occ.shape}")
+    if expected_frame is not None or actual_frame is not None:
+        if not expected_frame or not actual_frame:
+            failures.append("missing_frame_id")
+        elif expected_frame != actual_frame:
+            failures.append(f"frame_mismatch_{expected_frame}_vs_{actual_frame}")
+
+    cm: dict[str, int] | None = None
+    if expected_occ.shape == actual_occ.shape:
+        try:
+            cm = occupancy_confusion_matrix(
+                expected_occ, actual_occ,
+                allow_expected_nan=allow_expected_nan,
+                allow_actual_nan=allow_actual_nan,
+            )
+            if cm["total_disagreements"] > 0:
+                failures.append(f"cell_disagreements_{cm['total_disagreements']}")
+        except ValueError as exc:
+            failures.append(str(exc))
+
     return {
-        "valid": ok,
-        "origin_err_m": round(origin_err, 6),
-        "res_err_m": round(res_err, 6),
+        "valid": len(failures) == 0,
+        "failure_reasons": failures,
+        "origin_err_m": round(origin_err, 6) if math.isfinite(origin_err) else None,
+        "res_err_m": round(res_err, 6) if math.isfinite(res_err) else None,
         "confusion": cm,
     }
 
