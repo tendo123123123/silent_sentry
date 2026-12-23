@@ -28,6 +28,8 @@ def generate_launch_description():
     use_sim_time = LaunchConfiguration('use_sim_time')
     autostart = LaunchConfiguration('autostart')
     params_file = LaunchConfiguration('params_file')
+    use_acquisition_time_tf = LaunchConfiguration('use_acquisition_time_tf')
+    tf_wait_timeout_s = LaunchConfiguration('tf_wait_timeout_s')
     map_yaml = LaunchConfiguration('map')
 
     # Nav2 servers WITHOUT amcl (TRN owns map->odom) and WITHOUT global planner
@@ -54,6 +56,8 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('use_sim_time', default_value='true'),
         DeclareLaunchArgument('autostart', default_value='true'),
+        DeclareLaunchArgument('use_acquisition_time_tf', default_value='false'),
+        DeclareLaunchArgument('tf_wait_timeout_s', default_value='0.05'),
         DeclareLaunchArgument(
             'params_file',
             default_value=os.path.join(pkg, 'config', 'nav2_params.yaml')),
@@ -65,6 +69,8 @@ def generate_launch_description():
                  os.path.join(get_package_share_directory('ugv_obstacle'),
                               'config', 'obstacle.yaml'),
                  {'use_sim_time': use_sim_time,
+                  'use_acquisition_time_tf': use_acquisition_time_tf,
+                  'tf_wait_timeout_s': tf_wait_timeout_s,
                   'dem_path': os.path.join(
                       get_package_share_directory('bot_navigation'),
                       'maps', 'synthetic_dem.bin')},

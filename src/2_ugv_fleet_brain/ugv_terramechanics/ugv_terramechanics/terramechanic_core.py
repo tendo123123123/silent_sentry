@@ -209,17 +209,25 @@ class TerramechanicOdometryCore:
         angular_velocity: np.ndarray,
         linear_acceleration: np.ndarray,
         current_time_s: float,
-    ):
+    ) -> dict:
+        self.imu_rx_count = getattr(self, 'imu_rx_count', 0) + 1
         if not math.isfinite(current_time_s):
-            return
+            self.imu_invalid_count = getattr(self, 'imu_invalid_count', 0) + 1
+            self.last_imu_status = 'rejected_non_finite_time'
+            self.last_imu_accepted = False
+            self.last_imu_integrated = False
+            return {'accepted': False, 'integrated': False, 'status': self.last_imu_status}
         q_arr = np.asarray(orientation_q, dtype=np.float64)
         w_arr = np.asarray(angular_velocity, dtype=np.float64)
         a_arr = np.asarray(linear_acceleration, dtype=np.float64)
         if not (np.all(np.isfinite(q_arr)) and np.all(np.isfinite(w_arr)) and np.all(np.isfinite(a_arr))):
             self.imu_invalid_count = getattr(self, 'imu_invalid_count', 0) + 1
-            return
+            self.last_imu_status = 'rejected_invalid_payload'
+            self.last_imu_accepted = False
+            self.last_imu_integrated = False
+            return {'accepted': False, 'integrated': False, 'status': self.last_imu_status}
 
-        self.imu_rx_count = getattr(self, 'imu_rx_count', 0) + 1
+        is_init = self.last_imu_time is None
         clock_reset = False
         dt_imu = None
         if self.last_imu_time is not None:
@@ -230,13 +238,19 @@ class TerramechanicOdometryCore:
                 self.clock_reset_count += 1
                 clock_reset = True
             elif dt_imu == 0.0:
-                # Task 39 P5: reject duplicate-timestamp IMU payloads BEFORE overwriting
+                # Task 39/40: reject duplicate-timestamp IMU payloads BEFORE overwriting
                 # live orientation, angular velocity, or gravity-compensated acceleration.
                 self.imu_dup_count = getattr(self, 'imu_dup_count', 0) + 1
-                return
+                self.last_imu_status = 'rejected_duplicate'
+                self.last_imu_accepted = False
+                self.last_imu_integrated = False
+                return {'accepted': False, 'integrated': False, 'status': self.last_imu_status}
             elif dt_imu < 0.0:
                 self.imu_rev_count = getattr(self, 'imu_rev_count', 0) + 1
-                return
+                self.last_imu_status = 'rejected_reversed'
+                self.last_imu_accepted = False
+                self.last_imu_integrated = False
+                return {'accepted': False, 'integrated': False, 'status': self.last_imu_status}
 
         self.imu_orientation_q = q_arr
 
@@ -256,7 +270,9 @@ class TerramechanicOdometryCore:
         a_true = a_body - g_body
         self.imu_linear_accel_body = a_true
 
+        integrated = False
         if (not clock_reset) and dt_imu is not None and 0.0 < dt_imu < 0.1:
+            integrated = True
             a_forward = a_true[0] - self.imu_accel_bias
             if self.is_zupt and abs(a_forward) < self.zupt_accel_threshold:
                 self.v_true_imu = 0.0
@@ -273,10 +289,24 @@ class TerramechanicOdometryCore:
             )
 
         self.imu_accepted_count = getattr(self, 'imu_accepted_count', 0) + 1
+        if integrated:
+            self.imu_integrated_count = getattr(self, 'imu_integrated_count', 0) + 1
         self.last_imu_time = current_time_s
         self.last_valid_imu_time = current_time_s
         self.imu_stale = False
         self.imu_received = True
+        if clock_reset:
+            status = 'clock_reset_reanchor'
+        elif is_init:
+            status = 'accepted_init'
+        elif integrated:
+            status = 'accepted_integrated'
+        else:
+            status = 'accepted_gap_no_integrate'
+        self.last_imu_status = status
+        self.last_imu_accepted = True
+        self.last_imu_integrated = integrated
+        return {'accepted': True, 'integrated': integrated, 'status': status}
 
     @staticmethod
     def _rotate_vector_by_quaternion_inverse(

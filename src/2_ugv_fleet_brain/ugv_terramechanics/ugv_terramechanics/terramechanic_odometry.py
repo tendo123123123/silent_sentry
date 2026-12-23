@@ -342,22 +342,37 @@ class TerramechanicOdometryNode(Node):
         )
         sel_ns, src_ns, recv_sim_ns, recv_mono_ns, sel_src, fb = self._select_timestamp('imu', msg)
         if sel_ns >= 0:
-            self.core.process_imu(
+            imu_verdict = self.core.process_imu(
                 orientation,
                 angular_velocity,
                 linear_acceleration,
                 sel_ns * 1e-9,
             )
+            accepted = bool(imu_verdict['accepted'])
+            integrated = bool(imu_verdict['integrated'])
+            status = str(imu_verdict['status'])
+        else:
+            accepted = False
+            integrated = False
+            status = fb or 'timestamp_rejected'
         if self.timing_diag_pub is not None:
             payload = {
                 'kind': 'imu',
+                'received': True,
+                'timestamp_selected': sel_ns >= 0,
                 'src_ns': src_ns,
                 'recv_sim_ns': recv_sim_ns,
                 'recv_mono_ns': recv_mono_ns,
                 'sel_ns': sel_ns if sel_ns >= 0 else None,
                 'sel_src': sel_src,
                 'fb': fb,
-                'accepted': sel_ns >= 0,
+                'accepted': accepted,
+                'integrated': integrated,
+                'dup_rejected': status == 'rejected_duplicate',
+                'rev_rejected': status == 'rejected_reversed',
+                'invalid_payload': status in ('rejected_invalid_payload', 'rejected_non_finite_time'),
+                'clock_reset_reanchor': status == 'clock_reset_reanchor',
+                'status': status,
             }
             if self._enable_replay_capture:
                 payload['q'] = [float(v) for v in orientation]
