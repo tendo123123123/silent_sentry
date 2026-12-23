@@ -1,0 +1,18 @@
+{
+  "all_passed": true,
+  "checks": {
+    "t36_4_bad_positions_reproduced": true,
+    "eighteen_attempts_17_valid_1_rejected": true,
+    "all_18_single_eid": true,
+    "all_18_removed_absent": true,
+    "all_complete_groups_evaluated": true,
+    "indep_exp_vs_gm_zero_disagree": true,
+    "indep_exp_vs_cm_zero_disagree": true,
+    "indep_gm_vs_cm_zero_disagree": true,
+    "all_5_faults_caught": true,
+    "reg_suite_sum_eq_totals": true,
+    "reg_zero_fail_skip": true,
+    "reg_above_t36_baseline": true,
+    "fourteen_figures_generated": true
+  }
+}

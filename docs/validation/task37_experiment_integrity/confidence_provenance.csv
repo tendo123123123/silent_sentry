@@ -1,0 +1,19 @@
+exp_id,label,full_loc,confidence_sources,confidence_last,dem_offset_median_m,dem_offset_support_median
+orderA_fwd_N0_bare_sand_20261223T165735Z,N0_bare_sand,True,"{""received_trn_match_quality"": 35}",0.978905375,-7.235633,1158
+orderA_fwd_N1_boulders_20261223T165800Z,N1_boulders,False,"{""startup_default_1.0"": 31}",1.0,-3.226868,979
+orderA_fwd_N2_bushes_20261223T165817Z,N2_bushes,False,"{""startup_default_1.0"": 35}",1.0,-9.528251,1378
+orderA_fwd_N3_trees_20261223T165839Z,N3_trees,False,"{""startup_default_1.0"": 34}",1.0,-1.360307,918
+orderA_fwd_N4_succulents_20261223T165857Z,N4_succulents,False,"{""startup_default_1.0"": 32}",1.0,-8.653983,1323
+orderA_fwd_N5_yucca_agave_20261223T165915Z,N5_yucca_agave,False,"{""startup_default_1.0"": 33}",1.0,-8.952223,856
+orderA_fwd_N6_mixed_veg_20261223T165933Z,N6_mixed_veg,False,"{""startup_default_1.0"": 32}",1.0,-2.187746,1015
+orderA_fwd_N7_sloped_sand_20261223T165950Z,N7_sloped_sand,False,"{""startup_default_1.0"": 31}",1.0,-3.480478,962
+orderA_fwd_N7_sloped_sand_full_loc_20261223T170007Z,N7_sloped_sand_full_loc,True,"{""received_trn_match_quality"": 32}",0.687054241,-7.855563,1258
+orderB_rev_N7_sloped_sand_20261223T170031Z,N7_sloped_sand,False,"{""startup_default_1.0"": 34}",1.0,-3.486534,962
+orderB_rev_N6_mixed_veg_20261223T170048Z,N6_mixed_veg,False,"{""startup_default_1.0"": 35}",1.0,-2.185779,1016
+orderB_rev_N5_yucca_agave_20261223T170106Z,N5_yucca_agave,False,"{""startup_default_1.0"": 35}",1.0,-8.95278,856
+orderB_rev_N4_succulents_20261223T170124Z,N4_succulents,False,"{""startup_default_1.0"": 35}",1.0,-8.653201,1324
+orderB_rev_N3_trees_20261223T170142Z,N3_trees,False,"{""startup_default_1.0"": 34}",1.0,-1.359993,919
+orderB_rev_N2_bushes_20261223T170200Z,N2_bushes,False,"{""startup_default_1.0"": 34}",1.0,-9.528702,1374
+orderB_rev_N1_boulders_20261223T170218Z,N1_boulders,False,"{""startup_default_1.0"": 35}",1.0,-3.225739,979
+orderB_rev_N0_bare_sand_20261223T170236Z,N0_bare_sand,True,{},,,
+orderB_rev_N0_bare_sand_20261223T170330Z,N0_bare_sand,True,"{""received_trn_match_quality"": 35}",0.977976355,-7.233303,1159
