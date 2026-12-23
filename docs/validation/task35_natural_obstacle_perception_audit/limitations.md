@@ -1,0 +1,10 @@
+# Task 35 Limitations
+
+1. **Task 34 raw source-pose replay unavailable**: Task 34 retained only `source_pose_summary.json` (`0/12` `source_pose_samples.jsonl`), so independent replay of Task 34 source-stamped stop streams is impossible. Task 35 saves all `8/8` raw JSONL files locally (excluded from Git).
+2. **Co-located natural categories**: In `thar_desert`, several natural categories sit within LiDAR range of one another (e.g. `N0` has bushes at `6.43 m` and succulents at `15.02 m`; `N1` has bushes at `5.32 m` alongside boulders at `10.32 m`; `N4` has boulders at `8.78 m` alongside succulents at `11.45 m`). Category attribution without semantic LiDAR labels remains geometric-proximity based.
+3. **Combined `terrain_with_vegetation` collision entity**: All 37 materials (sand + boulders + vegetation) share one Gazebo collision entity (`terrain_with_vegetation::terrain_with_vegetation_link::terrain_with_vegetation_collision`). Live contacts cannot distinguish sand vs vegetation by entity name alone.
+4. **Nominal `R=P=0` TF on `N1–N7` (especially `N7_sloped_sand`)**: To prevent ground-truth leakage into production perception, `N1–N7` used a static nominal spawn TF (`roll=0, pitch=0, yaw=0`) instead of Gazebo GT attitude. At `N7_sloped_sand` (`R=-15.4°, P=+6.0°`), this inflated `/scan/obstacles` to `1,680` points (`14.7%`); this MUST NOT be attributed solely to `ugv_obstacle` slope filtering failure.
+5. **Historical Task 31 `B1`/`C1` contact attribution remains `INCONCLUSIVE`**: Original trajectories lack recorded roll/pitch and contact sensor logs.
+6. **PointCloud2 `nan` + `inf` overlap**: `4` rays per scan report both `NaN` and `Inf` across different vector axes in the raw stats counter; `scan_invalid_exact = total - finite` is authoritative.
+7. **Triangle counts ≠ obstacle density**: `terrain_with_vegetation.glb` triangle percentages (`58.3%` dracaena, `0.96%` sand) reflect tessellation complexity, not physical object counts or spatial coverage.
+8. **Process RSS measures `ros2 run` wrapper PIDs**: `fig23` records `p.pid` of the `ros2 run` Python launcher processes (~33.5 MiB each), not the child C++ executable RSS.

@@ -1,0 +1,8 @@
+case,accepted,status
+sec: junk,False,malformed_timestamp_sec
+dup vector x,False,position_duplicate_field_x
+inline multi-field,False,multiple_inline_timestamp_fields_sec
+int64 ns overflow,False,timestamp_int64_overflow
+unexpected field,False,unexpected_timestamp_field_extra
+missing entity id,False,missing_entity_id
+valid baseline,True,ok

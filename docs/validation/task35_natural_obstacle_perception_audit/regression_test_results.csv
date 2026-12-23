@@ -1,0 +1,10 @@
+suite,kind,passed,failed,skipped,total
+ugv_estimation,gtest_xml,28,0,0,28
+ugv_local_dem,gtest_xml,14,0,0,14
+ugv_obstacle,gtest_xml,6,0,0,6
+ugv_trn,gtest_xml,13,0,0,13
+bot_navigation,gtest_xml,11,0,0,11
+sim_test_supervisor,pytest,193,0,0,193
+sblp_planner,pytest,54,0,0,54
+silent_sentry_eval,pytest,24,0,0,24
+silent_sentry_recorder,pytest,13,0,0,13

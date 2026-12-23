@@ -1,0 +1,17 @@
+{
+  "all_passed": true,
+  "checks": {
+    "vp_csv_rows_eq_index": true,
+    "succ_contact_total_2083": true,
+    "succ_closer_sum_eq_total": true,
+    "sand_contact_total_1616": true,
+    "reg_suite_sum_eq_totals": true,
+    "reg_zero_failures_and_skips": true,
+    "reg_exceeds_task34_baseline": true,
+    "all_24_figures_present": true,
+    "duration_invariance_exact": true,
+    "all_t35_raw_jsonl_saved": true,
+    "all_viewpoints_costmap_zero_unknown": true,
+    "all_viewpoints_trav_zero": true
+  }
+}

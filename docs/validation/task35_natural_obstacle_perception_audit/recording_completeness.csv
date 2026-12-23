@@ -1,0 +1,9 @@
+viewpoint_id,scan_points_msgs,scan_obstacles_msgs,obstacle_grid_msgs,obstacle_costmap_msgs,imu_msgs,clock_msgs,tf_msgs,tf_static_msgs,gz_source_pose_msgs,gz_source_jsonl_saved,trn_quality_msgs
+N0_bare_sand,49,49,48,48,500,500,500,1,1047,True,0
+N1_boulders,50,50,50,50,500,500,0,2,425,True,0
+N2_bushes,50,50,50,50,500,500,0,2,429,True,0
+N3_trees,48,48,48,48,501,500,0,2,429,True,0
+N4_succulents,48,50,50,50,501,498,0,2,428,True,0
+N5_yucca_agave,50,50,50,50,500,500,0,2,430,True,0
+N6_mixed_veg,50,50,50,50,501,500,0,2,424,True,0
+N7_sloped_sand,50,50,50,50,500,500,0,2,429,True,0

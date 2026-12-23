@@ -1,0 +1,9 @@
+viewpoint_id,scan_frame,obs_frame,grid_frame,costmap_frame,scan_stamp_eq_obs_stamp,obs_stamp_eq_grid_stamp,scan_point_step_bytes,obs_point_step_bytes,elev_min_m,elev_max_m,prior_min_m,prior_max_m,elev_minus_prior_median_offset_approx_m,obs_pts,grid_obs_100,costmap_unknown_neg1,grid_trav_max
+N0_bare_sand,laser_link,laser_link,map,map,True,True,32,16,-1.7237,5.6424,5.3445,11.4482,-7.07,212,0,0,0.0
+N1_boulders,laser_link,laser_link,map,map,True,True,32,16,-0.5912,2.8134,1.2293,6.6312,-1.82,1016,0,0,0.0
+N2_bushes,laser_link,laser_link,map,map,True,True,32,16,-0.5665,6.9272,8.5783,17.2616,-9.14,1549,0,0,0.0
+N3_trees,laser_link,laser_link,map,map,True,True,32,16,-0.2326,3.8666,1.1497,3.8793,-1.38,870,103,0,0.0
+N4_succulents,laser_link,laser_link,map,map,True,True,32,16,-0.2217,7.852,8.1416,18.8886,-8.36,1263,0,0,0.0
+N5_yucca_agave,laser_link,laser_link,map,map,True,True,32,16,-2.4776,3.1904,5.4384,11.8925,-7.92,933,0,0,0.0
+N6_mixed_veg,laser_link,laser_link,map,map,True,True,32,16,-0.8201,5.2508,1.1497,8.4482,-1.97,567,123,0,0.0
+N7_sloped_sand,laser_link,laser_link,map,map,True,False,32,16,-3.5154,5.8524,1.9318,9.9385,-5.45,1680,68,0,0.0

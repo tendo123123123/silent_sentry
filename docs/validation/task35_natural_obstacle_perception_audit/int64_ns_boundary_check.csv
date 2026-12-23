@@ -1,0 +1,6 @@
+label,t_dispatch_s,float_dt_ms,float_bucket,int_ns_dt,int_ns_bucket,mismatch
+dt = 0 ms,1.0,0.0,at_term_eq,0,at_term_eq,False
+dt = 9.9 ms,1.0099,9.9,within_10ms,9900000,within_10ms,False
+dt = 10.0 ms,1.01,10.0,after_10ms,10000000,within_10ms,True
+dt = 10.000001 ms,1.010000001,10.000001,after_10ms,10000001,after_10ms,False
+dt = 11.0 ms,1.011,11.0,after_10ms,11000000,after_10ms,False

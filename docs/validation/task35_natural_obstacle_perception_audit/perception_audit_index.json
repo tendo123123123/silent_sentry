@@ -1,0 +1,3895 @@
+[
+  {
+    "viewpoint": {
+      "id": "N0_bare_sand",
+      "description": "Production spawn bare-sand reference (full localization + obstacle stack)",
+      "available": true,
+      "x": 0.0,
+      "y": 0.0,
+      "sand_z": 7.12,
+      "slope_deg": 6.24,
+      "nearby_cats_3p5_to_16m": {}
+    },
+    "full_localization_stack": true,
+    "spawn_requested": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 7.871,
+      "dem_z_m": 7.1211
+    },
+    "settled_source_pose": {
+      "name": "alpha",
+      "entity_id": 7266,
+      "stamp_ns": 158282600000000,
+      "src_sim_s": 158282.6,
+      "x": 0.0032873809018095484,
+      "y": 0.013800769657341602,
+      "z": 7.358332402956396,
+      "qx": -0.04329301181103498,
+      "qy": -0.020951353620759717,
+      "qz": 0.005235348244590881,
+      "qw": 0.9988289878845854,
+      "yaw": 0.012283369481981684,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 670745.72492637,
+      "seq": 1047,
+      "ts_anomaly": "ok"
+    },
+    "source_pose_summary": {
+      "topic": "/world/thar_desert/dynamic_pose/info",
+      "entity": "alpha",
+      "samples": 1047,
+      "src_span_s": 20.9,
+      "rate_hz": 50.048,
+      "median_gap_ms": 20.0,
+      "max_gap_ms": 20.0,
+      "dup_src_ns": 0,
+      "rev_src_ns": 0,
+      "reject_counts": {
+        "entity_not_found": 15
+      },
+      "despawn_count": 0,
+      "respawn_count": 0,
+      "observer_exited_unexpectedly": false,
+      "first_stamp_ns": 158261700000000,
+      "last_stamp_ns": 158282600000000
+    },
+    "message_counts": {
+      "scan_points": 49,
+      "scan_obstacles": 49,
+      "obstacle_grid": 48,
+      "obstacle_costmap": 48,
+      "imu": 500,
+      "tf": 500,
+      "tf_static": 1,
+      "clock": 500,
+      "trn_quality": 0
+    },
+    "rates": {
+      "scan_points": {
+        "count": 49,
+        "span_s": 5.0,
+        "rate_hz": 9.6,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 300.0,
+        "first_ns": 158277500000000,
+        "last_ns": 158282500000000
+      },
+      "scan_obstacles": {
+        "count": 49,
+        "span_s": 5.0,
+        "rate_hz": 9.6,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 300.0,
+        "first_ns": 158277500000000,
+        "last_ns": 158282500000000
+      },
+      "obstacle_grid": {
+        "count": 48,
+        "span_s": 4.7,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158277800000000,
+        "last_ns": 158282500000000
+      },
+      "obstacle_costmap": {
+        "count": 48,
+        "span_s": 4.7,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158277800000000,
+        "last_ns": 158282500000000
+      },
+      "imu": {
+        "count": 500,
+        "span_s": 4.99,
+        "rate_hz": 100.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 10.0,
+        "max_gap_ms": 10.0,
+        "first_ns": 158277610000000,
+        "last_ns": 158282600000000
+      },
+      "clock": {
+        "count": 500,
+        "span_s": 4.99,
+        "rate_hz": 100.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 10.0,
+        "max_gap_ms": 10.0,
+        "first_ns": 158277610000000,
+        "last_ns": 158282600000000
+      }
+    },
+    "frames": {
+      "scan_points": [
+        "laser_link"
+      ],
+      "scan_obstacles": [
+        "laser_link"
+      ],
+      "obstacle_grid": [
+        "map"
+      ],
+      "obstacle_costmap": [
+        "map"
+      ],
+      "imu": [
+        "imu_link"
+      ]
+    },
+    "tf_dynamic_parents": {
+      "base_footprint": [
+        "odom"
+      ],
+      "odom": [
+        "map"
+      ]
+    },
+    "tf_static_parents": {
+      "base_link": [
+        "base_footprint"
+      ],
+      "bot_storage_base": [
+        "base_link"
+      ],
+      "rgb_camera": [
+        "base_link"
+      ],
+      "camera_link_optical": [
+        "rgb_camera"
+      ],
+      "imu_link": [
+        "lidar_base"
+      ],
+      "laser_link": [
+        "lidar_base"
+      ],
+      "lidar_base": [
+        "lidar_mast"
+      ],
+      "lidar_mast": [
+        "base_link"
+      ],
+      "navsat_link": [
+        "base_link"
+      ]
+    },
+    "tf_static_transforms": [
+      {
+        "parent": "base_footprint",
+        "child": "base_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.175,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "bot_storage_base",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.2325,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.707107,
+        "qw": 0.707107
+      },
+      {
+        "parent": "base_link",
+        "child": "rgb_camera",
+        "tx": 0.685,
+        "ty": 0.0,
+        "tz": 0.15,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "rgb_camera",
+        "child": "camera_link_optical",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.151,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_base",
+        "child": "imu_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_base",
+        "child": "laser_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.027,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_mast",
+        "child": "lidar_base",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.431,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "lidar_mast",
+        "tx": 0.6,
+        "ty": 0.0,
+        "tz": 0.2075,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "navsat_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      }
+    ],
+    "scan_points_last_meta": {
+      "width": 900,
+      "height": 16,
+      "point_step": 32,
+      "is_dense": false,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "intensity",
+          "offset": 16,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "ring",
+          "offset": 24,
+          "datatype": 4,
+          "count": 1
+        }
+      ],
+      "total_points": 14400,
+      "finite_points": 11807,
+      "nan_points": 4,
+      "inf_points": 2593
+    },
+    "scan_obstacles_last_meta": {
+      "width": 212,
+      "height": 1,
+      "point_step": 16,
+      "is_dense": false,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        }
+      ],
+      "total_points": 212,
+      "finite_points": 212,
+      "nan_points": 0,
+      "inf_points": 0
+    },
+    "scan_points_last_stamp_ns": 158282500000000,
+    "scan_obstacles_last_stamp_ns": 158282500000000,
+    "grid_last": {
+      "frame_id": "map",
+      "stamp_ns": 158282500000000,
+      "resolution_m": 0.25,
+      "length_x_m": 40.0,
+      "length_y_m": 40.0,
+      "pose_x": 0.5985229242703832,
+      "pose_y": 0.04764451463195335,
+      "layers": [
+        "elevation",
+        "elevation_prior",
+        "obstacle",
+        "traversability"
+      ],
+      "layer_stats": {
+        "elevation": {
+          "size": 25600,
+          "finite_count": 1687,
+          "nan_count": 23913,
+          "min": -1.7237,
+          "max": 5.6424,
+          "gt_0_count": 796,
+          "eq_100_count": 0
+        },
+        "elevation_prior": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 5.3445,
+          "max": 11.4482,
+          "gt_0_count": 25600,
+          "eq_100_count": 0
+        },
+        "obstacle": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "gt_0_count": 0,
+          "eq_100_count": 0
+        },
+        "traversability": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "gt_0_count": 0,
+          "eq_100_count": 0
+        }
+      }
+    },
+    "costmap_last": {
+      "frame_id": "map",
+      "stamp_ns": 158282500000000,
+      "resolution_m": 0.25,
+      "width": 160,
+      "height": 160,
+      "origin_x": -19.401477075729616,
+      "origin_y": -19.952355485368045,
+      "unknown_neg1_count": 0,
+      "free_0_count": 25600,
+      "occupied_gt0_count": 0,
+      "lethal_100_count": 0
+    },
+    "imu_last": {
+      "frame_id": "imu_link",
+      "stamp_ns": 158282600000000,
+      "ax": 0.40818635298375644,
+      "ay": -0.8332427931346977,
+      "az": 9.755141104239982,
+      "gx": 7.139968019106212e-05,
+      "gy": 0.00011968505831816909,
+      "gz": 2.672913030684579e-05
+    },
+    "trn_quality_count": 0,
+    "trn_quality_last": null,
+    "runtime_param_dumps_saved": [
+      "/factor_graph_fuser",
+      "/ugv_obstacle_node"
+    ],
+    "rss_samples": [
+      {
+        "t_s": 0.0,
+        "obstacle_node_rss_mb": 33.6,
+        "bridge_rss_mb": 33.63,
+        "rsp_rss_mb": 33.45
+      },
+      {
+        "t_s": 1.0,
+        "obstacle_node_rss_mb": 33.6,
+        "bridge_rss_mb": 33.63,
+        "rsp_rss_mb": 33.45
+      },
+      {
+        "t_s": 2.0,
+        "obstacle_node_rss_mb": 33.6,
+        "bridge_rss_mb": 33.63,
+        "rsp_rss_mb": 33.45
+      },
+      {
+        "t_s": 3.0,
+        "obstacle_node_rss_mb": 33.6,
+        "bridge_rss_mb": 33.63,
+        "rsp_rss_mb": 33.45
+      },
+      {
+        "t_s": 4.0,
+        "obstacle_node_rss_mb": 33.6,
+        "bridge_rss_mb": 33.63,
+        "rsp_rss_mb": 33.45
+      }
+    ]
+  },
+  {
+    "viewpoint": {
+      "id": "N1_boulders",
+      "description": "Boulders/rocks dominating 3.5-16m ring",
+      "available": true,
+      "x": 78.0,
+      "y": 86.0,
+      "sand_z": 2.85,
+      "slope_deg": 1.42,
+      "nearby_cats_3p5_to_16m": {
+        "boulders_rocks": 8,
+        "bushes_shrubs": 6
+      },
+      "score": 34.0
+    },
+    "full_localization_stack": false,
+    "spawn_requested": {
+      "x": 78.0,
+      "y": 86.0,
+      "z": 3.676,
+      "dem_z_m": 2.9258
+    },
+    "settled_source_pose": {
+      "name": "alpha",
+      "entity_id": 7308,
+      "stamp_ns": 158300980000000,
+      "src_sim_s": 158300.98,
+      "x": 78.01451128206408,
+      "y": 85.9743109574067,
+      "z": 3.0291174752751666,
+      "qx": 0.02654716485694647,
+      "qy": -0.008655986436486225,
+      "qz": -0.02126015998736091,
+      "qw": 0.9993839740230885,
+      "yaw": -0.04297255311631914,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 670764.66697259,
+      "seq": 425,
+      "ts_anomaly": "ok"
+    },
+    "source_pose_summary": {
+      "topic": "/world/thar_desert/dynamic_pose/info",
+      "entity": "alpha",
+      "samples": 425,
+      "src_span_s": 8.46,
+      "rate_hz": 50.118,
+      "median_gap_ms": 20.0,
+      "max_gap_ms": 20.0,
+      "dup_src_ns": 0,
+      "rev_src_ns": 0,
+      "reject_counts": {
+        "entity_not_found": 17
+      },
+      "despawn_count": 0,
+      "respawn_count": 0,
+      "observer_exited_unexpectedly": false,
+      "first_stamp_ns": 158292520000000,
+      "last_stamp_ns": 158300980000000
+    },
+    "message_counts": {
+      "scan_points": 50,
+      "scan_obstacles": 50,
+      "obstacle_grid": 50,
+      "obstacle_costmap": 50,
+      "imu": 500,
+      "tf": 0,
+      "tf_static": 2,
+      "clock": 500,
+      "trn_quality": 0
+    },
+    "rates": {
+      "scan_points": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158296000000000,
+        "last_ns": 158300900000000
+      },
+      "scan_obstacles": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158296000000000,
+        "last_ns": 158300900000000
+      },
+      "obstacle_grid": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158296000000000,
+        "last_ns": 158300900000000
+      },
+      "obstacle_costmap": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158296000000000,
+        "last_ns": 158300900000000
+      },
+      "imu": {
+        "count": 500,
+        "span_s": 4.99,
+        "rate_hz": 100.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 10.0,
+        "max_gap_ms": 10.0,
+        "first_ns": 158296000000000,
+        "last_ns": 158300990000000
+      },
+      "clock": {
+        "count": 500,
+        "span_s": 4.99,
+        "rate_hz": 100.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 10.0,
+        "max_gap_ms": 10.0,
+        "first_ns": 158296000000000,
+        "last_ns": 158300990000000
+      }
+    },
+    "frames": {
+      "scan_points": [
+        "laser_link"
+      ],
+      "scan_obstacles": [
+        "laser_link"
+      ],
+      "obstacle_grid": [
+        "map"
+      ],
+      "obstacle_costmap": [
+        "map"
+      ],
+      "imu": [
+        "imu_link"
+      ]
+    },
+    "tf_dynamic_parents": {},
+    "tf_static_parents": {
+      "base_link": [
+        "base_footprint"
+      ],
+      "bot_storage_base": [
+        "base_link"
+      ],
+      "rgb_camera": [
+        "base_link"
+      ],
+      "camera_link_optical": [
+        "rgb_camera"
+      ],
+      "imu_link": [
+        "lidar_base"
+      ],
+      "laser_link": [
+        "lidar_base"
+      ],
+      "lidar_base": [
+        "lidar_mast"
+      ],
+      "lidar_mast": [
+        "base_link"
+      ],
+      "navsat_link": [
+        "base_link"
+      ],
+      "base_footprint": [
+        "map"
+      ]
+    },
+    "tf_static_transforms": [
+      {
+        "parent": "base_footprint",
+        "child": "base_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.175,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "bot_storage_base",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.2325,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.707107,
+        "qw": 0.707107
+      },
+      {
+        "parent": "base_link",
+        "child": "rgb_camera",
+        "tx": 0.685,
+        "ty": 0.0,
+        "tz": 0.15,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "rgb_camera",
+        "child": "camera_link_optical",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.151,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_base",
+        "child": "imu_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_base",
+        "child": "laser_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.027,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_mast",
+        "child": "lidar_base",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.431,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "lidar_mast",
+        "tx": 0.6,
+        "ty": 0.0,
+        "tz": 0.2075,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "navsat_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "map",
+        "child": "base_footprint",
+        "tx": 78.0,
+        "ty": 86.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      }
+    ],
+    "scan_points_last_meta": {
+      "width": 900,
+      "height": 16,
+      "point_step": 32,
+      "is_dense": false,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "intensity",
+          "offset": 16,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "ring",
+          "offset": 24,
+          "datatype": 4,
+          "count": 1
+        }
+      ],
+      "total_points": 14400,
+      "finite_points": 11547,
+      "nan_points": 4,
+      "inf_points": 2853
+    },
+    "scan_obstacles_last_meta": {
+      "width": 1016,
+      "height": 1,
+      "point_step": 16,
+      "is_dense": false,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        }
+      ],
+      "total_points": 1016,
+      "finite_points": 1016,
+      "nan_points": 0,
+      "inf_points": 0
+    },
+    "scan_points_last_stamp_ns": 158300900000000,
+    "scan_obstacles_last_stamp_ns": 158300900000000,
+    "grid_last": {
+      "frame_id": "map",
+      "stamp_ns": 158300900000000,
+      "resolution_m": 0.25,
+      "length_x_m": 40.0,
+      "length_y_m": 40.0,
+      "pose_x": 78.6,
+      "pose_y": 86.0,
+      "layers": [
+        "elevation",
+        "elevation_prior",
+        "obstacle",
+        "traversability"
+      ],
+      "layer_stats": {
+        "elevation": {
+          "size": 25600,
+          "finite_count": 1215,
+          "nan_count": 24385,
+          "min": -0.5912,
+          "max": 2.8134,
+          "gt_0_count": 433,
+          "eq_100_count": 0
+        },
+        "elevation_prior": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 1.2293,
+          "max": 6.6312,
+          "gt_0_count": 25600,
+          "eq_100_count": 0
+        },
+        "obstacle": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "gt_0_count": 0,
+          "eq_100_count": 0
+        },
+        "traversability": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "gt_0_count": 0,
+          "eq_100_count": 0
+        }
+      }
+    },
+    "costmap_last": {
+      "frame_id": "map",
+      "stamp_ns": 158300900000000,
+      "resolution_m": 0.25,
+      "width": 160,
+      "height": 160,
+      "origin_x": 58.599999999999994,
+      "origin_y": 66.0,
+      "unknown_neg1_count": 0,
+      "free_0_count": 25600,
+      "occupied_gt0_count": 0,
+      "lethal_100_count": 0
+    },
+    "imu_last": {
+      "frame_id": "imu_link",
+      "stamp_ns": 158300990000000,
+      "ax": 0.16530582331951416,
+      "ay": 0.5287932416113535,
+      "az": 9.763644988549348,
+      "gx": -0.001440318957679095,
+      "gy": 0.00017922258670134483,
+      "gz": -0.00011162057404758063
+    },
+    "trn_quality_count": 0,
+    "trn_quality_last": null,
+    "runtime_param_dumps_saved": [],
+    "rss_samples": [
+      {
+        "t_s": 0.0,
+        "obstacle_node_rss_mb": 33.52,
+        "bridge_rss_mb": 33.59,
+        "rsp_rss_mb": 33.59
+      },
+      {
+        "t_s": 1.01,
+        "obstacle_node_rss_mb": 33.52,
+        "bridge_rss_mb": 33.59,
+        "rsp_rss_mb": 33.59
+      },
+      {
+        "t_s": 2.01,
+        "obstacle_node_rss_mb": 33.52,
+        "bridge_rss_mb": 33.59,
+        "rsp_rss_mb": 33.59
+      },
+      {
+        "t_s": 3.01,
+        "obstacle_node_rss_mb": 33.52,
+        "bridge_rss_mb": 33.59,
+        "rsp_rss_mb": 33.59
+      },
+      {
+        "t_s": 4.01,
+        "obstacle_node_rss_mb": 33.52,
+        "bridge_rss_mb": 33.59,
+        "rsp_rss_mb": 33.59
+      }
+    ]
+  },
+  {
+    "viewpoint": {
+      "id": "N2_bushes",
+      "description": "Bushes/shrubs dominating 3.5-16m ring",
+      "available": true,
+      "x": 74.0,
+      "y": -78.0,
+      "sand_z": 9.39,
+      "slope_deg": 4.94,
+      "nearby_cats_3p5_to_16m": {
+        "other_vegetation": 4,
+        "cholla": 2,
+        "bushes_shrubs": 16,
+        "succulents": 1
+      },
+      "score": 73.0
+    },
+    "full_localization_stack": false,
+    "spawn_requested": {
+      "x": 74.0,
+      "y": -78.0,
+      "z": 10.07,
+      "dem_z_m": 9.3203
+    },
+    "settled_source_pose": {
+      "name": "alpha",
+      "entity_id": 7350,
+      "stamp_ns": 158314030000000,
+      "src_sim_s": 158314.03,
+      "x": 74.00392326375086,
+      "y": -77.9863223689284,
+      "z": 9.612682729404485,
+      "qx": -0.03741540426408139,
+      "qy": -0.01633041372814541,
+      "qz": 0.0021645965828487245,
+      "qw": 0.9991640103771035,
+      "yaw": 0.005550547577532087,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 670778.278141259,
+      "seq": 429,
+      "ts_anomaly": "ok"
+    },
+    "source_pose_summary": {
+      "topic": "/world/thar_desert/dynamic_pose/info",
+      "entity": "alpha",
+      "samples": 429,
+      "src_span_s": 8.55,
+      "rate_hz": 50.058,
+      "median_gap_ms": 20.0,
+      "max_gap_ms": 20.0,
+      "dup_src_ns": 0,
+      "rev_src_ns": 0,
+      "reject_counts": {
+        "entity_not_found": 19
+      },
+      "despawn_count": 0,
+      "respawn_count": 0,
+      "observer_exited_unexpectedly": false,
+      "first_stamp_ns": 158305480000000,
+      "last_stamp_ns": 158314030000000
+    },
+    "message_counts": {
+      "scan_points": 50,
+      "scan_obstacles": 50,
+      "obstacle_grid": 50,
+      "obstacle_costmap": 50,
+      "imu": 500,
+      "tf": 0,
+      "tf_static": 2,
+      "clock": 500,
+      "trn_quality": 0
+    },
+    "rates": {
+      "scan_points": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158309000000000,
+        "last_ns": 158313900000000
+      },
+      "scan_obstacles": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158309000000000,
+        "last_ns": 158313900000000
+      },
+      "obstacle_grid": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158309000000000,
+        "last_ns": 158313900000000
+      },
+      "obstacle_costmap": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158309000000000,
+        "last_ns": 158313900000000
+      },
+      "imu": {
+        "count": 500,
+        "span_s": 4.99,
+        "rate_hz": 100.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 10.0,
+        "max_gap_ms": 10.0,
+        "first_ns": 158309050000000,
+        "last_ns": 158314040000000
+      },
+      "clock": {
+        "count": 500,
+        "span_s": 4.99,
+        "rate_hz": 100.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 10.0,
+        "max_gap_ms": 10.0,
+        "first_ns": 158309050000000,
+        "last_ns": 158314040000000
+      }
+    },
+    "frames": {
+      "scan_points": [
+        "laser_link"
+      ],
+      "scan_obstacles": [
+        "laser_link"
+      ],
+      "obstacle_grid": [
+        "map"
+      ],
+      "obstacle_costmap": [
+        "map"
+      ],
+      "imu": [
+        "imu_link"
+      ]
+    },
+    "tf_dynamic_parents": {},
+    "tf_static_parents": {
+      "base_link": [
+        "base_footprint"
+      ],
+      "bot_storage_base": [
+        "base_link"
+      ],
+      "rgb_camera": [
+        "base_link"
+      ],
+      "camera_link_optical": [
+        "rgb_camera"
+      ],
+      "imu_link": [
+        "lidar_base"
+      ],
+      "laser_link": [
+        "lidar_base"
+      ],
+      "lidar_base": [
+        "lidar_mast"
+      ],
+      "lidar_mast": [
+        "base_link"
+      ],
+      "navsat_link": [
+        "base_link"
+      ],
+      "base_footprint": [
+        "map"
+      ]
+    },
+    "tf_static_transforms": [
+      {
+        "parent": "base_footprint",
+        "child": "base_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.175,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "bot_storage_base",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.2325,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.707107,
+        "qw": 0.707107
+      },
+      {
+        "parent": "base_link",
+        "child": "rgb_camera",
+        "tx": 0.685,
+        "ty": 0.0,
+        "tz": 0.15,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "rgb_camera",
+        "child": "camera_link_optical",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.151,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_base",
+        "child": "imu_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_base",
+        "child": "laser_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.027,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_mast",
+        "child": "lidar_base",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.431,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "lidar_mast",
+        "tx": 0.6,
+        "ty": 0.0,
+        "tz": 0.2075,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "navsat_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "map",
+        "child": "base_footprint",
+        "tx": 74.0,
+        "ty": -78.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      }
+    ],
+    "scan_points_last_meta": {
+      "width": 900,
+      "height": 16,
+      "point_step": 32,
+      "is_dense": false,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "intensity",
+          "offset": 16,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "ring",
+          "offset": 24,
+          "datatype": 4,
+          "count": 1
+        }
+      ],
+      "total_points": 14400,
+      "finite_points": 12880,
+      "nan_points": 4,
+      "inf_points": 1520
+    },
+    "scan_obstacles_last_meta": {
+      "width": 1549,
+      "height": 1,
+      "point_step": 16,
+      "is_dense": false,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        }
+      ],
+      "total_points": 1549,
+      "finite_points": 1549,
+      "nan_points": 0,
+      "inf_points": 0
+    },
+    "scan_points_last_stamp_ns": 158313900000000,
+    "scan_obstacles_last_stamp_ns": 158313900000000,
+    "grid_last": {
+      "frame_id": "map",
+      "stamp_ns": 158313900000000,
+      "resolution_m": 0.25,
+      "length_x_m": 40.0,
+      "length_y_m": 40.0,
+      "pose_x": 74.6,
+      "pose_y": -78.0,
+      "layers": [
+        "elevation",
+        "elevation_prior",
+        "obstacle",
+        "traversability"
+      ],
+      "layer_stats": {
+        "elevation": {
+          "size": 25600,
+          "finite_count": 2173,
+          "nan_count": 23427,
+          "min": -0.5665,
+          "max": 6.9272,
+          "gt_0_count": 1263,
+          "eq_100_count": 0
+        },
+        "elevation_prior": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 8.5783,
+          "max": 17.2616,
+          "gt_0_count": 25600,
+          "eq_100_count": 0
+        },
+        "obstacle": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "gt_0_count": 0,
+          "eq_100_count": 0
+        },
+        "traversability": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "gt_0_count": 0,
+          "eq_100_count": 0
+        }
+      }
+    },
+    "costmap_last": {
+      "frame_id": "map",
+      "stamp_ns": 158313900000000,
+      "resolution_m": 0.25,
+      "width": 160,
+      "height": 160,
+      "origin_x": 54.599999999999994,
+      "origin_y": -98.0,
+      "unknown_neg1_count": 0,
+      "free_0_count": 25600,
+      "occupied_gt0_count": 0,
+      "lethal_100_count": 0
+    },
+    "imu_last": {
+      "frame_id": "imu_link",
+      "stamp_ns": 158314040000000,
+      "ax": 0.34415949324930956,
+      "ay": -0.7307545301796411,
+      "az": 9.767560419490326,
+      "gx": 0.001901488150528678,
+      "gy": -0.00018241324069547254,
+      "gz": 0.0002477668542736608
+    },
+    "trn_quality_count": 0,
+    "trn_quality_last": null,
+    "runtime_param_dumps_saved": [],
+    "rss_samples": [
+      {
+        "t_s": 0.0,
+        "obstacle_node_rss_mb": 33.68,
+        "bridge_rss_mb": 33.51,
+        "rsp_rss_mb": 33.6
+      },
+      {
+        "t_s": 1.0,
+        "obstacle_node_rss_mb": 33.68,
+        "bridge_rss_mb": 33.51,
+        "rsp_rss_mb": 33.6
+      },
+      {
+        "t_s": 2.0,
+        "obstacle_node_rss_mb": 33.68,
+        "bridge_rss_mb": 33.51,
+        "rsp_rss_mb": 33.6
+      },
+      {
+        "t_s": 3.0,
+        "obstacle_node_rss_mb": 33.68,
+        "bridge_rss_mb": 33.51,
+        "rsp_rss_mb": 33.6
+      },
+      {
+        "t_s": 4.01,
+        "obstacle_node_rss_mb": 33.68,
+        "bridge_rss_mb": 33.51,
+        "rsp_rss_mb": 33.6
+      }
+    ]
+  },
+  {
+    "viewpoint": {
+      "id": "N3_trees",
+      "description": "Dracaena trees dominating 3.5-16m ring",
+      "available": true,
+      "x": 90.0,
+      "y": 58.0,
+      "sand_z": 1.15,
+      "slope_deg": 3.7,
+      "nearby_cats_3p5_to_16m": {
+        "dracaena_trees": 13,
+        "succulents": 1,
+        "unknown": 9,
+        "other_vegetation": 6,
+        "bushes_shrubs": 1,
+        "boulders_rocks": 2,
+        "cholla": 2
+      },
+      "score": 44.0
+    },
+    "full_localization_stack": false,
+    "spawn_requested": {
+      "x": 90.0,
+      "y": 58.0,
+      "z": 1.935,
+      "dem_z_m": 1.1846
+    },
+    "settled_source_pose": {
+      "name": "alpha",
+      "entity_id": 7392,
+      "stamp_ns": 158327210000000,
+      "src_sim_s": 158327.21000000002,
+      "x": 90.00558255626207,
+      "y": 58.02187774712847,
+      "z": 1.3544103104627214,
+      "qx": -0.023380929941709237,
+      "qy": 0.0005171035612132252,
+      "qz": 0.010335522120321208,
+      "qw": 0.9996730674082743,
+      "yaw": 0.020641595014884398,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 670792.032910584,
+      "seq": 429,
+      "ts_anomaly": "ok"
+    },
+    "source_pose_summary": {
+      "topic": "/world/thar_desert/dynamic_pose/info",
+      "entity": "alpha",
+      "samples": 429,
+      "src_span_s": 8.54,
+      "rate_hz": 50.117,
+      "median_gap_ms": 20.0,
+      "max_gap_ms": 20.0,
+      "dup_src_ns": 0,
+      "rev_src_ns": 0,
+      "reject_counts": {
+        "entity_not_found": 22
+      },
+      "despawn_count": 0,
+      "respawn_count": 0,
+      "observer_exited_unexpectedly": false,
+      "first_stamp_ns": 158318670000000,
+      "last_stamp_ns": 158327210000000
+    },
+    "message_counts": {
+      "scan_points": 48,
+      "scan_obstacles": 48,
+      "obstacle_grid": 48,
+      "obstacle_costmap": 48,
+      "imu": 501,
+      "tf": 0,
+      "tf_static": 2,
+      "clock": 500,
+      "trn_quality": 0
+    },
+    "rates": {
+      "scan_points": {
+        "count": 48,
+        "span_s": 4.9,
+        "rate_hz": 9.592,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 300.0,
+        "first_ns": 158322200000000,
+        "last_ns": 158327100000000
+      },
+      "scan_obstacles": {
+        "count": 48,
+        "span_s": 4.9,
+        "rate_hz": 9.592,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 300.0,
+        "first_ns": 158322200000000,
+        "last_ns": 158327100000000
+      },
+      "obstacle_grid": {
+        "count": 48,
+        "span_s": 4.9,
+        "rate_hz": 9.592,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 300.0,
+        "first_ns": 158322200000000,
+        "last_ns": 158327100000000
+      },
+      "obstacle_costmap": {
+        "count": 48,
+        "span_s": 4.9,
+        "rate_hz": 9.592,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 300.0,
+        "first_ns": 158322200000000,
+        "last_ns": 158327100000000
+      },
+      "imu": {
+        "count": 501,
+        "span_s": 5.0,
+        "rate_hz": 100.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 10.0,
+        "max_gap_ms": 10.0,
+        "first_ns": 158322210000000,
+        "last_ns": 158327210000000
+      },
+      "clock": {
+        "count": 500,
+        "span_s": 4.99,
+        "rate_hz": 100.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 10.0,
+        "max_gap_ms": 10.0,
+        "first_ns": 158322220000000,
+        "last_ns": 158327210000000
+      }
+    },
+    "frames": {
+      "scan_points": [
+        "laser_link"
+      ],
+      "scan_obstacles": [
+        "laser_link"
+      ],
+      "obstacle_grid": [
+        "map"
+      ],
+      "obstacle_costmap": [
+        "map"
+      ],
+      "imu": [
+        "imu_link"
+      ]
+    },
+    "tf_dynamic_parents": {},
+    "tf_static_parents": {
+      "base_link": [
+        "base_footprint"
+      ],
+      "bot_storage_base": [
+        "base_link"
+      ],
+      "rgb_camera": [
+        "base_link"
+      ],
+      "camera_link_optical": [
+        "rgb_camera"
+      ],
+      "imu_link": [
+        "lidar_base"
+      ],
+      "laser_link": [
+        "lidar_base"
+      ],
+      "lidar_base": [
+        "lidar_mast"
+      ],
+      "lidar_mast": [
+        "base_link"
+      ],
+      "navsat_link": [
+        "base_link"
+      ],
+      "base_footprint": [
+        "map"
+      ]
+    },
+    "tf_static_transforms": [
+      {
+        "parent": "base_footprint",
+        "child": "base_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.175,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "bot_storage_base",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.2325,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.707107,
+        "qw": 0.707107
+      },
+      {
+        "parent": "base_link",
+        "child": "rgb_camera",
+        "tx": 0.685,
+        "ty": 0.0,
+        "tz": 0.15,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "rgb_camera",
+        "child": "camera_link_optical",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.151,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_base",
+        "child": "imu_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_base",
+        "child": "laser_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.027,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_mast",
+        "child": "lidar_base",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.431,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "lidar_mast",
+        "tx": 0.6,
+        "ty": 0.0,
+        "tz": 0.2075,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "navsat_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "map",
+        "child": "base_footprint",
+        "tx": 90.0,
+        "ty": 58.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      }
+    ],
+    "scan_points_last_meta": {
+      "width": 900,
+      "height": 16,
+      "point_step": 32,
+      "is_dense": false,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "intensity",
+          "offset": 16,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "ring",
+          "offset": 24,
+          "datatype": 4,
+          "count": 1
+        }
+      ],
+      "total_points": 14400,
+      "finite_points": 12011,
+      "nan_points": 4,
+      "inf_points": 2389
+    },
+    "scan_obstacles_last_meta": {
+      "width": 870,
+      "height": 1,
+      "point_step": 16,
+      "is_dense": false,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        }
+      ],
+      "total_points": 870,
+      "finite_points": 870,
+      "nan_points": 0,
+      "inf_points": 0
+    },
+    "scan_points_last_stamp_ns": 158327100000000,
+    "scan_obstacles_last_stamp_ns": 158327100000000,
+    "grid_last": {
+      "frame_id": "map",
+      "stamp_ns": 158327100000000,
+      "resolution_m": 0.25,
+      "length_x_m": 40.0,
+      "length_y_m": 40.0,
+      "pose_x": 90.6,
+      "pose_y": 58.0,
+      "layers": [
+        "elevation",
+        "elevation_prior",
+        "obstacle",
+        "traversability"
+      ],
+      "layer_stats": {
+        "elevation": {
+          "size": 25600,
+          "finite_count": 1472,
+          "nan_count": 24128,
+          "min": -0.2326,
+          "max": 3.8666,
+          "gt_0_count": 812,
+          "eq_100_count": 0
+        },
+        "elevation_prior": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 1.1497,
+          "max": 3.8793,
+          "gt_0_count": 25600,
+          "eq_100_count": 0
+        },
+        "obstacle": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 0.0,
+          "max": 100.0,
+          "gt_0_count": 103,
+          "eq_100_count": 103
+        },
+        "traversability": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "gt_0_count": 0,
+          "eq_100_count": 0
+        }
+      }
+    },
+    "costmap_last": {
+      "frame_id": "map",
+      "stamp_ns": 158327100000000,
+      "resolution_m": 0.25,
+      "width": 160,
+      "height": 160,
+      "origin_x": 70.6,
+      "origin_y": 38.0,
+      "unknown_neg1_count": 0,
+      "free_0_count": 25497,
+      "occupied_gt0_count": 103,
+      "lethal_100_count": 103
+    },
+    "imu_last": {
+      "frame_id": "imu_link",
+      "stamp_ns": 158327210000000,
+      "ax": -0.005190874158194334,
+      "ay": -0.4689837306807065,
+      "az": 9.770537494919623,
+      "gx": 0.0016902440430910867,
+      "gy": 0.0003637126422448418,
+      "gz": -0.00024154162799004333
+    },
+    "trn_quality_count": 0,
+    "trn_quality_last": null,
+    "runtime_param_dumps_saved": [],
+    "rss_samples": [
+      {
+        "t_s": 0.0,
+        "obstacle_node_rss_mb": 33.63,
+        "bridge_rss_mb": 33.65,
+        "rsp_rss_mb": 33.4
+      },
+      {
+        "t_s": 1.01,
+        "obstacle_node_rss_mb": 33.63,
+        "bridge_rss_mb": 33.65,
+        "rsp_rss_mb": 33.4
+      },
+      {
+        "t_s": 2.01,
+        "obstacle_node_rss_mb": 33.63,
+        "bridge_rss_mb": 33.65,
+        "rsp_rss_mb": 33.4
+      },
+      {
+        "t_s": 3.01,
+        "obstacle_node_rss_mb": 33.63,
+        "bridge_rss_mb": 33.65,
+        "rsp_rss_mb": 33.4
+      },
+      {
+        "t_s": 4.01,
+        "obstacle_node_rss_mb": 33.63,
+        "bridge_rss_mb": 33.65,
+        "rsp_rss_mb": 33.4
+      }
+    ]
+  },
+  {
+    "viewpoint": {
+      "id": "N4_succulents",
+      "description": "Succulents dominating 3.5-16m ring",
+      "available": true,
+      "x": 42.0,
+      "y": -82.0,
+      "sand_z": 8.54,
+      "slope_deg": 5.37,
+      "nearby_cats_3p5_to_16m": {
+        "succulents": 8,
+        "boulders_rocks": 2
+      },
+      "score": 38.0
+    },
+    "full_localization_stack": false,
+    "spawn_requested": {
+      "x": 42.0,
+      "y": -82.0,
+      "z": 9.227,
+      "dem_z_m": 8.4766
+    },
+    "settled_source_pose": {
+      "name": "alpha",
+      "entity_id": 7434,
+      "stamp_ns": 158340380000000,
+      "src_sim_s": 158340.38,
+      "x": 42.00632742625742,
+      "y": -81.98351828962448,
+      "z": 8.76774826574671,
+      "qx": -0.036663868440798934,
+      "qy": -0.013725949598989038,
+      "qz": 0.005540738962979457,
+      "qw": 0.9992180238918361,
+      "yaw": 0.01208401258641575,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 670805.776049629,
+      "seq": 428,
+      "ts_anomaly": "ok"
+    },
+    "source_pose_summary": {
+      "topic": "/world/thar_desert/dynamic_pose/info",
+      "entity": "alpha",
+      "samples": 428,
+      "src_span_s": 8.53,
+      "rate_hz": 50.059,
+      "median_gap_ms": 20.0,
+      "max_gap_ms": 20.0,
+      "dup_src_ns": 0,
+      "rev_src_ns": 0,
+      "reject_counts": {
+        "entity_not_found": 21
+      },
+      "despawn_count": 0,
+      "respawn_count": 0,
+      "observer_exited_unexpectedly": false,
+      "first_stamp_ns": 158331850000000,
+      "last_stamp_ns": 158340380000000
+    },
+    "message_counts": {
+      "scan_points": 48,
+      "scan_obstacles": 50,
+      "obstacle_grid": 50,
+      "obstacle_costmap": 50,
+      "imu": 501,
+      "tf": 0,
+      "tf_static": 2,
+      "clock": 498,
+      "trn_quality": 0
+    },
+    "rates": {
+      "scan_points": {
+        "count": 48,
+        "span_s": 4.9,
+        "rate_hz": 9.592,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 300.0,
+        "first_ns": 158335400000000,
+        "last_ns": 158340300000000
+      },
+      "scan_obstacles": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158335400000000,
+        "last_ns": 158340300000000
+      },
+      "obstacle_grid": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158335400000000,
+        "last_ns": 158340300000000
+      },
+      "obstacle_costmap": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158335400000000,
+        "last_ns": 158340300000000
+      },
+      "imu": {
+        "count": 501,
+        "span_s": 5.0,
+        "rate_hz": 100.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 10.0,
+        "max_gap_ms": 10.0,
+        "first_ns": 158335380000000,
+        "last_ns": 158340380000000
+      },
+      "clock": {
+        "count": 498,
+        "span_s": 4.99,
+        "rate_hz": 99.599,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 10.0,
+        "max_gap_ms": 30.0,
+        "first_ns": 158335390000000,
+        "last_ns": 158340380000000
+      }
+    },
+    "frames": {
+      "scan_points": [
+        "laser_link"
+      ],
+      "scan_obstacles": [
+        "laser_link"
+      ],
+      "obstacle_grid": [
+        "map"
+      ],
+      "obstacle_costmap": [
+        "map"
+      ],
+      "imu": [
+        "imu_link"
+      ]
+    },
+    "tf_dynamic_parents": {},
+    "tf_static_parents": {
+      "base_link": [
+        "base_footprint"
+      ],
+      "bot_storage_base": [
+        "base_link"
+      ],
+      "rgb_camera": [
+        "base_link"
+      ],
+      "camera_link_optical": [
+        "rgb_camera"
+      ],
+      "imu_link": [
+        "lidar_base"
+      ],
+      "laser_link": [
+        "lidar_base"
+      ],
+      "lidar_base": [
+        "lidar_mast"
+      ],
+      "lidar_mast": [
+        "base_link"
+      ],
+      "navsat_link": [
+        "base_link"
+      ],
+      "base_footprint": [
+        "map"
+      ]
+    },
+    "tf_static_transforms": [
+      {
+        "parent": "base_footprint",
+        "child": "base_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.175,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "bot_storage_base",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.2325,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.707107,
+        "qw": 0.707107
+      },
+      {
+        "parent": "base_link",
+        "child": "rgb_camera",
+        "tx": 0.685,
+        "ty": 0.0,
+        "tz": 0.15,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "rgb_camera",
+        "child": "camera_link_optical",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.151,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_base",
+        "child": "imu_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_base",
+        "child": "laser_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.027,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_mast",
+        "child": "lidar_base",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.431,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "lidar_mast",
+        "tx": 0.6,
+        "ty": 0.0,
+        "tz": 0.2075,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "navsat_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "map",
+        "child": "base_footprint",
+        "tx": 42.0,
+        "ty": -82.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      }
+    ],
+    "scan_points_last_meta": {
+      "width": 900,
+      "height": 16,
+      "point_step": 32,
+      "is_dense": false,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "intensity",
+          "offset": 16,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "ring",
+          "offset": 24,
+          "datatype": 4,
+          "count": 1
+        }
+      ],
+      "total_points": 14400,
+      "finite_points": 13370,
+      "nan_points": 4,
+      "inf_points": 1030
+    },
+    "scan_obstacles_last_meta": {
+      "width": 1263,
+      "height": 1,
+      "point_step": 16,
+      "is_dense": false,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        }
+      ],
+      "total_points": 1263,
+      "finite_points": 1263,
+      "nan_points": 0,
+      "inf_points": 0
+    },
+    "scan_points_last_stamp_ns": 158340300000000,
+    "scan_obstacles_last_stamp_ns": 158340300000000,
+    "grid_last": {
+      "frame_id": "map",
+      "stamp_ns": 158340300000000,
+      "resolution_m": 0.25,
+      "length_x_m": 40.0,
+      "length_y_m": 40.0,
+      "pose_x": 42.6,
+      "pose_y": -82.0,
+      "layers": [
+        "elevation",
+        "elevation_prior",
+        "obstacle",
+        "traversability"
+      ],
+      "layer_stats": {
+        "elevation": {
+          "size": 25600,
+          "finite_count": 2254,
+          "nan_count": 23346,
+          "min": -0.2217,
+          "max": 7.852,
+          "gt_0_count": 1514,
+          "eq_100_count": 0
+        },
+        "elevation_prior": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 8.1416,
+          "max": 18.8886,
+          "gt_0_count": 25600,
+          "eq_100_count": 0
+        },
+        "obstacle": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "gt_0_count": 0,
+          "eq_100_count": 0
+        },
+        "traversability": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "gt_0_count": 0,
+          "eq_100_count": 0
+        }
+      }
+    },
+    "costmap_last": {
+      "frame_id": "map",
+      "stamp_ns": 158340300000000,
+      "resolution_m": 0.25,
+      "width": 160,
+      "height": 160,
+      "origin_x": 22.6,
+      "origin_y": -102.0,
+      "unknown_neg1_count": 0,
+      "free_0_count": 25600,
+      "occupied_gt0_count": 0,
+      "lethal_100_count": 0
+    },
+    "imu_last": {
+      "frame_id": "imu_link",
+      "stamp_ns": 158340380000000,
+      "ax": 0.27981060012120346,
+      "ay": -0.7220821387776565,
+      "az": 9.764154963961104,
+      "gx": 0.0012730522150895358,
+      "gy": -0.00036200113136353033,
+      "gz": -0.0005590728257860696
+    },
+    "trn_quality_count": 0,
+    "trn_quality_last": null,
+    "runtime_param_dumps_saved": [],
+    "rss_samples": [
+      {
+        "t_s": 0.0,
+        "obstacle_node_rss_mb": 33.64,
+        "bridge_rss_mb": 33.47,
+        "rsp_rss_mb": 33.54
+      },
+      {
+        "t_s": 1.01,
+        "obstacle_node_rss_mb": 33.64,
+        "bridge_rss_mb": 33.47,
+        "rsp_rss_mb": 33.54
+      },
+      {
+        "t_s": 2.01,
+        "obstacle_node_rss_mb": 33.64,
+        "bridge_rss_mb": 33.47,
+        "rsp_rss_mb": 33.54
+      },
+      {
+        "t_s": 3.01,
+        "obstacle_node_rss_mb": 33.64,
+        "bridge_rss_mb": 33.47,
+        "rsp_rss_mb": 33.54
+      },
+      {
+        "t_s": 4.01,
+        "obstacle_node_rss_mb": 33.64,
+        "bridge_rss_mb": 33.47,
+        "rsp_rss_mb": 33.54
+      }
+    ]
+  },
+  {
+    "viewpoint": {
+      "id": "N5_yucca_agave",
+      "description": "Yucca or agave in 3.5-16m ring",
+      "available": true,
+      "x": -58.0,
+      "y": 30.0,
+      "sand_z": 8.8,
+      "slope_deg": 6.36,
+      "nearby_cats_3p5_to_16m": {
+        "yucca": 27,
+        "other_vegetation": 4,
+        "cholla": 4,
+        "bushes_shrubs": 1
+      },
+      "score": 126.0
+    },
+    "full_localization_stack": false,
+    "spawn_requested": {
+      "x": -58.0,
+      "y": 30.0,
+      "z": 9.586,
+      "dem_z_m": 8.8359
+    },
+    "settled_source_pose": {
+      "name": "alpha",
+      "entity_id": 7476,
+      "stamp_ns": 158353490000000,
+      "src_sim_s": 158353.49000000002,
+      "x": -58.00462010407015,
+      "y": 29.986607187561095,
+      "z": 8.948995990957938,
+      "qx": 0.02152632593149002,
+      "qy": -0.046004561152947966,
+      "qz": -0.02340562962625461,
+      "qw": 0.9984349624020659,
+      "yaw": -0.048940492271991314,
+      "qnorm_raw": 0.9999999999999999,
+      "recv_wall_s": 670819.432464197,
+      "seq": 430,
+      "ts_anomaly": "ok"
+    },
+    "source_pose_summary": {
+      "topic": "/world/thar_desert/dynamic_pose/info",
+      "entity": "alpha",
+      "samples": 430,
+      "src_span_s": 8.57,
+      "rate_hz": 50.058,
+      "median_gap_ms": 20.0,
+      "max_gap_ms": 20.0,
+      "dup_src_ns": 0,
+      "rev_src_ns": 0,
+      "reject_counts": {
+        "entity_not_found": 21
+      },
+      "despawn_count": 0,
+      "respawn_count": 0,
+      "observer_exited_unexpectedly": false,
+      "first_stamp_ns": 158344920000000,
+      "last_stamp_ns": 158353490000000
+    },
+    "message_counts": {
+      "scan_points": 50,
+      "scan_obstacles": 50,
+      "obstacle_grid": 50,
+      "obstacle_costmap": 50,
+      "imu": 500,
+      "tf": 0,
+      "tf_static": 2,
+      "clock": 500,
+      "trn_quality": 0
+    },
+    "rates": {
+      "scan_points": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158348500000000,
+        "last_ns": 158353400000000
+      },
+      "scan_obstacles": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158348500000000,
+        "last_ns": 158353400000000
+      },
+      "obstacle_grid": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158348500000000,
+        "last_ns": 158353400000000
+      },
+      "obstacle_costmap": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158348500000000,
+        "last_ns": 158353400000000
+      },
+      "imu": {
+        "count": 500,
+        "span_s": 4.99,
+        "rate_hz": 100.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 10.0,
+        "max_gap_ms": 10.0,
+        "first_ns": 158348490000000,
+        "last_ns": 158353480000000
+      },
+      "clock": {
+        "count": 500,
+        "span_s": 4.99,
+        "rate_hz": 100.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 10.0,
+        "max_gap_ms": 10.0,
+        "first_ns": 158348490000000,
+        "last_ns": 158353480000000
+      }
+    },
+    "frames": {
+      "scan_points": [
+        "laser_link"
+      ],
+      "scan_obstacles": [
+        "laser_link"
+      ],
+      "obstacle_grid": [
+        "map"
+      ],
+      "obstacle_costmap": [
+        "map"
+      ],
+      "imu": [
+        "imu_link"
+      ]
+    },
+    "tf_dynamic_parents": {},
+    "tf_static_parents": {
+      "base_link": [
+        "base_footprint"
+      ],
+      "bot_storage_base": [
+        "base_link"
+      ],
+      "rgb_camera": [
+        "base_link"
+      ],
+      "camera_link_optical": [
+        "rgb_camera"
+      ],
+      "imu_link": [
+        "lidar_base"
+      ],
+      "laser_link": [
+        "lidar_base"
+      ],
+      "lidar_base": [
+        "lidar_mast"
+      ],
+      "lidar_mast": [
+        "base_link"
+      ],
+      "navsat_link": [
+        "base_link"
+      ],
+      "base_footprint": [
+        "map"
+      ]
+    },
+    "tf_static_transforms": [
+      {
+        "parent": "base_footprint",
+        "child": "base_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.175,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "bot_storage_base",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.2325,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.707107,
+        "qw": 0.707107
+      },
+      {
+        "parent": "base_link",
+        "child": "rgb_camera",
+        "tx": 0.685,
+        "ty": 0.0,
+        "tz": 0.15,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "rgb_camera",
+        "child": "camera_link_optical",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.151,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_base",
+        "child": "imu_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_base",
+        "child": "laser_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.027,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_mast",
+        "child": "lidar_base",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.431,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "lidar_mast",
+        "tx": 0.6,
+        "ty": 0.0,
+        "tz": 0.2075,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "navsat_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "map",
+        "child": "base_footprint",
+        "tx": -58.0,
+        "ty": 30.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      }
+    ],
+    "scan_points_last_meta": {
+      "width": 900,
+      "height": 16,
+      "point_step": 32,
+      "is_dense": false,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "intensity",
+          "offset": 16,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "ring",
+          "offset": 24,
+          "datatype": 4,
+          "count": 1
+        }
+      ],
+      "total_points": 14400,
+      "finite_points": 11582,
+      "nan_points": 6,
+      "inf_points": 2818
+    },
+    "scan_obstacles_last_meta": {
+      "width": 933,
+      "height": 1,
+      "point_step": 16,
+      "is_dense": false,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        }
+      ],
+      "total_points": 933,
+      "finite_points": 933,
+      "nan_points": 0,
+      "inf_points": 0
+    },
+    "scan_points_last_stamp_ns": 158353400000000,
+    "scan_obstacles_last_stamp_ns": 158353400000000,
+    "grid_last": {
+      "frame_id": "map",
+      "stamp_ns": 158353400000000,
+      "resolution_m": 0.25,
+      "length_x_m": 40.0,
+      "length_y_m": 40.0,
+      "pose_x": -57.4,
+      "pose_y": 30.0,
+      "layers": [
+        "elevation",
+        "elevation_prior",
+        "obstacle",
+        "traversability"
+      ],
+      "layer_stats": {
+        "elevation": {
+          "size": 25600,
+          "finite_count": 1280,
+          "nan_count": 24320,
+          "min": -2.4776,
+          "max": 3.1904,
+          "gt_0_count": 735,
+          "eq_100_count": 0
+        },
+        "elevation_prior": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 5.4384,
+          "max": 11.8925,
+          "gt_0_count": 25600,
+          "eq_100_count": 0
+        },
+        "obstacle": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "gt_0_count": 0,
+          "eq_100_count": 0
+        },
+        "traversability": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "gt_0_count": 0,
+          "eq_100_count": 0
+        }
+      }
+    },
+    "costmap_last": {
+      "frame_id": "map",
+      "stamp_ns": 158353400000000,
+      "resolution_m": 0.25,
+      "width": 160,
+      "height": 160,
+      "origin_x": -77.4,
+      "origin_y": 10.0,
+      "unknown_neg1_count": 0,
+      "free_0_count": 25600,
+      "occupied_gt0_count": 0,
+      "lethal_100_count": 0
+    },
+    "imu_last": {
+      "frame_id": "imu_link",
+      "stamp_ns": 158353480000000,
+      "ax": 0.8664000111352056,
+      "ay": 0.429449677622326,
+      "az": 9.73687494587059,
+      "gx": -0.00010526317945853419,
+      "gy": -0.00010858612632642505,
+      "gz": -3.02430369243209e-05
+    },
+    "trn_quality_count": 0,
+    "trn_quality_last": null,
+    "runtime_param_dumps_saved": [],
+    "rss_samples": [
+      {
+        "t_s": 0.0,
+        "obstacle_node_rss_mb": 33.57,
+        "bridge_rss_mb": 33.46,
+        "rsp_rss_mb": 33.73
+      },
+      {
+        "t_s": 1.0,
+        "obstacle_node_rss_mb": 33.57,
+        "bridge_rss_mb": 33.46,
+        "rsp_rss_mb": 33.73
+      },
+      {
+        "t_s": 2.01,
+        "obstacle_node_rss_mb": 33.57,
+        "bridge_rss_mb": 33.46,
+        "rsp_rss_mb": 33.73
+      },
+      {
+        "t_s": 3.01,
+        "obstacle_node_rss_mb": 33.57,
+        "bridge_rss_mb": 33.46,
+        "rsp_rss_mb": 33.73
+      },
+      {
+        "t_s": 4.01,
+        "obstacle_node_rss_mb": 33.57,
+        "bridge_rss_mb": 33.46,
+        "rsp_rss_mb": 33.73
+      }
+    ]
+  },
+  {
+    "viewpoint": {
+      "id": "N6_mixed_veg",
+      "description": "Mixed vegetation (>=3 non-sand categories)",
+      "available": true,
+      "x": 90.0,
+      "y": 46.0,
+      "sand_z": 2.03,
+      "slope_deg": 4.9,
+      "nearby_cats_3p5_to_16m": {
+        "other_vegetation": 8,
+        "cholla": 4,
+        "succulents": 2,
+        "dracaena_trees": 12,
+        "agave": 1,
+        "unknown": 8,
+        "bushes_shrubs": 1,
+        "yucca": 3,
+        "boulders_rocks": 1
+      },
+      "score": 120.0
+    },
+    "full_localization_stack": false,
+    "spawn_requested": {
+      "x": 90.0,
+      "y": 46.0,
+      "z": 2.775,
+      "dem_z_m": 2.0254
+    },
+    "settled_source_pose": {
+      "name": "alpha",
+      "entity_id": 7518,
+      "stamp_ns": 158371370000000,
+      "src_sim_s": 158371.37,
+      "x": 90.00507638314063,
+      "y": 46.006445081400294,
+      "z": 2.2081533329561744,
+      "qx": -0.014915190761306527,
+      "qy": 0.005254243336010633,
+      "qz": -0.0034711547230434755,
+      "qw": 0.9998689319587886,
+      "yaw": -0.007098579391857939,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 670837.873225715,
+      "seq": 424,
+      "ts_anomaly": "ok"
+    },
+    "source_pose_summary": {
+      "topic": "/world/thar_desert/dynamic_pose/info",
+      "entity": "alpha",
+      "samples": 424,
+      "src_span_s": 8.44,
+      "rate_hz": 50.118,
+      "median_gap_ms": 20.0,
+      "max_gap_ms": 20.0,
+      "dup_src_ns": 0,
+      "rev_src_ns": 0,
+      "reject_counts": {
+        "entity_not_found": 21
+      },
+      "despawn_count": 0,
+      "respawn_count": 0,
+      "observer_exited_unexpectedly": false,
+      "first_stamp_ns": 158362930000000,
+      "last_stamp_ns": 158371370000000
+    },
+    "message_counts": {
+      "scan_points": 50,
+      "scan_obstacles": 50,
+      "obstacle_grid": 50,
+      "obstacle_costmap": 50,
+      "imu": 501,
+      "tf": 0,
+      "tf_static": 2,
+      "clock": 500,
+      "trn_quality": 0
+    },
+    "rates": {
+      "scan_points": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158366400000000,
+        "last_ns": 158371300000000
+      },
+      "scan_obstacles": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158366400000000,
+        "last_ns": 158371300000000
+      },
+      "obstacle_grid": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158366400000000,
+        "last_ns": 158371300000000
+      },
+      "obstacle_costmap": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158366400000000,
+        "last_ns": 158371300000000
+      },
+      "imu": {
+        "count": 501,
+        "span_s": 5.0,
+        "rate_hz": 100.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 10.0,
+        "max_gap_ms": 10.0,
+        "first_ns": 158366380000000,
+        "last_ns": 158371380000000
+      },
+      "clock": {
+        "count": 500,
+        "span_s": 4.99,
+        "rate_hz": 100.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 10.0,
+        "max_gap_ms": 10.0,
+        "first_ns": 158366390000000,
+        "last_ns": 158371380000000
+      }
+    },
+    "frames": {
+      "scan_points": [
+        "laser_link"
+      ],
+      "scan_obstacles": [
+        "laser_link"
+      ],
+      "obstacle_grid": [
+        "map"
+      ],
+      "obstacle_costmap": [
+        "map"
+      ],
+      "imu": [
+        "imu_link"
+      ]
+    },
+    "tf_dynamic_parents": {},
+    "tf_static_parents": {
+      "base_link": [
+        "base_footprint"
+      ],
+      "bot_storage_base": [
+        "base_link"
+      ],
+      "rgb_camera": [
+        "base_link"
+      ],
+      "camera_link_optical": [
+        "rgb_camera"
+      ],
+      "imu_link": [
+        "lidar_base"
+      ],
+      "laser_link": [
+        "lidar_base"
+      ],
+      "lidar_base": [
+        "lidar_mast"
+      ],
+      "lidar_mast": [
+        "base_link"
+      ],
+      "navsat_link": [
+        "base_link"
+      ],
+      "base_footprint": [
+        "map"
+      ]
+    },
+    "tf_static_transforms": [
+      {
+        "parent": "base_footprint",
+        "child": "base_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.175,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "bot_storage_base",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.2325,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.707107,
+        "qw": 0.707107
+      },
+      {
+        "parent": "base_link",
+        "child": "rgb_camera",
+        "tx": 0.685,
+        "ty": 0.0,
+        "tz": 0.15,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "rgb_camera",
+        "child": "camera_link_optical",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.151,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_base",
+        "child": "imu_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_base",
+        "child": "laser_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.027,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_mast",
+        "child": "lidar_base",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.431,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "lidar_mast",
+        "tx": 0.6,
+        "ty": 0.0,
+        "tz": 0.2075,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "navsat_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "map",
+        "child": "base_footprint",
+        "tx": 90.0,
+        "ty": 46.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      }
+    ],
+    "scan_points_last_meta": {
+      "width": 900,
+      "height": 16,
+      "point_step": 32,
+      "is_dense": false,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "intensity",
+          "offset": 16,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "ring",
+          "offset": 24,
+          "datatype": 4,
+          "count": 1
+        }
+      ],
+      "total_points": 14400,
+      "finite_points": 12136,
+      "nan_points": 3,
+      "inf_points": 2264
+    },
+    "scan_obstacles_last_meta": {
+      "width": 567,
+      "height": 1,
+      "point_step": 16,
+      "is_dense": false,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        }
+      ],
+      "total_points": 567,
+      "finite_points": 567,
+      "nan_points": 0,
+      "inf_points": 0
+    },
+    "scan_points_last_stamp_ns": 158371300000000,
+    "scan_obstacles_last_stamp_ns": 158371300000000,
+    "grid_last": {
+      "frame_id": "map",
+      "stamp_ns": 158371300000000,
+      "resolution_m": 0.25,
+      "length_x_m": 40.0,
+      "length_y_m": 40.0,
+      "pose_x": 90.6,
+      "pose_y": 46.0,
+      "layers": [
+        "elevation",
+        "elevation_prior",
+        "obstacle",
+        "traversability"
+      ],
+      "layer_stats": {
+        "elevation": {
+          "size": 25600,
+          "finite_count": 1603,
+          "nan_count": 23997,
+          "min": -0.8201,
+          "max": 5.2508,
+          "gt_0_count": 928,
+          "eq_100_count": 0
+        },
+        "elevation_prior": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 1.1497,
+          "max": 8.4482,
+          "gt_0_count": 25600,
+          "eq_100_count": 0
+        },
+        "obstacle": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 0.0,
+          "max": 100.0,
+          "gt_0_count": 123,
+          "eq_100_count": 123
+        },
+        "traversability": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "gt_0_count": 0,
+          "eq_100_count": 0
+        }
+      }
+    },
+    "costmap_last": {
+      "frame_id": "map",
+      "stamp_ns": 158371300000000,
+      "resolution_m": 0.25,
+      "width": 160,
+      "height": 160,
+      "origin_x": 70.6,
+      "origin_y": 26.0,
+      "unknown_neg1_count": 0,
+      "free_0_count": 25477,
+      "occupied_gt0_count": 123,
+      "lethal_100_count": 123
+    },
+    "imu_last": {
+      "frame_id": "imu_link",
+      "stamp_ns": 158371380000000,
+      "ax": -0.08921841250089041,
+      "ay": -0.28571471582034264,
+      "az": 9.790955455508698,
+      "gx": -0.0008068501497420085,
+      "gy": -0.0012897820679137343,
+      "gz": -0.000298815117837421
+    },
+    "trn_quality_count": 0,
+    "trn_quality_last": null,
+    "runtime_param_dumps_saved": [],
+    "rss_samples": [
+      {
+        "t_s": 0.0,
+        "obstacle_node_rss_mb": 33.65,
+        "bridge_rss_mb": 33.62,
+        "rsp_rss_mb": 33.62
+      },
+      {
+        "t_s": 1.01,
+        "obstacle_node_rss_mb": 33.65,
+        "bridge_rss_mb": 33.62,
+        "rsp_rss_mb": 33.62
+      },
+      {
+        "t_s": 2.01,
+        "obstacle_node_rss_mb": 33.65,
+        "bridge_rss_mb": 33.62,
+        "rsp_rss_mb": 33.62
+      },
+      {
+        "t_s": 3.01,
+        "obstacle_node_rss_mb": 33.65,
+        "bridge_rss_mb": 33.62,
+        "rsp_rss_mb": 33.62
+      },
+      {
+        "t_s": 4.01,
+        "obstacle_node_rss_mb": 33.65,
+        "bridge_rss_mb": 33.62,
+        "rsp_rss_mb": 33.62
+      }
+    ]
+  },
+  {
+    "viewpoint": {
+      "id": "N7_sloped_sand",
+      "description": "Naturally sloped bare terrain (minimal non-sand)",
+      "available": true,
+      "x": -2.0,
+      "y": 58.0,
+      "sand_z": 3.98,
+      "slope_deg": 9.87,
+      "nearby_cats_3p5_to_16m": {},
+      "score": 39.46
+    },
+    "full_localization_stack": false,
+    "spawn_requested": {
+      "x": -2.0,
+      "y": 58.0,
+      "z": 4.598,
+      "dem_z_m": 3.8477
+    },
+    "settled_source_pose": {
+      "name": "alpha",
+      "entity_id": 7560,
+      "stamp_ns": 158384460000000,
+      "src_sim_s": 158384.46000000002,
+      "x": -1.916691680205926,
+      "y": 58.110640601971035,
+      "z": 4.1637366033389664,
+      "qx": -0.13692190594673648,
+      "qy": 0.044284578499411614,
+      "qz": 0.06415372356875158,
+      "qw": 0.9875097809800705,
+      "yaw": 0.11547150055683211,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 670851.502097234,
+      "seq": 429,
+      "ts_anomaly": "ok"
+    },
+    "source_pose_summary": {
+      "topic": "/world/thar_desert/dynamic_pose/info",
+      "entity": "alpha",
+      "samples": 429,
+      "src_span_s": 8.55,
+      "rate_hz": 50.058,
+      "median_gap_ms": 20.0,
+      "max_gap_ms": 20.0,
+      "dup_src_ns": 0,
+      "rev_src_ns": 0,
+      "reject_counts": {
+        "entity_not_found": 22
+      },
+      "despawn_count": 0,
+      "respawn_count": 0,
+      "observer_exited_unexpectedly": false,
+      "first_stamp_ns": 158375910000000,
+      "last_stamp_ns": 158384460000000
+    },
+    "message_counts": {
+      "scan_points": 50,
+      "scan_obstacles": 50,
+      "obstacle_grid": 50,
+      "obstacle_costmap": 50,
+      "imu": 500,
+      "tf": 0,
+      "tf_static": 2,
+      "clock": 500,
+      "trn_quality": 0
+    },
+    "rates": {
+      "scan_points": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158379500000000,
+        "last_ns": 158384400000000
+      },
+      "scan_obstacles": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158379500000000,
+        "last_ns": 158384400000000
+      },
+      "obstacle_grid": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158379400000000,
+        "last_ns": 158384300000000
+      },
+      "obstacle_costmap": {
+        "count": 50,
+        "span_s": 4.9,
+        "rate_hz": 10.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 100.0,
+        "max_gap_ms": 100.0,
+        "first_ns": 158379400000000,
+        "last_ns": 158384300000000
+      },
+      "imu": {
+        "count": 500,
+        "span_s": 4.99,
+        "rate_hz": 100.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 10.0,
+        "max_gap_ms": 10.0,
+        "first_ns": 158379470000000,
+        "last_ns": 158384460000000
+      },
+      "clock": {
+        "count": 500,
+        "span_s": 4.99,
+        "rate_hz": 100.0,
+        "dup_count": 0,
+        "rev_count": 0,
+        "median_gap_ms": 10.0,
+        "max_gap_ms": 10.0,
+        "first_ns": 158379470000000,
+        "last_ns": 158384460000000
+      }
+    },
+    "frames": {
+      "scan_points": [
+        "laser_link"
+      ],
+      "scan_obstacles": [
+        "laser_link"
+      ],
+      "obstacle_grid": [
+        "map"
+      ],
+      "obstacle_costmap": [
+        "map"
+      ],
+      "imu": [
+        "imu_link"
+      ]
+    },
+    "tf_dynamic_parents": {},
+    "tf_static_parents": {
+      "base_link": [
+        "base_footprint"
+      ],
+      "bot_storage_base": [
+        "base_link"
+      ],
+      "rgb_camera": [
+        "base_link"
+      ],
+      "camera_link_optical": [
+        "rgb_camera"
+      ],
+      "imu_link": [
+        "lidar_base"
+      ],
+      "laser_link": [
+        "lidar_base"
+      ],
+      "lidar_base": [
+        "lidar_mast"
+      ],
+      "lidar_mast": [
+        "base_link"
+      ],
+      "navsat_link": [
+        "base_link"
+      ],
+      "base_footprint": [
+        "map"
+      ]
+    },
+    "tf_static_transforms": [
+      {
+        "parent": "base_footprint",
+        "child": "base_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.175,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "bot_storage_base",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.2325,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.707107,
+        "qw": 0.707107
+      },
+      {
+        "parent": "base_link",
+        "child": "rgb_camera",
+        "tx": 0.685,
+        "ty": 0.0,
+        "tz": 0.15,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "rgb_camera",
+        "child": "camera_link_optical",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.151,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_base",
+        "child": "imu_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_base",
+        "child": "laser_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.027,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "lidar_mast",
+        "child": "lidar_base",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.431,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "lidar_mast",
+        "tx": 0.6,
+        "ty": 0.0,
+        "tz": 0.2075,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "base_link",
+        "child": "navsat_link",
+        "tx": 0.0,
+        "ty": 0.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "parent": "map",
+        "child": "base_footprint",
+        "tx": -2.0,
+        "ty": 58.0,
+        "tz": 0.0,
+        "qx": 0.0,
+        "qy": 0.0,
+        "qz": 0.0,
+        "qw": 1.0
+      }
+    ],
+    "scan_points_last_meta": {
+      "width": 900,
+      "height": 16,
+      "point_step": 32,
+      "is_dense": false,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "intensity",
+          "offset": 16,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "ring",
+          "offset": 24,
+          "datatype": 4,
+          "count": 1
+        }
+      ],
+      "total_points": 14400,
+      "finite_points": 11460,
+      "nan_points": 4,
+      "inf_points": 2940
+    },
+    "scan_obstacles_last_meta": {
+      "width": 1680,
+      "height": 1,
+      "point_step": 16,
+      "is_dense": false,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        }
+      ],
+      "total_points": 1680,
+      "finite_points": 1680,
+      "nan_points": 0,
+      "inf_points": 0
+    },
+    "scan_points_last_stamp_ns": 158384400000000,
+    "scan_obstacles_last_stamp_ns": 158384400000000,
+    "grid_last": {
+      "frame_id": "map",
+      "stamp_ns": 158384300000000,
+      "resolution_m": 0.25,
+      "length_x_m": 40.0,
+      "length_y_m": 40.0,
+      "pose_x": -1.4,
+      "pose_y": 58.0,
+      "layers": [
+        "elevation",
+        "elevation_prior",
+        "obstacle",
+        "traversability"
+      ],
+      "layer_stats": {
+        "elevation": {
+          "size": 25600,
+          "finite_count": 1789,
+          "nan_count": 23811,
+          "min": -3.5154,
+          "max": 5.8524,
+          "gt_0_count": 491,
+          "eq_100_count": 0
+        },
+        "elevation_prior": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 1.9318,
+          "max": 9.9385,
+          "gt_0_count": 25600,
+          "eq_100_count": 0
+        },
+        "obstacle": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 0.0,
+          "max": 100.0,
+          "gt_0_count": 68,
+          "eq_100_count": 68
+        },
+        "traversability": {
+          "size": 25600,
+          "finite_count": 25600,
+          "nan_count": 0,
+          "min": 0.0,
+          "max": 0.0,
+          "gt_0_count": 0,
+          "eq_100_count": 0
+        }
+      }
+    },
+    "costmap_last": {
+      "frame_id": "map",
+      "stamp_ns": 158384300000000,
+      "resolution_m": 0.25,
+      "width": 160,
+      "height": 160,
+      "origin_x": -21.4,
+      "origin_y": 38.0,
+      "unknown_neg1_count": 0,
+      "free_0_count": 25532,
+      "occupied_gt0_count": 68,
+      "lethal_100_count": 68
+    },
+    "imu_last": {
+      "frame_id": "imu_link",
+      "stamp_ns": 158384460000000,
+      "ax": -1.0271687264590872,
+      "ay": -2.6243414139734083,
+      "az": 9.393290797469996,
+      "gx": 0.0014491498481757532,
+      "gy": 0.00012115387576206691,
+      "gz": -0.00017366839185349185
+    },
+    "trn_quality_count": 0,
+    "trn_quality_last": null,
+    "runtime_param_dumps_saved": [],
+    "rss_samples": [
+      {
+        "t_s": 0.0,
+        "obstacle_node_rss_mb": 33.5,
+        "bridge_rss_mb": 33.46,
+        "rsp_rss_mb": 33.59
+      },
+      {
+        "t_s": 1.01,
+        "obstacle_node_rss_mb": 33.5,
+        "bridge_rss_mb": 33.46,
+        "rsp_rss_mb": 33.59
+      },
+      {
+        "t_s": 2.01,
+        "obstacle_node_rss_mb": 33.5,
+        "bridge_rss_mb": 33.46,
+        "rsp_rss_mb": 33.59
+      },
+      {
+        "t_s": 3.01,
+        "obstacle_node_rss_mb": 33.5,
+        "bridge_rss_mb": 33.46,
+        "rsp_rss_mb": 33.59
+      },
+      {
+        "t_s": 4.01,
+        "obstacle_node_rss_mb": 33.5,
+        "bridge_rss_mb": 33.46,
+        "rsp_rss_mb": 33.59
+      }
+    ]
+  }
+]
