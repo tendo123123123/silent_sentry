@@ -1,0 +1,23 @@
+{
+  "task": "task41_coordinate_and_continuous_navigation",
+  "starting_commit": "b3f56c843a0f03b45baaf6f8b1e0de0c49d0f093",
+  "code_commit": "b07ebb9d9f0dccee691baa927bc8292c5a681a24",
+  "single_fixtures": [
+    "A1_clear_short_latest_20261223T212445Z",
+    "A1_clear_short_acq_tf_20261223T212527Z",
+    "A2_clear_curved_latest_20261223T212610Z",
+    "A2_clear_curved_acq_tf_20261223T212656Z",
+    "A3_sloped_sand_20261223T212741Z",
+    "B1_boulders_20261223T212824Z",
+    "B2_bushes_20261223T212911Z",
+    "B3_succulents_20261223T212959Z",
+    "B4_yucca_agave_20261223T213046Z",
+    "B5_dracaena_20261223T213132Z",
+    "B6_mixed_veg_20261223T213208Z",
+    "C1_task13_region_20261223T213255Z"
+  ],
+  "sblp_sessions": [
+    "SBLP_seed42_20261223T213348Z",
+    "SBLP_seed101_20261223T213525Z"
+  ]
+}

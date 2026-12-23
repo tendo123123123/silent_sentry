@@ -277,6 +277,7 @@ def _run_waypoints_session(
     cleanup_report: dict[str, Any] = {}
     rem_report: dict[str, Any] = {}
     wp_results: list[dict[str, Any]] = []
+    wp_stop_windows: list[dict[str, Any]] = []
     cmd_auth_info: dict[str, Any] = {}
     wd_reason = None
     fallback_invoked = False
@@ -391,7 +392,7 @@ def _run_waypoints_session(
                             ))
                             if not wd_history or wd_history[-1] != st_wd.reason.value:
                                 wd_history.append(st_wd.reason.value)
-                            if st_wd.triggered:
+                            if st_wd.terminated:
                                 wp_wd_reason = st_wd.reason.value
                                 wd_reason = wp_wd_reason
                                 gh.cancel_goal_async()
@@ -430,6 +431,13 @@ def _run_waypoints_session(
                     est_err = math.hypot(est_end[0] - gx, est_end[1] - gy) if est_end else None
                     loc_disc = math.hypot(gt_end["x"] - est_end[0], gt_end["y"] - est_end[1]) if (gt_end and est_end) else None
 
+                    wp_stop_windows.append({
+                        "wp_idx": wi,
+                        "req_goal_xy": [gx, gy],
+                        "t_stop_req": t_stop_req,
+                        "t_eval": t_eval,
+                        "status": st_name,
+                    })
                     wp_results.append({
                         "wp_idx": wi,
                         "seed": seed,
@@ -461,10 +469,12 @@ def _run_waypoints_session(
             "odom_hist": node.odom_hist,
             "cmd_hist": node.cmd_hist,
             "wheel_mag_hist": node.wheel_mag_hist,
+            "wheel_cmp_hist": node.wheel_cmp_hist,
             "obs_pt_counts": node.obs_pt_counts,
             "obs_min_ranges": node.obs_min_ranges,
             "diag_hist": node.diag_hist,
             "wd_history": wd_history,
+            "wp_stop_windows": wp_stop_windows,
         }) + "\n")
 
         first_diag = node.diag_hist[0] if node.diag_hist else None

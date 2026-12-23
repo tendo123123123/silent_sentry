@@ -1,0 +1,93 @@
+[
+  {
+    "fixture": "M0_stationary",
+    "groups": 50,
+    "filter_changes": 1,
+    "support_changes": 2,
+    "dem_coverage_changes": 0,
+    "true_obs_to_non_obs": 0,
+    "true_non_obs_to_obs": 4,
+    "true_class_changes_total": 4,
+    "same_obs_moved_in_grid": 1,
+    "entered_grid": 0,
+    "left_grid": 0
+  },
+  {
+    "fixture": "M1_straight",
+    "groups": 68,
+    "filter_changes": 25,
+    "support_changes": 3399,
+    "dem_coverage_changes": 0,
+    "true_obs_to_non_obs": 34,
+    "true_non_obs_to_obs": 83,
+    "true_class_changes_total": 117,
+    "same_obs_moved_in_grid": 453,
+    "entered_grid": 0,
+    "left_grid": 0
+  },
+  {
+    "fixture": "M2_start_stop",
+    "groups": 69,
+    "filter_changes": 153,
+    "support_changes": 3915,
+    "dem_coverage_changes": 0,
+    "true_obs_to_non_obs": 136,
+    "true_non_obs_to_obs": 303,
+    "true_class_changes_total": 439,
+    "same_obs_moved_in_grid": 727,
+    "entered_grid": 1,
+    "left_grid": 0
+  },
+  {
+    "fixture": "M3_reverse",
+    "groups": 63,
+    "filter_changes": 31,
+    "support_changes": 2584,
+    "dem_coverage_changes": 0,
+    "true_obs_to_non_obs": 72,
+    "true_non_obs_to_obs": 59,
+    "true_class_changes_total": 131,
+    "same_obs_moved_in_grid": 345,
+    "entered_grid": 0,
+    "left_grid": 1
+  },
+  {
+    "fixture": "M4_curved",
+    "groups": 69,
+    "filter_changes": 235,
+    "support_changes": 13382,
+    "dem_coverage_changes": 0,
+    "true_obs_to_non_obs": 302,
+    "true_non_obs_to_obs": 157,
+    "true_class_changes_total": 459,
+    "same_obs_moved_in_grid": 1615,
+    "entered_grid": 0,
+    "left_grid": 0
+  },
+  {
+    "fixture": "M4_curved_repeat",
+    "groups": 70,
+    "filter_changes": 99,
+    "support_changes": 12042,
+    "dem_coverage_changes": 0,
+    "true_obs_to_non_obs": 351,
+    "true_non_obs_to_obs": 129,
+    "true_class_changes_total": 480,
+    "same_obs_moved_in_grid": 1648,
+    "entered_grid": 1,
+    "left_grid": 0
+  },
+  {
+    "fixture": "M5_inclined_stationary",
+    "groups": 38,
+    "filter_changes": 0,
+    "support_changes": 0,
+    "dem_coverage_changes": 0,
+    "true_obs_to_non_obs": 0,
+    "true_non_obs_to_obs": 0,
+    "true_class_changes_total": 0,
+    "same_obs_moved_in_grid": 0,
+    "entered_grid": 0,
+    "left_grid": 0
+  }
+]

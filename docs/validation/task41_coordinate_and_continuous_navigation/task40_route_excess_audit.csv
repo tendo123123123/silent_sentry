@@ -1,0 +1,14 @@
+fixture,group,straight_m,path_m,excess_m,obs_min_range_m,classification
+A1_clear_short_latest,A,4.1549,4.1709,0.016,1.003,proximity_only
+A1_clear_short_acq_tf,A,4.0969,4.1134,0.0165,1.003,proximity_only
+A2_clear_curved_latest,A,4.7259,4.8939,0.168,0.965,curved_or_avoidance
+A2_clear_curved_acq_tf,A,4.6949,4.8617,0.1668,0.962,curved_or_avoidance
+A3_sloped_sand,A,4.4056,4.5503,0.1447,0.739,proximity_only
+B1_boulders,B,6.5542,6.5636,0.0094,0.996,proximity_only
+B2_bushes,B,6.4859,6.5011,0.0152,5.362,proximity_only
+B3_succulents,B,6.5266,6.5897,0.0631,5.865,proximity_only
+B4_yucca_agave,B,6.4766,6.4828,0.0062,1.241,proximity_only
+B5_dracaena,B,0.0017,0.0104,0.0087,0.975,abort_before_motion
+B6_mixed_veg,B,6.4794,6.4947,0.0153,0.987,proximity_only
+C1_task13_region,C,4.2551,4.3355,0.0804,0.909,proximity_only
+C2_clear_short_repeat,C,4.1833,4.1997,0.0164,1.001,proximity_only

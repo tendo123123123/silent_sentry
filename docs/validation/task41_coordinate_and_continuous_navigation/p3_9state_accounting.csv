@@ -1,0 +1,8 @@
+fixture,groups,filter_changes,support_changes,dem_coverage_changes,true_obs_to_non_obs,true_non_obs_to_obs,true_class_changes_total,same_obs_moved_in_grid,entered_grid,left_grid
+M0_stationary,50,1,2,0,0,4,4,1,0,0
+M1_straight,68,25,3399,0,34,83,117,453,0,0
+M2_start_stop,69,153,3915,0,136,303,439,727,1,0
+M3_reverse,63,31,2584,0,72,59,131,345,0,1
+M4_curved,69,235,13382,0,302,157,459,1615,0,0
+M4_curved_repeat,70,99,12042,0,351,129,480,1648,1,0
+M5_inclined_stationary,38,0,0,0,0,0,0,0,0,0

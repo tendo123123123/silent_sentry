@@ -1,0 +1,408 @@
+{
+  "single_total": 12,
+  "single_traces_ok": 12,
+  "sblp_total": 2,
+  "sblp_traces_ok": 2,
+  "stop_windows_checked": 18,
+  "stop_windows_matched": 18,
+  "single_details": [
+    {
+      "exp_id": "A1_clear_short_latest_20261223T212445Z",
+      "fixture": "A1_clear_short_latest",
+      "ok": true,
+      "path_live_m": 4.1637,
+      "path_replay_m": 4.1637,
+      "path_diff_m": 3e-05,
+      "path_ok": true,
+      "stops_ok": true,
+      "stop_checks": [
+        {
+          "wp_idx": 0,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        }
+      ],
+      "gt_samples": 1457,
+      "odom_samples": 587,
+      "cmd_samples": 339,
+      "wheel_cmp_samples": 1174,
+      "diag_samples": 115,
+      "first_diag_prior_offset_m": 0.6079
+    },
+    {
+      "exp_id": "A1_clear_short_acq_tf_20261223T212527Z",
+      "fixture": "A1_clear_short_acq_tf",
+      "ok": true,
+      "path_live_m": 4.1959,
+      "path_replay_m": 4.1959,
+      "path_diff_m": 0.0,
+      "path_ok": true,
+      "stops_ok": true,
+      "stop_checks": [
+        {
+          "wp_idx": 0,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        }
+      ],
+      "gt_samples": 1412,
+      "odom_samples": 593,
+      "cmd_samples": 342,
+      "wheel_cmp_samples": 1184,
+      "diag_samples": 116,
+      "first_diag_prior_offset_m": 0.6085
+    },
+    {
+      "exp_id": "A2_clear_curved_latest_20261223T212610Z",
+      "fixture": "A2_clear_curved_latest",
+      "ok": true,
+      "path_live_m": 4.9387,
+      "path_replay_m": 4.9387,
+      "path_diff_m": 3e-05,
+      "path_ok": true,
+      "stops_ok": true,
+      "stop_checks": [
+        {
+          "wp_idx": 0,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        }
+      ],
+      "gt_samples": 1528,
+      "odom_samples": 712,
+      "cmd_samples": 415,
+      "wheel_cmp_samples": 1424,
+      "diag_samples": 138,
+      "first_diag_prior_offset_m": 0.6087
+    },
+    {
+      "exp_id": "A2_clear_curved_acq_tf_20261223T212656Z",
+      "fixture": "A2_clear_curved_acq_tf",
+      "ok": true,
+      "path_live_m": 5.0087,
+      "path_replay_m": 5.0087,
+      "path_diff_m": 2e-05,
+      "path_ok": true,
+      "stops_ok": true,
+      "stop_checks": [
+        {
+          "wp_idx": 0,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        }
+      ],
+      "gt_samples": 1541,
+      "odom_samples": 722,
+      "cmd_samples": 422,
+      "wheel_cmp_samples": 1445,
+      "diag_samples": 144,
+      "first_diag_prior_offset_m": 0.5939
+    },
+    {
+      "exp_id": "A3_sloped_sand_20261223T212741Z",
+      "fixture": "A3_sloped_sand",
+      "ok": true,
+      "path_live_m": 4.5933,
+      "path_replay_m": 4.5933,
+      "path_diff_m": 2e-05,
+      "path_ok": true,
+      "stops_ok": true,
+      "stop_checks": [
+        {
+          "wp_idx": 0,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        }
+      ],
+      "gt_samples": 1427,
+      "odom_samples": 612,
+      "cmd_samples": 355,
+      "wheel_cmp_samples": 1224,
+      "diag_samples": 121,
+      "first_diag_prior_offset_m": 0.5698
+    },
+    {
+      "exp_id": "B1_boulders_20261223T212824Z",
+      "fixture": "B1_boulders",
+      "ok": true,
+      "path_live_m": 6.5268,
+      "path_replay_m": 6.5268,
+      "path_diff_m": 4e-05,
+      "path_ok": true,
+      "stops_ok": true,
+      "stop_checks": [
+        {
+          "wp_idx": 0,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        }
+      ],
+      "gt_samples": 1639,
+      "odom_samples": 823,
+      "cmd_samples": 482,
+      "wheel_cmp_samples": 1645,
+      "diag_samples": 161,
+      "first_diag_prior_offset_m": 0.6187
+    },
+    {
+      "exp_id": "B2_bushes_20261223T212911Z",
+      "fixture": "B2_bushes",
+      "ok": true,
+      "path_live_m": 6.6648,
+      "path_replay_m": 6.6648,
+      "path_diff_m": 2e-05,
+      "path_ok": true,
+      "stops_ok": true,
+      "stop_checks": [
+        {
+          "wp_idx": 0,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        }
+      ],
+      "gt_samples": 1656,
+      "odom_samples": 838,
+      "cmd_samples": 491,
+      "wheel_cmp_samples": 1674,
+      "diag_samples": 153,
+      "first_diag_prior_offset_m": 0.6208
+    },
+    {
+      "exp_id": "B3_succulents_20261223T212959Z",
+      "fixture": "B3_succulents",
+      "ok": true,
+      "path_live_m": 6.6763,
+      "path_replay_m": 6.6763,
+      "path_diff_m": 4e-05,
+      "path_ok": true,
+      "stops_ok": true,
+      "stop_checks": [
+        {
+          "wp_idx": 0,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        }
+      ],
+      "gt_samples": 1657,
+      "odom_samples": 838,
+      "cmd_samples": 491,
+      "wheel_cmp_samples": 1673,
+      "diag_samples": 166,
+      "first_diag_prior_offset_m": 0.5805
+    },
+    {
+      "exp_id": "B4_yucca_agave_20261223T213046Z",
+      "fixture": "B4_yucca_agave",
+      "ok": true,
+      "path_live_m": 6.2265,
+      "path_replay_m": 6.2265,
+      "path_diff_m": 5e-05,
+      "path_ok": true,
+      "stops_ok": true,
+      "stop_checks": [
+        {
+          "wp_idx": 0,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        }
+      ],
+      "gt_samples": 1614,
+      "odom_samples": 793,
+      "cmd_samples": 464,
+      "wheel_cmp_samples": 1586,
+      "diag_samples": 155,
+      "first_diag_prior_offset_m": 0.5054
+    },
+    {
+      "exp_id": "B5_dracaena_20261223T213132Z",
+      "fixture": "B5_dracaena",
+      "ok": true,
+      "path_live_m": 0.0111,
+      "path_replay_m": 0.0111,
+      "path_diff_m": 3e-05,
+      "path_ok": true,
+      "stops_ok": true,
+      "stop_checks": [
+        {
+          "wp_idx": 0,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        }
+      ],
+      "gt_samples": 1103,
+      "odom_samples": 289,
+      "cmd_samples": 97,
+      "wheel_cmp_samples": 578,
+      "diag_samples": 57,
+      "first_diag_prior_offset_m": 0.6373
+    },
+    {
+      "exp_id": "B6_mixed_veg_20261223T213208Z",
+      "fixture": "B6_mixed_veg",
+      "ok": true,
+      "path_live_m": 6.5851,
+      "path_replay_m": 6.5851,
+      "path_diff_m": 0.0,
+      "path_ok": true,
+      "stops_ok": true,
+      "stop_checks": [
+        {
+          "wp_idx": 0,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        }
+      ],
+      "gt_samples": 1655,
+      "odom_samples": 833,
+      "cmd_samples": 488,
+      "wheel_cmp_samples": 1665,
+      "diag_samples": 157,
+      "first_diag_prior_offset_m": 0.6603
+    },
+    {
+      "exp_id": "C1_task13_region_20261223T213255Z",
+      "fixture": "C1_task13_region",
+      "ok": true,
+      "path_live_m": 5.2348,
+      "path_replay_m": 5.2348,
+      "path_diff_m": 0.0,
+      "path_ok": true,
+      "stops_ok": true,
+      "stop_checks": [
+        {
+          "wp_idx": 0,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        }
+      ],
+      "gt_samples": 1900,
+      "odom_samples": 1082,
+      "cmd_samples": 640,
+      "wheel_cmp_samples": 1990,
+      "diag_samples": 211,
+      "first_diag_prior_offset_m": 0.5925
+    }
+  ],
+  "sblp_details": [
+    {
+      "exp_id": "SBLP_seed42_20261223T213348Z",
+      "fixture": "SBLP_seed42",
+      "ok": true,
+      "path_live_m": 16.7487,
+      "path_replay_m": 16.7487,
+      "path_diff_m": 0.0,
+      "path_ok": true,
+      "stops_ok": true,
+      "stop_checks": [
+        {
+          "wp_idx": 0,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        },
+        {
+          "wp_idx": 1,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        },
+        {
+          "wp_idx": 2,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        }
+      ],
+      "gt_samples": 4190,
+      "odom_samples": 3363,
+      "cmd_samples": 1989,
+      "wheel_cmp_samples": 6006,
+      "diag_samples": 668,
+      "first_diag_prior_offset_m": 0.6083
+    },
+    {
+      "exp_id": "SBLP_seed101_20261223T213525Z",
+      "fixture": "SBLP_seed101",
+      "ok": true,
+      "path_live_m": 15.5165,
+      "path_replay_m": 15.5165,
+      "path_diff_m": 4e-05,
+      "path_ok": true,
+      "stops_ok": true,
+      "stop_checks": [
+        {
+          "wp_idx": 0,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        },
+        {
+          "wp_idx": 1,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        },
+        {
+          "wp_idx": 2,
+          "match": true,
+          "live_verified": true,
+          "replay_verified": true,
+          "live_reason": "verified_stopped",
+          "replay_reason": "verified_stopped"
+        }
+      ],
+      "gt_samples": 3474,
+      "odom_samples": 2654,
+      "cmd_samples": 1558,
+      "wheel_cmp_samples": 5068,
+      "diag_samples": 514,
+      "first_diag_prior_offset_m": 0.6031
+    }
+  ]
+}

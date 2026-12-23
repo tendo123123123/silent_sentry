@@ -1,0 +1,7 @@
+session,seed,wp_idx,uuid,req_goal_xy,status,watchdog_reason,phys_closest_m,phys_err_m,est_err_m,loc_disc_m,phys_arrived_1m,phys_arrived_2m,stop_verified,stop_reason,wheel_verified,chassis_verified,gt_end_xy,est_end_xy
+SBLP_seed42,42,0,0d2f0d1d1ad64c31b43414ac6a4cf0a6,"[6.0, 0.0]",SUCCEEDED,,1.9151,1.8945,1.9522,0.1728,False,True,True,verified_stopped,True,True,"[4.1067, -0.0668]","[4.0618, -0.2337]"
+SBLP_seed42,42,1,87f39fe137844e1fa76ebfe072a816d5,"[11.0, 3.0]",SUCCEEDED,,1.3026,1.2814,1.9475,0.6986,False,True,True,verified_stopped,True,True,"[9.9944, 2.2057]","[9.6458, 1.6004]"
+SBLP_seed42,42,2,8f2c74694a2a490aa5f606303dd50911,"[15.0, -1.0]",SUCCEEDED,,1.8565,1.8546,1.9983,0.5186,False,True,True,verified_stopped,True,True,"[15.3456, 0.8221]","[14.856, 0.9931]"
+SBLP_seed101,101,0,bd022a0df7d64065b98be2f24582f98f,"[5.0, 3.0]",SUCCEEDED,,1.4991,1.4755,1.9621,0.6674,False,True,True,verified_stopped,True,True,"[3.8487, 2.0772]","[3.8507, 1.4098]"
+SBLP_seed101,101,1,d31af936c51d4d948a9dae385e9a7968,"[10.0, 0.5]",SUCCEEDED,,1.7148,1.6993,1.9685,0.471,False,True,True,verified_stopped,True,True,"[9.1157, 1.9511]","[8.6453, 1.9283]"
+SBLP_seed101,101,2,bb88f74314944f69b2fc0f13662f25c6,"[14.0, 4.0]",SUCCEEDED,,1.2503,1.2334,2.0002,1.2599,False,True,True,verified_stopped,True,True,"[14.0199, 2.7667]","[12.819, 2.3857]"
