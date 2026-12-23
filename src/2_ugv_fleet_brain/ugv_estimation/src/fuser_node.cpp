@@ -163,6 +163,7 @@ FuserNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     odom_pub_ = this->create_publisher<nav_msgs::msg::Odometry>("/odometry/filtered", 10);
     if (publish_diagnostics_) {
         corr_diag_pub_ = this->create_publisher<std_msgs::msg::String>("/fuser/correction_diag", 20);
+        imu_stats_pub_ = this->create_publisher<std_msgs::msg::String>("/fuser/imu_stats", 10);
     }
 
     // Setup TF Broadcaster
@@ -204,6 +205,10 @@ FuserNode::on_activate(const rclcpp_lifecycle::State& /*state*/)
     if (corr_diag_pub_) {
         corr_diag_pub_->on_activate();
     }
+    if (imu_stats_pub_) {
+        imu_stats_pub_->on_activate();
+    }
+    imu_stats_tick_ = 0;
 
     // Setup Topic Subscriptions
     imu_sub_ = this->create_subscription<sensor_msgs::msg::Imu>(
@@ -245,6 +250,9 @@ FuserNode::on_deactivate(const rclcpp_lifecycle::State& /*state*/)
     if (corr_diag_pub_) {
         corr_diag_pub_->on_deactivate();
     }
+    if (imu_stats_pub_) {
+        imu_stats_pub_->on_deactivate();
+    }
 
     return rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn::SUCCESS;
 }
@@ -256,6 +264,7 @@ FuserNode::on_cleanup(const rclcpp_lifecycle::State& /*state*/)
     fuser_.reset();
     odom_pub_.reset();
     corr_diag_pub_.reset();
+    imu_stats_pub_.reset();
     tf_broadcaster_.reset();
     return rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn::SUCCESS;
 }
@@ -858,6 +867,38 @@ void FuserNode::publish_odometry()
     map_tf.transform.rotation.w = mq.w();
 
     tf_broadcaster_->sendTransform(map_tf);
+
+    if (imu_stats_pub_ && (++imu_stats_tick_ % 25 == 0)) {
+        SensorFreshnessState st;
+        {
+            std::lock_guard<std::mutex> lock(state_mtx_);
+            st = imu_state_;
+        }
+        const double elapsed_valid =
+            (std::isfinite(st.first_valid_time_s) && std::isfinite(st.last_valid_time_s))
+                ? (st.last_valid_time_s - st.first_valid_time_s)
+                : 0.0;
+        char buf[512];
+        std::snprintf(
+            buf, sizeof(buf),
+            "{\"sim_s\":%.6f,\"rx\":%lu,\"init\":%lu,\"integrate\":%lu,\"dup\":%lu,"
+            "\"rev\":%lu,\"invalid\":%lu,\"reanchor\":%lu,\"clock_reset\":%lu,"
+            "\"sum_dt_s\":%.6f,\"elapsed_valid_s\":%.6f}",
+            now_s,
+            static_cast<unsigned long>(st.rx_count),
+            static_cast<unsigned long>(st.init_count),
+            static_cast<unsigned long>(st.integrate_count),
+            static_cast<unsigned long>(st.dup_count),
+            static_cast<unsigned long>(st.rev_count),
+            static_cast<unsigned long>(st.invalid_count),
+            static_cast<unsigned long>(st.reanchor_count),
+            static_cast<unsigned long>(st.clock_reset_count),
+            st.sum_integrated_dt_s,
+            elapsed_valid);
+        std_msgs::msg::String sm;
+        sm.data = buf;
+        imu_stats_pub_->publish(sm);
+    }
 }
 
 } // namespace ugv_estimation

@@ -216,7 +216,28 @@ class TerramechanicOdometryCore:
         w_arr = np.asarray(angular_velocity, dtype=np.float64)
         a_arr = np.asarray(linear_acceleration, dtype=np.float64)
         if not (np.all(np.isfinite(q_arr)) and np.all(np.isfinite(w_arr)) and np.all(np.isfinite(a_arr))):
+            self.imu_invalid_count = getattr(self, 'imu_invalid_count', 0) + 1
             return
+
+        self.imu_rx_count = getattr(self, 'imu_rx_count', 0) + 1
+        clock_reset = False
+        dt_imu = None
+        if self.last_imu_time is not None:
+            dt_imu = current_time_s - self.last_imu_time
+            if dt_imu < -1.0:
+                # Simulated clock reset: re-anchor without integrating across reset jump
+                self.v_true_imu = 0.0
+                self.clock_reset_count += 1
+                clock_reset = True
+            elif dt_imu == 0.0:
+                # Task 39 P5: reject duplicate-timestamp IMU payloads BEFORE overwriting
+                # live orientation, angular velocity, or gravity-compensated acceleration.
+                self.imu_dup_count = getattr(self, 'imu_dup_count', 0) + 1
+                return
+            elif dt_imu < 0.0:
+                self.imu_rev_count = getattr(self, 'imu_rev_count', 0) + 1
+                return
+
         self.imu_orientation_q = q_arr
 
         roll, pitch, _ = euler_from_quaternion(self.imu_orientation_q.tolist())
@@ -235,28 +256,23 @@ class TerramechanicOdometryCore:
         a_true = a_body - g_body
         self.imu_linear_accel_body = a_true
 
-        if self.last_imu_time is not None:
-            dt_imu = current_time_s - self.last_imu_time
-            if dt_imu < -1.0:
-                # Simulated clock reset: re-anchor without integrating across reset jump
+        if (not clock_reset) and dt_imu is not None and 0.0 < dt_imu < 0.1:
+            a_forward = a_true[0] - self.imu_accel_bias
+            if self.is_zupt and abs(a_forward) < self.zupt_accel_threshold:
                 self.v_true_imu = 0.0
-                self.clock_reset_count += 1
-            elif 0.0 < dt_imu < 0.1:
-                a_forward = a_true[0] - self.imu_accel_bias
-                if self.is_zupt and abs(a_forward) < self.zupt_accel_threshold:
-                    self.v_true_imu = 0.0
-                    self.imu_accel_bias += self.imu_accel_bias_alpha * a_forward
-                else:
-                    self.v_true_imu += a_forward * dt_imu
+                self.imu_accel_bias += self.imu_accel_bias_alpha * a_forward
+            else:
+                self.v_true_imu += a_forward * dt_imu
 
-                self.v_true_imu = float(
-                    np.clip(
-                        self.v_true_imu,
-                        -self.max_imu_velocity,
-                        self.max_imu_velocity,
-                    )
+            self.v_true_imu = float(
+                np.clip(
+                    self.v_true_imu,
+                    -self.max_imu_velocity,
+                    self.max_imu_velocity,
                 )
+            )
 
+        self.imu_accepted_count = getattr(self, 'imu_accepted_count', 0) + 1
         self.last_imu_time = current_time_s
         self.last_valid_imu_time = current_time_s
         self.imu_stale = False

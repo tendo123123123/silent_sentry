@@ -134,6 +134,8 @@ private:
     // ROS 2 Communication Handles
     rclcpp_lifecycle::LifecyclePublisher<nav_msgs::msg::Odometry>::SharedPtr odom_pub_; ///< Odometry publisher
     rclcpp_lifecycle::LifecyclePublisher<std_msgs::msg::String>::SharedPtr corr_diag_pub_; ///< Optional correction diagnostic publisher
+    rclcpp_lifecycle::LifecyclePublisher<std_msgs::msg::String>::SharedPtr imu_stats_pub_; ///< Optional read-only IMU integration stats publisher
+    uint64_t imu_stats_tick_ = 0;
     bool publish_diagnostics_ = false;
     bool enable_trn_factors_ = true;
     bool use_trn_z_prior_ = true;

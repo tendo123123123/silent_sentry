@@ -184,7 +184,14 @@ struct SensorFreshnessState {
     uint64_t valid_count = 0;
     uint64_t invalid_count = 0;
     uint64_t dup_or_rev_count = 0;
+    uint64_t dup_count = 0;
+    uint64_t rev_count = 0;
+    uint64_t init_count = 0;
+    uint64_t integrate_count = 0;
+    uint64_t reanchor_count = 0;
     uint64_t clock_reset_count = 0;
+    double first_valid_time_s = std::numeric_limits<double>::quiet_NaN();
+    double sum_integrated_dt_s = 0.0;
 
     void reset() {
         last_rx_time_s = std::numeric_limits<double>::quiet_NaN();
@@ -199,7 +206,14 @@ struct SensorFreshnessState {
         valid_count = 0;
         invalid_count = 0;
         dup_or_rev_count = 0;
+        dup_count = 0;
+        rev_count = 0;
+        init_count = 0;
+        integrate_count = 0;
+        reanchor_count = 0;
         clock_reset_count = 0;
+        first_valid_time_s = std::numeric_limits<double>::quiet_NaN();
+        sum_integrated_dt_s = 0.0;
     }
 
     SensorIngestResult ingest(
@@ -248,11 +262,13 @@ struct SensorFreshnessState {
             has_valid_init = true;
             blackout_active = false;
             last_valid_time_s = timestamp_s;
+            first_valid_time_s = timestamp_s;
             integration_anchor_s = timestamp_s;
             last_valid_value = value;
             last_valid_var = var;
             last_valid_is_zero = (std::abs(value) <= 1e-6);
             ++valid_count;
+            ++init_count;
             res.status = SensorIngestStatus::ACCEPTED_INIT;
             res.accepted = true;
             res.integrate = false;
@@ -268,11 +284,13 @@ struct SensorFreshnessState {
         }
         if (dt == 0.0) {
             ++dup_or_rev_count;
+            ++dup_count;
             res.status = SensorIngestStatus::REJECTED_DUPLICATE_TIME;
             return res;
         }
         if (dt < 0.0) {
             ++dup_or_rev_count;
+            ++rev_count;
             res.status = SensorIngestStatus::REJECTED_REVERSED_TIME;
             return res;
         }
@@ -288,9 +306,12 @@ struct SensorFreshnessState {
         res.accepted = true;
         res.dt_s = dt;
         if (reanchor) {
+            ++reanchor_count;
             res.status = SensorIngestStatus::ACCEPTED_REANCHOR_AFTER_GAP;
             res.integrate = false;
         } else {
+            ++integrate_count;
+            sum_integrated_dt_s += dt;
             res.status = SensorIngestStatus::ACCEPTED_INTEGRATE;
             res.integrate = true;
         }

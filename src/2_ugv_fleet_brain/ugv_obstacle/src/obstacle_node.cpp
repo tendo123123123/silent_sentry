@@ -66,6 +66,10 @@ class ObstacleNode : public rclcpp::Node {
     grid_size_ = declare_parameter<double>("grid_size", 40.0);
     grid_res_ = declare_parameter<double>("grid_resolution", 0.25);
     publish_grid_ = declare_parameter<bool>("publish_grid", true);
+    use_acquisition_time_tf_ =
+        declare_parameter<bool>("use_acquisition_time_tf", false);
+    tf_wait_timeout_s_ =
+        declare_parameter<double>("tf_wait_timeout_s", 0.05);
 
     core_ = std::make_unique<ObstacleCore>(cfg);
     if (!dem_path_.empty() &&
@@ -98,12 +102,30 @@ class ObstacleNode : public rclcpp::Node {
     diag_pub_ =
         create_publisher<std_msgs::msg::String>("/obstacle/diagnostics", 10);
 
-    RCLCPP_INFO(get_logger(),
-                "ugv_obstacle ready: %s -> %s (single-source grid, -1 unknown)",
-                input_topic_.c_str(), output_topic_.c_str());
+    RCLCPP_INFO(
+        get_logger(),
+        "ugv_obstacle ready: %s -> %s (single-source grid, -1 unknown, "
+        "tf_mode=%s, tf_wait_timeout_s=%.3f)",
+        input_topic_.c_str(), output_topic_.c_str(),
+        use_acquisition_time_tf_ ? "acquisition_time_tf" : "latest_tf_baseline",
+        tf_wait_timeout_s_);
   }
 
  private:
+  static double normalizedQuatAngleDiffDeg(
+      const geometry_msgs::msg::Quaternion& qa,
+      const geometry_msgs::msg::Quaternion& qb) {
+    const Eigen::Vector4d va(qa.x, qa.y, qa.z, qa.w);
+    const Eigen::Vector4d vb(qb.x, qb.y, qb.z, qb.w);
+    const double na = va.norm();
+    const double nb = vb.norm();
+    if (!std::isfinite(na) || !std::isfinite(nb) || na < 1e-9 || nb < 1e-9) {
+      return std::numeric_limits<double>::quiet_NaN();
+    }
+    const double d = std::clamp(std::abs((va / na).dot(vb / nb)), 0.0, 1.0);
+    return 2.0 * std::acos(d) * (180.0 / M_PI);
+  }
+
   void cloudCb(const sensor_msgs::msg::PointCloud2::SharedPtr msg) {
     const size_t raw_total = static_cast<size_t>(msg->width) * msg->height;
     std::vector<Eigen::Vector3f> pts_s;
@@ -117,41 +139,89 @@ class ObstacleNode : public rclcpp::Node {
       pts_s.emplace_back(x, y, z);
     }
 
-    // Active pipeline preserves existing latest-TF lookup (tf2::TimePointZero).
-    geometry_msgs::msg::TransformStamped tf;
-    try {
-      tf = tf_buffer_->lookupTransform(map_frame_, msg->header.frame_id,
-                                       tf2::TimePointZero);
-    } catch (const tf2::TransformException& e) {
-      RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 5000,
-                           "No TF %s <- %s: %s", map_frame_.c_str(),
-                           msg->header.frame_id.c_str(), e.what());
-      return;
-    }
-
-    // Separate read-only TF diagnostic: compare scan-acquisition-time TF vs latest TF.
     const int64_t scan_ns =
         static_cast<int64_t>(msg->header.stamp.sec) * 1000000000LL +
         static_cast<int64_t>(msg->header.stamp.nanosec);
+
+    // Query baseline latest TF (tf2::TimePointZero) for diagnostic comparison and baseline mode.
+    bool tf_latest_available = false;
+    geometry_msgs::msg::TransformStamped tf_latest;
+    try {
+      tf_latest = tf_buffer_->lookupTransform(map_frame_, msg->header.frame_id,
+                                              tf2::TimePointZero);
+      tf_latest_available = true;
+    } catch (const tf2::TransformException& e) {
+      if (!use_acquisition_time_tf_) {
+        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 5000,
+                             "No latest TF %s <- %s: %s", map_frame_.c_str(),
+                             msg->header.frame_id.c_str(), e.what());
+        return;
+      }
+    }
+
+    // Query exact acquisition-time TF at msg->header.stamp.
+    // Bounded wait applies ONLY when acquisition-time TF is active; NEVER falls back to latest TF.
+    bool tf_exact_available = false;
+    std::string tf_exact_error;
+    geometry_msgs::msg::TransformStamped tf_exact;
+    try {
+      if (use_acquisition_time_tf_ && tf_wait_timeout_s_ > 0.0) {
+        tf_exact = tf_buffer_->lookupTransform(
+            map_frame_, msg->header.frame_id, msg->header.stamp,
+            tf2::durationFromSec(tf_wait_timeout_s_));
+      } else {
+        tf_exact = tf_buffer_->lookupTransform(
+            map_frame_, msg->header.frame_id, msg->header.stamp);
+      }
+      tf_exact_available = true;
+    } catch (const tf2::TransformException& e) {
+      tf_exact_available = false;
+      tf_exact_error = e.what();
+    }
+
+    // Select active transform strictly according to configured mode (zero silent fallback).
+    geometry_msgs::msg::TransformStamped tf;
+    if (use_acquisition_time_tf_) {
+      if (!tf_exact_available) {
+        ++tf_exact_unavailable_drops_;
+        RCLCPP_WARN_THROTTLE(
+            get_logger(), *get_clock(), 2000,
+            "Acquisition-time TF unavailable for %s <- %s at stamp_ns=%ld "
+            "(drops=%lu); NOT falling back to latest TF: %s",
+            map_frame_.c_str(), msg->header.frame_id.c_str(),
+            static_cast<long>(scan_ns),
+            static_cast<unsigned long>(tf_exact_unavailable_drops_),
+            tf_exact_error.c_str());
+        return;
+      }
+      tf = tf_exact;
+    } else {
+      tf = tf_latest;
+    }
+
     const int64_t tf_latest_ns =
-        static_cast<int64_t>(tf.header.stamp.sec) * 1000000000LL +
-        static_cast<int64_t>(tf.header.stamp.nanosec);
+        tf_latest_available
+            ? (static_cast<int64_t>(tf_latest.header.stamp.sec) * 1000000000LL +
+               static_cast<int64_t>(tf_latest.header.stamp.nanosec))
+            : 0;
+    const int64_t tf_exact_ns =
+        tf_exact_available
+            ? (static_cast<int64_t>(tf_exact.header.stamp.sec) * 1000000000LL +
+               static_cast<int64_t>(tf_exact.header.stamp.nanosec))
+            : 0;
     const double tf_latest_minus_scan_ms =
-        (tf_latest_ns > 0 && scan_ns > 0)
+        (tf_latest_available && tf_latest_ns > 0 && scan_ns > 0)
             ? static_cast<double>(tf_latest_ns - scan_ns) * 1e-6
             : std::numeric_limits<double>::quiet_NaN();
-    bool tf_stamp_available = false;
     double tf_stamp_diff_m = std::numeric_limits<double>::quiet_NaN();
-    try {
-      const auto tf_exact = tf_buffer_->lookupTransform(
-          map_frame_, msg->header.frame_id, msg->header.stamp);
-      tf_stamp_available = true;
-      const double dx = tf.transform.translation.x - tf_exact.transform.translation.x;
-      const double dy = tf.transform.translation.y - tf_exact.transform.translation.y;
-      const double dz = tf.transform.translation.z - tf_exact.transform.translation.z;
+    double tf_stamp_rot_deg = std::numeric_limits<double>::quiet_NaN();
+    if (tf_latest_available && tf_exact_available) {
+      const double dx = tf_latest.transform.translation.x - tf_exact.transform.translation.x;
+      const double dy = tf_latest.transform.translation.y - tf_exact.transform.translation.y;
+      const double dz = tf_latest.transform.translation.z - tf_exact.transform.translation.z;
       tf_stamp_diff_m = std::sqrt(dx * dx + dy * dy + dz * dz);
-    } catch (const tf2::TransformException&) {
-      tf_stamp_available = false;
+      tf_stamp_rot_deg = normalizedQuatAngleDiffDeg(
+          tf_latest.transform.rotation, tf_exact.transform.rotation);
     }
 
     const Eigen::Isometry3d T = tf2::transformToEigen(tf);
@@ -206,8 +276,10 @@ class ObstacleNode : public rclcpp::Node {
     }
 
     publishDiagnostics(scan_ns, msg->header.frame_id, raw_total, pts_s.size(),
-                       conf_source, res, aux, tf, tf_latest_minus_scan_ms,
-                       tf_stamp_available, tf_stamp_diff_m);
+                       conf_source, res, aux, tf, tf_latest_available,
+                       tf_latest, tf_latest_ns, tf_latest_minus_scan_ms,
+                       tf_exact_available, tf_exact, tf_exact_ns,
+                       tf_stamp_diff_m, tf_stamp_rot_deg);
   }
 
   void publishGridAndCostmap(const AuxiliaryGrid& aux,
@@ -261,24 +333,34 @@ class ObstacleNode : public rclcpp::Node {
     occ_pub_->publish(occ);
   }
 
-  void publishDiagnostics(int64_t scan_ns, const std::string& scan_frame,
-                          size_t raw_total, size_t raw_finite,
-                          const std::string& conf_source,
-                          const ClassificationResult& res,
-                          const AuxiliaryGrid& aux,
-                          const geometry_msgs::msg::TransformStamped& tf,
-                          double tf_latest_minus_scan_ms,
-                          bool tf_stamp_available, double tf_stamp_diff_m) {
+  void publishDiagnostics(
+      int64_t scan_ns, const std::string& scan_frame, size_t raw_total,
+      size_t raw_finite, const std::string& conf_source,
+      const ClassificationResult& res, const AuxiliaryGrid& aux,
+      const geometry_msgs::msg::TransformStamped& tf,
+      bool tf_latest_available,
+      const geometry_msgs::msg::TransformStamped& tf_latest,
+      int64_t tf_latest_ns, double tf_latest_minus_scan_ms,
+      bool tf_exact_available,
+      const geometry_msgs::msg::TransformStamped& tf_exact,
+      int64_t tf_exact_ns, double tf_stamp_diff_m, double tf_stamp_rot_deg) {
     auto json_num = [](double v) -> std::string {
       if (!std::isfinite(v)) return "null";
       std::ostringstream ss;
       ss << std::fixed << std::setprecision(9) << v;
       return ss.str();
     };
+    const int64_t active_ns =
+        static_cast<int64_t>(tf.header.stamp.sec) * 1000000000LL +
+        static_cast<int64_t>(tf.header.stamp.nanosec);
     std::ostringstream os;
     os << "{\"stamp_ns\":" << scan_ns
        << ",\"scan_frame\":\"" << scan_frame << "\""
        << ",\"map_frame\":\"" << map_frame_ << "\""
+       << ",\"tf_mode\":\""
+       << (use_acquisition_time_tf_ ? "acquisition_time_tf" : "latest_tf_baseline")
+       << "\""
+       << ",\"tf_active_stamp_ns\":" << active_ns
        << ",\"tf_tx\":" << json_num(tf.transform.translation.x)
        << ",\"tf_ty\":" << json_num(tf.transform.translation.y)
        << ",\"tf_tz\":" << json_num(tf.transform.translation.z)
@@ -286,6 +368,24 @@ class ObstacleNode : public rclcpp::Node {
        << ",\"tf_qy\":" << json_num(tf.transform.rotation.y)
        << ",\"tf_qz\":" << json_num(tf.transform.rotation.z)
        << ",\"tf_qw\":" << json_num(tf.transform.rotation.w)
+       << ",\"tf_latest_available\":" << (tf_latest_available ? "true" : "false")
+       << ",\"tf_latest_stamp_ns\":" << tf_latest_ns
+       << ",\"tf_latest_tx\":" << (tf_latest_available ? json_num(tf_latest.transform.translation.x) : "null")
+       << ",\"tf_latest_ty\":" << (tf_latest_available ? json_num(tf_latest.transform.translation.y) : "null")
+       << ",\"tf_latest_tz\":" << (tf_latest_available ? json_num(tf_latest.transform.translation.z) : "null")
+       << ",\"tf_latest_qx\":" << (tf_latest_available ? json_num(tf_latest.transform.rotation.x) : "null")
+       << ",\"tf_latest_qy\":" << (tf_latest_available ? json_num(tf_latest.transform.rotation.y) : "null")
+       << ",\"tf_latest_qz\":" << (tf_latest_available ? json_num(tf_latest.transform.rotation.z) : "null")
+       << ",\"tf_latest_qw\":" << (tf_latest_available ? json_num(tf_latest.transform.rotation.w) : "null")
+       << ",\"tf_exact_stamp_ns\":" << tf_exact_ns
+       << ",\"tf_exact_tx\":" << (tf_exact_available ? json_num(tf_exact.transform.translation.x) : "null")
+       << ",\"tf_exact_ty\":" << (tf_exact_available ? json_num(tf_exact.transform.translation.y) : "null")
+       << ",\"tf_exact_tz\":" << (tf_exact_available ? json_num(tf_exact.transform.translation.z) : "null")
+       << ",\"tf_exact_qx\":" << (tf_exact_available ? json_num(tf_exact.transform.rotation.x) : "null")
+       << ",\"tf_exact_qy\":" << (tf_exact_available ? json_num(tf_exact.transform.rotation.y) : "null")
+       << ",\"tf_exact_qz\":" << (tf_exact_available ? json_num(tf_exact.transform.rotation.z) : "null")
+       << ",\"tf_exact_qw\":" << (tf_exact_available ? json_num(tf_exact.transform.rotation.w) : "null")
+       << ",\"tf_exact_unavailable_drops\":" << tf_exact_unavailable_drops_
        << ",\"confidence_used\":" << json_num(res.confidence_used)
        << ",\"confidence_source\":\"" << conf_source << "\""
        << ",\"tau_prior_eff\":" << json_num(res.tau_prior_eff)
@@ -312,8 +412,9 @@ class ObstacleNode : public rclcpp::Node {
        << ",\"supported_free_cells\":" << aux.supported_free_cells
        << ",\"unknown_cells\":" << aux.unknown_cells
        << ",\"tf_latest_minus_scan_ms\":" << json_num(tf_latest_minus_scan_ms)
-       << ",\"tf_stamp_available\":" << (tf_stamp_available ? "true" : "false")
+       << ",\"tf_stamp_available\":" << (tf_exact_available ? "true" : "false")
        << ",\"tf_stamp_vs_latest_trans_diff_m\":" << json_num(tf_stamp_diff_m)
+       << ",\"tf_stamp_vs_latest_rot_diff_deg\":" << json_num(tf_stamp_rot_deg)
        << "}";
     std_msgs::msg::String dm;
     dm.data = os.str();
@@ -337,6 +438,9 @@ class ObstacleNode : public rclcpp::Node {
   double grid_size_ = 40.0;
   double grid_res_ = 0.25;
   bool publish_grid_ = true;
+  bool use_acquisition_time_tf_ = false;
+  double tf_wait_timeout_s_ = 0.05;
+  uint64_t tf_exact_unavailable_drops_ = 0;
 };
 
 int main(int argc, char** argv) {

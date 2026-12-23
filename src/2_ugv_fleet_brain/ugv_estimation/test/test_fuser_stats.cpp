@@ -411,3 +411,72 @@ TEST(SensorFreshness, RecoveryAfterBlackoutReanchorsWithoutJumpAndDistinguishesZ
     EXPECT_NEAR(nxt.dt_s, 0.02, 1e-12);
     EXPECT_EQ(nxt.status, SensorIngestStatus::ACCEPTED_INTEGRATE);
 }
+
+// ─── Task 39 P3: Exact Duplicate-Timestamp Integration Fixture ────────────────
+TEST(SensorFreshness, Task39DuplicateTimestampIntegration1x2x3x) {
+    // 101 distinct samples at 10 ms spacing over 1.00 s, delivered 1x / 2x / 3x each.
+    for (int mult : {1, 2, 3}) {
+        SensorFreshnessState ims;
+        double sum_dt = 0.0;
+        int n_init = 0;
+        int n_integrate = 0;
+        int n_dup = 0;
+        int n_rev = 0;
+        int n_invalid = 0;
+        int n_reanchor = 0;
+
+        for (int i = 0; i <= 100; ++i) {
+            const double t = 10.0 + 0.01 * i;
+            for (int k = 0; k < mult; ++k) {
+                const double val = 0.1 * i + 0.001 * k;  // even with differing payload
+                auto r = ims.ingest(t, val, true, 0.01, 0.5);
+                if (r.status == SensorIngestStatus::ACCEPTED_INIT) ++n_init;
+                else if (r.status == SensorIngestStatus::ACCEPTED_INTEGRATE) {
+                    ++n_integrate;
+                    sum_dt += r.dt_s;
+                } else if (r.status == SensorIngestStatus::ACCEPTED_REANCHOR_AFTER_GAP) {
+                    ++n_reanchor;
+                } else if (r.status == SensorIngestStatus::REJECTED_DUPLICATE_TIME) {
+                    ++n_dup;
+                } else if (r.status == SensorIngestStatus::REJECTED_REVERSED_TIME) {
+                    ++n_rev;
+                } else {
+                    ++n_invalid;
+                }
+            }
+        }
+        EXPECT_EQ(n_init, 1);
+        EXPECT_EQ(n_integrate, 100);
+        EXPECT_EQ(n_dup, 101 * (mult - 1));
+        EXPECT_EQ(n_rev, 0);
+        EXPECT_EQ(n_invalid, 0);
+        EXPECT_EQ(n_reanchor, 0);
+        EXPECT_NEAR(sum_dt, 1.00, 1e-12);
+        EXPECT_EQ(ims.rx_count, static_cast<uint64_t>(101 * mult));
+        EXPECT_EQ(ims.valid_count, 101u);
+        EXPECT_EQ(ims.dup_or_rev_count, static_cast<uint64_t>(101 * (mult - 1)));
+    }
+}
+
+TEST(SensorFreshness, Task39EqualTimestampDifferentPayloadFirstWins) {
+    SensorFreshnessState ims;
+    auto r0 = ims.ingest(5.00, 0.25, true, 0.01, 0.5);
+    EXPECT_TRUE(r0.accepted);
+    EXPECT_DOUBLE_EQ(ims.last_valid_value, 0.25);
+
+    // Same timestamp, radically different payload: MUST be rejected, first value retained.
+    auto r_dup = ims.ingest(5.00, 999.0, true, 0.01, 0.5);
+    EXPECT_FALSE(r_dup.accepted);
+    EXPECT_EQ(r_dup.status, SensorIngestStatus::REJECTED_DUPLICATE_TIME);
+    EXPECT_DOUBLE_EQ(ims.last_valid_value, 0.25);
+
+    // Order reversed: if corrupt payload arrives FIRST at same stamp, corrupt value wins!
+    SensorFreshnessState ims2;
+    auto c0 = ims2.ingest(5.00, 999.0, true, 0.01, 0.5);
+    EXPECT_TRUE(c0.accepted);
+    EXPECT_DOUBLE_EQ(ims2.last_valid_value, 999.0);
+    auto c1 = ims2.ingest(5.00, 0.25, true, 0.01, 0.5);
+    EXPECT_FALSE(c1.accepted);
+    EXPECT_EQ(c1.status, SensorIngestStatus::REJECTED_DUPLICATE_TIME);
+    EXPECT_DOUBLE_EQ(ims2.last_valid_value, 999.0);
+}
