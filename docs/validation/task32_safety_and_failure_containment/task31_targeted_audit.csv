@@ -1,0 +1,19 @@
+item,verdict,expected,measured
+P0.A_continuous_summary,CONFIRMED,10/34/30/25/10/967.4729/913/6,10/34/30/25/10/967.4729/913/6
+P0.B_seq_W001,CONFIRMED,10/10,10/10 (note: raw CSV also held 5 single-wp A3-A5/D1-D2)
+P0.B_seq_W002,CONFIRMED,7/10,7/10
+P0.B_seq_W003,CONFIRMED,6/10,6/10
+P0.B_seq_W004,CONFIRMED,1/2,1/2
+P0.B_seq_W005,CONFIRMED,1/2,1/2
+P0.C_C1_W004_W005_path_dur,CONFIRMED,"0.0658+0.0616=0.1274m, ~401s","0.0658+0.0616=0.1274m, 401.00s"
+P0.C_C1_loc_disc_W3_W4_W5,CONFIRMED,12.1456/25.6109/45.8635m,12.1456/25.6109/45.8635m
+P0.D_B1_gap_vs_outage,CONFIRMED,73.60s / 219.83s,73.6s / 219.83s
+P0.D_B5_gap_vs_outage,CONFIRMED,2.00s / 169.45s,2.0s / 169.45s
+P0.D_C1_gap_vs_outage,CONFIRMED,44.95s / 560.76s,44.95s / 560.76s
+P0.D_F3_gap_vs_outage,CONFIRMED,5.98s / 132.18s,5.98s / 132.18s
+P0.E_hardcoded_seed_0,CONFIRMED,39/39 rows seed=0,39/39 distinct=['0']; recovered from sblp_events.jsonl
+P0.F_24_vs_20_sessions,CONFIRMED,"D5,D6,D7,E5 excluded","all=24, stop_table=20, missing=['D5_invalid_update', 'D6_shrink_invalidates', 'D7_no_valid_candidate', 'E5_repeat_term']"
+P0.G_D4_E4_missing,CONFIRMED,not executed in Task 31,"D4_present=False, E4_present=False"
+P0.H_stops_17_3_1_2,CONFIRMED,"17 normal, 3 fb, 1 fb_ok, 2 unverified","17 normal, 3 fb, 1 fb_ok, 2 unverified"
+P0.I_D5_travel_2p4776m,CONFIRMED,moved toward w001 before terminate,gt_2d_path_m=2.4776m (dispatched w001 for 5.2s before terminate)
+P0.J_watchdog_v3_in_task31,NOT_ACTIVE,verify active status,WatchdogV3 was NOT imported or invoked by run_task31_campaign.sh or Task 31 nav_supervisor.py

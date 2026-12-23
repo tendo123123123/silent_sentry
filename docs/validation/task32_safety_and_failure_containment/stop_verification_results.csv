@@ -1,0 +1,5 @@
+run,normal_verified,normal_reason,normal_common_s,chassis_stamp_source,fallback_invoked,fallback_verified,fallback_reason,emg_pub_count,emg_rate_hz
+A1_stationary,False,chassis_observer_clock_duplicate,0.0,observer_clock_unstamped,True,True,verified_stopped,69,17.29
+A2_short_straight,False,wheel_not_sustained,0.93,observer_clock_unstamped,True,True,verified_stopped,68,17.26
+A3_direct_goal,True,verified_stopped,3.74,observer_clock_unstamped,False,,,0,
+A4_seq_goals,True,verified_stopped,3.63,observer_clock_unstamped,False,,,0,

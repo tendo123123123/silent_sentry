@@ -1,0 +1,9 @@
+run,dispatched_count,accepted_count,canceled_count,final_state,gt_2d_path_m,rejected_event_seen,invalidated_cancel_seen,footprint_hold_seen,last_events_seen
+C1_cancel_active,2,2,2,TERMINATED,1.02,,,,accepted|cancel_goal_requested|canceled|dispatched|initialized|terminate_requested|terminated_idle
+C2_term_pending,1,1,1,TERMINATED,0.0103,,,,accepted|canceled|dispatched|initialized|terminate_requested|terminated_idle
+C3_repeat_term,1,1,1,TERMINATED,0.4921,,,,accepted|canceled|dispatched|initialized|terminate_requested|terminated_idle
+C6_post_term_reject,1,1,1,TERMINATED,0.5062,,,,accepted|canceled|dispatched|initialized|terminate_requested|terminated_idle
+D1_invalid_rollback,0,0,0,TERMINATED,0.0,True,,,geofence_update_rejected|initialized|terminate_requested|terminated_idle
+D2_shrink_invalidates,1,1,1,TERMINATED,0.0111,,True,,accepted|canceled|dispatched|geofence_invalidated_goal|initialized|terminate_requested|terminated_idle
+D3_centroid_hold,0,0,0,TERMINATED,0.0,,,,initialized|terminate_requested|terminated_idle
+D7_boundary_hold,0,0,0,TERMINATED,0.0,,,True,geofence_footprint_hold|initialized|terminate_requested|terminated_idle

@@ -1,0 +1,35 @@
+{
+  "task": "task32_safety_and_failure_containment",
+  "generated_utc": "2026-12-23T05:55:29.895278+00:00",
+  "git_head": "09d6d13b326811345c67d00e1f53294a7b3cfe62",
+  "git_branch": "main",
+  "git_dirty_count": 109,
+  "python_version": "3.12.3",
+  "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+  "file_sha256": {
+    "src/2_ugv_fleet_brain/ugv_estimation/include/ugv_estimation/fuser_stats.hpp": "d36d8fa35d661cf69dc14e2abadcf090f1c4267619f6f728f6fd343dbf16fd19",
+    "src/2_ugv_fleet_brain/ugv_estimation/src/fuser_node.cpp": "f6fb16eb133f9f2036e4fe8cb53a7e6473977595bcfbbd835dae7240f094118e",
+    "src/2_ugv_fleet_brain/sblp_planner/sblp_planner/sblp_core.py": "9cc87d7f42215c3ec79667fe6fa09fb1caf6cfd47748737d9d4f98ad7e9b55ee",
+    "src/2_ugv_fleet_brain/sblp_planner/sblp_planner/sblp_goal_generator.py": "88c34af44bce7065b7bb64b29e33f028283c145515ce47824eaadee178533429",
+    "tools/sim_test_supervisor/nav_supervisor.py": "49046b2013d98fa5dd7ed1892bd41fa0026bf28ee110b333377552c5f39c3ecf",
+    "tools/sim_test_supervisor/task31_metrics.py": "15a438d7655b28eb5c452c8557120682bd230f42d3fac7b33da4596ea136efe3",
+    "tools/sim_test_supervisor/task32_geometry.py": "41dc8e1194d49a93ca640728dc08ba84fcb6bd8dd2fdb182f447062d7e0c2395",
+    "tools/sim_test_supervisor/task32_live_fixtures.py": "564d66efb345608c10d989f2f0d1d9132a3a97b71733c79bdbc898a12ef60c75",
+    "tools/sim_test_supervisor/run_task32_campaign.sh": "d1a4f86be9bbe89ec6e6b1801201a116f8858eab40ba30a2927538b557af5606"
+  },
+  "starting_commit": "892da85a5a51c7a2415cac1de2121a9bb081b367",
+  "runs": [
+    "A1_stationary",
+    "A2_short_straight",
+    "A3_direct_goal",
+    "A4_seq_goals",
+    "C1_cancel_active",
+    "C2_term_pending",
+    "C3_repeat_term",
+    "C6_post_term_reject",
+    "D1_invalid_rollback",
+    "D2_shrink_invalidates",
+    "D3_centroid_hold",
+    "D7_boundary_hold"
+  ]
+}

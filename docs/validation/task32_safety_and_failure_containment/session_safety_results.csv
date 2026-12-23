@@ -1,0 +1,13 @@
+run,mode,sim_s,end_reason,watchdog_enabled,post_term_dispatches,gt_2d_path_m,normal_stop_ok,fallback_invoked
+A1_stationary,sblp_observe,18.0,budget_reached,True,0,0.0,False,True
+A2_short_straight,goals,16.43,,False,0,3.2702,False,True
+A3_direct_goal,goals,23.93,,False,0,8.1071,True,False
+A4_seq_goals,goals,41.66,,False,0,10.0583,True,False
+C1_cancel_active,safety_fixture,,TERMINATED,False,0,1.02,,
+C2_term_pending,safety_fixture,,TERMINATED,False,0,0.0103,,
+C3_repeat_term,safety_fixture,,TERMINATED,False,0,0.4921,,
+C6_post_term_reject,safety_fixture,,TERMINATED,False,0,0.5062,,
+D1_invalid_rollback,safety_fixture,,TERMINATED,False,0,0.0,,
+D2_shrink_invalidates,safety_fixture,,TERMINATED,False,0,0.0111,,
+D3_centroid_hold,safety_fixture,,TERMINATED,False,0,0.0,,
+D7_boundary_hold,safety_fixture,,TERMINATED,False,0,0.0,,

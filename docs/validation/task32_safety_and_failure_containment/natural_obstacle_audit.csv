@@ -1,0 +1,14 @@
+poi,material,category,dist_m,has_collision_in_glb,contact_sensor_present
+Spawn_0_0,wild_rooibos_bush_twigs,bush,6.393,True,False
+Spawn_0_0,wild_rooibos_bush_leaves,bush,6.485,True,False
+Spawn_0_0,wild_rooibos_bush,bush,6.56,True,False
+Task13_14_immob,cheiridopsis_succulent,succulent_cactus,0.684,True,False
+Task13_14_immob,cheiridopsis_succulent_flower,succulent_cactus,0.945,True,False
+Task31_B1_end,yacca_leaf_01_3Mat,succulent_cactus,0.133,True,False
+Task31_B1_end,yacca_leaf_02_4Mat,succulent_cactus,0.287,True,False
+Task31_B1_end,wild_rooibos_bush_twigs,bush,4.784,True,False
+Task31_B1_end,wild_rooibos_bush_leaves,bush,4.914,True,False
+Task31_C1_end,yacca_leaf_01_3Mat,succulent_cactus,0.223,True,False
+Task31_C1_end,yacca_leaf_02_4Mat,succulent_cactus,0.759,True,False
+Task31_C1_end,wild_rooibos_bush_twigs,bush,5.607,True,False
+Task31_C1_end,wild_rooibos_bush_leaves,bush,5.703,True,False

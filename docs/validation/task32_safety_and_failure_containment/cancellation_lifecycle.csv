@@ -1,0 +1,13 @@
+run,wp_id,status,phys_err_m,settled_phys_err_m,cancel_req_t_s,cancel_resp_t_s,cancel_uuid_matched
+A2_short_straight,T32_A2_short_straight_g01,SUCCEEDED,1.7789,1.7598,,,
+A3_direct_goal,T32_A3_direct_goal_g01,SUCCEEDED,0.6562,0.6397,,,
+A4_seq_goals,T32_A4_seq_goals_g01,SUCCEEDED,1.82,,,,
+A4_seq_goals,T32_A4_seq_goals_g02,SUCCEEDED,0.8695,0.8547,,,
+C1_cancel_active,dispatched=2,TERMINATED,,,148363.01,148363.03,True
+C2_term_pending,dispatched=1,TERMINATED,,,148414.0,148414.03,True
+C3_repeat_term,dispatched=1,TERMINATED,,,148465.01,148465.03,True
+C6_post_term_reject,dispatched=1,TERMINATED,,,148519.01,148519.03,True
+D1_invalid_rollback,dispatched=0,TERMINATED,,,,,False
+D2_shrink_invalidates,dispatched=1,TERMINATED,,,148623.0,148623.03,True
+D3_centroid_hold,dispatched=0,TERMINATED,,,,,False
+D7_boundary_hold,dispatched=0,TERMINATED,,,,,False
