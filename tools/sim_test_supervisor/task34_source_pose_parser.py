@@ -16,21 +16,24 @@ Closes ALL Task 33 parser defects:
 
 from __future__ import annotations
 
+import json
 import math
 import re
 import signal
 import subprocess
 import threading
 import time
+from pathlib import Path
 from typing import Any
 
 # Strict line-anchored field matchers (prevents `sec:` matching inside `nsec:`!)
-_SEC_LINE_RE = re.compile(r"^\s*sec:\s*(-?\d+)\s*$", re.MULTILINE)
-_NSEC_LINE_RE = re.compile(r"^\s*nsec:\s*(-?\d+)\s*$", re.MULTILINE)
+_KV_LINE_RE = re.compile(r"^([a-zA-Z_][a-zA-Z0-9_]*):\s*(.+?)\s*$")
+_STRICT_INT_RE = re.compile(r"^-?\d+$")
+_STRICT_UINT_RE = re.compile(r"^\d+$")
 _NAME_LINE_RE = re.compile(r'^\s*name:\s*"([^"]*)"\s*$', re.MULTILINE)
-_ID_LINE_RE = re.compile(r"^\s*id:\s*(\d+)\s*$", re.MULTILINE)
-_AXIS_VAL_RE = re.compile(r"^\s*([xyzw]):\s*([-+eE0-9.a-zA-Z_]+)\s*$", re.MULTILINE)
 _NS_PER_SEC = 1_000_000_000
+_INT64_MAX = (1 << 63) - 1
+_INT64_MIN = -(1 << 63)
 
 
 def _extract_balanced_block(text: str, start_brace_idx: int) -> tuple[str | None, int]:
@@ -60,20 +63,89 @@ def _extract_subblock(body: str, key: str) -> tuple[bool, str | None]:
     return True, inner
 
 
+def _parse_stamp_block(inner: str) -> tuple[int | None, str | None]:
+    """Strictly parse `stamp { ... }` into exact signed int64 nanoseconds."""
+    seen: dict[str, int] = {}
+    for raw_line in inner.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        m = _KV_LINE_RE.match(line)
+        if not m:
+            return None, "malformed_timestamp_line"
+        key, raw_val = m.group(1), m.group(2)
+        if key not in ("sec", "nsec"):
+            return None, f"unexpected_timestamp_field_{key}"
+        if key in seen:
+            return None, f"duplicate_timestamp_field_{key}"
+        if any(ch.isspace() for ch in raw_val):
+            return None, f"multiple_inline_timestamp_fields_{key}"
+        if not _STRICT_INT_RE.match(raw_val):
+            return None, f"malformed_timestamp_{key}"
+        seen[key] = int(raw_val)
+
+    sec = seen.get("sec", 0)
+    nsec = seen.get("nsec", 0)
+    if sec < 0:
+        return None, "negative_seconds"
+    if nsec < 0 or nsec >= _NS_PER_SEC:
+        return None, "invalid_nanoseconds"
+    stamp_ns = sec * _NS_PER_SEC + nsec
+    if stamp_ns > _INT64_MAX or stamp_ns < _INT64_MIN:
+        return None, "timestamp_int64_overflow"
+    return stamp_ns, None
+
+
 def _parse_vector_block(inner: str, allowed_keys: tuple[str, ...]) -> tuple[dict[str, float] | None, str | None]:
     vals = {k: 0.0 for k in allowed_keys}  # protobuf3 scalar default is 0.0 INSIDE a present block
-    for m in _AXIS_VAL_RE.finditer(inner):
+    seen: set[str] = set()
+    for raw_line in inner.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        m = _KV_LINE_RE.match(line)
+        if not m:
+            return None, "malformed_line"
         k, raw = m.group(1), m.group(2)
+        if any(ch.isspace() for ch in raw):
+            return None, f"multiple_inline_fields_{k}"
         if k not in allowed_keys:
             return None, f"unexpected_field_{k}"
+        if k in seen:
+            return None, f"duplicate_field_{k}"
         try:
             fv = float(raw)
         except ValueError:
             return None, f"non_numeric_{k}"
         if not math.isfinite(fv):
             return None, f"non_finite_{k}"
+        seen.add(k)
         vals[k] = fv
     return vals, None
+
+
+def _parse_entity_id(p_inner: str) -> tuple[int | None, str | None]:
+    """Extract and strictly validate entity `id:` from a pose block (ignoring nested blocks)."""
+    # Strip nested `{ ... }` subblocks so we only inspect top-level pose fields.
+    top_lines: list[str] = []
+    depth = 0
+    for raw_line in p_inner.splitlines():
+        line = raw_line.strip()
+        if depth == 0 and line and "{" not in line and "}" not in line:
+            top_lines.append(line)
+        depth += raw_line.count("{") - raw_line.count("}")
+    found: list[int] = []
+    for line in top_lines:
+        if line.startswith("id:"):
+            raw = line[3:].strip()
+            if not raw or any(ch.isspace() for ch in raw) or not _STRICT_UINT_RE.match(raw):
+                return None, "invalid_entity_id"
+            found.append(int(raw))
+    if len(found) == 0:
+        return None, "missing_entity_id"
+    if len(found) > 1:
+        return None, "ambiguous_entity_id"
+    return found[0], None
 
 
 def parse_pose_v_strict(
@@ -108,17 +180,9 @@ def parse_pose_v_strict(
     if not st_found or st_inner is None:
         return None, "missing_timestamp"
 
-    sec_matches = _SEC_LINE_RE.findall(st_inner)
-    nsec_matches = _NSEC_LINE_RE.findall(st_inner)
-    if len(sec_matches) > 1 or len(nsec_matches) > 1:
-        return None, "ambiguous_timestamp_fields"
-    sec = int(sec_matches[0]) if sec_matches else 0
-    nsec = int(nsec_matches[0]) if nsec_matches else 0
-    if sec < 0:
-        return None, "negative_seconds"
-    if nsec < 0 or nsec >= _NS_PER_SEC:
-        return None, "invalid_nanoseconds"
-    stamp_ns = sec * _NS_PER_SEC + nsec
+    stamp_ns, st_err = _parse_stamp_block(st_inner)
+    if st_err is not None or stamp_ns is None:
+        return None, st_err or "missing_timestamp"
 
     # Extract ALL top-level `pose { ... }` blocks and match EXACT target entity name
     matches: list[dict[str, Any]] = []
@@ -137,8 +201,9 @@ def parse_pose_v_strict(
         if not nm_m or nm_m.group(1) != target_name:
             continue
 
-        id_m = _ID_LINE_RE.search(p_inner)
-        entity_id = int(id_m.group(1)) if id_m else None
+        entity_id, id_err = _parse_entity_id(p_inner)
+        if id_err is not None or entity_id is None:
+            return None, id_err or "missing_entity_id"
 
         pf, p_txt = _extract_subblock(p_inner, "position")
         if not pf or p_txt is None:
@@ -187,9 +252,19 @@ def parse_pose_v_strict(
 class StrictGzPoseObserver:
     """Thread-safe evaluation-only source-stamped chassis observer using parse_pose_v_strict."""
 
-    def __init__(self, topic: str = "/world/thar_desert/dynamic_pose/info", entity_name: str = "alpha"):
+    def __init__(
+        self,
+        topic: str = "/world/thar_desert/dynamic_pose/info",
+        entity_name: str = "alpha",
+        raw_jsonl_path: Path | str | None = None,
+    ):
         self.topic = topic
         self.entity_name = entity_name
+        self.raw_jsonl_path = Path(raw_jsonl_path) if raw_jsonl_path is not None else None
+        self._raw_fh = None
+        if self.raw_jsonl_path is not None:
+            self.raw_jsonl_path.parent.mkdir(parents=True, exist_ok=True)
+            self._raw_fh = self.raw_jsonl_path.open("a", encoding="utf-8")
         self._proc: subprocess.Popen | None = None
         self._thread: threading.Thread | None = None
         self._stop = False
@@ -259,18 +334,37 @@ class StrictGzPoseObserver:
                 return
 
             sns = rec["stamp_ns"]
+            ts_anomaly = "ok"
             if self._last_stamp_ns is not None:
                 if sns == self._last_stamp_ns:
                     self.dup_src_ns += 1
+                    ts_anomaly = "duplicate"
                 elif sns < self._last_stamp_ns:
                     self.rev_src_ns += 1
+                    ts_anomaly = "reversed"
             self._last_stamp_ns = sns
             self.recv_seq += 1
             rec["recv_wall_s"] = now_w
             rec["seq"] = self.recv_seq
+            rec["ts_anomaly"] = ts_anomaly
             self.latest_sample = rec
             self.latest_recv_wall_s = now_w
             self.samples.append(rec)
+            if self._raw_fh is not None:
+                self._raw_fh.write(json.dumps(rec) + "\n")
+                self._raw_fh.flush()
+
+    def save_samples_jsonl(self, path: Path | str) -> int:
+        """Persist all retained parsed source-stamped samples locally as JSONL."""
+        out = Path(path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with self.lock:
+            n = len(self.samples)
+            out.write_text(
+                "".join(json.dumps(s) + "\n" for s in self.samples),
+                encoding="utf-8",
+            )
+        return n
 
     def kill_observer_process(self):
         """For isolated B4 observer-process-interruption testing ONLY."""
@@ -293,6 +387,12 @@ class StrictGzPoseObserver:
                 self._proc.terminate()
         if self._thread is not None:
             self._thread.join(timeout=1.5)
+        if self._raw_fh is not None:
+            try:
+                self._raw_fh.close()
+            except Exception:
+                pass
+            self._raw_fh = None
 
     def summary(self) -> dict[str, Any]:
         with self.lock:

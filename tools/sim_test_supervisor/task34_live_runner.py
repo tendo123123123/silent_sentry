@@ -26,26 +26,16 @@ from std_srvs.srv import Trigger
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nav_supervisor import ClosedLoopSupervisor, verify_sustained_stop  # noqa: E402
 from task34_source_pose_parser import StrictGzPoseObserver  # noqa: E402
+from task35_metrics import (  # noqa: E402
+    bucket_post_term_dispatches_ns,
+    compute_separated_displacements,
+    extract_cancel_vs_terminal_times,
+    find_earliest_verified_stop,
+)
 
 
 def _bucket_post_term_dispatches(events: list[dict[str, Any]], term_req_t: float | None) -> dict[str, int | None]:
-    if term_req_t is None:
-        return {"at_term_eq": None, "within_10ms": None, "after_10ms": None, "ambiguous": None}
-    at_eq = within_10 = after_10 = 0
-    for e in events:
-        if e.get("event") != "DISPATCHED":
-            continue
-        tr = e.get("recv_sim_rel_s")
-        if tr is None:
-            continue
-        dt = float(tr) - float(term_req_t)
-        if abs(dt) <= 1e-6:
-            at_eq += 1
-        elif 0.0 < dt <= 0.010:
-            within_10 += 1
-        elif dt > 0.010:
-            after_10 += 1
-    return {"at_term_eq": at_eq, "within_10ms": within_10, "after_10ms": after_10, "ambiguous": at_eq}
+    return bucket_post_term_dispatches_ns(events, term_req_t=term_req_t)
 
 
 def _compute_stop_timeline(
@@ -85,7 +75,7 @@ def _compute_stop_timeline(
         "first_wheel_stat_t_s": stop_res.get("first_stationary_wheel_t_s"),
         "first_chassis_stat_t_s": stop_res.get("first_stationary_chassis_t_s"),
         "first_common_stat_t_s": rest_t,
-        "earliest_verified_t_s": round(rest_t + 1.0, 4) if (rest_t is not None and stop_res.get("verified_stopped")) else None,
+        "earliest_verified_t_s": stop_res.get("earliest_causal_verified_t_s"),
         "final_verified_t_s": ver_t,
         "fallback_start_t_s": fallback_start_t,
         "fallback_end_t_s": fallback_end_t,
@@ -118,7 +108,31 @@ def _dual_stop_eval(node: ClosedLoopSupervisor, obs: StrictGzPoseObserver, stop_
         wheel_complete_hist=node.wheel_complete_hist,
         chassis_stamp_source="gz_dynamic_pose_int_ns",
     )
-    return {"label": label, "observer_clock": obs_res, "source_stamped": src_res, "src_chassis_samples": len(src_hist)}
+    causal_src = find_earliest_verified_stop(
+        node.wheel_hist, src_hist,
+        stop_request_t=stop_req_t, eval_t=eval_t,
+        wheel_complete_hist=node.wheel_complete_hist,
+        chassis_stamp_source="gz_dynamic_pose_int_ns",
+    )
+    src_res["earliest_causal_verified_t_s"] = causal_src["earliest_causal_verified_t_s"]
+    src_res["causal_verification_latency_s"] = causal_src["causal_verification_latency_s"]
+    first_z = next(
+        (e["t"] for e in node.cmd_events if e["t"] >= stop_req_t and abs(float(e.get("vx", 0.0))) <= 1e-4 and abs(float(e.get("wz", 0.0))) <= 1e-4),
+        None,
+    )
+    sep_disp = compute_separated_displacements(
+        src_hist, stop_req_t, first_z,
+        src_res.get("common_window_start_t_s"),
+        src_res.get("earliest_causal_verified_t_s"),
+    )
+    return {
+        "label": label,
+        "observer_clock": obs_res,
+        "source_stamped": src_res,
+        "causal_source_stop": causal_src,
+        "separated_displacements": sep_disp,
+        "src_chassis_samples": len(src_hist),
+    }
 
 
 def main():
@@ -132,7 +146,11 @@ def main():
     args = ap.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
-    obs = StrictGzPoseObserver("/world/thar_desert/dynamic_pose/info", "alpha")
+    obs = StrictGzPoseObserver(
+        "/world/thar_desert/dynamic_pose/info",
+        "alpha",
+        raw_jsonl_path=args.out_dir / "source_pose_samples.jsonl",
+    )
     obs.start()
     rclpy.init()
     node = ClosedLoopSupervisor(session_id=f"T34_{args.case}")
@@ -287,9 +305,10 @@ def main():
             acc_uuids = sorted({e["action_uuid"] for e in node.sblp_events if e.get("event") == "ACCEPTED" and e.get("action_uuid")})
             can_uuids = sorted({e["action_uuid"] for e in node.sblp_events if e.get("event") == "CANCELED" and e.get("action_uuid")})
             uuid_matched = bool(acc_uuids and can_uuids and set(acc_uuids) == set(can_uuids))
-            cancel_req_t = next((e.get("recv_sim_rel_s") for e in node.sblp_events if e.get("event") == "CANCEL_REQUESTED"), None)
-            cancel_resp_t = next((e.get("recv_sim_rel_s") for e in node.sblp_events if e.get("event") == "CANCELED"), None)
-            term_res_t = cancel_resp_t
+            ev_times = extract_cancel_vs_terminal_times(node.sblp_events)
+            cancel_req_t = ev_times["cancel_req_t_s"]
+            cancel_resp_t = ev_times["cancel_resp_t_s"]
+            term_res_t = ev_times["term_result_t_s"]
 
         # Inspect active cmd values during any authority violation polls!
         nz_conflict_polls = 0
