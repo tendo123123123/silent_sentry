@@ -1,13 +1,17 @@
 // DEM-prior obstacle detector node.
 //
 // Subscribes the 3D LiDAR cloud, transforms it to the map frame, classifies
-// obstacles against the a-priori DEM (+ local-jump, + TRN-confidence-scaled
-// threshold), and republishes an obstacle-only cloud in the ORIGINAL sensor
-// frame so the Nav2 costmap raytrace-clears from the true sensor origin.
-//
-// Drop-in replacement for the Python ground_segmentation_node: same output
-// topic /scan/obstacles, so nav2_params needs no change.
+// obstacles ONCE via ObstacleCore::classify_detailed(), republishes the
+// obstacle-only cloud in the ORIGINAL sensor frame, and rasterizes the EXACT
+// same ClassificationResult into /obstacle/grid and /obstacle/costmap with
+// explicit unknown-space representation (-1 / NaN).
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <iomanip>
+#include <limits>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -16,6 +20,7 @@
 #include <sensor_msgs/msg/point_cloud2.hpp>
 #include <sensor_msgs/point_cloud2_iterator.hpp>
 #include <std_msgs/msg/float64.hpp>
+#include <std_msgs/msg/string.hpp>
 #include <tf2_eigen/tf2_eigen.hpp>
 #include <tf2_ros/buffer.h>
 #include <tf2_ros/transform_listener.h>
@@ -27,6 +32,8 @@
 
 #include "ugv_obstacle/obstacle_core.hpp"
 
+using ugv_obstacle::AuxiliaryGrid;
+using ugv_obstacle::ClassificationResult;
 using ugv_obstacle::ObstacleConfig;
 using ugv_obstacle::ObstacleCore;
 
@@ -82,21 +89,25 @@ class ObstacleNode : public rclcpp::Node {
         "/trn/match_quality", 10,
         [this](const std_msgs::msg::Float64::SharedPtr m) {
           confidence_ = std::max(0.0, std::min(1.0, m->data));
+          confidence_received_ = true;
         });
     pub_ = create_publisher<sensor_msgs::msg::PointCloud2>(output_topic_, 10);
     grid_pub_ = create_publisher<grid_map_msgs::msg::GridMap>("/obstacle/grid", 1);
     occ_pub_ =
         create_publisher<nav_msgs::msg::OccupancyGrid>("/obstacle/costmap", 1);
+    diag_pub_ =
+        create_publisher<std_msgs::msg::String>("/obstacle/diagnostics", 10);
 
-    RCLCPP_INFO(get_logger(), "ugv_obstacle ready: %s -> %s (+grid_map)",
+    RCLCPP_INFO(get_logger(),
+                "ugv_obstacle ready: %s -> %s (single-source grid, -1 unknown)",
                 input_topic_.c_str(), output_topic_.c_str());
   }
 
  private:
   void cloudCb(const sensor_msgs::msg::PointCloud2::SharedPtr msg) {
-    // Read sensor-frame points into Eigen.
+    const size_t raw_total = static_cast<size_t>(msg->width) * msg->height;
     std::vector<Eigen::Vector3f> pts_s;
-    pts_s.reserve(msg->width * msg->height);
+    pts_s.reserve(raw_total);
     sensor_msgs::PointCloud2ConstIterator<float> ix(*msg, "x");
     sensor_msgs::PointCloud2ConstIterator<float> iy(*msg, "y");
     sensor_msgs::PointCloud2ConstIterator<float> iz(*msg, "z");
@@ -105,9 +116,8 @@ class ObstacleNode : public rclcpp::Node {
       if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) continue;
       pts_s.emplace_back(x, y, z);
     }
-    if (pts_s.empty()) return;
 
-    // map <- sensor transform.
+    // Active pipeline preserves existing latest-TF lookup (tf2::TimePointZero).
     geometry_msgs::msg::TransformStamped tf;
     try {
       tf = tf_buffer_->lookupTransform(map_frame_, msg->header.frame_id,
@@ -118,36 +128,69 @@ class ObstacleNode : public rclcpp::Node {
                            msg->header.frame_id.c_str(), e.what());
       return;
     }
-    const Eigen::Isometry3d T = tf2::transformToEigen(tf);
 
+    // Separate read-only TF diagnostic: compare scan-acquisition-time TF vs latest TF.
+    const int64_t scan_ns =
+        static_cast<int64_t>(msg->header.stamp.sec) * 1000000000LL +
+        static_cast<int64_t>(msg->header.stamp.nanosec);
+    const int64_t tf_latest_ns =
+        static_cast<int64_t>(tf.header.stamp.sec) * 1000000000LL +
+        static_cast<int64_t>(tf.header.stamp.nanosec);
+    const double tf_latest_minus_scan_ms =
+        (tf_latest_ns > 0 && scan_ns > 0)
+            ? static_cast<double>(tf_latest_ns - scan_ns) * 1e-6
+            : std::numeric_limits<double>::quiet_NaN();
+    bool tf_stamp_available = false;
+    double tf_stamp_diff_m = std::numeric_limits<double>::quiet_NaN();
+    try {
+      const auto tf_exact = tf_buffer_->lookupTransform(
+          map_frame_, msg->header.frame_id, msg->header.stamp);
+      tf_stamp_available = true;
+      const double dx = tf.transform.translation.x - tf_exact.transform.translation.x;
+      const double dy = tf.transform.translation.y - tf_exact.transform.translation.y;
+      const double dz = tf.transform.translation.z - tf_exact.transform.translation.z;
+      tf_stamp_diff_m = std::sqrt(dx * dx + dy * dy + dz * dz);
+    } catch (const tf2::TransformException&) {
+      tf_stamp_available = false;
+    }
+
+    const Eigen::Isometry3d T = tf2::transformToEigen(tf);
     Eigen::MatrixXf pts_map(static_cast<int>(pts_s.size()), 3);
     for (int i = 0; i < static_cast<int>(pts_s.size()); ++i) {
-      const Eigen::Vector3d p =
-          T * pts_s[i].cast<double>();
+      const Eigen::Vector3d p = T * pts_s[i].cast<double>();
       pts_map(i, 0) = static_cast<float>(p.x());
       pts_map(i, 1) = static_cast<float>(p.y());
       pts_map(i, 2) = static_cast<float>(p.z());
     }
 
-    const double conf = core_->has_dem() ? confidence_ : 0.0;
-    const auto mask = core_->classify(pts_map, T.translation().x(),
-                                      T.translation().y(),
-                                      core_->has_dem() ? conf : default_confidence_);
+    double conf_used = default_confidence_;
+    std::string conf_source = "startup_default_no_dem";
+    if (core_->has_dem()) {
+      if (confidence_received_) {
+        conf_used = confidence_;
+        conf_source = "received_trn_match_quality";
+      } else {
+        conf_used = confidence_;
+        conf_source = "startup_default_1.0";
+      }
+    }
+
+    // Single-source classification (shared by point cloud AND grid/costmap!).
+    const ClassificationResult res = core_->classify_detailed(
+        pts_map, T.translation().x(), T.translation().y(), conf_used);
 
     // Publish surviving obstacle points in the ORIGINAL sensor frame.
-    size_t n_obs = 0;
-    for (auto m8 : mask) n_obs += m8;
-
+    // Note: intentionally publishes xyz only (intensity and ring stripped).
     sensor_msgs::msg::PointCloud2 out;
     out.header = msg->header;
     sensor_msgs::PointCloud2Modifier mod(out);
     mod.setPointCloud2FieldsByString(1, "xyz");
-    mod.resize(n_obs);
+    mod.resize(res.obstacle_count);
     sensor_msgs::PointCloud2Iterator<float> ox(out, "x");
     sensor_msgs::PointCloud2Iterator<float> oy(out, "y");
     sensor_msgs::PointCloud2Iterator<float> oz(out, "z");
-    for (size_t i = 0; i < mask.size(); ++i) {
-      if (!mask[i]) continue;
+    for (size_t i = 0; i < res.obstacle.size(); ++i) {
+      if (!res.obstacle[i]) continue;
       *ox = pts_s[i].x();
       *oy = pts_s[i].y();
       *oz = pts_s[i].z();
@@ -155,68 +198,113 @@ class ObstacleNode : public rclcpp::Node {
     }
     pub_->publish(out);
 
+    AuxiliaryGrid aux;
     if (publish_grid_) {
-      buildAndPublishGrid(pts_map, T.translation().x(), T.translation().y(),
-                          msg->header.stamp);
+      aux = core_->rasterize_grid(pts_map, res, T.translation().x(),
+                                  T.translation().y(), grid_size_, grid_res_);
+      publishGridAndCostmap(aux, msg->header.stamp);
     }
+
+    publishDiagnostics(scan_ns, msg->header.frame_id, raw_total, pts_s.size(),
+                       conf_source, res, aux, tf_latest_minus_scan_ms,
+                       tf_stamp_available, tf_stamp_diff_m);
   }
 
-  // Build a robot-centric multi-layer grid_map and publish it plus an
-  // OccupancyGrid derived from the obstacle layer (Nav2 static-layer input).
-  void buildAndPublishGrid(const Eigen::MatrixXf& pts_map, double rx, double ry,
-                           const builtin_interfaces::msg::Time& stamp) {
+  void publishGridAndCostmap(const AuxiliaryGrid& aux,
+                             const builtin_interfaces::msg::Time& stamp) {
+    if (aux.width <= 0 || aux.height <= 0) return;
+
+    // 1. GridMap with explicit NaN for unknown/unavailable cells & datum-aligned prior.
     grid_map::GridMap map(
-        {"elevation", "elevation_prior", "obstacle", "traversability"});
+        {"elevation", "elevation_prior", "obstacle", "traversability",
+         "elevation_prior_aligned", "support"});
     map.setFrameId(map_frame_);
-    map.setGeometry(grid_map::Length(grid_size_, grid_size_), grid_res_,
-                    grid_map::Position(rx, ry));
+    map.setGeometry(grid_map::Length(aux.width * aux.resolution,
+                                     aux.height * aux.resolution),
+                    aux.resolution,
+                    grid_map::Position(aux.center_x, aux.center_y));
 
-    // Prior elevation + slope-based traversability from the a-priori DEM.
-    for (grid_map::GridMapIterator it(map); !it.isPastEnd(); ++it) {
-      grid_map::Position pos;
-      map.getPosition(*it, pos);
-      const float h = core_->has_dem() ? core_->dem_at(pos.x(), pos.y())
-                                       : std::numeric_limits<float>::quiet_NaN();
-      map.at("elevation_prior", *it) = h;
-    }
-
-    // Live elevation = max LiDAR z per cell.
-    for (int i = 0; i < pts_map.rows(); ++i) {
-      grid_map::Position p(pts_map(i, 0), pts_map(i, 1));
-      grid_map::Index idx;
-      if (!map.getIndex(p, idx)) continue;
-      float& e = map.at("elevation", idx);
-      const float z = pts_map(i, 2);
-      if (std::isnan(e) || z > e) e = z;
-    }
-
-    // Obstacle layer = live elevation minus prior above threshold.
-    const double conf = core_->has_dem() ? confidence_ : 0.0;
-    const double tau = core_->config().tau_prior +
-                       (1.0 - conf) * core_->config().low_conf_relax;
-    for (grid_map::GridMapIterator it(map); !it.isPastEnd(); ++it) {
-      const float e = map.at("elevation", *it);
-      const float prior = map.at("elevation_prior", *it);
-      float occ = 0.0f;
-      if (!std::isnan(e) && !std::isnan(prior) && (e - prior) > tau) {
-        occ = 100.0f;
+    for (int iy = 0; iy < aux.height; ++iy) {
+      const double cy = aux.origin_y + (iy + 0.5) * aux.resolution;
+      for (int ix = 0; ix < aux.width; ++ix) {
+        const double cx = aux.origin_x + (ix + 0.5) * aux.resolution;
+        grid_map::Index gidx;
+        if (!map.getIndex(grid_map::Position(cx, cy), gidx)) continue;
+        const size_t k = static_cast<size_t>(iy) * aux.width + ix;
+        map.at("elevation", gidx) = aux.elevation[k];
+        map.at("elevation_prior", gidx) = aux.elevation_prior[k];
+        map.at("elevation_prior_aligned", gidx) = aux.elevation_prior_aligned[k];
+        map.at("support", gidx) = aux.support[k];
+        map.at("obstacle", gidx) = aux.obstacle[k];
+        map.at("traversability", gidx) = aux.traversability[k];  // NaN (unavailable)
       }
-      map.at("obstacle", *it) = occ;
-
-      // Traversability from prior slope (finite diff), 0 = free .. 100 = lethal.
-      map.at("traversability", *it) = 0.0f;
     }
 
-    // Publish grid_map (RViz) and OccupancyGrid (Nav2 static layer, Option A).
     auto grid_msg = grid_map::GridMapRosConverter::toMessage(map);
     grid_msg->header.stamp = stamp;
     grid_pub_->publish(*grid_msg);
 
+    // 2. OccupancyGrid written directly from AuxiliaryGrid::occupancy (-1 / 0 / 100).
     nav_msgs::msg::OccupancyGrid occ;
-    grid_map::GridMapRosConverter::toOccupancyGrid(map, "obstacle", 0.0, 100.0,
-                                                   occ);
+    occ.header.frame_id = map_frame_;
     occ.header.stamp = stamp;
+    occ.info.map_load_time = stamp;
+    occ.info.resolution = static_cast<float>(aux.resolution);
+    occ.info.width = static_cast<uint32_t>(aux.width);
+    occ.info.height = static_cast<uint32_t>(aux.height);
+    occ.info.origin.position.x = aux.origin_x;
+    occ.info.origin.position.y = aux.origin_y;
+    occ.info.origin.position.z = 0.0;
+    occ.info.origin.orientation.w = 1.0;
+    occ.data = aux.occupancy;
     occ_pub_->publish(occ);
+  }
+
+  void publishDiagnostics(int64_t scan_ns, const std::string& scan_frame,
+                          size_t raw_total, size_t raw_finite,
+                          const std::string& conf_source,
+                          const ClassificationResult& res,
+                          const AuxiliaryGrid& aux,
+                          double tf_latest_minus_scan_ms,
+                          bool tf_stamp_available, double tf_stamp_diff_m) {
+    auto json_num = [](double v) -> std::string {
+      if (!std::isfinite(v)) return "null";
+      std::ostringstream ss;
+      ss << std::fixed << std::setprecision(6) << v;
+      return ss.str();
+    };
+    std::ostringstream os;
+    os << "{\"stamp_ns\":" << scan_ns
+       << ",\"scan_frame\":\"" << scan_frame << "\""
+       << ",\"map_frame\":\"" << map_frame_ << "\""
+       << ",\"confidence_used\":" << json_num(res.confidence_used)
+       << ",\"confidence_source\":\"" << conf_source << "\""
+       << ",\"tau_prior_eff\":" << json_num(res.tau_prior_eff)
+       << ",\"used_dem_only\":" << (res.used_dem_only ? "true" : "false")
+       << ",\"dem_offset_available\":" << (res.dem_offset_available ? "true" : "false")
+       << ",\"dem_offset_m\":" << json_num(res.dem_offset)
+       << ",\"dem_offset_support\":" << res.dem_offset_support
+       << ",\"raw_total\":" << raw_total
+       << ",\"raw_finite\":" << raw_finite
+       << ",\"valid_points\":" << res.valid_count
+       << ",\"supported_points\":" << res.supported_count
+       << ",\"obstacle_points\":" << res.obstacle_count
+       << ",\"in_grid_valid\":" << aux.in_grid_valid_points
+       << ",\"out_of_grid_valid\":" << aux.out_of_grid_valid_points
+       << ",\"in_grid_supported\":" << aux.in_grid_supported_points
+       << ",\"out_of_grid_supported\":" << aux.out_of_grid_supported_points
+       << ",\"in_grid_obstacle\":" << aux.in_grid_obstacle_points
+       << ",\"out_of_grid_obstacle\":" << aux.out_of_grid_obstacle_points
+       << ",\"occupied_cells\":" << aux.occupied_cells
+       << ",\"supported_free_cells\":" << aux.supported_free_cells
+       << ",\"unknown_cells\":" << aux.unknown_cells
+       << ",\"tf_latest_minus_scan_ms\":" << json_num(tf_latest_minus_scan_ms)
+       << ",\"tf_stamp_available\":" << (tf_stamp_available ? "true" : "false")
+       << ",\"tf_stamp_vs_latest_trans_diff_m\":" << json_num(tf_stamp_diff_m)
+       << "}";
+    std_msgs::msg::String dm;
+    dm.data = os.str();
+    diag_pub_->publish(dm);
   }
 
   std::unique_ptr<ObstacleCore> core_;
@@ -227,9 +315,11 @@ class ObstacleNode : public rclcpp::Node {
   rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pub_;
   rclcpp::Publisher<grid_map_msgs::msg::GridMap>::SharedPtr grid_pub_;
   rclcpp::Publisher<nav_msgs::msg::OccupancyGrid>::SharedPtr occ_pub_;
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr diag_pub_;
 
   std::string dem_path_, input_topic_, output_topic_, map_frame_;
   double confidence_ = 1.0;
+  bool confidence_received_ = false;
   double default_confidence_ = 1.0;
   double grid_size_ = 40.0;
   double grid_res_ = 0.25;

@@ -149,6 +149,132 @@ TEST(ObstacleCore, LowConfidenceWidensPriorThreshold) {
   EXPECT_LE(lo_n, hi_n);
 }
 
+TEST(ObstacleCore, PositiveAndNegativeDatumOffsetsAligned) {
+  auto core = make_core(slope_dem(50, 0.0));  // DEM h=0 everywhere
+  for (double offset : {-7.12, 6.25}) {
+    std::vector<Eigen::Vector3f> v;
+    // 12 well-spaced ground cells (>8 cells required for dem_offset_available)
+    for (int k = 0; k < 12; ++k) {
+      const double x = 5.0 + (k % 4) * 1.5;
+      const double y = 5.0 + (k / 4) * 1.5;
+      v.emplace_back(x, y, offset);
+      v.emplace_back(x + 0.05, y, offset);
+    }
+    // Obstacle cluster 0.9 m above the shifted ground at (20, 20)
+    for (int k = 0; k < 4; ++k) {
+      v.emplace_back(20.0 + (k % 2) * 0.05, 20.0 + (k / 2) * 0.05, offset + 0.9);
+    }
+    Eigen::MatrixXf pts(v.size(), 3);
+    for (size_t i = 0; i < v.size(); ++i) pts.row(i) = v[i];
+
+    auto det = core.classify_detailed(pts, 0.0, 0.0, 1.0);
+    EXPECT_TRUE(det.dem_offset_available);
+    EXPECT_NEAR(det.dem_offset, offset, 0.05);
+    EXPECT_GE(det.dem_offset_support, 8u);
+    EXPECT_EQ(det.obstacle, core.classify(pts, 0.0, 0.0, 1.0));
+
+    auto grid = core.rasterize_grid(pts, det, 12.0, 12.0, 24.0, 0.5);
+    EXPECT_GE(grid.occupied_cells, 1u);
+    EXPECT_GE(grid.supported_free_cells, 1u);
+    EXPECT_GT(grid.unknown_cells, 0u);
+    EXPECT_EQ(grid.occupied_cells + grid.supported_free_cells + grid.unknown_cells,
+              static_cast<size_t>(grid.width * grid.height));
+  }
+}
+
+TEST(ObstacleCore, EmptyAndNonFinitePointCloud) {
+  auto core = make_core(slope_dem(50, 0.0));
+  Eigen::MatrixXf empty(0, 3);
+  auto det_e = core.classify_detailed(empty, 0.0, 0.0, 1.0);
+  EXPECT_EQ(det_e.valid_count, 0u);
+  EXPECT_EQ(det_e.obstacle_count, 0u);
+  auto grid_e = core.rasterize_grid(empty, det_e, 0.0, 0.0, 10.0, 0.5);
+  EXPECT_EQ(grid_e.occupied_cells, 0u);
+  EXPECT_EQ(grid_e.supported_free_cells, 0u);
+  EXPECT_EQ(grid_e.unknown_cells, static_cast<size_t>(grid_e.width * grid_e.height));
+  for (int8_t c : grid_e.occupancy) EXPECT_EQ(c, -1);
+  for (float t : grid_e.traversability) EXPECT_TRUE(std::isnan(t));
+
+  Eigen::MatrixXf nf(3, 3);
+  nf << NAN, 1.0f, 0.0f,
+        1.0f, INFINITY, 0.0f,
+        1.0f, 1.0f, -INFINITY;
+  auto det_nf = core.classify_detailed(nf, 0.0, 0.0, 1.0);
+  EXPECT_EQ(det_nf.valid_count, 0u);
+  EXPECT_EQ(det_nf.obstacle_count, 0u);
+}
+
+TEST(ObstacleCore, UnsupportedIsolatedAndMixedCellOccupancy) {
+  auto core = make_core(slope_dem(50, 0.0));
+  Eigen::MatrixXf pts(5, 3);
+  // 1 isolated point (unsupported, cell_size=0.4, min_points_per_cell=2)
+  pts << 5.1f, 5.1f, 1.2f,
+  // 4 points in ONE output grid cell at (10.1, 10.1): 2 ground + 2 obstacle (mixed!)
+         10.10f, 10.10f, 0.0f,
+         10.12f, 10.10f, 0.0f,
+         10.11f, 10.12f, 1.0f,
+         10.13f, 10.12f, 1.0f;
+  auto det = core.classify_detailed(pts, 0.0, 0.0, 1.0);
+  EXPECT_EQ(det.supported[0], 0);
+  EXPECT_EQ(det.obstacle[0], 0);
+  auto grid = core.rasterize_grid(pts, det, 10.0, 10.0, 12.0, 0.5);
+  // Isolated cell must remain UNKNOWN (-1), NOT free (0)!
+  const int ix_iso = static_cast<int>(std::floor((5.1 - grid.origin_x) / grid.resolution));
+  const int iy_iso = static_cast<int>(std::floor((5.1 - grid.origin_y) / grid.resolution));
+  EXPECT_EQ(grid.occupancy[iy_iso * grid.width + ix_iso], -1);
+  // Mixed cell MUST be occupied (100), not free (0)!
+  const int ix_mix = static_cast<int>(std::floor((10.1 - grid.origin_x) / grid.resolution));
+  const int iy_mix = static_cast<int>(std::floor((10.1 - grid.origin_y) / grid.resolution));
+  EXPECT_EQ(grid.occupancy[iy_mix * grid.width + ix_mix], 100);
+  EXPECT_FLOAT_EQ(grid.obstacle[iy_mix * grid.width + ix_mix], 100.0f);
+  EXPECT_TRUE(std::isnan(grid.traversability[iy_mix * grid.width + ix_mix]));
+}
+
+TEST(ObstacleCore, MissingAndPartialDemCoverageFallback) {
+  ObstacleConfig cfg;
+  cfg.self_radius = 0.5;
+  cfg.max_range = 100.0;
+  cfg.min_height = -1e5;
+  cfg.max_height = 1e5;
+  ObstacleCore no_dem(cfg);
+  Eigen::MatrixXf pts(4, 3);
+  pts << 5.0f, 5.0f, 0.0f,
+         5.05f, 5.0f, 0.0f,
+         5.0f, 5.05f, 0.9f,
+         5.05f, 5.05f, 0.9f;
+  auto det_nd = no_dem.classify_detailed(pts, 0.0, 0.0, 1.0);
+  EXPECT_FALSE(det_nd.has_dem);
+  EXPECT_FALSE(det_nd.dem_offset_available);
+  EXPECT_FALSE(det_nd.used_dem_only);
+  EXPECT_GT(det_nd.obstacle_count, 0u);  // local-jump fallback active!
+  auto g_nd = no_dem.rasterize_grid(pts, det_nd, 5.0, 5.0, 8.0, 0.5);
+  for (float p : g_nd.elevation_prior) EXPECT_TRUE(std::isnan(p));
+
+  // Partial DEM: point inside [0, 10] covered, point at (20, 20) uncovered
+  ObstacleCore part(cfg);
+  part.set_global_dem(slope_dem(11, 0.0), 1.0, 0.0, 0.0);
+  Eigen::MatrixXf pts_p(2, 3);
+  pts_p << 5.0f, 5.0f, 0.0f,
+           20.0f, 20.0f, 0.0f;
+  auto det_p = part.classify_detailed(pts_p, 0.0, 0.0, 1.0);
+  EXPECT_EQ(det_p.dem_covered[0], 1);
+  EXPECT_EQ(det_p.dem_covered[1], 0);
+}
+
+TEST(ObstacleCore, OutOfGridAndBoundaryAccounting) {
+  auto core = make_core(slope_dem(60, 0.0));
+  Eigen::MatrixXf pts(4, 3);
+  pts << 2.0f, 2.0f, 0.0f,   // inside [0, 10]
+         2.05f, 2.0f, 0.0f,  // inside
+         40.0f, 40.0f, 0.0f, // outside auxiliary grid, inside max_range
+         40.05f, 40.0f, 0.0f;
+  auto det = core.classify_detailed(pts, 0.0, 0.0, 1.0);
+  auto grid = core.rasterize_grid(pts, det, 5.0, 5.0, 10.0, 0.5);
+  EXPECT_EQ(grid.in_grid_valid_points, 2u);
+  EXPECT_EQ(grid.out_of_grid_valid_points, 2u);
+  EXPECT_EQ(grid.in_grid_valid_points + grid.out_of_grid_valid_points, det.valid_count);
+}
+
 int main(int argc, char** argv) {
   ::testing::InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();

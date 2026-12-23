@@ -62,7 +62,21 @@ def _compute_stop_timeline(
     def _diff(a, b):
         return round(float(b) - float(a), 4) if (a is not None and b is not None) else None
     rest_t = stop_res.get("common_window_start_t_s")
-    ver_t = stop_res.get("verified_stop_t_s")
+    earliest_ver_t = stop_res.get("earliest_causal_verified_t_s")
+    final_obs_t = stop_res.get("final_obs_t_s")
+    if final_obs_t is None:
+        final_obs_t = stop_res.get("verified_stop_t_s")
+    if final_obs_t is None:
+        final_obs_t = stop_res.get("common_window_end_t_s")
+    first_w = stop_res.get("first_stationary_wheel_t_s")
+    first_c = stop_res.get("first_stationary_chassis_t_s")
+    if first_w is not None and first_c is not None:
+        first_obs_stat_t = min(first_w, first_c)
+    else:
+        first_obs_stat_t = first_w if first_w is not None else first_c
+    fault_to_rest = _diff(fault_inj_t, rest_t)
+    fault_to_earliest = _diff(fault_inj_t, earliest_ver_t)
+    fault_to_final = _diff(fault_inj_t, final_obs_t)
     return {
         "fault_inj_t_s": fault_inj_t,
         "wd_detect_t_s": wd_detect_t,
@@ -72,19 +86,26 @@ def _compute_stop_timeline(
         "term_result_t_s": term_result_t,
         "last_nonzero_cmd_t_s": last_nz,
         "first_zero_cmd_t_s": first_z,
-        "first_wheel_stat_t_s": stop_res.get("first_stationary_wheel_t_s"),
-        "first_chassis_stat_t_s": stop_res.get("first_stationary_chassis_t_s"),
+        "first_wheel_stat_t_s": first_w,
+        "first_chassis_stat_t_s": first_c,
+        "first_observed_stationary_t_s": first_obs_stat_t,
         "first_common_stat_t_s": rest_t,
-        "earliest_verified_t_s": stop_res.get("earliest_causal_verified_t_s"),
-        "final_verified_t_s": ver_t,
+        "final_stationary_interval_start_t_s": rest_t,
+        "earliest_causal_verified_t_s": earliest_ver_t,
+        "earliest_verified_t_s": earliest_ver_t,
+        "final_obs_t_s": final_obs_t,
+        "final_verified_t_s": stop_res.get("verified_stop_t_s"),
         "fallback_start_t_s": fallback_start_t,
         "fallback_end_t_s": fallback_end_t,
         "fault_to_detect_s": _diff(fault_inj_t, wd_detect_t),
         "detect_to_term_s": _diff(wd_detect_t, term_req_t),
         "term_to_zero_cmd_s": _diff(term_req_t, first_z),
         "zero_cmd_to_rest_s": _diff(first_z, rest_t),
-        "fault_to_rest_s": _diff(fault_inj_t, rest_t),
-        "fault_to_verified_stop_s": _diff(fault_inj_t, ver_t),
+        "fault_to_rest_s": fault_to_rest,
+        "fault_to_rest_latency_s": fault_to_rest,
+        "fault_to_earliest_verified_latency_s": fault_to_earliest,
+        "fault_to_final_obs_duration_s": fault_to_final,
+        "fault_to_verified_stop_s": fault_to_earliest,
     }
 
 
