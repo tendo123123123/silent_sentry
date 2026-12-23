@@ -460,14 +460,20 @@ class SBLPCore:
                 return Waypoint(cx, cy, heading, 'levy_flight',
                                 attempts, step, turn)
 
-        # Rejection sampling exhausted → recover toward centroid.
+        # Rejection sampling exhausted → recover toward centroid ONLY if it is meaningfully far
+        # (> waypoint_tolerance). Never re-dispatch an already-reached centroid (Task 32 P4 / D6).
         cent_x, cent_y = polygon_centroid(self.polygon)
+        dist_to_centroid = math.hypot(cent_x - x, cent_y - y)
         rec_heading = math.atan2(cent_y - y, cent_x - x)
-        rec_step = min(self.cfg.l_min * 2.0, math.hypot(cent_x - x, cent_y - y))
+        rec_step = min(self.cfg.l_min * 2.0, dist_to_centroid)
         rec_x = x + rec_step * math.cos(rec_heading)
         rec_y = y + rec_step * math.sin(rec_heading)
-        if rec_step < 0.1 or not self._route_ok(x, y, rec_x, rec_y):
-            raise NoValidWaypoint('No traversable sector waypoint or recovery segment')
+        if (
+            rec_step < 0.1
+            or rec_step <= self.cfg.waypoint_tolerance
+            or not self._route_ok(x, y, rec_x, rec_y)
+        ):
+            raise NoValidWaypoint('No traversable sector waypoint or non-trivial recovery segment')
         return Waypoint(rec_x, rec_y, rec_heading, 'recovery',
                         attempts, rec_step, 0.0)
 

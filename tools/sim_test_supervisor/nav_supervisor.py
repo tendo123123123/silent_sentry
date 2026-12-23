@@ -154,6 +154,58 @@ def _check_stream_integrity(
     return True, None
 
 
+def _check_chassis_stream_integrity(
+    c_raw: list[tuple[float, float, float, float]],
+    max_gap_s: float,
+    eval_t: float | None,
+    max_stale_s: float,
+    max_future_skew_s: float = 0.05,
+    stamp_source: str = "unknown",
+) -> tuple[bool, str | None, dict[str, int]]:
+    """Classify chassis timestamp anomalies WITHOUT silently discarding contradictions."""
+    diag = {
+        "dup_identical_pose": 0,
+        "dup_contradictory_pose": 0,
+        "reversals": 0,
+        "non_finite": 0,
+    }
+    if len(c_raw) < 2:
+        return False, "insufficient_samples", diag
+    for i in range(len(c_raw)):
+        t, x, y, yaw = c_raw[i]
+        if not math.isfinite(t):
+            diag["non_finite"] += 1
+            return False, "non_finite_timestamp", diag
+        if eval_t is not None and t > eval_t + max_future_skew_s:
+            return False, "future_timestamp", diag
+        if i > 0:
+            pt, px, py, pyaw = c_raw[i - 1]
+            dt = t - pt
+            if dt < 0.0:
+                diag["reversals"] += 1
+                return False, "timestamp_reversal", diag
+            if dt == 0.0:
+                same_pose = (
+                    math.hypot(x - px, y - py) <= 1e-6
+                    and abs(math.degrees(wrap_rad(yaw - pyaw))) <= 1e-4
+                )
+                if same_pose:
+                    diag["dup_identical_pose"] += 1
+                    err = (
+                        "observer_clock_duplicate"
+                        if stamp_source == "observer_clock_unstamped"
+                        else "duplicate_identical_pose"
+                    )
+                    return False, err, diag
+                diag["dup_contradictory_pose"] += 1
+                return False, "contradictory_duplicate_timestamp", diag
+            if dt > max_gap_s:
+                return False, f"inter_sample_gap_{dt:.3f}s", diag
+    if eval_t is not None and (eval_t - c_raw[-1][0]) > max_stale_s:
+        return False, f"stale_telemetry_{eval_t - c_raw[-1][0]:.3f}s", diag
+    return True, None, diag
+
+
 def verify_sustained_stop(
     wheel_hist: list[tuple[float, float]],
     chassis_hist: list[tuple[float, float, float, float]],
@@ -171,6 +223,7 @@ def verify_sustained_stop(
     first_zero_cmd_t: float | None = None,
     last_zero_cmd_before_stop_t: float | None = None,
     max_future_skew_s: float = 0.05,
+    chassis_stamp_source: str = "unknown",
 ) -> dict[str, Any]:
     """Strict independent physical stop verification (Task 26 P2).
 
@@ -236,7 +289,11 @@ def verify_sustained_stop(
     if not w_ok_int:
         base["reason"] = f"wheel_{w_err}"
         return base
-    c_ok_int, c_err = _check_stream_integrity([t for t, *_ in c_raw], max_gap_s, eval_t, max_stale_s, max_future_skew_s)
+    c_ok_int, c_err, c_diag = _check_chassis_stream_integrity(
+        c_raw, max_gap_s, eval_t, max_stale_s, max_future_skew_s, stamp_source=chassis_stamp_source
+    )
+    base["chassis_stamp_source"] = chassis_stamp_source
+    base["chassis_integrity_diag"] = c_diag
     if not c_ok_int:
         base["reason"] = f"chassis_{c_err}"
         return base
@@ -599,6 +656,7 @@ class ClosedLoopSupervisor(Node):
             cancel_ack_t=cancel_ack_t,
             first_zero_cmd_t=first_z,
             last_zero_cmd_before_stop_t=last_z_before,
+            chassis_stamp_source="observer_clock_unstamped",
         )
         res["min_sustained_required_s"] = min_sustained_s
         if emergency_fallback_pub:
@@ -801,7 +859,14 @@ class ClosedLoopSupervisor(Node):
         self._write_outputs(out_dir, summary)
         print(json.dumps(summary, indent=2))
 
-    def observe_sblp(self, duration_s: float, max_waypoints: int, out_dir: Path):
+    def observe_sblp(
+        self,
+        duration_s: float,
+        max_waypoints: int,
+        out_dir: Path,
+        enable_watchdog: bool = False,
+        wd_immob_window_s: float = 8.0,
+    ):
         out_dir.mkdir(parents=True, exist_ok=True)
         ready = self._wait_ready(require_nav=True)
         self._t0_sim = self.sim_now()
@@ -810,6 +875,19 @@ class ClosedLoopSupervisor(Node):
         last_rec_t = -1.0
         t0_w = time.monotonic()
         end_reason = "budget_reached"
+        wd_intervention: dict[str, Any] | None = None
+        wd = None
+        wd_seq = 0
+        if enable_watchdog:
+            from watchdog_v3 import SimulationWatchdogV3, TelemetrySampleV3, WatchdogConfigV3
+            wd = SimulationWatchdogV3(WatchdogConfigV3(
+                max_wall_duration_s=duration_s * 3.0 + 60.0,
+                max_sim_duration_s=duration_s + 10.0,
+                planned_sim_duration_s=duration_s,
+                immobilization_window_s=wd_immob_window_s,
+                telemetry_timeout_s=3.0,
+                startup_grace_s=3.0,
+            ))
         while ready:
             rclpy.spin_once(self, timeout_sec=0.04)
             rel = self.rel_t()
@@ -820,6 +898,32 @@ class ClosedLoopSupervisor(Node):
                 active_wp = self.sblp_events[-1].get("wp_id") if self.sblp_events else None
                 self._sample_traj(wp_id=active_wp)
                 last_rec_t = rel
+                if wd is not None:
+                    wd_seq += 1
+                    last_c = self.cmd_events[-1] if self.cmd_events else {"vx": 0.0, "wz": 0.0}
+                    gt_ok = self.gt_pose is not None
+                    st = wd.update(TelemetrySampleV3(
+                        wall_s=time.monotonic(),
+                        sim_s=rel,
+                        gt_x=self.gt_pose[0] if gt_ok else None,
+                        gt_y=self.gt_pose[1] if gt_ok else None,
+                        gt_yaw=self.gt_pose[3] if gt_ok else None,
+                        cmd_v=float(last_c["vx"]),
+                        cmd_w=float(last_c["wz"]),
+                        telemetry_seq=wd_seq,
+                    ))
+                    if st.terminated and st.reason.value not in ("completed",):
+                        end_reason = f"watchdog_{st.reason.value}"
+                        wd_intervention = {
+                            "reason": st.reason.value,
+                            "detail": st.detail,
+                            "fault_onset_sim_s": st.physical_stall_onset_sim_s,
+                            "detection_sim_s": round(rel, 4),
+                            "window_start_sim_s": st.window_start_sim_s,
+                            "window_latency_s": st.window_latency_s,
+                            "pose_at_detection": list(self.gt_pose) if self.gt_pose else None,
+                        }
+                        break
             n_fin = sum(1 for e in self.sblp_events if e.get("event") in ("SUCCEEDED", "ABORTED", "CANCELED", "REJECTED"))
             if rel >= duration_s:
                 end_reason = "budget_reached"
@@ -872,6 +976,8 @@ class ClosedLoopSupervisor(Node):
         summary = {
             "session_id": self.session_id, "ready": ready, "mode": "sblp_observe",
             "end_reason": end_reason,
+            "watchdog_enabled": bool(enable_watchdog),
+            "watchdog_intervention": wd_intervention,
             "budget_s": duration_s,
             "sim_s": round(self.rel_t(), 3),
             "terminate_req_t_s": round(term_req_t, 4),
@@ -909,6 +1015,8 @@ def main():
     ap.add_argument("--cancel-after-s", type=float, default=None)
     ap.add_argument("--duration-s", type=float, default=120.0)
     ap.add_argument("--max-waypoints", type=int, default=0)
+    ap.add_argument("--enable-watchdog", action="store_true")
+    ap.add_argument("--wd-immob-window-s", type=float, default=8.0)
     ap.add_argument("--out-dir", type=Path, required=True)
     args = ap.parse_args()
 
@@ -919,7 +1027,13 @@ def main():
             goals = [tuple(map(float, g.split(","))) for g in args.goals.split(";") if g.strip()]
             node.run_goals(goals, args.goal_timeout_s, args.cancel_after_s, args.out_dir)
         else:
-            node.observe_sblp(args.duration_s, args.max_waypoints, args.out_dir)
+            node.observe_sblp(
+                args.duration_s,
+                args.max_waypoints,
+                args.out_dir,
+                enable_watchdog=args.enable_watchdog,
+                wd_immob_window_s=args.wd_immob_window_s,
+            )
     finally:
         node.destroy_node()
         if rclpy.ok():

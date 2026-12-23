@@ -30,7 +30,13 @@ from geometry_msgs.msg import PoseStamped
 import tf2_ros
 from nav2_msgs.action import NavigateToPose
 
-from sblp_planner.sblp_core import NoValidWaypoint, SBLPConfig, SBLPCore, reshape_flat_polygon
+from sblp_planner.sblp_core import (
+    NoValidWaypoint,
+    SBLPConfig,
+    SBLPCore,
+    footprint_in_polygon,
+    reshape_flat_polygon,
+)
 from sblp_planner.sblp_session import SBLPSessionManager
 from sblp_planner.sblp_terrain import load_terrain_costmap
 
@@ -133,6 +139,8 @@ class SBLPGoalGenerator(Node):
         self._active_goal_xy = None
         self._progress_distance = None
         self._progress_time = None
+        self._geofence_hold_reason = None
+        self._polygon_version = 0
 
         # ── TF for current map-frame pose ─────────────────────────────────
         self.tf_buffer = tf2_ros.Buffer()
@@ -265,6 +273,11 @@ class SBLPGoalGenerator(Node):
                     self._goal_handle.cancel_goal_async()
                     self._cancel_requested = True
             return
+        if getattr(self, '_geofence_hold_reason', None):
+            self.get_logger().warn(
+                f'SBLP: holding (geofence safety hold: {self._geofence_hold_reason}); awaiting explicit valid update.',
+                throttle_duration_sec=5.0)
+            return
         if sess is not None and not sess.can_dispatch():
             return
         if self.busy:
@@ -274,6 +287,13 @@ class SBLPGoalGenerator(Node):
         if pose is None:
             self.get_logger().info('SBLP: waiting for map->base_footprint TF...',
                                    throttle_duration_sec=5.0)
+            return
+        if not footprint_in_polygon(pose[0], pose[1], pose[2], self.core.polygon):
+            self._geofence_hold_reason = 'footprint_outside_geofence'
+            self.get_logger().warn(
+                'SBLP: holding dispatch because current rotated footprint is not contained in geofence.',
+                throttle_duration_sec=5.0)
+            self._publish_session_state('geofence_footprint_hold')
             return
         if not self._nav.server_is_ready():
             self._nav.wait_for_server(timeout_sec=0.0)
@@ -409,30 +429,43 @@ class SBLPGoalGenerator(Node):
         try:
             applied = self.core.apply_micro_burst(msg.data)
             self.get_logger().warn(f'SBLP: elastic geo-fence micro-burst applied: {applied}')
-            # Task 31 P4 (D6): if a valid polygon update invalidates the active goal, cancel it!
-            if (
-                'polygon_vertices' in applied
-                and self.busy
-                and self._active_goal_xy is not None
-                and self._goal_handle is not None
-            ):
-                tx, ty = self._active_goal_xy
+            if 'polygon_vertices' in applied:
+                self._polygon_version = getattr(self, '_polygon_version', 0) + 1
                 pose = self._current_pose()
-                route_valid = (
-                    self.core._route_ok(pose[0], pose[1], tx, ty)
-                    if pose is not None
-                    else False
-                )
-                if not route_valid and self.session.request_cancel_goal(
-                    'geofence_invalidated_goal', self._sim_now_s()
-                ):
+                hold_reason = None
+                if pose is None:
+                    hold_reason = 'geofence_update_missing_or_stale_pose'
+                elif not footprint_in_polygon(pose[0], pose[1], pose[2], self.core.polygon):
+                    hold_reason = 'footprint_outside_geofence'
+                self._geofence_hold_reason = hold_reason
+
+                if hold_reason is not None:
                     self.get_logger().warn(
-                        f'SBLP: active goal ({tx:.2f}, {ty:.2f}) invalidated by geofence update; canceling.')
-                    self._goal_handle.cancel_goal_async()
-                    self._publish_event(self.session.active_goal, 'CANCEL_REQUESTED')
-                    self._publish_session_state('geofence_invalidated_goal')
+                        f'SBLP: geofence update triggered safety hold ({hold_reason}).')
+                    if self.busy and self.session.request_cancel_goal(hold_reason, self._sim_now_s()):
+                        if self._goal_handle is not None:
+                            self._goal_handle.cancel_goal_async()
+                        self._publish_event(self.session.active_goal, 'CANCEL_REQUESTED')
+                    self._publish_session_state(hold_reason)
+                elif self.busy and self._active_goal_xy is not None:
+                    tx, ty = self._active_goal_xy
+                    route_valid = self.core._route_ok(pose[0], pose[1], tx, ty)
+                    if not route_valid and self.session.request_cancel_goal(
+                        'geofence_invalidated_goal', self._sim_now_s()
+                    ):
+                        self.get_logger().warn(
+                            f'SBLP: active/pending goal ({tx:.2f}, {ty:.2f}) invalidated by geofence update; canceling.')
+                        if self._goal_handle is not None:
+                            self._goal_handle.cancel_goal_async()
+                        self._publish_event(self.session.active_goal, 'CANCEL_REQUESTED')
+                        self._publish_session_state('geofence_invalidated_goal')
+                    else:
+                        self._publish_session_state('geofence_updated_valid')
+                else:
+                    self._publish_session_state('geofence_updated_valid')
         except Exception as e:  # noqa: BLE001
             self.get_logger().error(f'SBLP: failed to parse micro-burst (state unchanged): {e}')
+            self._publish_session_state('geofence_update_rejected')
 
 
 def main(args=None):
