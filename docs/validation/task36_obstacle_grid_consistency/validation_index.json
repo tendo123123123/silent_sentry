@@ -1,0 +1,1328 @@
+[
+  {
+    "label": "N0_bare_sand",
+    "full_localization_stack": true,
+    "spawn_requested": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 7.871,
+      "dem_z_m": 7.1211
+    },
+    "settled_source_pose": {
+      "name": "alpha",
+      "entity_id": 7728,
+      "stamp_ns": 167329830000000,
+      "src_sim_s": 167329.83000000002,
+      "x": 0.003334181438728917,
+      "y": 0.01329911974652985,
+      "z": 7.357759655592042,
+      "qx": -0.04216870573361206,
+      "qy": -0.02093799031589219,
+      "qz": 0.005275628582580361,
+      "qw": 0.9988771538889767,
+      "yaw": 0.012316127780677788,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 679800.006959215,
+      "seq": 643,
+      "ts_anomaly": "ok"
+    },
+    "matched_stamp_ns": 167329700000000,
+    "matched_group_count": 47,
+    "unmatched_stamp_count": 2,
+    "stream_stats": {
+      "scan_points": {
+        "received": 49,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "scan_obstacles": {
+        "received": 49,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_grid": {
+        "received": 48,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_costmap": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "diagnostics": {
+        "received": 48,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      }
+    },
+    "scan_fields": [
+      "x",
+      "y",
+      "z",
+      "intensity",
+      "ring"
+    ],
+    "obs_fields": [
+      "x",
+      "y",
+      "z"
+    ],
+    "scan_point_step": 32,
+    "obs_point_step": 16,
+    "grid_layers": [
+      "elevation",
+      "elevation_prior",
+      "obstacle",
+      "traversability",
+      "elevation_prior_aligned",
+      "support"
+    ],
+    "grid_frame": "map",
+    "costmap_frame": "map",
+    "scan_frame": "laser_link",
+    "obs_frame": "laser_link",
+    "grid_costmap_disagree_cells": 0,
+    "traversability_all_nan": true,
+    "costmap_unique_values": [
+      -1,
+      0,
+      100
+    ],
+    "costmap_occupied_100": 62,
+    "costmap_supported_free_0": 1484,
+    "costmap_unknown_neg1": 24054,
+    "costmap_total_cells": 25600,
+    "diagnostics": {
+      "stamp_ns": 167329700000000,
+      "scan_frame": "laser_link",
+      "map_frame": "map",
+      "confidence_used": 0.978644,
+      "confidence_source": "received_trn_match_quality",
+      "tau_prior_eff": 0.304271,
+      "used_dem_only": true,
+      "dem_offset_available": true,
+      "dem_offset_m": -7.229894,
+      "dem_offset_support": 1168,
+      "raw_total": 14400,
+      "raw_finite": 11809,
+      "valid_points": 7965,
+      "supported_points": 7720,
+      "obstacle_points": 157,
+      "in_grid_valid": 7790,
+      "out_of_grid_valid": 175,
+      "in_grid_supported": 7601,
+      "out_of_grid_supported": 119,
+      "in_grid_obstacle": 148,
+      "out_of_grid_obstacle": 9,
+      "occupied_cells": 62,
+      "supported_free_cells": 1484,
+      "unknown_cells": 24054,
+      "tf_latest_minus_scan_ms": 30.0,
+      "tf_stamp_available": true,
+      "tf_stamp_vs_latest_trans_diff_m": 5e-05
+    },
+    "source_pose_summary": {
+      "topic": "/world/thar_desert/dynamic_pose/info",
+      "entity": "alpha",
+      "samples": 643,
+      "src_span_s": 12.84,
+      "rate_hz": 50.0,
+      "median_gap_ms": 20.0,
+      "max_gap_ms": 30.0,
+      "dup_src_ns": 0,
+      "rev_src_ns": 0,
+      "reject_counts": {
+        "entity_not_found": 20
+      },
+      "despawn_count": 0,
+      "respawn_count": 0,
+      "observer_exited_unexpectedly": false,
+      "first_stamp_ns": 167316990000000,
+      "last_stamp_ns": 167329830000000
+    }
+  },
+  {
+    "label": "N1_boulders",
+    "full_localization_stack": false,
+    "spawn_requested": {
+      "x": 78.0,
+      "y": 86.0,
+      "z": 3.676,
+      "dem_z_m": 2.9258
+    },
+    "settled_source_pose": {
+      "name": "alpha",
+      "entity_id": 7770,
+      "stamp_ns": 167342910000000,
+      "src_sim_s": 167342.91,
+      "x": 78.01451002472295,
+      "y": 85.97426615408008,
+      "z": 3.02901923011628,
+      "qx": 0.02666466936326685,
+      "qy": -0.008659080875101944,
+      "qz": -0.021257637180094293,
+      "qw": 0.9993808726344855,
+      "yaw": -0.04296957575747891,
+      "qnorm_raw": 0.9999999999999999,
+      "recv_wall_s": 679813.990766874,
+      "seq": 416,
+      "ts_anomaly": "ok"
+    },
+    "matched_stamp_ns": 167342800000000,
+    "matched_group_count": 48,
+    "unmatched_stamp_count": 1,
+    "stream_stats": {
+      "scan_points": {
+        "received": 48,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "scan_obstacles": {
+        "received": 49,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_grid": {
+        "received": 49,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_costmap": {
+        "received": 49,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "diagnostics": {
+        "received": 49,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      }
+    },
+    "scan_fields": [
+      "x",
+      "y",
+      "z",
+      "intensity",
+      "ring"
+    ],
+    "obs_fields": [
+      "x",
+      "y",
+      "z"
+    ],
+    "scan_point_step": 32,
+    "obs_point_step": 16,
+    "grid_layers": [
+      "elevation",
+      "elevation_prior",
+      "obstacle",
+      "traversability",
+      "elevation_prior_aligned",
+      "support"
+    ],
+    "grid_frame": "map",
+    "costmap_frame": "map",
+    "scan_frame": "laser_link",
+    "obs_frame": "laser_link",
+    "grid_costmap_disagree_cells": 0,
+    "traversability_all_nan": true,
+    "costmap_unique_values": [
+      -1,
+      0,
+      100
+    ],
+    "costmap_occupied_100": 232,
+    "costmap_supported_free_0": 915,
+    "costmap_unknown_neg1": 24453,
+    "costmap_total_cells": 25600,
+    "diagnostics": {
+      "stamp_ns": 167342800000000,
+      "scan_frame": "laser_link",
+      "map_frame": "map",
+      "confidence_used": 1.0,
+      "confidence_source": "startup_default_1.0",
+      "tau_prior_eff": 0.3,
+      "used_dem_only": true,
+      "dem_offset_available": true,
+      "dem_offset_m": -3.228589,
+      "dem_offset_support": 994,
+      "raw_total": 14400,
+      "raw_finite": 11551,
+      "valid_points": 8111,
+      "supported_points": 7918,
+      "obstacle_points": 1042,
+      "in_grid_valid": 7680,
+      "out_of_grid_valid": 431,
+      "in_grid_supported": 7588,
+      "out_of_grid_supported": 330,
+      "in_grid_obstacle": 869,
+      "out_of_grid_obstacle": 173,
+      "occupied_cells": 232,
+      "supported_free_cells": 915,
+      "unknown_cells": 24453,
+      "tf_latest_minus_scan_ms": null,
+      "tf_stamp_available": true,
+      "tf_stamp_vs_latest_trans_diff_m": 0.0
+    },
+    "source_pose_summary": {
+      "topic": "/world/thar_desert/dynamic_pose/info",
+      "entity": "alpha",
+      "samples": 416,
+      "src_span_s": 8.3,
+      "rate_hz": 50.0,
+      "median_gap_ms": 20.0,
+      "max_gap_ms": 30.0,
+      "dup_src_ns": 0,
+      "rev_src_ns": 0,
+      "reject_counts": {
+        "entity_not_found": 21
+      },
+      "despawn_count": 0,
+      "respawn_count": 0,
+      "observer_exited_unexpectedly": false,
+      "first_stamp_ns": 167334610000000,
+      "last_stamp_ns": 167342910000000
+    }
+  },
+  {
+    "label": "N2_bushes",
+    "full_localization_stack": false,
+    "spawn_requested": {
+      "x": 74.0,
+      "y": -78.0,
+      "z": 10.07,
+      "dem_z_m": 9.3203
+    },
+    "settled_source_pose": {
+      "name": "alpha",
+      "entity_id": 7812,
+      "stamp_ns": 167355490000000,
+      "src_sim_s": 167355.49000000002,
+      "x": 78.0145148383689,
+      "y": 85.9744398096925,
+      "z": 3.029399862924919,
+      "qx": 0.026209331528949987,
+      "qy": -0.008647088779753351,
+      "qz": -0.02126729518412074,
+      "qw": 0.9993928161398761,
+      "yaw": -0.042980882099025286,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 679827.421620547,
+      "seq": 442,
+      "ts_anomaly": "ok"
+    },
+    "matched_stamp_ns": 167355400000000,
+    "matched_group_count": 49,
+    "unmatched_stamp_count": 0,
+    "stream_stats": {
+      "scan_points": {
+        "received": 49,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "scan_obstacles": {
+        "received": 49,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_grid": {
+        "received": 49,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_costmap": {
+        "received": 49,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "diagnostics": {
+        "received": 49,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      }
+    },
+    "scan_fields": [
+      "x",
+      "y",
+      "z",
+      "intensity",
+      "ring"
+    ],
+    "obs_fields": [
+      "x",
+      "y",
+      "z"
+    ],
+    "scan_point_step": 32,
+    "obs_point_step": 16,
+    "grid_layers": [
+      "elevation",
+      "elevation_prior",
+      "obstacle",
+      "traversability",
+      "elevation_prior_aligned",
+      "support"
+    ],
+    "grid_frame": "map",
+    "costmap_frame": "map",
+    "scan_frame": "laser_link",
+    "obs_frame": "laser_link",
+    "grid_costmap_disagree_cells": 0,
+    "traversability_all_nan": true,
+    "costmap_unique_values": [
+      -1,
+      0,
+      100
+    ],
+    "costmap_occupied_100": 349,
+    "costmap_supported_free_0": 802,
+    "costmap_unknown_neg1": 24449,
+    "costmap_total_cells": 25600,
+    "diagnostics": {
+      "stamp_ns": 167355400000000,
+      "scan_frame": "laser_link",
+      "map_frame": "map",
+      "confidence_used": 1.0,
+      "confidence_source": "startup_default_1.0",
+      "tau_prior_eff": 0.3,
+      "used_dem_only": true,
+      "dem_offset_available": true,
+      "dem_offset_m": -9.547166,
+      "dem_offset_support": 985,
+      "raw_total": 14400,
+      "raw_finite": 11541,
+      "valid_points": 8100,
+      "supported_points": 7921,
+      "obstacle_points": 1041,
+      "in_grid_valid": 7672,
+      "out_of_grid_valid": 428,
+      "in_grid_supported": 7586,
+      "out_of_grid_supported": 335,
+      "in_grid_obstacle": 1028,
+      "out_of_grid_obstacle": 13,
+      "occupied_cells": 349,
+      "supported_free_cells": 802,
+      "unknown_cells": 24449,
+      "tf_latest_minus_scan_ms": null,
+      "tf_stamp_available": true,
+      "tf_stamp_vs_latest_trans_diff_m": 0.0
+    },
+    "source_pose_summary": {
+      "topic": "/world/thar_desert/dynamic_pose/info",
+      "entity": "alpha",
+      "samples": 442,
+      "src_span_s": 8.83,
+      "rate_hz": 49.943,
+      "median_gap_ms": 20.0,
+      "max_gap_ms": 30.0,
+      "dup_src_ns": 0,
+      "rev_src_ns": 0,
+      "reject_counts": {},
+      "despawn_count": 0,
+      "respawn_count": 0,
+      "observer_exited_unexpectedly": false,
+      "first_stamp_ns": 167346660000000,
+      "last_stamp_ns": 167355490000000
+    }
+  },
+  {
+    "label": "N3_trees",
+    "full_localization_stack": false,
+    "spawn_requested": {
+      "x": 90.0,
+      "y": 58.0,
+      "z": 1.935,
+      "dem_z_m": 1.1846
+    },
+    "settled_source_pose": {
+      "name": "alpha",
+      "entity_id": 7854,
+      "stamp_ns": 167367980000000,
+      "src_sim_s": 167367.98,
+      "x": 90.00558043613619,
+      "y": 58.02195362421551,
+      "z": 1.3542467235960352,
+      "qx": -0.023582499577922515,
+      "qy": 0.0005137423178695678,
+      "qz": 0.010335460392594193,
+      "qw": 0.999668335019651,
+      "yaw": 0.020641323706998328,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 679840.965841014,
+      "seq": 415,
+      "ts_anomaly": "ok"
+    },
+    "matched_stamp_ns": 167367800000000,
+    "matched_group_count": 46,
+    "unmatched_stamp_count": 3,
+    "stream_stats": {
+      "scan_points": {
+        "received": 49,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "scan_obstacles": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_grid": {
+        "received": 46,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_costmap": {
+        "received": 46,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "diagnostics": {
+        "received": 46,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      }
+    },
+    "scan_fields": [
+      "x",
+      "y",
+      "z",
+      "intensity",
+      "ring"
+    ],
+    "obs_fields": [
+      "x",
+      "y",
+      "z"
+    ],
+    "scan_point_step": 32,
+    "obs_point_step": 16,
+    "grid_layers": [
+      "elevation",
+      "elevation_prior",
+      "obstacle",
+      "traversability",
+      "elevation_prior_aligned",
+      "support"
+    ],
+    "grid_frame": "map",
+    "costmap_frame": "map",
+    "scan_frame": "laser_link",
+    "obs_frame": "laser_link",
+    "grid_costmap_disagree_cells": 0,
+    "traversability_all_nan": true,
+    "costmap_unique_values": [
+      -1,
+      0,
+      100
+    ],
+    "costmap_occupied_100": 334,
+    "costmap_supported_free_0": 1055,
+    "costmap_unknown_neg1": 24211,
+    "costmap_total_cells": 25600,
+    "diagnostics": {
+      "stamp_ns": 167367800000000,
+      "scan_frame": "laser_link",
+      "map_frame": "map",
+      "confidence_used": 1.0,
+      "confidence_source": "startup_default_1.0",
+      "tau_prior_eff": 0.3,
+      "used_dem_only": true,
+      "dem_offset_available": true,
+      "dem_offset_m": -1.358061,
+      "dem_offset_support": 910,
+      "raw_total": 14400,
+      "raw_finite": 12014,
+      "valid_points": 8292,
+      "supported_points": 8150,
+      "obstacle_points": 869,
+      "in_grid_valid": 8250,
+      "out_of_grid_valid": 42,
+      "in_grid_supported": 8141,
+      "out_of_grid_supported": 9,
+      "in_grid_obstacle": 868,
+      "out_of_grid_obstacle": 1,
+      "occupied_cells": 334,
+      "supported_free_cells": 1055,
+      "unknown_cells": 24211,
+      "tf_latest_minus_scan_ms": null,
+      "tf_stamp_available": true,
+      "tf_stamp_vs_latest_trans_diff_m": 0.0
+    },
+    "source_pose_summary": {
+      "topic": "/world/thar_desert/dynamic_pose/info",
+      "entity": "alpha",
+      "samples": 415,
+      "src_span_s": 8.27,
+      "rate_hz": 50.06,
+      "median_gap_ms": 20.0,
+      "max_gap_ms": 30.0,
+      "dup_src_ns": 0,
+      "rev_src_ns": 0,
+      "reject_counts": {
+        "entity_not_found": 16
+      },
+      "despawn_count": 0,
+      "respawn_count": 0,
+      "observer_exited_unexpectedly": false,
+      "first_stamp_ns": 167359710000000,
+      "last_stamp_ns": 167367980000000
+    }
+  },
+  {
+    "label": "N4_succulents",
+    "full_localization_stack": false,
+    "spawn_requested": {
+      "x": 42.0,
+      "y": -82.0,
+      "z": 9.227,
+      "dem_z_m": 8.4766
+    },
+    "settled_source_pose": {
+      "name": "alpha",
+      "entity_id": 7980,
+      "stamp_ns": 167443120000000,
+      "src_sim_s": 167443.12000000002,
+      "x": 42.00633006897256,
+      "y": -81.98344162934563,
+      "z": 8.76756870151741,
+      "qx": -0.03687682433941101,
+      "qy": -0.013728215231648896,
+      "qz": 0.005536306552314482,
+      "qw": 0.9992101807142242,
+      "yaw": 0.012081080454884895,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 679921.643465116,
+      "seq": 412,
+      "ts_anomaly": "ok"
+    },
+    "matched_stamp_ns": 167443000000000,
+    "matched_group_count": 45,
+    "unmatched_stamp_count": 3,
+    "stream_stats": {
+      "scan_points": {
+        "received": 46,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "scan_obstacles": {
+        "received": 48,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_grid": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_costmap": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "diagnostics": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      }
+    },
+    "scan_fields": [
+      "x",
+      "y",
+      "z",
+      "intensity",
+      "ring"
+    ],
+    "obs_fields": [
+      "x",
+      "y",
+      "z"
+    ],
+    "scan_point_step": 32,
+    "obs_point_step": 16,
+    "grid_layers": [
+      "elevation",
+      "elevation_prior",
+      "obstacle",
+      "traversability",
+      "elevation_prior_aligned",
+      "support"
+    ],
+    "grid_frame": "map",
+    "costmap_frame": "map",
+    "scan_frame": "laser_link",
+    "obs_frame": "laser_link",
+    "grid_costmap_disagree_cells": 0,
+    "traversability_all_nan": true,
+    "costmap_unique_values": [
+      -1,
+      0,
+      100
+    ],
+    "costmap_occupied_100": 497,
+    "costmap_supported_free_0": 1257,
+    "costmap_unknown_neg1": 23846,
+    "costmap_total_cells": 25600,
+    "diagnostics": {
+      "stamp_ns": 167443000000000,
+      "scan_frame": "laser_link",
+      "map_frame": "map",
+      "confidence_used": 1.0,
+      "confidence_source": "startup_default_1.0",
+      "tau_prior_eff": 0.3,
+      "used_dem_only": true,
+      "dem_offset_available": true,
+      "dem_offset_m": -8.636686,
+      "dem_offset_support": 1330,
+      "raw_total": 14400,
+      "raw_finite": 13370,
+      "valid_points": 9405,
+      "supported_points": 9092,
+      "obstacle_points": 1260,
+      "in_grid_valid": 9260,
+      "out_of_grid_valid": 145,
+      "in_grid_supported": 9069,
+      "out_of_grid_supported": 23,
+      "in_grid_obstacle": 1249,
+      "out_of_grid_obstacle": 11,
+      "occupied_cells": 497,
+      "supported_free_cells": 1257,
+      "unknown_cells": 23846,
+      "tf_latest_minus_scan_ms": null,
+      "tf_stamp_available": true,
+      "tf_stamp_vs_latest_trans_diff_m": 0.0
+    },
+    "source_pose_summary": {
+      "topic": "/world/thar_desert/dynamic_pose/info",
+      "entity": "alpha",
+      "samples": 412,
+      "src_span_s": 8.24,
+      "rate_hz": 49.879,
+      "median_gap_ms": 20.0,
+      "max_gap_ms": 40.0,
+      "dup_src_ns": 0,
+      "rev_src_ns": 0,
+      "reject_counts": {
+        "entity_not_found": 20
+      },
+      "despawn_count": 0,
+      "respawn_count": 0,
+      "observer_exited_unexpectedly": false,
+      "first_stamp_ns": 167434880000000,
+      "last_stamp_ns": 167443120000000
+    }
+  },
+  {
+    "label": "N5_yucca_agave",
+    "full_localization_stack": false,
+    "spawn_requested": {
+      "x": -58.0,
+      "y": 30.0,
+      "z": 9.586,
+      "dem_z_m": 8.8359
+    },
+    "settled_source_pose": {
+      "name": "alpha",
+      "entity_id": 8064,
+      "stamp_ns": 167485400000000,
+      "src_sim_s": 167485.40000000002,
+      "x": 78.014517485944,
+      "y": 85.97453789110273,
+      "z": 3.0296146572921954,
+      "qx": 0.025952278430450566,
+      "qy": -0.008640317815918874,
+      "qz": -0.02127260696021238,
+      "qw": 0.9993994698544845,
+      "yaw": -0.04298698983949942,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 679968.528884672,
+      "seq": 1866,
+      "ts_anomaly": "ok"
+    },
+    "matched_stamp_ns": 167485300000000,
+    "matched_group_count": 47,
+    "unmatched_stamp_count": 0,
+    "stream_stats": {
+      "scan_points": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "scan_obstacles": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_grid": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_costmap": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "diagnostics": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      }
+    },
+    "scan_fields": [
+      "x",
+      "y",
+      "z",
+      "intensity",
+      "ring"
+    ],
+    "obs_fields": [
+      "x",
+      "y",
+      "z"
+    ],
+    "scan_point_step": 32,
+    "obs_point_step": 16,
+    "grid_layers": [
+      "elevation",
+      "elevation_prior",
+      "obstacle",
+      "traversability",
+      "elevation_prior_aligned",
+      "support"
+    ],
+    "grid_frame": "map",
+    "costmap_frame": "map",
+    "scan_frame": "laser_link",
+    "obs_frame": "laser_link",
+    "grid_costmap_disagree_cells": 0,
+    "traversability_all_nan": true,
+    "costmap_unique_values": [
+      -1,
+      0,
+      100
+    ],
+    "costmap_occupied_100": 191,
+    "costmap_supported_free_0": 962,
+    "costmap_unknown_neg1": 24447,
+    "costmap_total_cells": 25600,
+    "diagnostics": {
+      "stamp_ns": 167485300000000,
+      "scan_frame": "laser_link",
+      "map_frame": "map",
+      "confidence_used": 1.0,
+      "confidence_source": "startup_default_1.0",
+      "tau_prior_eff": 0.3,
+      "used_dem_only": true,
+      "dem_offset_available": true,
+      "dem_offset_m": -8.976171,
+      "dem_offset_support": 978,
+      "raw_total": 14400,
+      "raw_finite": 11539,
+      "valid_points": 8106,
+      "supported_points": 7923,
+      "obstacle_points": 820,
+      "in_grid_valid": 7672,
+      "out_of_grid_valid": 434,
+      "in_grid_supported": 7590,
+      "out_of_grid_supported": 333,
+      "in_grid_obstacle": 515,
+      "out_of_grid_obstacle": 305,
+      "occupied_cells": 191,
+      "supported_free_cells": 962,
+      "unknown_cells": 24447,
+      "tf_latest_minus_scan_ms": null,
+      "tf_stamp_available": true,
+      "tf_stamp_vs_latest_trans_diff_m": 0.0
+    },
+    "source_pose_summary": {
+      "topic": "/world/thar_desert/dynamic_pose/info",
+      "entity": "alpha",
+      "samples": 1866,
+      "src_span_s": 37.97,
+      "rate_hz": 49.118,
+      "median_gap_ms": 20.0,
+      "max_gap_ms": 590.0,
+      "dup_src_ns": 0,
+      "rev_src_ns": 0,
+      "reject_counts": {
+        "entity_not_found": 29
+      },
+      "despawn_count": 1,
+      "respawn_count": 1,
+      "observer_exited_unexpectedly": false,
+      "first_stamp_ns": 167447430000000,
+      "last_stamp_ns": 167485400000000
+    }
+  },
+  {
+    "label": "N6_mixed_veg",
+    "full_localization_stack": false,
+    "spawn_requested": {
+      "x": 90.0,
+      "y": 46.0,
+      "z": 2.775,
+      "dem_z_m": 2.0254
+    },
+    "settled_source_pose": {
+      "name": "alpha",
+      "entity_id": 8106,
+      "stamp_ns": 167498360000000,
+      "src_sim_s": 167498.36000000002,
+      "x": 78.01451229591932,
+      "y": 85.9743473658015,
+      "z": 3.0291972905339875,
+      "qx": 0.026451691307497437,
+      "qy": -0.008653472047327844,
+      "qz": -0.021262194187160133,
+      "qw": 0.9993864840725266,
+      "yaw": -0.04297494169419412,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 679982.805408211,
+      "seq": 431,
+      "ts_anomaly": "ok"
+    },
+    "matched_stamp_ns": 167498200000000,
+    "matched_group_count": 46,
+    "unmatched_stamp_count": 2,
+    "stream_stats": {
+      "scan_points": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "scan_obstacles": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_grid": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_costmap": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "diagnostics": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      }
+    },
+    "scan_fields": [
+      "x",
+      "y",
+      "z",
+      "intensity",
+      "ring"
+    ],
+    "obs_fields": [
+      "x",
+      "y",
+      "z"
+    ],
+    "scan_point_step": 32,
+    "obs_point_step": 16,
+    "grid_layers": [
+      "elevation",
+      "elevation_prior",
+      "obstacle",
+      "traversability",
+      "elevation_prior_aligned",
+      "support"
+    ],
+    "grid_frame": "map",
+    "costmap_frame": "map",
+    "scan_frame": "laser_link",
+    "obs_frame": "laser_link",
+    "grid_costmap_disagree_cells": 0,
+    "traversability_all_nan": true,
+    "costmap_unique_values": [
+      -1,
+      0,
+      100
+    ],
+    "costmap_occupied_100": 305,
+    "costmap_supported_free_0": 851,
+    "costmap_unknown_neg1": 24444,
+    "costmap_total_cells": 25600,
+    "diagnostics": {
+      "stamp_ns": 167498200000000,
+      "scan_frame": "laser_link",
+      "map_frame": "map",
+      "confidence_used": 1.0,
+      "confidence_source": "startup_default_1.0",
+      "tau_prior_eff": 0.3,
+      "used_dem_only": true,
+      "dem_offset_available": true,
+      "dem_offset_m": -2.283108,
+      "dem_offset_support": 989,
+      "raw_total": 14400,
+      "raw_finite": 11547,
+      "valid_points": 8105,
+      "supported_points": 7908,
+      "obstacle_points": 923,
+      "in_grid_valid": 7677,
+      "out_of_grid_valid": 428,
+      "in_grid_supported": 7576,
+      "out_of_grid_supported": 332,
+      "in_grid_obstacle": 760,
+      "out_of_grid_obstacle": 163,
+      "occupied_cells": 305,
+      "supported_free_cells": 851,
+      "unknown_cells": 24444,
+      "tf_latest_minus_scan_ms": null,
+      "tf_stamp_available": true,
+      "tf_stamp_vs_latest_trans_diff_m": 0.0
+    },
+    "source_pose_summary": {
+      "topic": "/world/thar_desert/dynamic_pose/info",
+      "entity": "alpha",
+      "samples": 431,
+      "src_span_s": 8.59,
+      "rate_hz": 50.058,
+      "median_gap_ms": 20.0,
+      "max_gap_ms": 30.0,
+      "dup_src_ns": 0,
+      "rev_src_ns": 0,
+      "reject_counts": {},
+      "despawn_count": 0,
+      "respawn_count": 0,
+      "observer_exited_unexpectedly": false,
+      "first_stamp_ns": 167489770000000,
+      "last_stamp_ns": 167498360000000
+    }
+  },
+  {
+    "label": "N7_sloped_sand",
+    "full_localization_stack": false,
+    "spawn_requested": {
+      "x": -2.0,
+      "y": 58.0,
+      "z": 4.598,
+      "dem_z_m": 3.8477
+    },
+    "settled_source_pose": {
+      "name": "alpha",
+      "entity_id": 8190,
+      "stamp_ns": 167511000000000,
+      "src_sim_s": 167511.0,
+      "x": -1.9167150969875977,
+      "y": 58.11077851159325,
+      "z": 4.1634340099865215,
+      "qx": -0.13744492258923588,
+      "qy": 0.04429759693953828,
+      "qz": 0.06417527350464614,
+      "qw": 0.9874351373282323,
+      "yaw": 0.11545550681570423,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 679997.044133507,
+      "seq": 397,
+      "ts_anomaly": "ok"
+    },
+    "matched_stamp_ns": 167510900000000,
+    "matched_group_count": 47,
+    "unmatched_stamp_count": 0,
+    "stream_stats": {
+      "scan_points": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "scan_obstacles": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_grid": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_costmap": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "diagnostics": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      }
+    },
+    "scan_fields": [
+      "x",
+      "y",
+      "z",
+      "intensity",
+      "ring"
+    ],
+    "obs_fields": [
+      "x",
+      "y",
+      "z"
+    ],
+    "scan_point_step": 32,
+    "obs_point_step": 16,
+    "grid_layers": [
+      "elevation",
+      "elevation_prior",
+      "obstacle",
+      "traversability",
+      "elevation_prior_aligned",
+      "support"
+    ],
+    "grid_frame": "map",
+    "costmap_frame": "map",
+    "scan_frame": "laser_link",
+    "obs_frame": "laser_link",
+    "grid_costmap_disagree_cells": 0,
+    "traversability_all_nan": true,
+    "costmap_unique_values": [
+      -1,
+      0,
+      100
+    ],
+    "costmap_occupied_100": 491,
+    "costmap_supported_free_0": 673,
+    "costmap_unknown_neg1": 24436,
+    "costmap_total_cells": 25600,
+    "diagnostics": {
+      "stamp_ns": 167510900000000,
+      "scan_frame": "laser_link",
+      "map_frame": "map",
+      "confidence_used": 1.0,
+      "confidence_source": "startup_default_1.0",
+      "tau_prior_eff": 0.3,
+      "used_dem_only": true,
+      "dem_offset_available": true,
+      "dem_offset_m": -3.512978,
+      "dem_offset_support": 977,
+      "raw_total": 14400,
+      "raw_finite": 11457,
+      "valid_points": 7107,
+      "supported_points": 6845,
+      "obstacle_points": 1594,
+      "in_grid_valid": 6880,
+      "out_of_grid_valid": 227,
+      "in_grid_supported": 6690,
+      "out_of_grid_supported": 155,
+      "in_grid_obstacle": 1569,
+      "out_of_grid_obstacle": 25,
+      "occupied_cells": 491,
+      "supported_free_cells": 673,
+      "unknown_cells": 24436,
+      "tf_latest_minus_scan_ms": null,
+      "tf_stamp_available": true,
+      "tf_stamp_vs_latest_trans_diff_m": 0.0
+    },
+    "source_pose_summary": {
+      "topic": "/world/thar_desert/dynamic_pose/info",
+      "entity": "alpha",
+      "samples": 397,
+      "src_span_s": 7.97,
+      "rate_hz": 49.686,
+      "median_gap_ms": 20.0,
+      "max_gap_ms": 30.0,
+      "dup_src_ns": 0,
+      "rev_src_ns": 0,
+      "reject_counts": {
+        "entity_not_found": 21
+      },
+      "despawn_count": 0,
+      "respawn_count": 0,
+      "observer_exited_unexpectedly": false,
+      "first_stamp_ns": 167503030000000,
+      "last_stamp_ns": 167511000000000
+    }
+  },
+  {
+    "label": "N7_sloped_sand_full_loc",
+    "full_localization_stack": true,
+    "spawn_requested": {
+      "x": -2.0,
+      "y": 58.0,
+      "z": 4.598,
+      "dem_z_m": 3.8477
+    },
+    "settled_source_pose": {
+      "name": "alpha",
+      "entity_id": 8274,
+      "stamp_ns": 167537120000000,
+      "src_sim_s": 167537.12000000002,
+      "x": 42.006430864847495,
+      "y": -81.98405565323627,
+      "z": 8.769290182561274,
+      "qx": -0.03512813760385077,
+      "qy": -0.013396749060165122,
+      "qz": 0.005562082323357571,
+      "qw": 0.9992775411782916,
+      "yaw": 0.01206182469662639,
+      "qnorm_raw": 0.9999999999999999,
+      "recv_wall_s": 680025.373025463,
+      "seq": 640,
+      "ts_anomaly": "ok"
+    },
+    "matched_stamp_ns": 167537000000000,
+    "matched_group_count": 46,
+    "unmatched_stamp_count": 1,
+    "stream_stats": {
+      "scan_points": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "scan_obstacles": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_grid": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "obstacle_costmap": {
+        "received": 46,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      },
+      "diagnostics": {
+        "received": 47,
+        "dup_stamp": 0,
+        "out_of_order": 0,
+        "null_stamp": 0
+      }
+    },
+    "scan_fields": [
+      "x",
+      "y",
+      "z",
+      "intensity",
+      "ring"
+    ],
+    "obs_fields": [
+      "x",
+      "y",
+      "z"
+    ],
+    "scan_point_step": 32,
+    "obs_point_step": 16,
+    "grid_layers": [
+      "elevation",
+      "elevation_prior",
+      "obstacle",
+      "traversability",
+      "elevation_prior_aligned",
+      "support"
+    ],
+    "grid_frame": "map",
+    "costmap_frame": "map",
+    "scan_frame": "laser_link",
+    "obs_frame": "laser_link",
+    "grid_costmap_disagree_cells": 0,
+    "traversability_all_nan": true,
+    "costmap_unique_values": [
+      -1,
+      0,
+      100
+    ],
+    "costmap_occupied_100": 665,
+    "costmap_supported_free_0": 1150,
+    "costmap_unknown_neg1": 23785,
+    "costmap_total_cells": 25600,
+    "diagnostics": {
+      "stamp_ns": 167537000000000,
+      "scan_frame": "laser_link",
+      "map_frame": "map",
+      "confidence_used": 0.631039,
+      "confidence_source": "received_trn_match_quality",
+      "tau_prior_eff": 0.373792,
+      "used_dem_only": true,
+      "dem_offset_available": true,
+      "dem_offset_m": -6.626735,
+      "dem_offset_support": 1340,
+      "raw_total": 14400,
+      "raw_finite": 13370,
+      "valid_points": 9360,
+      "supported_points": 9055,
+      "obstacle_points": 1532,
+      "in_grid_valid": 9227,
+      "out_of_grid_valid": 133,
+      "in_grid_supported": 9038,
+      "out_of_grid_supported": 17,
+      "in_grid_obstacle": 1524,
+      "out_of_grid_obstacle": 8,
+      "occupied_cells": 665,
+      "supported_free_cells": 1150,
+      "unknown_cells": 23785,
+      "tf_latest_minus_scan_ms": 30.0,
+      "tf_stamp_available": true,
+      "tf_stamp_vs_latest_trans_diff_m": 6e-06
+    },
+    "source_pose_summary": {
+      "topic": "/world/thar_desert/dynamic_pose/info",
+      "entity": "alpha",
+      "samples": 640,
+      "src_span_s": 12.81,
+      "rate_hz": 49.883,
+      "median_gap_ms": 20.0,
+      "max_gap_ms": 30.0,
+      "dup_src_ns": 0,
+      "rev_src_ns": 0,
+      "reject_counts": {},
+      "despawn_count": 0,
+      "respawn_count": 0,
+      "observer_exited_unexpectedly": false,
+      "first_stamp_ns": 167524310000000,
+      "last_stamp_ns": 167537120000000
+    }
+  }
+]

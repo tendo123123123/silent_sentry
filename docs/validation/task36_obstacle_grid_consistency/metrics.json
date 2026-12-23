@@ -1,0 +1,25 @@
+{
+  "task": "task36_obstacle_grid_consistency",
+  "milestone1_commit": "097233e88e3a30029804fe2af8c56129234f07ec",
+  "report_head": "097233e88e3a30029804fe2af8c56129234f07ec",
+  "runs_completed": 9,
+  "total_grid_costmap_disagree_cells": 0,
+  "all_traversability_nan": true,
+  "all_partition_sums_exact": true,
+  "all_zero_dup_and_ooo": true,
+  "t35_zero_grid_viewpoints_now_occupied": 5,
+  "t36_n0_to_n7_total_occupied_cells": 2461,
+  "t36_n0_to_n7_total_unknown_cells": 194340,
+  "stop_timeline_causal_latencies_s": [
+    1.5,
+    1.5,
+    1.5
+  ],
+  "regression_total_passed": 365,
+  "regression_total_failed": 0,
+  "regression_total_skipped": 0,
+  "regression_gtest_passed": 77,
+  "regression_pytest_passed": 288,
+  "ctest_wrappers_excluded": 14,
+  "figures_generated": 14
+}

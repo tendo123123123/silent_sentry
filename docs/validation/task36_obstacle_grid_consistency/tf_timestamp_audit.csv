@@ -1,0 +1,10 @@
+viewpoint,full_loc,scan_stamp_ns,tf_latest_minus_scan_ms,tf_stamp_available,tf_stamp_vs_latest_trans_diff_m
+N0_bare_sand,True,167329700000000,30.0,True,5e-05
+N1_boulders,False,167342800000000,,True,0.0
+N2_bushes,False,167355400000000,,True,0.0
+N3_trees,False,167367800000000,,True,0.0
+N4_succulents,False,167443000000000,,True,0.0
+N5_yucca_agave,False,167485300000000,,True,0.0
+N6_mixed_veg,False,167498200000000,,True,0.0
+N7_sloped_sand,False,167510900000000,,True,0.0
+N7_sloped_sand_full_loc,True,167537000000000,30.0,True,6e-06

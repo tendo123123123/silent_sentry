@@ -1,0 +1,10 @@
+viewpoint,full_loc,obstacle_points_total,in_grid_obstacle_points,out_of_grid_obstacle_points,t35_grid_occ_100,t36_published_occ_100,t36_supported_free_0,t36_unknown_neg1,grid_costmap_disagree_cells,fp_raster_cells,fn_raster_cells,traversability_all_nan
+N0_bare_sand,True,157,148,9,0,62,1484,24054,0,0,0,True
+N1_boulders,False,1042,869,173,0,232,915,24453,0,0,0,True
+N2_bushes,False,1041,1028,13,0,349,802,24449,0,0,0,True
+N3_trees,False,869,868,1,103,334,1055,24211,0,0,0,True
+N4_succulents,False,1260,1249,11,0,497,1257,23846,0,0,0,True
+N5_yucca_agave,False,820,515,305,0,191,962,24447,0,0,0,True
+N6_mixed_veg,False,923,760,163,123,305,851,24444,0,0,0,True
+N7_sloped_sand,False,1594,1569,25,68,491,673,24436,0,0,0,True
+N7_sloped_sand_full_loc,True,1532,1524,8,,665,1150,23785,0,0,0,True

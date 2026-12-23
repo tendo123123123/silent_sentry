@@ -1,0 +1,6 @@
+topic,publisher,consumer,launch_scope,active_at_runtime
+/scan/obstacles,ugv_obstacle_node,apf_controller (controller_server),nav2_trn.launch.py,True
+/scan/obstacles,ugv_obstacle_node,global_costmap obstacle_layer,nav2_params.yaml (not launched),False
+/obstacle/grid,ugv_obstacle_node,none (RViz grid_map optional),all launches,False
+/obstacle/costmap,ugv_obstacle_node,RViz Map display (gz.rviz:264),launch_rviz:=true only,False
+/obstacle/diagnostics,ugv_obstacle_node,offline evaluation / Task 36 recorder,optional diagnostic,True

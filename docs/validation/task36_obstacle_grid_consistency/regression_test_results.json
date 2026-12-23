@@ -1,0 +1,86 @@
+{
+  "domain_id": 99,
+  "unique_gtest_passed": 77,
+  "unique_pytest_passed": 288,
+  "ctest_wrappers_excluded": 14,
+  "suites": [
+    {
+      "suite": "ugv_estimation",
+      "kind": "gtest_xml",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "total": 28
+    },
+    {
+      "suite": "ugv_local_dem",
+      "kind": "gtest_xml",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "total": 14
+    },
+    {
+      "suite": "ugv_obstacle",
+      "kind": "gtest_xml",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "total": 11
+    },
+    {
+      "suite": "ugv_trn",
+      "kind": "gtest_xml",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "total": 13
+    },
+    {
+      "suite": "bot_navigation",
+      "kind": "gtest_xml",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "total": 11
+    },
+    {
+      "suite": "sim_test_supervisor",
+      "kind": "pytest",
+      "passed": 197,
+      "failed": 0,
+      "skipped": 0,
+      "total": 197
+    },
+    {
+      "suite": "sblp_planner",
+      "kind": "pytest",
+      "passed": 54,
+      "failed": 0,
+      "skipped": 0,
+      "total": 54
+    },
+    {
+      "suite": "silent_sentry_eval",
+      "kind": "pytest",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "total": 24
+    },
+    {
+      "suite": "silent_sentry_recorder",
+      "kind": "pytest",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "total": 13
+    }
+  ],
+  "totals": {
+    "passed": 365,
+    "failed": 0,
+    "skipped": 0,
+    "total": 365
+  }
+}

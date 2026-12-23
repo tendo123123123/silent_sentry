@@ -1,0 +1,15 @@
+{
+  "all_passed": true,
+  "checks": {
+    "nine_runs_present": true,
+    "zero_grid_costmap_disagree": true,
+    "all_traversability_nan": true,
+    "all_occupancy_partitions_25600": true,
+    "all_five_t35_zero_grid_fixed": true,
+    "zero_dup_and_ooo": true,
+    "causal_stop_latency_invariant_1p5": true,
+    "reg_suite_sum_eq_365": true,
+    "reg_zero_fail_skip": true,
+    "fourteen_figures_generated": true
+  }
+}

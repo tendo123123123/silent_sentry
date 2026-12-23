@@ -1,0 +1,15 @@
+{
+  "task": "Task 36 \u2014 Obstacle Grid Consistency, Unknown-Space Representation and Sensor Measurement Correctness",
+  "reference_commit": "42e32978c7e1b9831a5c8cb7649d8fd7e5432c19",
+  "milestone1_commit": "097233e88e3a30029804fe2af8c56129234f07ec",
+  "world": "thar_desert",
+  "robot": "alpha",
+  "rviz_disabled": true,
+  "apf_sblp_trn_modified": false,
+  "gt_fed_into_production": false,
+  "reproduction_commands": [
+    "colcon build --packages-select ugv_obstacle",
+    "python3 tools/sim_test_supervisor/task36_live_validation.py --capture-s 5.0",
+    "python3 tools/sim_test_supervisor/task36_report.py"
+  ]
+}
