@@ -28,9 +28,12 @@ from dataclasses import dataclass, field
 # ── Geometry helpers ────────────────────────────────────────────────────────
 # Exact URDF footprint bounds for Alpha in base_footprint frame (from bot.urdf.xacro):
 #   chassis box 1.37 x 0.37 m centered at (0,0) -> x in [-0.685, +0.685]
+#   storage box 0.80 x 1.37 m rotated 90 deg    -> x in [-0.685, +0.685], y in [-0.400, +0.400]
 #   front wheels x=+0.39, y=±0.34, width=0.13   -> y in [-0.405, +0.405]
 #   rear wheels  x=-0.51, y=±0.335, r=0.175     -> x_min=-0.685, y in [-0.400, +0.400]
+#   rgb_camera collision 0.03x0.05 at x=+0.685  -> x_max=+0.700 (full collision bounds)
 ALPHA_FOOTPRINT_BOUNDS = (-0.685, 0.685, -0.405, 0.405)  # (x_min, x_max, y_min, y_max)
+ALPHA_FULL_COLLISION_BOUNDS = (-0.685, 0.700, -0.405, 0.405)
 _GEOM_EPS = 1e-9
 _ALLOWED_MICRO_BURST_KEYS = frozenset({'beta', 'l_max', 'polygon'})
 
@@ -277,6 +280,90 @@ def footprint_signed_distance(
     return min_d
 
 
+def swept_footprint_in_polygon(
+    x1: float, y1: float, x2: float, y2: float, yaw: float, polygon,
+    bounds: tuple[float, float, float, float] = ALPHA_FOOTPRINT_BOUNDS,
+    include_boundary: bool = True,
+) -> bool:
+    """Verify the swept rectangular footprint translated at heading ``yaw`` from
+    ``(x1, y1)`` to ``(x2, y2)`` remains completely inside ``polygon``."""
+    c_start = rotated_footprint_corners(x1, y1, yaw, bounds)
+    c_end = rotated_footprint_corners(x2, y2, yaw, bounds)
+    if not footprint_in_polygon(x1, y1, yaw, polygon, bounds=bounds, include_boundary=include_boundary):
+        return False
+    if not footprint_in_polygon(x2, y2, yaw, polygon, bounds=bounds, include_boundary=include_boundary):
+        return False
+    for a, b in zip(c_start, c_end):
+        if not segment_in_polygon(a[0], a[1], b[0], b[1], polygon, include_boundary=include_boundary):
+            return False
+    return True
+
+
+def evaluate_trajectory_containment(
+    samples: list[dict],
+    polygon_timeline: list[tuple[float, list[tuple[float, float]], int]],
+    bounds: tuple[float, float, float, float] = ALPHA_FOOTPRINT_BOUNDS,
+) -> dict:
+    """Evaluate actual measured source-stamped poses against the polygon active at each timestamp.
+
+    Each element of ``polygon_timeline`` is ``(effective_sim_t_s, polygon_vertices, version)``,
+    sorted ascending by ``effective_sim_t_s``.
+    """
+    if not samples or not polygon_timeline:
+        return {
+            'sample_count': len(samples),
+            'min_signed_clearance_m': None,
+            'max_excursion_m': None,
+            'duration_outside_s': 0.0,
+            'boundary_intersection_events': 0,
+            'all_samples_contained': False,
+            'outside_samples': 0,
+        }
+    tl = sorted(polygon_timeline, key=lambda item: float(item[0]))
+    active_idx = 0
+    min_d = float('inf')
+    max_exc = 0.0
+    outside_n = 0
+    dur_out = 0.0
+    crossings = 0
+    prev_inside: bool | None = None
+    prev_t: float | None = None
+    for s in samples:
+        t = float(s['sim_t_s'])
+        x = float(s['x'])
+        y = float(s['y'])
+        yaw = float(s.get('yaw', 0.0))
+        while active_idx + 1 < len(tl) and float(tl[active_idx + 1][0]) <= t:
+            active_idx += 1
+        poly = tl[active_idx][1]
+        if not (math.isfinite(t) and math.isfinite(x) and math.isfinite(y) and math.isfinite(yaw)):
+            outside_n += 1
+            prev_inside = False
+            prev_t = t
+            continue
+        sd = footprint_signed_distance(x, y, yaw, poly, bounds=bounds)
+        inside = sd >= 0.0
+        min_d = min(min_d, sd)
+        if not inside:
+            outside_n += 1
+            max_exc = max(max_exc, -sd)
+            if prev_t is not None and prev_inside is False and t >= prev_t:
+                dur_out += (t - prev_t)
+        if prev_inside is not None and inside != prev_inside:
+            crossings += 1
+        prev_inside = inside
+        prev_t = t
+    return {
+        'sample_count': len(samples),
+        'min_signed_clearance_m': round(min_d, 5) if math.isfinite(min_d) else None,
+        'max_excursion_m': round(max_exc, 5),
+        'duration_outside_s': round(dur_out, 4),
+        'boundary_intersection_events': crossings,
+        'all_samples_contained': outside_n == 0,
+        'outside_samples': outside_n,
+    }
+
+
 def polygon_centroid(polygon):
     """Vertex-mean centroid (robust for the convex sector polygons used here)."""
     n = len(polygon)
@@ -342,6 +429,8 @@ class SBLPConfig:
     geofence_polygon: list = field(
         default_factory=lambda: [(-100.0, -75.0), (100.0, -75.0),
                                  (100.0, 75.0), (-100.0, 75.0)])
+    # Rotated vehicle footprint bounds in base_footprint frame (x_min, x_max, y_min, y_max)
+    footprint_bounds: tuple[float, float, float, float] = ALPHA_FOOTPRINT_BOUNDS
 
 
 @dataclass
@@ -353,6 +442,8 @@ class Waypoint:
     attempts: int        # rejection-sampler iterations used
     step_len: float      # drawn Lévy step length (m)
     turn_angle: float    # heading change from current yaw (rad)
+    rejection_reasons: dict = field(default_factory=dict)
+    terrain_gate_result: str = 'NOT_CONFIGURED'
 
 
 # ── SBLP core ───────────────────────────────────────────────────────────────
@@ -390,28 +481,66 @@ class SBLPCore:
             # so we conservatively reject the candidate.
             return False
 
-    def _route_ok(self, x, y, tx, ty):
-        """Check exact geometric containment AND sampled terrain cost along direct segment.
+    def _route_check_detail(self, x, y, tx, ty, target_yaw: float | None = None) -> tuple[bool, str]:
+        """Detailed geometric + footprint + terrain eligibility check for candidate routes.
 
-        Defect G1 fix: ALWAYS validates exact full-segment containment inside
-        ``self.polygon`` when starting inside, independent of ``terrain_path_resolution_m``.
-        This is still a candidate-selection filter, not a physical guarantee: APF
-        can deviate from the direct segment around live obstacles.
+        Distinguishes:
+          1. Center-point containment (`center_outside`)
+          2. Terminal rotated footprint containment (`terminal_footprint_outside`)
+          3. Direct-segment geometric eligibility (`segment_outside`)
+          4. Swept corridor footprint eligibility (`swept_footprint_outside`)
+          5. Terrain cost gate (`terrain_lethal`)
+
+        Note: this validates candidate eligibility only, not physical containment
+        along the actual APF obstacle-avoidance trajectory.
         """
-        if not point_in_polygon(tx, ty, self.polygon) or not self._terrain_ok(tx, ty):
-            return False
+        if not (math.isfinite(x) and math.isfinite(y) and math.isfinite(tx) and math.isfinite(ty)):
+            return False, 'non_finite_input'
+        if target_yaw is not None and not math.isfinite(target_yaw):
+            return False, 'non_finite_input'
+        seg_yaw = math.atan2(ty - y, tx - x) if math.hypot(tx - x, ty - y) > _GEOM_EPS else 0.0
+        eff_yaw = seg_yaw if target_yaw is None else target_yaw
+        bounds = self.cfg.footprint_bounds
+
+        if not point_in_polygon(tx, ty, self.polygon):
+            return False, 'center_outside'
+        if not footprint_in_polygon(tx, ty, eff_yaw, self.polygon, bounds=bounds):
+            return False, 'terminal_footprint_outside'
         started_inside = point_in_polygon(x, y, self.polygon)
-        if started_inside and not segment_in_polygon(x, y, tx, ty, self.polygon):
-            return False
+        if started_inside:
+            if not segment_in_polygon(x, y, tx, ty, self.polygon):
+                return False, 'segment_outside'
+            # Exact swept corridor check when start pose can align with segment heading
+            # without leaving the polygon; also check interior half-width corridor along
+            # the segment to reject narrow bottlenecks regardless of start wall proximity.
+            if footprint_in_polygon(x, y, seg_yaw, self.polygon, bounds=bounds):
+                if not swept_footprint_in_polygon(x, y, tx, ty, seg_yaw, self.polygon, bounds=bounds):
+                    return False, 'swept_footprint_outside'
+            else:
+                half_w = max(abs(bounds[2]), abs(bounds[3]))
+                seg_len = math.hypot(tx - x, ty - y)
+                if seg_len > max(abs(bounds[0]), abs(bounds[1])):
+                    n_s = max(2, math.ceil(seg_len / max(0.25, half_w * 0.5)))
+                    for i in range(1, n_s):
+                        px = x + (tx - x) * i / n_s
+                        py = y + (ty - y) * i / n_s
+                        if signed_distance_to_polygon(px, py, self.polygon) < half_w - _GEOM_EPS:
+                            return False, 'swept_footprint_outside'
+        if not self._terrain_ok(tx, ty):
+            return False, 'terrain_lethal'
         spacing = self.cfg.terrain_path_resolution_m
-        if spacing <= 0:
-            return True
-        n = max(1, math.ceil(math.hypot(tx - x, ty - y) / spacing))
-        for i in range(1, n):
-            px, py = x + (tx - x) * i / n, y + (ty - y) * i / n
-            if not self._terrain_ok(px, py):
-                return False
-        return True
+        if spacing > 0:
+            n = max(1, math.ceil(math.hypot(tx - x, ty - y) / spacing))
+            for i in range(1, n):
+                px, py = x + (tx - x) * i / n, y + (ty - y) * i / n
+                if not self._terrain_ok(px, py):
+                    return False, 'terrain_lethal'
+        return True, 'ok'
+
+    def _route_ok(self, x, y, tx, ty, target_yaw: float | None = None) -> bool:
+        """Check exact geometric, rotated footprint, AND sampled terrain eligibility."""
+        ok, _ = self._route_check_detail(x, y, tx, ty, target_yaw=target_yaw)
+        return ok
 
     # ── Lévy sampling ────────────────────────────────────────────────────
     def sample_levy_step(self) -> float:
@@ -444,38 +573,51 @@ class SBLPCore:
         return math.atan2(math.sin(d), math.cos(d))  # wrap to [-pi, pi]
 
     def generate_waypoint(self, x: float, y: float, yaw: float) -> Waypoint:
-        """Rejection-sample the next geo-fenced Lévy waypoint.
+        """Rejection-sample the next geo-fenced, footprint-aware Lévy waypoint.
 
-        Candidates and centroid recovery use the same terrain/sector checks.
-        Raise NoValidWaypoint if sampling and recovery both fail.
+        Candidates and centroid recovery use the same rotated-footprint,
+        direct-segment, and terrain checks. Raise NoValidWaypoint if both fail.
         """
         attempts = 0
+        reasons: dict[str, int] = {}
+        t_gate = 'PASS' if self.terrain_cost_fn is not None else 'NOT_CONFIGURED'
         for attempts in range(1, self.cfg.max_rejection_attempts + 1):
             step = self.sample_levy_step()
             turn = self.sample_turn_angle()
             heading = yaw + turn
             cx = x + step * math.cos(heading)
             cy = y + step * math.sin(heading)
-            if self._route_ok(x, y, cx, cy):
-                return Waypoint(cx, cy, heading, 'levy_flight',
-                                attempts, step, turn)
+            ok, reason = self._route_check_detail(x, y, cx, cy, target_yaw=heading)
+            if ok:
+                return Waypoint(
+                    cx, cy, heading, 'levy_flight',
+                    attempts, step, turn,
+                    rejection_reasons=reasons,
+                    terrain_gate_result=t_gate,
+                )
+            reasons[reason] = reasons.get(reason, 0) + 1
 
         # Rejection sampling exhausted → recover toward centroid ONLY if it is meaningfully far
-        # (> waypoint_tolerance). Never re-dispatch an already-reached centroid (Task 32 P4 / D6).
+        # (> waypoint_tolerance) AND satisfies full rotated-footprint + terrain checks.
         cent_x, cent_y = polygon_centroid(self.polygon)
         dist_to_centroid = math.hypot(cent_x - x, cent_y - y)
         rec_heading = math.atan2(cent_y - y, cent_x - x)
         rec_step = min(self.cfg.l_min * 2.0, dist_to_centroid)
         rec_x = x + rec_step * math.cos(rec_heading)
         rec_y = y + rec_step * math.sin(rec_heading)
-        if (
-            rec_step < 0.1
-            or rec_step <= self.cfg.waypoint_tolerance
-            or not self._route_ok(x, y, rec_x, rec_y)
-        ):
-            raise NoValidWaypoint('No traversable sector waypoint or non-trivial recovery segment')
-        return Waypoint(rec_x, rec_y, rec_heading, 'recovery',
-                        attempts, rec_step, 0.0)
+        if rec_step < 0.1 or rec_step <= self.cfg.waypoint_tolerance:
+            reasons['recovery_trivial_step'] = reasons.get('recovery_trivial_step', 0) + 1
+            raise NoValidWaypoint(f'No traversable sector waypoint or non-trivial recovery segment ({reasons})')
+        ok_rec, r_rec = self._route_check_detail(x, y, rec_x, rec_y, target_yaw=rec_heading)
+        if not ok_rec:
+            reasons[f'recovery_{r_rec}'] = reasons.get(f'recovery_{r_rec}', 0) + 1
+            raise NoValidWaypoint(f'No traversable sector waypoint or valid recovery footprint ({reasons})')
+        return Waypoint(
+            rec_x, rec_y, rec_heading, 'recovery',
+            attempts, rec_step, 0.0,
+            rejection_reasons=reasons,
+            terrain_gate_result=t_gate,
+        )
 
     # ── Navigation ───────────────────────────────────────────────────────
     def distance_to(self, x: float, y: float, target) -> float:

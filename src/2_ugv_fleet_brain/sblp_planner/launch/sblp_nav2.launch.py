@@ -19,10 +19,11 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
-    config = os.path.join(
+    default_config = os.path.join(
         get_package_share_directory('sblp_planner'),
         'config', 'sblp_params.yaml')
     # A-priori traversability raster for checking goals and direct segments.
@@ -30,29 +31,58 @@ def generate_launch_description():
     terrain_map = os.path.join(
         get_package_share_directory('bot_navigation'),
         'maps', 'continuous_planner_map.pgm')
+    params_file = LaunchConfiguration('params_file')
     use_sim_time = LaunchConfiguration('use_sim_time')
     use_terrain_gating = LaunchConfiguration('use_terrain_gating')
+    seed = LaunchConfiguration('seed')
+    session_id = LaunchConfiguration('session_id')
+    l_min = LaunchConfiguration('l_min')
+    l_max = LaunchConfiguration('l_max')
+    levy_beta = LaunchConfiguration('levy_beta')
+    goal_timeout_s = LaunchConfiguration('goal_timeout_s')
+    goal_progress_timeout_s = LaunchConfiguration('goal_progress_timeout_s')
+    goal_progress_distance_m = LaunchConfiguration('goal_progress_distance_m')
+    pose_max_age_s = LaunchConfiguration('pose_max_age_s')
+    terrain_cost_threshold = LaunchConfiguration('terrain_cost_threshold')
 
     return LaunchDescription([
+        DeclareLaunchArgument('params_file', default_value=default_config,
+                              description='Path to sblp_params.yaml'),
         DeclareLaunchArgument('use_sim_time', default_value='true'),
-        # Default ON: reject goals whose endpoint or sampled direct segment
-        # crosses lethal terrain. APF can still deviate from that segment.
         DeclareLaunchArgument('use_terrain_gating', default_value='true',
                               description='Reject Lévy waypoints on lethal terrain '
                                           '(requires an aligned terrain costmap)'),
+        DeclareLaunchArgument('seed', default_value='-1',
+                              description='RNG seed (>=0 for reproducible production patrols)'),
+        DeclareLaunchArgument('session_id', default_value='',
+                              description='Stable session identifier for event/trace joining'),
+        DeclareLaunchArgument('l_min', default_value='8.0'),
+        DeclareLaunchArgument('l_max', default_value='80.0'),
+        DeclareLaunchArgument('levy_beta', default_value='1.8'),
+        DeclareLaunchArgument('goal_timeout_s', default_value='360.0'),
+        DeclareLaunchArgument('goal_progress_timeout_s', default_value='180.0'),
+        DeclareLaunchArgument('goal_progress_distance_m', default_value='0.5'),
+        DeclareLaunchArgument('pose_max_age_s', default_value='2.0'),
+        DeclareLaunchArgument('terrain_cost_threshold', default_value='0.8'),
         Node(
             package='sblp_planner',
             executable='sblp_goal_generator',
             name='sblp_goal_generator',
             output='screen',
-            parameters=[config, {
-                'use_sim_time': use_sim_time,
-                'use_terrain_gating': use_terrain_gating,
+            parameters=[params_file, {
+                'use_sim_time': ParameterValue(use_sim_time, value_type=bool),
+                'use_terrain_gating': ParameterValue(use_terrain_gating, value_type=bool),
+                'seed': ParameterValue(seed, value_type=int),
+                'session_id': ParameterValue(session_id, value_type=str),
+                'l_min': ParameterValue(l_min, value_type=float),
+                'l_max': ParameterValue(l_max, value_type=float),
+                'levy_beta': ParameterValue(levy_beta, value_type=float),
+                'goal_timeout_s': ParameterValue(goal_timeout_s, value_type=float),
+                'goal_progress_timeout_s': ParameterValue(goal_progress_timeout_s, value_type=float),
+                'goal_progress_distance_m': ParameterValue(goal_progress_distance_m, value_type=float),
+                'pose_max_age_s': ParameterValue(pose_max_age_s, value_type=float),
                 'terrain_costmap_path': terrain_map,
-                # cost = (slope/30)^2, so 0.8 -> 26.8 deg: deliberately stricter
-                # than the planner's ~29.9 deg lethal cut so goals are not
-                # placed right on the edge of impassable terrain.
-                'terrain_cost_threshold': 0.8,
+                'terrain_cost_threshold': ParameterValue(terrain_cost_threshold, value_type=float),
                 'terrain_origin_x': -450.0,
                 'terrain_origin_y': -150.0,
                 'terrain_resolution': 1.0,

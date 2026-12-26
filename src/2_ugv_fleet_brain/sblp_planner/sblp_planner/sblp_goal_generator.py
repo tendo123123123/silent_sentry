@@ -137,10 +137,12 @@ class SBLPGoalGenerator(Node):
         self._last_recoveries = 0
         self._feedback_last_log = None
         self._active_goal_xy = None
+        self._active_goal_yaw = None
         self._progress_distance = None
         self._progress_time = None
         self._geofence_hold_reason = None
         self._polygon_version = 0
+        self._last_no_wp_log_s = -1e9
 
         # ── TF for current map-frame pose ─────────────────────────────────
         self.tf_buffer = tf2_ros.Buffer()
@@ -169,21 +171,47 @@ class SBLPGoalGenerator(Node):
         snap = self.session.snapshot()
         snap['last_event'] = last_event
         snap['sim_t_s'] = round(self._sim_now_s(), 4)
+        snap['polygon_version'] = getattr(self, '_polygon_version', 0)
+        snap['active_polygon'] = [[round(float(x), 4), round(float(y), 4)] for x, y in self.core.polygon]
+        snap['geofence_hold_reason'] = getattr(self, '_geofence_hold_reason', None)
         self._state_pub.publish(String(data=json.dumps(snap)))
 
-    def _publish_event(self, rec, event_name: str):
-        if rec is None:
+    def _publish_event(self, rec, event_name: str, extra: dict | None = None):
+        if rec is None and extra is None:
             return
-        self._event_pub.publish(String(data=json.dumps(
-            rec.to_event(self.session_id, self.seed, event_name, self._sim_now_s()))))
+        if rec is not None:
+            payload = rec.to_event(self.session_id, self.seed, event_name, self._sim_now_s())
+        else:
+            payload = {
+                'session_id': self.session_id,
+                'seed': self.seed,
+                'event': event_name,
+                'sim_t_s': round(self._sim_now_s(), 4),
+            }
+        payload['polygon_version'] = getattr(self, '_polygon_version', 0)
+        if extra:
+            payload.update(extra)
+        self._event_pub.publish(String(data=json.dumps(payload)))
+
+    def _cancel_response_cb(self, future, rec, reason: str):
+        try:
+            resp = future.result()
+            rc = int(getattr(resp, 'return_code', -1))
+            canceling_n = len(getattr(resp, 'goals_canceling', []) or [])
+            extra = {'cancel_return_code': rc, 'goals_canceling_count': canceling_n, 'cancel_reason': reason}
+        except Exception as exc:  # noqa: BLE001
+            extra = {'cancel_return_code': -999, 'cancel_error': str(exc), 'cancel_reason': reason}
+        self._publish_event(rec, 'CANCEL_RESPONSE', extra=extra)
 
     def _srv_terminate_session(self, _req, res):
         should_cancel, state = self.session.request_terminate('service_request', self._sim_now_s())
         if should_cancel and self._goal_handle is not None:
             self.get_logger().info(
                 f'SBLP: terminating session {self.session_id}; canceling active goal.')
-            self._goal_handle.cancel_goal_async()
-            self._publish_event(self.session.active_goal, 'CANCEL_REQUESTED')
+            rec_ref = self.session.active_goal
+            self._goal_handle.cancel_goal_async().add_done_callback(
+                lambda f, r=rec_ref: self._cancel_response_cb(f, r, 'service_request'))
+            self._publish_event(rec_ref, 'CANCEL_REQUESTED')
         else:
             self.get_logger().info(
                 f'SBLP: terminate_session idempotent (session={self.session_id}, state={state}).')
@@ -195,8 +223,10 @@ class SBLPGoalGenerator(Node):
     def _srv_cancel_goal(self, _req, res):
         should_cancel = self.session.request_cancel_goal('service_cancel_goal', self._sim_now_s())
         if should_cancel and self._goal_handle is not None:
-            self._goal_handle.cancel_goal_async()
-            self._publish_event(self.session.active_goal, 'CANCEL_REQUESTED')
+            rec_ref = self.session.active_goal
+            self._goal_handle.cancel_goal_async().add_done_callback(
+                lambda f, r=rec_ref: self._cancel_response_cb(f, r, 'service_cancel_goal'))
+            self._publish_event(rec_ref, 'CANCEL_REQUESTED')
             res.success = True
             res.message = f'canceled active goal (session={self.session_id} remains {self.session.state.value})'
         else:
@@ -261,8 +291,10 @@ class SBLPGoalGenerator(Node):
                             f'best remaining={self._best_distance_remaining}, '
                             f'map distance={self._map_distance_to_goal()}, '
                             f'recoveries={self._last_recoveries}); canceling and reselecting.')
-                        self._goal_handle.cancel_goal_async()
-                        self._publish_event(sess.active_goal, 'CANCEL_REQUESTED')
+                        rec_ref = sess.active_goal
+                        self._goal_handle.cancel_goal_async().add_done_callback(
+                            lambda f, r=rec_ref, rsn=reason: self._cancel_response_cb(f, r, rsn))
+                        self._publish_event(rec_ref, 'CANCEL_REQUESTED')
                 else:
                     self.get_logger().warn(
                         f'SBLP: canceling: {reason} after {age:.0f}s '
@@ -306,6 +338,11 @@ class SBLPGoalGenerator(Node):
             wp = self.core.generate_waypoint(x, y, yaw)
         except NoValidWaypoint as exc:
             self.get_logger().warn(f'SBLP: holding: {exc}', throttle_duration_sec=10.0)
+            now_s = self._sim_now_s()
+            if now_s - getattr(self, '_last_no_wp_log_s', -1e9) >= 2.0:
+                self._last_no_wp_log_s = now_s
+                self._publish_event(None, 'NO_VALID_WAYPOINT', extra={'detail': str(exc)})
+                self._publish_session_state('no_valid_waypoint')
             return
         self._send_goal(wp)
 
@@ -331,7 +368,11 @@ class SBLPGoalGenerator(Node):
             'source': wp.source,
             'levy_beta': self.core.beta,
             'target': [round(wp.x, 2), round(wp.y, 2)],
+            'yaw': round(wp.yaw, 4),
             'step_len': round(wp.step_len, 2),
+            'attempts': wp.attempts,
+            'polygon_version': self._polygon_version,
+            'terrain_gate': wp.terrain_gate_result,
         })))
 
         self.busy = True
@@ -341,9 +382,18 @@ class SBLPGoalGenerator(Node):
         self._last_recoveries = 0
         self._feedback_last_log = None
         self._active_goal_xy = (wp.x, wp.y)
+        self._active_goal_yaw = wp.yaw
         self._progress_distance = self._map_distance_to_goal()
         self._progress_time = self._goal_start
-        self._publish_event(rec, 'DISPATCHED')
+        fp_ok = footprint_in_polygon(wp.x, wp.y, wp.yaw, self.core.polygon)
+        self._publish_event(rec, 'DISPATCHED', extra={
+            'yaw': round(wp.yaw, 5),
+            'attempts': int(wp.attempts),
+            'turn_angle_rad': round(wp.turn_angle, 5),
+            'rejection_reasons': dict(getattr(wp, 'rejection_reasons', {})),
+            'terrain_gate': getattr(wp, 'terrain_gate_result', 'NOT_CONFIGURED'),
+            'footprint_contained_at_goal': bool(fp_ok),
+        })
         self._publish_session_state('dispatched')
         self.get_logger().info(
             f'SBLP: dispatching Lévy goal [{rec.wp_id}] ({wp.x:.1f}, {wp.y:.1f}) '
@@ -394,7 +444,8 @@ class SBLPGoalGenerator(Node):
             f'SBLP: Nav2 accepted goal [{rec.wp_id if rec else "?"}] uuid={uuid_hex}.')
         if outcome['cancel_immediately']:
             self.get_logger().info('SBLP: session terminating; immediately canceling late-accepted goal.')
-            handle.cancel_goal_async()
+            handle.cancel_goal_async().add_done_callback(
+                lambda f, r=rec: self._cancel_response_cb(f, r, 'late_accept_cancel'))
             self._publish_event(rec, 'CANCEL_REQUESTED')
         self._publish_session_state('accepted')
         handle.get_result_async().add_done_callback(self._result_cb)
@@ -421,10 +472,12 @@ class SBLPGoalGenerator(Node):
         self.busy = False
         self._goal_handle = None
         self._active_goal_xy = None
+        self._active_goal_yaw = None
         self._publish_session_state(label.lower())
 
     def _micro_burst_cb(self, msg: String):
         if self.session.is_terminating_or_terminated:
+            self._publish_event(None, 'GEOFENCE_UPDATE_IGNORED_TERMINATED')
             return
         try:
             applied = self.core.apply_micro_burst(msg.data)
@@ -442,22 +495,35 @@ class SBLPGoalGenerator(Node):
                 if hold_reason is not None:
                     self.get_logger().warn(
                         f'SBLP: geofence update triggered safety hold ({hold_reason}).')
-                    if self.busy and self.session.request_cancel_goal(hold_reason, self._sim_now_s()):
-                        if self._goal_handle is not None:
-                            self._goal_handle.cancel_goal_async()
-                        self._publish_event(self.session.active_goal, 'CANCEL_REQUESTED')
+                    if self.busy:
+                        if self.session.request_cancel_goal(hold_reason, self._sim_now_s()):
+                            rec_ref = self.session.active_goal
+                            if self._goal_handle is not None:
+                                self._goal_handle.cancel_goal_async().add_done_callback(
+                                    lambda f, r=rec_ref, rsn=hold_reason: self._cancel_response_cb(f, r, rsn))
+                            self._publish_event(rec_ref, 'CANCEL_REQUESTED')
+                        elif self.session.goal_pending_response:
+                            self._publish_event(self.session.active_goal, 'CANCEL_PENDING_RESPONSE',
+                                                extra={'cancel_reason': hold_reason})
                     self._publish_session_state(hold_reason)
                 elif self.busy and self._active_goal_xy is not None:
                     tx, ty = self._active_goal_xy
-                    route_valid = self.core._route_ok(pose[0], pose[1], tx, ty)
-                    if not route_valid and self.session.request_cancel_goal(
-                        'geofence_invalidated_goal', self._sim_now_s()
-                    ):
-                        self.get_logger().warn(
-                            f'SBLP: active/pending goal ({tx:.2f}, {ty:.2f}) invalidated by geofence update; canceling.')
-                        if self._goal_handle is not None:
-                            self._goal_handle.cancel_goal_async()
-                        self._publish_event(self.session.active_goal, 'CANCEL_REQUESTED')
+                    tyaw = getattr(self, '_active_goal_yaw', None)
+                    route_valid, inv_reason = self.core._route_check_detail(
+                        pose[0], pose[1], tx, ty, target_yaw=tyaw)
+                    if not route_valid:
+                        if self.session.request_cancel_goal('geofence_invalidated_goal', self._sim_now_s()):
+                            self.get_logger().warn(
+                                f'SBLP: active goal ({tx:.2f}, {ty:.2f}) invalidated ({inv_reason}); canceling.')
+                            rec_ref = self.session.active_goal
+                            if self._goal_handle is not None:
+                                self._goal_handle.cancel_goal_async().add_done_callback(
+                                    lambda f, r=rec_ref: self._cancel_response_cb(f, r, 'geofence_invalidated_goal'))
+                            self._publish_event(rec_ref, 'CANCEL_REQUESTED',
+                                                extra={'invalidation_reason': inv_reason})
+                        elif self.session.goal_pending_response:
+                            self._publish_event(self.session.active_goal, 'CANCEL_PENDING_RESPONSE',
+                                                extra={'invalidation_reason': inv_reason})
                         self._publish_session_state('geofence_invalidated_goal')
                     else:
                         self._publish_session_state('geofence_updated_valid')
@@ -465,6 +531,7 @@ class SBLPGoalGenerator(Node):
                     self._publish_session_state('geofence_updated_valid')
         except Exception as e:  # noqa: BLE001
             self.get_logger().error(f'SBLP: failed to parse micro-burst (state unchanged): {e}')
+            self._publish_event(None, 'GEOFENCE_UPDATE_REJECTED', extra={'error': str(e)})
             self._publish_session_state('geofence_update_rejected')
 
 
