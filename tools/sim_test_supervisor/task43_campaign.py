@@ -24,7 +24,9 @@ from typing import Any
 import numpy as np
 import rclpy
 import yaml
+from nav2_msgs.action import NavigateToPose
 from nav_msgs.msg import Odometry
+from rclpy.action import ActionClient
 from rclpy.node import Node
 from rclpy.parameter import Parameter
 from rclpy.qos import QoSProfile, ReliabilityPolicy
@@ -124,6 +126,7 @@ class Task43Observer(Node):
         self.tf_lis = TransformListener(self.tf_buf, self)
         self.mb_pub = self.create_publisher(String, "/sblp/micro_burst", 10)
         self.term_cli = self.create_client(Trigger, "/sblp/terminate_session")
+        self.nav_cli = ActionClient(self, NavigateToPose, "/navigate_to_pose")
 
         self.odom_hist: list[list[float]] = []
         self.terra_hist: list[list[float]] = []

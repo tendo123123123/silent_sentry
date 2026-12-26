@@ -1,0 +1,87 @@
+[
+  {
+    "exp_id": "GEOFENCE_T43_20261226T163412Z",
+    "fixture": "GEOFENCE_T43",
+    "profile": "task24",
+    "code_commit": "ec6d640d7d512f9b56586c24323a37422bc29762",
+    "preflight": {
+      "status": "PASS_WITH_WARNING",
+      "permitted": true,
+      "blockers": [],
+      "inconclusive": [],
+      "warnings": [
+        "unused_silent_navsat_advertisements_23"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_emission_state": "SILENT",
+      "imu_emitted_n": 0,
+      "navsat_pubs": 23,
+      "navsat_emission_state": "SILENT",
+      "navsat_emitted_n": 0
+    },
+    "production_sblp": false,
+    "path_length_gt_m": 1.9488,
+    "fixtures": [
+      {
+        "id": "G1_valid_unchanged",
+        "pass": true
+      },
+      {
+        "id": "G2_valid_expansion",
+        "pass": true
+      },
+      {
+        "id": "G6_invalid_atomic_rollback",
+        "pass": true
+      },
+      {
+        "id": "G3_shrink_retain_goal",
+        "pass": true
+      },
+      {
+        "id": "G4_shrink_invalidate_goal",
+        "pass": true,
+        "events": [
+          "CANCEL_REQUESTED",
+          "CANCEL_RESPONSE",
+          "CANCELED",
+          "NO_VALID_WAYPOINT"
+        ]
+      },
+      {
+        "id": "G10_no_feasible_waypoint",
+        "pass": true
+      },
+      {
+        "id": "G5_exclude_current_footprint",
+        "pass": true
+      },
+      {
+        "id": "G9_update_after_terminate",
+        "pass": true,
+        "events": [
+          "GEOFENCE_UPDATE_IGNORED_TERMINATED"
+        ]
+      }
+    ],
+    "containment": {
+      "sample_count": 1229,
+      "min_signed_clearance_m": -70.23411,
+      "max_excursion_m": 70.23411,
+      "duration_outside_s": 3.18,
+      "boundary_intersection_events": 1,
+      "update_induced_exclusions": 1,
+      "movement_induced_crossings": 0,
+      "all_samples_contained": false,
+      "outside_samples": 160
+    },
+    "term_stop_verified": true,
+    "term_stop_reason": "verified_stopped",
+    "all_cleanup_clean": true,
+    "wp_results": []
+  }
+]

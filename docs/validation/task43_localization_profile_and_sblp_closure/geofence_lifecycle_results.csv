@@ -1,0 +1,9 @@
+id,pass,events
+G1_valid_unchanged,True,
+G2_valid_expansion,True,
+G6_invalid_atomic_rollback,True,
+G3_shrink_retain_goal,True,
+G4_shrink_invalidate_goal,True,"['CANCEL_REQUESTED', 'CANCEL_RESPONSE', 'CANCELED', 'NO_VALID_WAYPOINT']"
+G10_no_feasible_waypoint,True,
+G5_exclude_current_footprint,True,
+G9_update_after_terminate,True,['GEOFENCE_UPDATE_IGNORED_TERMINATED']

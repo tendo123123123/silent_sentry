@@ -1,0 +1,31 @@
+{
+  "task": "task43_localization_profile_and_sblp_closure",
+  "code_commit": "ec6d640d7d512f9b56586c24323a37422bc29762",
+  "selected_profile": "task24",
+  "profile_runs": 10,
+  "production_sessions": 7,
+  "sessions_3_suc": 4,
+  "sessions_3_phys_2m": 1,
+  "waypoints_generated": 21,
+  "waypoints_succeeded": 18,
+  "waypoints_canceled": 1,
+  "waypoints_phys_1m": 4,
+  "waypoints_phys_2m": 7,
+  "total_path_m": 810.5675,
+  "movement_induced_crossings": 0,
+  "sessions_term_stop_verified": 7,
+  "geofence_passed": 8,
+  "geofence_total": 8,
+  "replay": {
+    "passed": 18,
+    "total": 18,
+    "stop_execs": 18,
+    "all_ok": true
+  },
+  "regression_totals": {
+    "passed": 451,
+    "failed": 0,
+    "skipped": 0,
+    "total": 451
+  }
+}
