@@ -232,7 +232,7 @@ def segment_in_polygon(
 
 def rotated_footprint_corners(
     x: float, y: float, yaw: float,
-    bounds: tuple[float, float, float, float] = ALPHA_FOOTPRINT_BOUNDS,
+    bounds: tuple[float, float, float, float] = ALPHA_FULL_COLLISION_BOUNDS,
 ) -> list[tuple[float, float]]:
     """Return 4 world-frame corners of the rotated URDF footprint rectangle."""
     xmin, xmax, ymin, ymax = bounds
@@ -243,7 +243,7 @@ def rotated_footprint_corners(
 
 def footprint_in_polygon(
     x: float, y: float, yaw: float, polygon,
-    bounds: tuple[float, float, float, float] = ALPHA_FOOTPRINT_BOUNDS,
+    bounds: tuple[float, float, float, float] = ALPHA_FULL_COLLISION_BOUNDS,
     include_boundary: bool = True,
 ) -> bool:
     """Exact containment of the rotated rectangular footprint in ``polygon``."""
@@ -257,7 +257,7 @@ def footprint_in_polygon(
 
 def footprint_signed_distance(
     x: float, y: float, yaw: float, polygon,
-    bounds: tuple[float, float, float, float] = ALPHA_FOOTPRINT_BOUNDS,
+    bounds: tuple[float, float, float, float] = ALPHA_FULL_COLLISION_BOUNDS,
 ) -> float:
     """Conservative signed distance of the rotated footprint to ``polygon`` boundary."""
     corners = rotated_footprint_corners(x, y, yaw, bounds)
@@ -282,7 +282,7 @@ def footprint_signed_distance(
 
 def swept_footprint_in_polygon(
     x1: float, y1: float, x2: float, y2: float, yaw: float, polygon,
-    bounds: tuple[float, float, float, float] = ALPHA_FOOTPRINT_BOUNDS,
+    bounds: tuple[float, float, float, float] = ALPHA_FULL_COLLISION_BOUNDS,
     include_boundary: bool = True,
 ) -> bool:
     """Verify the swept rectangular footprint translated at heading ``yaw`` from
@@ -302,12 +302,13 @@ def swept_footprint_in_polygon(
 def evaluate_trajectory_containment(
     samples: list[dict],
     polygon_timeline: list[tuple[float, list[tuple[float, float]], int]],
-    bounds: tuple[float, float, float, float] = ALPHA_FOOTPRINT_BOUNDS,
+    bounds: tuple[float, float, float, float] = ALPHA_FULL_COLLISION_BOUNDS,
 ) -> dict:
     """Evaluate actual measured source-stamped poses against the polygon active at each timestamp.
 
-    Each element of ``polygon_timeline`` is ``(effective_sim_t_s, polygon_vertices, version)``,
-    sorted ascending by ``effective_sim_t_s``.
+    Distinguishes:
+      - ``update_induced_exclusions``: inside -> outside transition on a polygon version change
+      - ``movement_induced_crossings``: inside -> outside transition under the SAME polygon version
     """
     if not samples or not polygon_timeline:
         return {
@@ -316,6 +317,8 @@ def evaluate_trajectory_containment(
             'max_excursion_m': None,
             'duration_outside_s': 0.0,
             'boundary_intersection_events': 0,
+            'update_induced_exclusions': 0,
+            'movement_induced_crossings': 0,
             'all_samples_contained': False,
             'outside_samples': 0,
         }
@@ -326,8 +329,11 @@ def evaluate_trajectory_containment(
     outside_n = 0
     dur_out = 0.0
     crossings = 0
+    upd_excl = 0
+    mov_cross = 0
     prev_inside: bool | None = None
     prev_t: float | None = None
+    prev_ver: int | None = None
     for s in samples:
         t = float(s['sim_t_s'])
         x = float(s['x'])
@@ -336,10 +342,12 @@ def evaluate_trajectory_containment(
         while active_idx + 1 < len(tl) and float(tl[active_idx + 1][0]) <= t:
             active_idx += 1
         poly = tl[active_idx][1]
+        ver = int(tl[active_idx][2])
         if not (math.isfinite(t) and math.isfinite(x) and math.isfinite(y) and math.isfinite(yaw)):
             outside_n += 1
             prev_inside = False
             prev_t = t
+            prev_ver = ver
             continue
         sd = footprint_signed_distance(x, y, yaw, poly, bounds=bounds)
         inside = sd >= 0.0
@@ -351,14 +359,22 @@ def evaluate_trajectory_containment(
                 dur_out += (t - prev_t)
         if prev_inside is not None and inside != prev_inside:
             crossings += 1
+            if prev_inside and not inside:
+                if prev_ver is not None and ver != prev_ver:
+                    upd_excl += 1
+                else:
+                    mov_cross += 1
         prev_inside = inside
         prev_t = t
+        prev_ver = ver
     return {
         'sample_count': len(samples),
         'min_signed_clearance_m': round(min_d, 5) if math.isfinite(min_d) else None,
         'max_excursion_m': round(max_exc, 5),
         'duration_outside_s': round(dur_out, 4),
         'boundary_intersection_events': crossings,
+        'update_induced_exclusions': upd_excl,
+        'movement_induced_crossings': mov_cross,
         'all_samples_contained': outside_n == 0,
         'outside_samples': outside_n,
     }
@@ -429,8 +445,8 @@ class SBLPConfig:
     geofence_polygon: list = field(
         default_factory=lambda: [(-100.0, -75.0), (100.0, -75.0),
                                  (100.0, 75.0), (-100.0, 75.0)])
-    # Rotated vehicle footprint bounds in base_footprint frame (x_min, x_max, y_min, y_max)
-    footprint_bounds: tuple[float, float, float, float] = ALPHA_FOOTPRINT_BOUNDS
+    # Rotated vehicle FULL collision bounds in base_footprint frame (includes rgb_camera x_max=+0.700)
+    footprint_bounds: tuple[float, float, float, float] = ALPHA_FULL_COLLISION_BOUNDS
 
 
 @dataclass

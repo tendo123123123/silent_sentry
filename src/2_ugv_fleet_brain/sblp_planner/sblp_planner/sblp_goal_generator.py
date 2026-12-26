@@ -177,7 +177,7 @@ class SBLPGoalGenerator(Node):
         self._state_pub.publish(String(data=json.dumps(snap)))
 
     def _publish_event(self, rec, event_name: str, extra: dict | None = None):
-        if rec is None and extra is None:
+        if rec is None and not event_name:
             return
         if rec is not None:
             payload = rec.to_event(self.session_id, self.seed, event_name, self._sim_now_s())
@@ -320,7 +320,7 @@ class SBLPGoalGenerator(Node):
             self.get_logger().info('SBLP: waiting for map->base_footprint TF...',
                                    throttle_duration_sec=5.0)
             return
-        if not footprint_in_polygon(pose[0], pose[1], pose[2], self.core.polygon):
+        if not footprint_in_polygon(pose[0], pose[1], pose[2], self.core.polygon, bounds=self.core.cfg.footprint_bounds):
             self._geofence_hold_reason = 'footprint_outside_geofence'
             self.get_logger().warn(
                 'SBLP: holding dispatch because current rotated footprint is not contained in geofence.',
@@ -385,7 +385,7 @@ class SBLPGoalGenerator(Node):
         self._active_goal_yaw = wp.yaw
         self._progress_distance = self._map_distance_to_goal()
         self._progress_time = self._goal_start
-        fp_ok = footprint_in_polygon(wp.x, wp.y, wp.yaw, self.core.polygon)
+        fp_ok = footprint_in_polygon(wp.x, wp.y, wp.yaw, self.core.polygon, bounds=self.core.cfg.footprint_bounds)
         self._publish_event(rec, 'DISPATCHED', extra={
             'yaw': round(wp.yaw, 5),
             'attempts': int(wp.attempts),
@@ -477,7 +477,11 @@ class SBLPGoalGenerator(Node):
 
     def _micro_burst_cb(self, msg: String):
         if self.session.is_terminating_or_terminated:
-            self._publish_event(None, 'GEOFENCE_UPDATE_IGNORED_TERMINATED')
+            self._publish_event(
+                None,
+                'GEOFENCE_UPDATE_IGNORED_TERMINATED',
+                extra={'session_state': self.session.state.value},
+            )
             return
         try:
             applied = self.core.apply_micro_burst(msg.data)
@@ -488,7 +492,7 @@ class SBLPGoalGenerator(Node):
                 hold_reason = None
                 if pose is None:
                     hold_reason = 'geofence_update_missing_or_stale_pose'
-                elif not footprint_in_polygon(pose[0], pose[1], pose[2], self.core.polygon):
+                elif not footprint_in_polygon(pose[0], pose[1], pose[2], self.core.polygon, bounds=self.core.cfg.footprint_bounds):
                     hold_reason = 'footprint_outside_geofence'
                 self._geofence_hold_reason = hold_reason
 

@@ -53,9 +53,12 @@ def test_p0_2_seed7_counterexample_now_rejected_by_core():
 
 def test_p2_convex_rotated_and_corner_containment():
     sq = [(-10.0, -10.0), (10.0, -10.0), (10.0, 10.0), (-10.0, 10.0)]
-    # Near right edge facing East: x=9.315 -> front exactly at 10.0 (inside), x=9.32 -> outside
-    assert footprint_in_polygon(9.315, 0.0, 0.0, sq)
-    assert not footprint_in_polygon(9.32, 0.0, 0.0, sq)
+    # Chassis+wheels bounds (0.685): x=9.315 -> front at 10.0 (inside), x=9.32 -> outside
+    assert footprint_in_polygon(9.315, 0.0, 0.0, sq, bounds=ALPHA_FOOTPRINT_BOUNDS)
+    assert not footprint_in_polygon(9.32, 0.0, 0.0, sq, bounds=ALPHA_FOOTPRINT_BOUNDS)
+    # Full collision bounds incl. rgb_camera (0.700): x=9.300 -> inside, x=9.31 -> outside
+    assert footprint_in_polygon(9.300, 0.0, 0.0, sq)
+    assert not footprint_in_polygon(9.31, 0.0, 0.0, sq)
     # Same center x=9.35, rotated 90 deg (facing North): half-width=0.405 -> x_max=9.755 (inside!)
     assert footprint_in_polygon(9.35, 0.0, math.pi / 2, sq)
     # Rotated near corner: diagonal corner exceeds 10.0
