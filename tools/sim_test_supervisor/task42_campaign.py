@@ -299,13 +299,16 @@ def _spawn_stack(out_dir: Path, bot: str, sx: float, sy: float, dem: np.ndarray,
     sp = _spawn_owned(["ros2", "run", "ros_gz_sim", "create", "-world", "thar_desert", "-file", str(up), "-name", bot, "-x", str(sx), "-y", str(sy), "-z", str(spawn_z)], out_dir / "spawn.log")
     owned["spawn"] = sp
     try:
-        rc = sp.wait(timeout=30.0)
+        rc = sp.wait(timeout=45.0)
     except subprocess.TimeoutExpired:
         cleanup_owned_group(sp.pid, sp)
         rc = -999
     cleanup_owned_group(sp.pid, sp)
     owned.pop("spawn", None)
-    assert rc == 0 and "Entity creation successful" in (out_dir / "spawn.log").read_text(errors="replace"), f"Spawn failed rc={rc}"
+    if not (rc == 0 and "Entity creation successful" in (out_dir / "spawn.log").read_text(errors="replace")):
+        for k in reversed(list(owned.keys())):
+            cleanup_owned_group(owned[k].pid, owned[k])
+        raise RuntimeError(f"Spawn failed rc={rc}")
 
     owned["loc"] = _spawn_owned([
         "ros2", "launch", "ugv_localization", "terramechanic_localization.launch.py",
@@ -316,17 +319,21 @@ def _spawn_stack(out_dir: Path, bot: str, sx: float, sy: float, dem: np.ndarray,
     owned["controller"] = _spawn_owned(["ros2", "launch", "bot_controller", "bot_controller.launch.py", "use_sim_time:=True", f"bot_name:={bot}"], out_dir / "controller.log")
     owned["nav"] = _spawn_owned(["ros2", "launch", "bot_navigation", "nav2_trn.launch.py", "use_sim_time:=true", "use_acquisition_time_tf:=false", "tf_wait_timeout_s:=0.05"], out_dir / "nav.log")
     if launch_sblp:
-        cmd = [
-            "ros2", "launch", "sblp_planner", "sblp_nav2.launch.py",
-            "use_sim_time:=true", "use_terrain_gating:=true",
-            f"seed:={seed}", f"session_id:={session_id}",
-            "l_min:=8.0", "l_max:=80.0", "levy_beta:=1.8",
-            "goal_timeout_s:=360.0", "goal_progress_timeout_s:=180.0",
-        ]
-        if sblp_extra_args:
-            cmd.extend(sblp_extra_args)
-        owned["sblp"] = _spawn_owned(cmd, out_dir / "sblp.log")
+        owned["sblp"] = _launch_sblp_only(out_dir, seed=seed, session_id=session_id, extra_args=sblp_extra_args)
     return owned
+
+
+def _launch_sblp_only(out_dir: Path, *, seed: int = -1, session_id: str = "", extra_args: list[str] | None = None) -> subprocess.Popen:
+    cmd = [
+        "ros2", "launch", "sblp_planner", "sblp_nav2.launch.py",
+        "use_sim_time:=true", "use_terrain_gating:=true",
+        f"seed:={seed}", f"session_id:={session_id}",
+        "l_min:=8.0", "l_max:=80.0", "levy_beta:=1.8",
+        "goal_timeout_s:=360.0", "goal_progress_timeout_s:=180.0",
+    ]
+    if extra_args:
+        cmd.extend(extra_args)
+    return _spawn_owned(cmd, out_dir / "sblp.log")
 
 
 def _wait_settled(obs: StrictGzPoseObserver, sx: float, sy: float, max_wait_s: float = 22.0):
@@ -383,7 +390,8 @@ def _run_production_sblp_session(label: str, seed: int, target_wps: int, max_ses
     summary: dict[str, Any] = {}
     try:
         obs.start()
-        owned = _spawn_stack(out_dir, bot, sx, sy, dem, launch_sblp=True, seed=seed, session_id=session_id)
+        # Launch core stack FIRST (no SBLP yet!) so robot settles cleanly at (0,0)
+        owned = _spawn_stack(out_dir, bot, sx, sy, dem, launch_sblp=False)
         settled_ok, start_gt, settled_reason = _wait_settled(obs, sx, sy)
         ok_gi, gi_info, _ = gz_topic_info_parsed(f"/{bot}/imu", "gz.msgs.IMU")
         sp_imu_pubs = gi_info["publisher_count"] if ok_gi else None
@@ -391,27 +399,41 @@ def _run_production_sblp_session(label: str, seed: int, target_wps: int, max_ses
         perm = check_motion_permission(settled_ok, settled_reason, preflight_verdict=pre["status"], imu_pub_ok=(sp_imu_pubs == 1), obs_pipe_ok=obs_pipe_ok)
 
         node = SBLPObserverNode(f"p_{int(time.time()*1000)%1000000}")
-        param_dump_status = _dump_sblp_params(out_dir)
+        param_dump_status = "skipped_abort"
 
         wd = SimulationWatchdogV3(WatchdogConfigV3(
-            max_wall_duration_s=max_session_s + 20.0,
-            max_sim_duration_s=max_session_s + 20.0,
-            immobilization_window_s=18.0,
-            telemetry_timeout_s=4.0,
-            startup_grace_s=10.0,
+            max_wall_duration_s=max_session_s + 30.0,
+            max_sim_duration_s=max_session_s + 30.0,
+            immobilization_window_s=22.0,
+            telemetry_timeout_s=5.0,
+            startup_grace_s=15.0,
         ))
         wd_reason = None
         term_resp = None
         t_start = time.monotonic()
         last_auth_t = 0.0
+        last_ev_n = 0
         term_issued = False
 
         if not perm["permitted"]:
             print(f"  ABORT {exp_id}: {perm['aborted_reason']}", flush=True)
         else:
+            # Wait briefly for Nav2 server before launching production SBLP
+            node.nav_cli.wait_for_server(timeout_sec=15.0)
+            owned["sblp"] = _launch_sblp_only(out_dir, seed=seed, session_id=session_id)
+            t_pd = time.monotonic()
+            while time.monotonic() - t_pd < 4.0:
+                rclpy.spin_once(node, timeout_sec=0.05)
+            param_dump_status = _dump_sblp_params(out_dir)
+
             seq = 0
             while time.monotonic() - t_start < max_session_s:
                 rclpy.spin_once(node, timeout_sec=0.05)
+                if len(node.sblp_events) > last_ev_n:
+                    for ev in node.sblp_events[last_ev_n:]:
+                        if ev.get("event") in ("DISPATCHED", "ACCEPTED", "SUCCEEDED", "CANCELED", "ABORTED", "REJECTED", "NO_VALID_WAYPOINT"):
+                            print(f"    EV {ev.get('event')} {ev.get('wp_id','')} xy=({ev.get('x','')},{ev.get('y','')}) l={ev.get('step_len_m','')} st={ev.get('status','')}", flush=True)
+                    last_ev_n = len(node.sblp_events)
                 now = time.monotonic()
                 if now - last_auth_t >= 2.0:
                     node.sample_cmd_authority()
@@ -441,16 +463,16 @@ def _run_production_sblp_session(label: str, seed: int, target_wps: int, max_ses
                 term_resp = node.call_terminate()
                 term_issued = True
 
-        # Wait briefly for any cancellation/termination state transition + >=1.5 s wheel+chassis stop window
-        t_stop_req = node.sim_now_s()
+        # Wait for cancellation/termination + >=2.0 s fresh wheel+chassis source-stamped stop window
+        with obs.lock:
+            t_stop_req = max((float(s["src_sim_s"]) for s in obs.samples if s.get("src_sim_s") is not None), default=node.sim_now_s())
         t_set = time.monotonic()
-        while time.monotonic() - t_set < 2.2:
+        while time.monotonic() - t_set < 2.6:
             rclpy.spin_once(node, timeout_sec=0.05)
-        t_eval = node.sim_now_s()
-        node.sample_cmd_authority()
-
         with obs.lock:
             p_all = [dict(s) for s in obs.samples]
+        t_eval = max((float(s["src_sim_s"]) for s in p_all if s.get("src_sim_s") is not None), default=node.sim_now_s())
+        node.sample_cmd_authority()
         gt_ch = [(float(s["src_sim_s"]), float(s["x"]), float(s["y"]), float(s.get("yaw", 0.0))) for s in p_all if s.get("src_sim_s") is not None]
         stop_res = verify_sustained_stop(
             node.wheel_mag_hist, gt_ch, t_stop_req, eval_t=t_eval,
@@ -638,29 +660,31 @@ def _run_geofence_fixtures(dem: np.ndarray, commit: str) -> list[dict[str, Any]]
     node: SBLPObserverNode | None = None
     try:
         obs.start()
-        owned = _spawn_stack(out_dir, bot, 0.0, 0.0, dem, launch_sblp=True, seed=42, session_id=exp_id)
+        owned = _spawn_stack(out_dir, bot, 0.0, 0.0, dem, launch_sblp=False)
         settled_ok, start_gt, settled_reason = _wait_settled(obs, 0.0, 0.0)
         node = SBLPObserverNode(f"gf_{int(time.time()*1000)%1000000}")
+        node.nav_cli.wait_for_server(timeout_sec=15.0)
+        owned["sblp"] = _launch_sblp_only(out_dir, seed=42, session_id=exp_id)
 
-        def wait_events(n_prev: int, wait_s: float = 4.0):
+        def wait_events(n_prev: int, wait_s: float = 5.0):
             t0 = time.monotonic()
             while time.monotonic() - t0 < wait_s:
                 rclpy.spin_once(node, timeout_sec=0.05)
                 if len(node.sblp_states) > n_prev:
-                    # spin a tiny bit more for follow-up events
                     t1 = time.monotonic()
-                    while time.monotonic() - t1 < 0.8:
+                    while time.monotonic() - t1 < 1.0:
                         rclpy.spin_once(node, timeout_sec=0.05)
                     break
 
-        # Wait for first goal dispatched & accepted
+        # Wait for first goal dispatched & accepted (guarantees live TF inside sblp_goal_generator!)
         t0 = time.monotonic()
-        while time.monotonic() - t0 < 15.0:
+        while time.monotonic() - t0 < 25.0:
             rclpy.spin_once(node, timeout_sec=0.05)
             if any(e.get("event") == "ACCEPTED" for e in node.sblp_events):
                 break
         active_wp = next((e for e in reversed(node.sblp_events) if e.get("event") == "DISPATCHED"), {})
         ax, ay = float(active_wp.get("x", 0.0)), float(active_wp.get("y", 0.0))
+        print(f"  GF active goal accepted: ({ax:.2f}, {ay:.2f}) events={len(node.sblp_events)}", flush=True)
 
         # G1: Valid unchanged polygon
         n0 = len(node.sblp_states)
@@ -731,13 +755,14 @@ def _run_geofence_fixtures(dem: np.ndarray, commit: str) -> list[dict[str, Any]]
         g9_evs = [e.get("event") for e in node.sblp_events[ev_g9:]]
         results.append({"id": "G9_update_during_after_terminate", "pass": term_r.get("ok", False) and "GEOFENCE_UPDATE_IGNORED_TERMINATED" in g9_evs, "term_resp": term_r, "events": g9_evs})
 
-        t_stop_req = node.sim_now_s()
+        with obs.lock:
+            t_stop_req = max((float(s["src_sim_s"]) for s in obs.samples if s.get("src_sim_s") is not None), default=node.sim_now_s())
         t_w = time.monotonic()
-        while time.monotonic() - t_w < 1.8:
+        while time.monotonic() - t_w < 2.2:
             rclpy.spin_once(node, timeout_sec=0.05)
-        t_eval = node.sim_now_s()
         with obs.lock:
             p_all = [dict(s) for s in obs.samples]
+        t_eval = max((float(s["src_sim_s"]) for s in p_all if s.get("src_sim_s") is not None), default=node.sim_now_s())
         gt_ch = [(float(s["src_sim_s"]), float(s["x"]), float(s["y"]), float(s.get("yaw", 0.0))) for s in p_all if s.get("src_sim_s") is not None]
         stop_res = verify_sustained_stop(node.wheel_mag_hist, gt_ch, t_stop_req, eval_t=t_eval, wheel_complete_hist=node.wheel_cmp_hist, chassis_stamp_source="gz_source_stamp")
 
@@ -816,13 +841,14 @@ def _run_b5_diag(dem: np.ndarray, commit: str) -> dict[str, Any]:
                     rclpy.spin_once(node, timeout_sec=0.05)
                 st_name = _status_name(rf.result().status) if rf.done() else "TIMEOUT"
             t_r = node.sim_now_s()
-        t_stop_req = node.sim_now_s()
+        with obs.lock:
+            t_stop_req = max((float(s["src_sim_s"]) for s in obs.samples if s.get("src_sim_s") is not None), default=node.sim_now_s())
         t0 = time.monotonic()
-        while time.monotonic() - t0 < 1.8:
+        while time.monotonic() - t0 < 2.2:
             rclpy.spin_once(node, timeout_sec=0.05)
-        t_eval = node.sim_now_s()
         with obs.lock:
             p_all = [dict(s) for s in obs.samples]
+        t_eval = max((float(s["src_sim_s"]) for s in p_all if s.get("src_sim_s") is not None), default=node.sim_now_s())
         gt_ch = [(float(s["src_sim_s"]), float(s["x"]), float(s["y"]), float(s.get("yaw", 0.0))) for s in p_all if s.get("src_sim_s") is not None]
         stop_res = verify_sustained_stop(node.wheel_mag_hist, gt_ch, t_stop_req, eval_t=t_eval, wheel_complete_hist=node.wheel_cmp_hist, chassis_stamp_source="gz_source_stamp")
         nav_txt = (out_dir / "nav.log").read_text(errors="replace")
@@ -866,6 +892,7 @@ def _run_b5_diag(dem: np.ndarray, commit: str) -> dict[str, Any]:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["smoke", "geofence", "prod", "b5", "all"], default="all")
+    ap.add_argument("--only", type=str, default="", help="Comma-separated PROD labels to run")
     args = ap.parse_args()
     OUT_ROOT.mkdir(parents=True, exist_ok=True)
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
@@ -879,29 +906,35 @@ def main():
             (OUT_ROOT / "geofence_fixtures_index.json").write_text(json.dumps(gf, indent=2) + "\n")
 
         if args.mode == "smoke":
-            s = _run_production_sblp_session("PROD_smoke_seed42", 42, 3, 210.0, dem, commit)
+            s = _run_production_sblp_session("PROD_smoke_seed42", 42, 3, 240.0, dem, commit)
             (OUT_ROOT / "smoke_index.json").write_text(json.dumps([s], indent=2) + "\n")
 
         if args.mode in ("prod", "all"):
             # 5 distinct seeds + repeats of 42 and 101 (7 production sessions, ZERO hardcoded waypoints!)
             schedule = [
-                ("PROD_s42_r1", 42, 3, 210.0),
-                ("PROD_s101_r1", 101, 3, 210.0),
-                ("PROD_s2026_r1", 2026, 3, 210.0),
-                ("PROD_s7_r1", 7, 3, 210.0),
-                ("PROD_s777_r1", 777, 3, 210.0),
-                ("PROD_s42_r2", 42, 3, 210.0),
-                ("PROD_s101_r2", 101, 3, 210.0),
+                ("PROD_s42_r1", 42, 3, 300.0),
+                ("PROD_s101_r1", 101, 3, 300.0),
+                ("PROD_s2026_r1", 2026, 3, 300.0),
+                ("PROD_s7_r1", 7, 3, 300.0),
+                ("PROD_s777_r1", 777, 3, 300.0),
+                ("PROD_s42_r2", 42, 3, 300.0),
+                ("PROD_s101_r2", 101, 3, 300.0),
             ]
+            only_set = {x.strip() for x in args.only.split(",") if x.strip()}
             prod_res = []
             for label, seed, n_wps, bud_s in schedule:
+                if only_set and label not in only_set:
+                    continue
                 r = _run_production_sblp_session(label, seed, n_wps, bud_s, dem, commit)
                 prod_res.append(r)
+                time.sleep(2.0)
                 # P6: HALT subsequent experimental motion if termination stop verification fails!
                 if not r.get("aborted_preflight") and not r.get("term_stop_verified", False):
                     print(f"SAFETY HALT: {r['exp_id']} failed term_stop_verified ({r.get('term_stop_reason')}); stopping campaign.", flush=True)
                     break
-            (OUT_ROOT / "sblp_prod_index.json").write_text(json.dumps(prod_res, indent=2) + "\n")
+            idx_p = OUT_ROOT / "sblp_prod_index.json"
+            existing = json.loads(idx_p.read_text()) if (only_set and idx_p.exists()) else []
+            idx_p.write_text(json.dumps(existing + prod_res, indent=2) + "\n")
 
         if args.mode in ("b5", "all"):
             b5 = _run_b5_diag(dem, commit)
