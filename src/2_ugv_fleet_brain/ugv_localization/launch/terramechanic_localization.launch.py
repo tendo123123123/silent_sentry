@@ -206,6 +206,11 @@ def generate_launch_description():
         description='Task 30 P2: include exact input vectors in /terramechanic/timing_diag for production-event replay'
     )
 
+    zero_delta_debounce_arg = DeclareLaunchArgument(
+        'zero_delta_debounce_s', default_value='0.0',
+        description='Task 44 P4: debounce transient zero-delta joint_states ticks to prevent spurious ZUPT/accel-clip loss'
+    )
+
     initial_map_x_arg = DeclareLaunchArgument(
         'initial_map_x', default_value='0.0',
         description='Task 41 P0: configured one-time initial map prior X (m) aligning odom (0,0) with global DEM'
@@ -320,6 +325,7 @@ def generate_launch_description():
                 'timestamp_source': LaunchConfiguration('timestamp_source'),
                 'enable_timing_diagnostics': LaunchConfiguration('enable_timing_diagnostics'),
                 'enable_replay_capture': LaunchConfiguration('enable_replay_capture'),
+                'zero_delta_debounce_s': LaunchConfiguration('zero_delta_debounce_s'),
             },
         ],
         additional_env=custom_pkg_env,
@@ -580,6 +586,7 @@ def generate_launch_description():
         timestamp_source_arg,
         enable_timing_diag_arg,
         enable_replay_capture_arg,
+        zero_delta_debounce_arg,
         initial_map_x_arg,
         initial_map_y_arg,
         initial_map_z_arg,

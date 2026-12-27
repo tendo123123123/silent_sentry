@@ -90,6 +90,7 @@ class TerramechanicOdometryNode(Node):
         self.declare_parameter('velocity_filter_alpha', 0.3)
         self.declare_parameter('max_wheel_acceleration', 5.0)
         self.declare_parameter('deadzone_threshold', 0.003)
+        self.declare_parameter('zero_delta_debounce_s', 0.0)
 
         # Task 29/30: Backward-compatible timestamp selection & optional read-only diagnostics
         self.declare_parameter('timestamp_source', 'header_stamp')  # 'header_stamp' | 'reception_clock'
@@ -139,6 +140,7 @@ class TerramechanicOdometryNode(Node):
             velocity_filter_alpha=self._p('velocity_filter_alpha'),
             max_wheel_accel=self._p('max_wheel_acceleration'),
             deadzone=self._p('deadzone_threshold'),
+            zero_delta_debounce_s=self._p('zero_delta_debounce_s'),
         )
         self.core = TerramechanicOdometryCore(
             self.core_config,

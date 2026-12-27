@@ -54,6 +54,7 @@ class TerramechanicConfig:
     velocity_filter_alpha: float
     max_wheel_accel: float
     deadzone: float
+    zero_delta_debounce_s: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -170,6 +171,8 @@ class TerramechanicOdometryCore:
         self.last_odom_valid = False
         self.stale_js_event_count = 0
         self.stale_imu_event_count = 0
+        self.zero_delta_skipped_count = 0
+        self._zero_delta_since_time: Optional[float] = None
 
     def _log_info(self, message: str):
         if self.logger is not None:
@@ -598,6 +601,28 @@ class TerramechanicOdometryCore:
                 # spikes when Gazebo continuous joints wrap at pi or -pi.
                 delta_left = math.atan2(math.sin(delta_left), math.cos(delta_left))
                 delta_right = math.atan2(math.sin(delta_right), math.cos(delta_right))
+
+                # Task 44 P4: configurable debounce preventing out-of-phase joint_state_broadcaster
+                # zero-delta ticks from triggering spurious ZUPT wipes and subsequent 2x-step
+                # max_wheel_accel clipping. Disabled (0.0) by default for exact legacy compatibility.
+                debounce_s = float(getattr(self, 'zero_delta_debounce_s', 0.0))
+                if (
+                    debounce_s > 0.0
+                    and not self.is_zupt
+                    and abs(self.current_linear_velocity) > self.deadzone
+                    and abs(delta_left) <= 1e-9
+                    and abs(delta_right) <= 1e-9
+                ):
+                    if self._zero_delta_since_time is None:
+                        self._zero_delta_since_time = self.last_time
+                    if (current_time_s - self._zero_delta_since_time) < debounce_s:
+                        self.last_valid_js_time = current_time_s
+                        self.joint_state_stale = False
+                        self.zero_delta_skipped_count += 1
+                        self.last_js_reject_reason = 'zero_delta_debounced'
+                        return False
+                else:
+                    self._zero_delta_since_time = None
 
                 omega_left = delta_left / dt
                 omega_right = delta_right / dt
