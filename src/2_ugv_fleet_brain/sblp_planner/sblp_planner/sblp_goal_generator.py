@@ -148,15 +148,15 @@ class SBLPGoalGenerator(Node):
         self.tf_buffer = tf2_ros.Buffer()
         self.tf_listener = tf2_ros.TransformListener(self.tf_buffer, self)
 
-        # ── I/O ───────────────────────────────────────────────────────────
-        self.create_subscription(String, '/sblp/micro_burst', self._micro_burst_cb, 10)
-        self._wp_pub = self.create_publisher(PoseStamped, '/sblp/current_waypoint', 10)
-        self._status_pub = self.create_publisher(String, '/sblp/status', 10)
-        self._state_pub = self.create_publisher(String, '/sblp/session_state', 10)
-        self._event_pub = self.create_publisher(String, '/sblp/event', 20)
+        # ── I/O (relative names resolve identically at root and isolate under namespace) ──
+        self.create_subscription(String, 'sblp/micro_burst', self._micro_burst_cb, 10)
+        self._wp_pub = self.create_publisher(PoseStamped, 'sblp/current_waypoint', 10)
+        self._status_pub = self.create_publisher(String, 'sblp/status', 10)
+        self._state_pub = self.create_publisher(String, 'sblp/session_state', 10)
+        self._event_pub = self.create_publisher(String, 'sblp/event', 20)
 
-        self.create_service(Trigger, '/sblp/terminate_session', self._srv_terminate_session)
-        self.create_service(Trigger, '/sblp/cancel_goal', self._srv_cancel_goal)
+        self.create_service(Trigger, 'sblp/terminate_session', self._srv_terminate_session)
+        self.create_service(Trigger, 'sblp/cancel_goal', self._srv_cancel_goal)
 
         self._nav = ActionClient(self, NavigateToPose, 'navigate_to_pose')
         self.create_timer(1.0, self._tick)

@@ -1,0 +1,13 @@
+finding_id,claim,verdict,evidence_source,notes
+P0.1,All 7 prod first waypoints came <=1m physically; only 3/7 finished <=2m,CONFIRMED,Task43 T43_* summary.json,"7/7 closest 0.0190-0.6776m; 3/7 final <=2m (s101_r1, s101_r2, s7_r1)"
+P0.2,Across P1+P5 all 7 task24 80m first legs came <=0.66m; 0/7 finished <=2m,CONFIRMED,Task43 P1+T43 runs,closest 0.0339-0.6598m; 0/7 final <=2m
+P0.3,"Production first-leg closest->result: s42_r1 0.2971->3.8944, s42_r2 0.2282->4.1528, s2026_r1 0.6598->9.3917",CONFIRMED,"Task43 T43_s42_r1/r2, T43_s2026_r1",Exact match to 4 decimals
+P0.4,T43_s2026_r1 GT longitudinal vs goal ~+9.364m while est ~-1.91m,CONFIRMED,Task43 T43_s2026_r1 source_pose_samples + full_trace,GT_long=+9.3641m; EST_long=-1.9101m
+P0.5,"Seed-42 repeat wp sep ~0.0744, 76.2353, 140.9698m; seed-101 W3 ~62.2035m",CONFIRMED,"Task43 T43_s42_r1/r2, T43_s101_r1/r2",Exact match to 4 decimals
+P0.6,"task43_campaign.py uses session-start (0,0) for subsequent leg projections",CONFIRMED,tools/sim_test_supervisor/task43_campaign.py,"Passes (sx,sy) instead of prior goal/dispatch pose"
+P0.7,Latest TF associated with odometry timestamps (not acquisition-time),CONFIRMED,task43_campaign.py _cb_odom,"Uses tf_buf.lookup_transform(map,base_footprint,Time())"
+P0.8,TRN eval & fuser diag schema fields (gated/trn_fac),CONFIRMED,task43_campaign.py _cb_fuser_diag,Uses gated/trn_fac booleans; no 'accepted' key
+P0.9,Task43 replay v2 misses 8 corruption classes,CONFIRMED,task43_replay_verify.py vs task44_replay_verify.py,All 8 reproduced and rejected by v3 in test_task44_integrity.py
+P0.10,cmd_auth_max_gap_s > 8.0s across all 17 Task43 runs,CONFIRMED,Task43 summary.json,Max 8.250s during synchronous _dump_node_params
+P0.11,8 new replay corruption classes unguarded in v2,CONFIRMED,task44_replay_verify.py + pytest,Closed in Milestone 1 commit 08dee0f
+P0.12,Absolute ROS topic/service names block multi-robot namespace isolation,CONFIRMED,Source grep across 7 packages,Mapped completely in dual_robot_interface_inventory.csv

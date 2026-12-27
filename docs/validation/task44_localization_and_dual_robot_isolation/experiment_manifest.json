@@ -1,0 +1,31 @@
+{
+  "task": "Task 44 \u2014 Long-Range Localization Error Decomposition, Physical Goal Overshoot and Initial Dual-Robot Simulation Isolation",
+  "baseline_commit": "b7d229826dcf19a6b2fb746409084df7de870011",
+  "m1_commit": "08dee0f59476e62ea6e0c08b32e266627d6ec96f",
+  "p4_run_ids": [
+    "P4_heldout_ne_base_deb000_r1_20261227T051258Z",
+    "P4_heldout_ne_cand_deb010_r1_20261227T051607Z",
+    "P4_seed101_short_base_deb000_r1_20261227T050250Z",
+    "P4_seed101_short_cand_deb010_r1_20261227T050527Z",
+    "P4_seed2026_wb80_base_deb000_r1_20261227T045232Z",
+    "P4_seed2026_wb80_base_deb000_r2_20261227T052455Z",
+    "P4_seed2026_wb80_cand_deb010_r1_20261227T045745Z",
+    "P4_seed2026_wb80_cand_deb010_r2_20261227T053004Z",
+    "P4_seed42_eb80_base_deb000_r1_20261227T044442Z",
+    "P4_seed42_eb80_base_deb000_r2_20261227T051937Z",
+    "P4_seed42_eb80_cand_deb010_r1_20261227T044822Z",
+    "P4_seed42_eb80_cand_deb010_r2_20261227T053519Z",
+    "P4_seed7_ctrl_base_deb000_r1_20261227T050804Z",
+    "P4_seed7_ctrl_cand_deb010_r1_20261227T051111Z"
+  ],
+  "p5_run_id": "P5_dual_isolation_20261227T054233Z",
+  "p6_run_ids": [
+    "T44_s101_r1_20261227T055258Z",
+    "T44_s2026_r1_20261227T055851Z",
+    "T44_s42_r1_20261227T054502Z",
+    "T44_s777_r1_20261227T060852Z",
+    "T44_s7_r1_20261227T060541Z"
+  ],
+  "localization_profile": "task24",
+  "adopted_zero_delta_debounce_s": 0.1
+}

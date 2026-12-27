@@ -1,0 +1,8 @@
+fixture,seed,trn_eval_total,trn_published,fuser_applied_trn,fuser_gated_trn,fuser_no_trn_fac,trn_outcomes_json
+T43_s101_r1,101,547,87,87,0,78,"{""accepted"": 87, ""rejected_ambiguous_mode"": 32, ""rejected_motion_gate"": 428}"
+T43_s101_r2,101,907,133,133,0,137,"{""accepted"": 133, ""rejected_ambiguous_mode"": 57, ""rejected_motion_gate"": 669, ""rejected_quality_or_residual"": 48}"
+T43_s2026_r1,2026,757,23,23,0,176,"{""accepted"": 23, ""rejected_ambiguous_mode"": 73, ""rejected_motion_gate"": 313, ""rejected_quality_or_residual"": 348}"
+T43_s42_r1,42,913,110,110,0,151,"{""accepted"": 110, ""rejected_ambiguous_mode"": 130, ""rejected_motion_gate"": 673}"
+T43_s42_r2,42,1358,129,129,0,246,"{""accepted"": 129, ""rejected_ambiguous_mode"": 176, ""rejected_motion_gate"": 990, ""rejected_quality_or_residual"": 63}"
+T43_s777_r1,777,349,26,26,0,69,"{""accepted"": 26, ""rejected_ambiguous_mode"": 52, ""rejected_motion_gate"": 271}"
+T43_s7_r1,7,323,98,98,0,6,"{""accepted"": 98, ""rejected_motion_gate"": 225}"

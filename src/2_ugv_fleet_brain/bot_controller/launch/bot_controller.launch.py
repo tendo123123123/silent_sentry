@@ -3,10 +3,17 @@
 The controller_manager runs NATIVELY on the robot's ROS_DOMAIN_ID,
 not inside Gazebo. The EmconSystemInterface hardware plugin handles
 gz-transport communication to the physics engine.
+
+Supports optional `namespace` (default '' preserves exact single-robot root
+behavior; non-empty e.g. 'alpha' isolates nodes, topics, services, and YAML
+parameter roots under '/<namespace>').
 """
+import tempfile
+from pathlib import Path
+
+import yaml
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, RegisterEventHandler
-from launch.conditions import UnlessCondition, IfCondition
+from launch.actions import DeclareLaunchArgument, OpaqueFunction, RegisterEventHandler
 from launch.event_handlers import OnProcessExit
 from launch.substitutions import (
     Command,
@@ -18,34 +25,22 @@ from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
 
-def generate_launch_description():
-    
+def _wrap_yaml_for_ns(src_path: str, ns: str) -> str:
+    """Wrap bare node-name root keys under `ns` only when `ns` is non-empty."""
+    clean_ns = ns.strip('/')
+    if not clean_ns:
+        return src_path
+    data = yaml.safe_load(Path(src_path).read_text()) or {}
+    wrapped = {clean_ns: data}
+    out = Path(tempfile.gettempdir()) / f'ss_ns_{clean_ns}_{Path(src_path).name}'
+    out.write_text(yaml.safe_dump(wrapped))
+    return str(out)
 
 
-    use_sim_time_arg = DeclareLaunchArgument(
-        'use_sim_time',
-        default_value='True',
-        description='Use simulation time'
-    )
-
-    namespace_arg = DeclareLaunchArgument(
-        'namespace',
-        default_value='',
-        description='Robot namespace (empty for single-robot, e.g. "alpha" for fleet)'
-    )
-
-    bot_name_arg = DeclareLaunchArgument(
-        'bot_name',
-        default_value='alpha',
-        description='Robot name for URDF xacro parameterization'
-    )
-
-
+def _setup_controllers(context, *args, **kwargs):
     use_sim_time = LaunchConfiguration('use_sim_time')
-    namespace = LaunchConfiguration('namespace')
+    ns = LaunchConfiguration('namespace').perform(context).strip('/')
     bot_name = LaunchConfiguration('bot_name')
-
-
 
     robot_description_content = Command([
         FindExecutable(name='xacro'), ' ',
@@ -55,32 +50,40 @@ def generate_launch_description():
         ' bot_name:=', bot_name
     ])
 
-    controller_params_file = PathJoinSubstitution([
+    controller_params_raw = PathJoinSubstitution([
         FindPackageShare('bot_controller'), 'config', 'bot_controller.yaml'
-    ])
+    ]).perform(context)
+    controller_params_file = _wrap_yaml_for_ns(controller_params_raw, ns)
+    cm_name = f'/{ns}/controller_manager' if ns else '/controller_manager'
+    tf_remaps = [('/tf', 'tf'), ('/tf_static', 'tf_static')]
+    ack_remaps = [
+        ('/tf', 'tf'),
+        ('/tf_static', 'tf_static'),
+        ('/cmd_vel', 'cmd_vel'),
+        ('/forward_velocity_controller/commands', 'forward_velocity_controller/commands'),
+        ('/forward_position_controller/commands', 'forward_position_controller/commands'),
+    ]
 
-    # Native ros2_control_node
-    # This replaces the gz_ros2_control plugin that previously ran the
-    # controller_manager inside the Gazebo process.  Now the
-    # controller_manager lives on the robot's ROS_DOMAIN_ID and talks
-    # to Gazebo through the EmconSystemInterface (gz-transport).
     ros2_control_node = Node(
         package='controller_manager',
         executable='ros2_control_node',
+        namespace=ns,
         parameters=[
             {'robot_description': robot_description_content},
             controller_params_file,
             {'use_sim_time': use_sim_time},
         ],
+        remappings=tf_remaps,
         output='screen',
     )
 
     joint_state_broadcaster = Node(
         package='controller_manager',
         executable='spawner',
+        namespace=ns,
         arguments=[
             'joint_state_broadcaster',
-            '--controller-manager', '/controller_manager',
+            '--controller-manager', cm_name,
             '--controller-manager-timeout', '180',
             '--switch-timeout', '60',
             '--service-call-timeout', '60',
@@ -88,14 +91,13 @@ def generate_launch_description():
         parameters=[{'use_sim_time': use_sim_time}],
     )
 
-
-
     forward_position_controller = Node(
         package='controller_manager',
         executable='spawner',
+        namespace=ns,
         arguments=[
             'forward_position_controller',
-            '--controller-manager', '/controller_manager',
+            '--controller-manager', cm_name,
             '--controller-manager-timeout', '180',
             '--switch-timeout', '60',
             '--service-call-timeout', '60',
@@ -105,9 +107,10 @@ def generate_launch_description():
     forward_velocity_controller = Node(
         package='controller_manager',
         executable='spawner',
+        namespace=ns,
         arguments=[
             'forward_velocity_controller',
-            '--controller-manager', '/controller_manager',
+            '--controller-manager', cm_name,
             '--controller-manager-timeout', '180',
             '--switch-timeout', '60',
             '--service-call-timeout', '60',
@@ -132,8 +135,10 @@ def generate_launch_description():
         package='ugv_ackermann_controller',
         executable='ackermann_twist_controller',
         name='ackermann_twist_controller',
+        namespace=ns,
         output='screen',
         parameters=[{'use_sim_time': True}],
+        remappings=ack_remaps,
     )
 
     ackermann_after_velocity = RegisterEventHandler(
@@ -143,55 +148,19 @@ def generate_launch_description():
         )
     )
 
-    # wheel_odometry_node = Node(
-    #     package='ugv_terramechanics',
-    #     executable='wheel_odometry',
-    #     name='wheel_odometry_node',
-    #     output='screen',
-    #     parameters=[
-    #         {'use_sim_time': use_sim_time},
-    #         {'wheelbase': 0.9},
-    #         {'wheel_radius': 0.175},
-    #         {'track_width': 0.67},
-    #         {'odom_frame': 'odom'},
-    #         {'base_frame': 'base_footprint'},
-    #         {'left_wheel_joint': 'base_back_left_wheel_joint'},
-    #         {'right_wheel_joint': 'base_back_right_wheel_joint'},
-    #         {'left_steering_joint': 'base_front_left_steering_joint'},
-    #         {'right_steering_joint': 'base_front_right_steering_joint'},
-    #         {'publish_rate': 50.0},
-    #     ],
-    # )
-
-    # ekf_node = Node(
-    #     package='robot_localization',
-    #     executable='ekf_node',
-    #     name='ekf_filter_node',
-    #     output='screen',
-    #     parameters=[
-    #         PathJoinSubstitution([
-    #             FindPackageShare('ugv_localization'),
-    #             'config',
-    #             'robot_localization.yaml',
-    #         ]),
-    #         {'use_sim_time': use_sim_time},
-    #     ],
-    # )
-
-
-
-    return LaunchDescription([
-        use_sim_time_arg,
-        namespace_arg,
-        bot_name_arg,
-
-        # Native controller manager
+    return [
         ros2_control_node,
-
         joint_state_broadcaster,
         forward_position_after_jsb,
         forward_velocity_after_position,
         ackermann_after_velocity,
-        # wheel_odometry_node,
-        # ekf_node,
+    ]
+
+
+def generate_launch_description():
+    return LaunchDescription([
+        DeclareLaunchArgument('use_sim_time', default_value='True', description='Use simulation time'),
+        DeclareLaunchArgument('namespace', default_value='', description='Robot namespace (empty for single-robot, e.g. "alpha" for fleet)'),
+        DeclareLaunchArgument('bot_name', default_value='alpha', description='Robot name for URDF xacro parameterization'),
+        OpaqueFunction(function=_setup_controllers),
     ])

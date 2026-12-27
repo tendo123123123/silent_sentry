@@ -1,0 +1,9 @@
+fixture_id,pass,deltas_json,gz_pubs_json,cross_talk_json,alpha_state,beta_state
+D1_alpha_alone,True,"{""alpha_imu"": 800, ""alpha_imu_filt"": 712, ""alpha_odom"": 344, ""alpha_js"": 644, ""beta_imu"": 0, ""beta_imu_filt"": 0, ""beta_odom"": 0, ""beta_js"": 0}","{""a_imu"": 1, ""a_scan"": 1, ""b_imu"": 0}",{},,
+D2_beta_alone,True,"{""alpha_imu"": 0, ""alpha_imu_filt"": 0, ""alpha_odom"": 0, ""alpha_js"": 0, ""beta_imu"": 801, ""beta_imu_filt"": 707, ""beta_odom"": 342, ""beta_js"": 638}","{""a_imu"": 0, ""b_imu"": 1, ""b_scan"": 1}",{},,
+D3_both_active,True,"{""alpha_imu"": 790, ""alpha_imu_filt"": 790, ""alpha_odom"": 400, ""alpha_js"": 790, ""beta_imu"": 790, ""beta_imu_filt"": 705, ""beta_odom"": 344, ""beta_js"": 623}","{""a_imu"": 1, ""b_imu"": 1}","{""gid_overlap_count"": 0, ""alpha_subs_on_beta"": [], ""beta_subs_on_alpha"": [], ""isolated"": true}",,
+D5_remove_beta_alpha_active,True,"{""alpha_imu"": 500, ""alpha_imu_filt"": 500, ""alpha_odom"": 250, ""alpha_js"": 500, ""beta_imu"": 0, ""beta_imu_filt"": 0, ""beta_odom"": 0, ""beta_js"": 0}","{""a_imu"": 1, ""b_imu_post_remove"": 0, ""b_navsat_post_remove"": 5}",{},,
+D4_start_beta_while_alpha_active,True,"{""alpha_imu"": 795, ""alpha_imu_filt"": 795, ""alpha_odom"": 401, ""alpha_js"": 795, ""beta_imu"": 795, ""beta_imu_filt"": 710, ""beta_odom"": 346, ""beta_js"": 641}","{""a_imu"": 1, ""b_imu"": 1}","{""gid_overlap_count"": 0, ""alpha_subs_on_beta"": [], ""beta_subs_on_alpha"": [], ""isolated"": true}",,
+D6_reintroduce_beta,True,"{""alpha_imu"": 795, ""alpha_imu_filt"": 795, ""alpha_odom"": 401, ""alpha_js"": 795, ""beta_imu"": 795, ""beta_imu_filt"": 710, ""beta_odom"": 346, ""beta_js"": 641}","{""a_imu"": 1, ""b_imu"": 1}",{},,
+D7_interrupt_beta_stream,True,"{""alpha_imu"": 397, ""alpha_imu_filt"": 397, ""alpha_odom"": 200, ""alpha_js"": 398, ""beta_imu"": 0, ""beta_imu_filt"": 0, ""beta_odom"": 200, ""beta_js"": 397}",{},{},,
+D8_isolated_terminate,True,{},{},{},ACTIVE,TERMINATED

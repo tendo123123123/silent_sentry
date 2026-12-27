@@ -1,0 +1,26 @@
+{
+  "p4_clean_runs": 14,
+  "p4_clean_pairs": 7,
+  "p4_terra_gt_improved_pairs": 7,
+  "p4_map_rmse_improved_pairs": 6,
+  "p4_80m_cand_max_phys_err_m": 0.5572,
+  "p4_80m_base_max_phys_err_m": 1.2782,
+  "p5_passed": 8,
+  "p5_total": 8,
+  "p5_beta_navsat_post_remove_pubs": 5,
+  "p6_sessions": 5,
+  "p6_total_gt_path_m": 513.6424,
+  "p6_waypoints_generated": 15,
+  "p6_waypoints_succeeded": 14,
+  "p6_waypoints_phys_2m": 12,
+  "p6_waypoints_phys_1m": 5,
+  "p6_all_stop_verified": true,
+  "replay_v3_passed": 5,
+  "replay_v3_total": 5,
+  "regression_totals": {
+    "passed": 453,
+    "failed": 0,
+    "skipped": 0,
+    "total": 453
+  }
+}

@@ -329,3 +329,14 @@ def verify_session_strict_v3(
         "wp_checks": wp_checks,
         "containment_replay": containment_replay,
     }
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print("usage: task44_replay_verify.py <run_dir>", file=sys.stderr)
+        raise SystemExit(2)
+    rdir = Path(sys.argv[1])
+    summ = json.loads((rdir / "summary.json").read_text())
+    res = verify_session_strict_v3(summ, rdir)
+    print(json.dumps(res, indent=2))
+    raise SystemExit(0 if res.get("ok") else 1)
