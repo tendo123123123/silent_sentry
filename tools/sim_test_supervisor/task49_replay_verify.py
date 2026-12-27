@@ -198,7 +198,7 @@ def verify_async_sblp_fleet_v8(
             if src not in VALID_SBLP_SOURCES or act.get("is_hardcoded") is True:
                 rerr.append(f"hardcoded_goal_as_sblp:{wid}:{src}")
             # 4. Modified waypoint coordinates
-            d_xy = dev.get("target") or dev.get("candidate_xy")
+            d_xy = dev.get("target") or dev.get("candidate_xy") or ([dev["x"], dev["y"]] if dev.get("x") is not None else None)
             a_xy = act.get("goal_xy")
             if d_xy and a_xy and math.hypot(float(d_xy[0]) - float(a_xy[0]), float(d_xy[1]) - float(a_xy[1])) > 0.05:
                 rerr.append(f"modified_waypoint_coords:{wid}:ev={d_xy},sum={a_xy}")

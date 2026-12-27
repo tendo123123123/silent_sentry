@@ -466,8 +466,10 @@ class T49AsyncObserver(Node):
         self.sblp_events.append(ev)
         with self.sblp_ev_path.open("a") as f:
             f.write(json.dumps(ev) + "\n")
-        if ev.get("event") == "DISPATCHED" and ev.get("target"):
-            self.active_goal_xy = (float(ev["target"][0]), float(ev["target"][1]))
+        if ev.get("event") == "DISPATCHED":
+            xy = ev.get("target") or ev.get("candidate_xy") or ([ev["x"], ev["y"]] if ev.get("x") is not None else None)
+            if xy:
+                self.active_goal_xy = (float(xy[0]), float(xy[1]))
         elif ev.get("event") in ("SUCCEEDED", "CANCELED", "ABORTED", "REJECTED"):
             self.active_goal_xy = None
 
@@ -599,7 +601,8 @@ def _build_session_summary(
             rev = results.get(wid)
             aev = accepted.get(wid)
             cev = cancels.get(wid)
-            gx, gy = float(dev["target"][0]), float(dev["target"][1])
+            gxy = dev.get("target") or dev.get("candidate_xy") or [dev["x"], dev["y"]]
+            gx, gy = float(gxy[0]), float(gxy[1])
             pe = None
             min_pe = None
             if rev and gt_ch:
@@ -615,7 +618,7 @@ def _build_session_summary(
                 "action_uuid": (aev or rev or {}).get("action_uuid"),
                 "source": dev.get("source", "levy"),
                 "goal_xy": [gx, gy],
-                "step_len_m": dev.get("step_len"),
+                "step_len_m": dev.get("step_len_m") if dev.get("step_len_m") is not None else dev.get("step_len"),
                 "attempts": dev.get("attempts"),
                 "rejection_reasons": dev.get("rejection_reasons", {}),
                 "terrain_gate": dev.get("terrain_gate", "UNKNOWN"),
