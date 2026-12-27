@@ -1,0 +1,946 @@
+{
+  "file_count": 188,
+  "total_bytes": 517893676,
+  "files": [
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A1_alpha_s42/alpha_pose.jsonl",
+      "bytes": 4016047,
+      "sha256_16": "3595087ecdd785d1"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A1_alpha_s42/alpha_trace.json",
+      "bytes": 4986611,
+      "sha256_16": "dbe4d81f19979316"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A1_alpha_s42/alpha_sblp_events.jsonl",
+      "bytes": 6486,
+      "sha256_16": "21e1fb8a943bc26f"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A1_alpha_s42/alpha_apf_diag.jsonl",
+      "bytes": 220561,
+      "sha256_16": "0c4cdf0245ab2c99"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A1_alpha_s42/alpha_lidar_scans.npz",
+      "bytes": 283350,
+      "sha256_16": "30487cbad3eeb5ef"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A2_alpha_s101/alpha_pose.jsonl",
+      "bytes": 4242827,
+      "sha256_16": "2ee19003f52e49bf"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A2_alpha_s101/alpha_trace.json",
+      "bytes": 4985523,
+      "sha256_16": "23e646b0b0fafdae"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A2_alpha_s101/alpha_sblp_events.jsonl",
+      "bytes": 4810,
+      "sha256_16": "6a7a0d954778511e"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A2_alpha_s101/alpha_apf_diag.jsonl",
+      "bytes": 221396,
+      "sha256_16": "500cb73c0f8733d4"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A2_alpha_s101/alpha_lidar_scans.npz",
+      "bytes": 364547,
+      "sha256_16": "f1cfb1207f84a017"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A3_alpha_s777/alpha_pose.jsonl",
+      "bytes": 4018262,
+      "sha256_16": "d915808f2dc48d4c"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A3_alpha_s777/alpha_trace.json",
+      "bytes": 4985898,
+      "sha256_16": "5faa9c00123813c5"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A3_alpha_s777/alpha_sblp_events.jsonl",
+      "bytes": 6524,
+      "sha256_16": "3c4403923b1d7635"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A3_alpha_s777/alpha_apf_diag.jsonl",
+      "bytes": 220341,
+      "sha256_16": "2561b2599ebeb197"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A3_alpha_s777/alpha_lidar_scans.npz",
+      "bytes": 341192,
+      "sha256_16": "da81725f75572e77"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A4_beta_s777/beta_pose.jsonl",
+      "bytes": 4013469,
+      "sha256_16": "5a809300ed545c9b"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A4_beta_s777/beta_trace.json",
+      "bytes": 4997348,
+      "sha256_16": "7c81f25514048087"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A4_beta_s777/beta_sblp_events.jsonl",
+      "bytes": 6489,
+      "sha256_16": "71038c5248511325"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A4_beta_s777/beta_apf_diag.jsonl",
+      "bytes": 220562,
+      "sha256_16": "607b30d0aeb2901a"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A4_beta_s777/beta_lidar_scans.npz",
+      "bytes": 313184,
+      "sha256_16": "647945aec7d1f0c2"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A5_beta_s2026/beta_pose.jsonl",
+      "bytes": 3915571,
+      "sha256_16": "1a68dee8369dd53c"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A5_beta_s2026/beta_trace.json",
+      "bytes": 5056268,
+      "sha256_16": "ed9819513eebf1f2"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A5_beta_s2026/beta_sblp_events.jsonl",
+      "bytes": 15986,
+      "sha256_16": "f7fbc0e9b7d63dce"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A5_beta_s2026/beta_apf_diag.jsonl",
+      "bytes": 167998,
+      "sha256_16": "23b1588315563752"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A5_beta_s2026/beta_lidar_scans.npz",
+      "bytes": 350155,
+      "sha256_16": "48746cfc469e53c2"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A6_gamma_s42/gamma_pose.jsonl",
+      "bytes": 3924157,
+      "sha256_16": "922b9b44acaf657f"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A6_gamma_s42/gamma_trace.json",
+      "bytes": 5024964,
+      "sha256_16": "e8968c30e38937d1"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A6_gamma_s42/gamma_sblp_events.jsonl",
+      "bytes": 12468,
+      "sha256_16": "032d1733936121a8"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A6_gamma_s42/gamma_apf_diag.jsonl",
+      "bytes": 203007,
+      "sha256_16": "b1f909b739dd032d"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_a_20261227T193951Z/A6_gamma_s42/gamma_lidar_scans.npz",
+      "bytes": 266580,
+      "sha256_16": "489e99a0c2340559"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B1_ab_42_101/alpha_pose.jsonl",
+      "bytes": 5807479,
+      "sha256_16": "94d7948236e156a1"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B1_ab_42_101/alpha_trace.json",
+      "bytes": 1213829,
+      "sha256_16": "39fc63d3915cf061"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B1_ab_42_101/alpha_sblp_events.jsonl",
+      "bytes": 8181,
+      "sha256_16": "7b776262de2d8f54"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B1_ab_42_101/alpha_apf_diag.jsonl",
+      "bytes": 277043,
+      "sha256_16": "d58d1dd4a9ec2c52"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B1_ab_42_101/alpha_lidar_scans.npz",
+      "bytes": 44534,
+      "sha256_16": "908af236b9aa78f8"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B1_ab_42_101/beta_pose.jsonl",
+      "bytes": 5836194,
+      "sha256_16": "702c9e20f87853d0"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B1_ab_42_101/beta_trace.json",
+      "bytes": 888185,
+      "sha256_16": "6caefbd9d61f1500"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B1_ab_42_101/beta_sblp_events.jsonl",
+      "bytes": 4749,
+      "sha256_16": "9e3195de6b4bbe06"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B1_ab_42_101/beta_apf_diag.jsonl",
+      "bytes": 279999,
+      "sha256_16": "ab0a514067cea5b0"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B1_ab_42_101/beta_lidar_scans.npz",
+      "bytes": 348596,
+      "sha256_16": "177716ca93101a16"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B2_ab_2026_777/alpha_pose.jsonl",
+      "bytes": 5004800,
+      "sha256_16": "5a4a7100eb9c3a3f"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B2_ab_2026_777/alpha_trace.json",
+      "bytes": 1239258,
+      "sha256_16": "9a5a7675629b7c14"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B2_ab_2026_777/alpha_sblp_events.jsonl",
+      "bytes": 10030,
+      "sha256_16": "ff04a7fe696a1be9"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B2_ab_2026_777/alpha_apf_diag.jsonl",
+      "bytes": 271706,
+      "sha256_16": "cd2ab220d10b8741"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B2_ab_2026_777/alpha_lidar_scans.npz",
+      "bytes": 18183,
+      "sha256_16": "168aecdf7d1b857e"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B2_ab_2026_777/beta_pose.jsonl",
+      "bytes": 5842440,
+      "sha256_16": "517973f7597d3cf0"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B2_ab_2026_777/beta_trace.json",
+      "bytes": 935147,
+      "sha256_16": "e20e44f12a2c2871"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B2_ab_2026_777/beta_sblp_events.jsonl",
+      "bytes": 10002,
+      "sha256_16": "914bbae38e05e77b"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B2_ab_2026_777/beta_apf_diag.jsonl",
+      "bytes": 272481,
+      "sha256_16": "d7dd8756392f1fbc"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_b_20261227T201437Z/B2_ab_2026_777/beta_lidar_scans.npz",
+      "bytes": 354223,
+      "sha256_16": "e6c18b35a42fec4d"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C1_42_101_2026/alpha_pose.jsonl",
+      "bytes": 11671746,
+      "sha256_16": "0a96dcf18cf5ea14"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C1_42_101_2026/alpha_trace.json",
+      "bytes": 1672366,
+      "sha256_16": "9315994b4c88607b"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C1_42_101_2026/alpha_sblp_events.jsonl",
+      "bytes": 21003,
+      "sha256_16": "688c1b9f2dcbf645"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C1_42_101_2026/alpha_apf_diag.jsonl",
+      "bytes": 417667,
+      "sha256_16": "10c9a6ff41e72eb9"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C1_42_101_2026/alpha_lidar_scans.npz",
+      "bytes": 904847,
+      "sha256_16": "71478f66b1d27046"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C1_42_101_2026/beta_pose.jsonl",
+      "bytes": 11214356,
+      "sha256_16": "e07ba3d5e5c68a58"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C1_42_101_2026/beta_trace.json",
+      "bytes": 1157214,
+      "sha256_16": "c38a70d17e1d5159"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C1_42_101_2026/beta_sblp_events.jsonl",
+      "bytes": 16272,
+      "sha256_16": "88f8a49e5de08589"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C1_42_101_2026/beta_apf_diag.jsonl",
+      "bytes": 701369,
+      "sha256_16": "8e8f276028d7a809"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C1_42_101_2026/beta_lidar_scans.npz",
+      "bytes": 1127788,
+      "sha256_16": "2756c0f6c130c0c4"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C1_42_101_2026/gamma_pose.jsonl",
+      "bytes": 11574113,
+      "sha256_16": "6c0c8efca8383495"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C1_42_101_2026/gamma_trace.json",
+      "bytes": 893603,
+      "sha256_16": "ef811948a3892ab6"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C1_42_101_2026/gamma_sblp_events.jsonl",
+      "bytes": 22045,
+      "sha256_16": "afba4dea5eca7993"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C1_42_101_2026/gamma_apf_diag.jsonl",
+      "bytes": 700236,
+      "sha256_16": "74e724c69ae672da"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C1_42_101_2026/gamma_lidar_scans.npz",
+      "bytes": 785290,
+      "sha256_16": "146851a47fc2f23d"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C2_101_2026_42/alpha_pose.jsonl",
+      "bytes": 12077980,
+      "sha256_16": "1a8774e0605c6a19"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C2_101_2026_42/alpha_trace.json",
+      "bytes": 1942473,
+      "sha256_16": "14640c271028e283"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C2_101_2026_42/alpha_sblp_events.jsonl",
+      "bytes": 59163,
+      "sha256_16": "fcdcdfc22449eab7"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C2_101_2026_42/alpha_apf_diag.jsonl",
+      "bytes": 323613,
+      "sha256_16": "8c10e7ad479dafff"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C2_101_2026_42/alpha_lidar_scans.npz",
+      "bytes": 1290240,
+      "sha256_16": "645ea11dace9f3aa"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C2_101_2026_42/beta_pose.jsonl",
+      "bytes": 12345498,
+      "sha256_16": "847c86bf282c08a4"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C2_101_2026_42/beta_trace.json",
+      "bytes": 1157835,
+      "sha256_16": "cbb35a6b34d2a54f"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C2_101_2026_42/beta_sblp_events.jsonl",
+      "bytes": 15158,
+      "sha256_16": "dee0d9004f4e4d17"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C2_101_2026_42/beta_apf_diag.jsonl",
+      "bytes": 700701,
+      "sha256_16": "ed6bc56a3a409df3"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C2_101_2026_42/beta_lidar_scans.npz",
+      "bytes": 1089644,
+      "sha256_16": "37b9c45be74f82c0"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C2_101_2026_42/gamma_pose.jsonl",
+      "bytes": 11581174,
+      "sha256_16": "a506e7f6522573df"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C2_101_2026_42/gamma_trace.json",
+      "bytes": 864653,
+      "sha256_16": "4313fc97ac95a790"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C2_101_2026_42/gamma_sblp_events.jsonl",
+      "bytes": 10707,
+      "sha256_16": "4ccefb2b7c868ec4"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C2_101_2026_42/gamma_apf_diag.jsonl",
+      "bytes": 239090,
+      "sha256_16": "799e620ce470b51e"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C2_101_2026_42/gamma_lidar_scans.npz",
+      "bytes": 642482,
+      "sha256_16": "6eef4902878fe2c0"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C3_2026_42_101/alpha_pose.jsonl",
+      "bytes": 10894023,
+      "sha256_16": "da31d0248d60daf7"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C3_2026_42_101/alpha_trace.json",
+      "bytes": 1532849,
+      "sha256_16": "bdc79e9f5e08092d"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C3_2026_42_101/alpha_sblp_events.jsonl",
+      "bytes": 20351,
+      "sha256_16": "cad6a3a0b382a264"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C3_2026_42_101/alpha_apf_diag.jsonl",
+      "bytes": 700204,
+      "sha256_16": "e61772ee78fd3d80"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C3_2026_42_101/alpha_lidar_scans.npz",
+      "bytes": 1103935,
+      "sha256_16": "b1b4409e013a0646"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C3_2026_42_101/beta_pose.jsonl",
+      "bytes": 11237527,
+      "sha256_16": "d5b3b775729964a6"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C3_2026_42_101/beta_trace.json",
+      "bytes": 1166951,
+      "sha256_16": "9937737615738bd3"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C3_2026_42_101/beta_sblp_events.jsonl",
+      "bytes": 18477,
+      "sha256_16": "0e666587ffb22bd4"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C3_2026_42_101/beta_apf_diag.jsonl",
+      "bytes": 703728,
+      "sha256_16": "b8ccd6bc85840f23"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C3_2026_42_101/beta_lidar_scans.npz",
+      "bytes": 1103921,
+      "sha256_16": "0ab7925491d661e7"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C3_2026_42_101/gamma_pose.jsonl",
+      "bytes": 11796864,
+      "sha256_16": "c83c57c2165614cb"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C3_2026_42_101/gamma_trace.json",
+      "bytes": 982651,
+      "sha256_16": "9bf93d2317423391"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C3_2026_42_101/gamma_sblp_events.jsonl",
+      "bytes": 16398,
+      "sha256_16": "347f7a9c54a8a92d"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C3_2026_42_101/gamma_apf_diag.jsonl",
+      "bytes": 702259,
+      "sha256_16": "b0b6b032a64603cd"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_c_20261227T202754Z/C3_2026_42_101/gamma_lidar_scans.npz",
+      "bytes": 800921,
+      "sha256_16": "0ed36a6890bd94ae"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_d_20261227T213322Z/D1_ext_7_777_31415/alpha_pose.jsonl",
+      "bytes": 26897963,
+      "sha256_16": "e624140062c84f43"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_d_20261227T213322Z/D1_ext_7_777_31415/alpha_trace.json",
+      "bytes": 33757142,
+      "sha256_16": "085ee05384a51c25"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_d_20261227T213322Z/D1_ext_7_777_31415/alpha_sblp_events.jsonl",
+      "bytes": 13488,
+      "sha256_16": "e8f2be8f80e3509b"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_d_20261227T213322Z/D1_ext_7_777_31415/alpha_apf_diag.jsonl",
+      "bytes": 435803,
+      "sha256_16": "a40469b0f3f8900c"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_d_20261227T213322Z/D1_ext_7_777_31415/alpha_lidar_scans.npz",
+      "bytes": 1939595,
+      "sha256_16": "e256fe8d1880faca"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_d_20261227T213322Z/D1_ext_7_777_31415/beta_pose.jsonl",
+      "bytes": 26824710,
+      "sha256_16": "a4066a484bbfbe7a"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_d_20261227T213322Z/D1_ext_7_777_31415/beta_trace.json",
+      "bytes": 21388821,
+      "sha256_16": "6c927b157e7d47e1"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_d_20261227T213322Z/D1_ext_7_777_31415/beta_sblp_events.jsonl",
+      "bytes": 32321,
+      "sha256_16": "dac8cbdba3313382"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_d_20261227T213322Z/D1_ext_7_777_31415/beta_apf_diag.jsonl",
+      "bytes": 1124014,
+      "sha256_16": "3dfb1c9a1323734b"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_d_20261227T213322Z/D1_ext_7_777_31415/beta_lidar_scans.npz",
+      "bytes": 2443758,
+      "sha256_16": "ee45e67a4eb5aeaa"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_d_20261227T213322Z/D1_ext_7_777_31415/gamma_pose.jsonl",
+      "bytes": 26838396,
+      "sha256_16": "e073dbdfb908a99f"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_d_20261227T213322Z/D1_ext_7_777_31415/gamma_trace.json",
+      "bytes": 18069382,
+      "sha256_16": "ff4b7daf18700f0c"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_d_20261227T213322Z/D1_ext_7_777_31415/gamma_sblp_events.jsonl",
+      "bytes": 40334,
+      "sha256_16": "f8a520dff0ab335f"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_d_20261227T213322Z/D1_ext_7_777_31415/gamma_apf_diag.jsonl",
+      "bytes": 1196362,
+      "sha256_16": "8179baf0666e77f7"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_d_20261227T213322Z/D1_ext_7_777_31415/gamma_lidar_scans.npz",
+      "bytes": 1753215,
+      "sha256_16": "d0310ad7c2a2151d"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_e_20261227T193640Z/E_faults/alpha_pose.jsonl",
+      "bytes": 1481169,
+      "sha256_16": "8cee83f917905766"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_e_20261227T193640Z/E_faults/alpha_trace.json",
+      "bytes": 903763,
+      "sha256_16": "3cf952145bf858fb"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_e_20261227T193640Z/E_faults/alpha_sblp_events.jsonl",
+      "bytes": 4814,
+      "sha256_16": "d26d6dffd7e34f72"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_e_20261227T193640Z/E_faults/alpha_apf_diag.jsonl",
+      "bytes": 76010,
+      "sha256_16": "7d7f2f0135bee5fa"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_e_20261227T193640Z/E_faults/alpha_lidar_scans.npz",
+      "bytes": 64411,
+      "sha256_16": "5cf960705ebe4713"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_e_20261227T193640Z/E_faults/beta_pose.jsonl",
+      "bytes": 1456102,
+      "sha256_16": "c8ea12b06acdb2ca"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_e_20261227T193640Z/E_faults/beta_trace.json",
+      "bytes": 781792,
+      "sha256_16": "b9f04666bf3ba4e0"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_e_20261227T193640Z/E_faults/beta_sblp_events.jsonl",
+      "bytes": 7270,
+      "sha256_16": "64b3b491ac7fb570"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_e_20261227T193640Z/E_faults/beta_apf_diag.jsonl",
+      "bytes": 75755,
+      "sha256_16": "8dd2a1e0e799aa36"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_e_20261227T193640Z/E_faults/beta_lidar_scans.npz",
+      "bytes": 71869,
+      "sha256_16": "6e65ca4b35a30ceb"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_e_20261227T193640Z/E_faults/gamma_pose.jsonl",
+      "bytes": 1293831,
+      "sha256_16": "8be6babd7a78657d"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_e_20261227T193640Z/E_faults/gamma_trace.json",
+      "bytes": 753481,
+      "sha256_16": "569fbc3318d75ccf"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_e_20261227T193640Z/E_faults/gamma_sblp_events.jsonl",
+      "bytes": 6075,
+      "sha256_16": "54f83b5f1ff7e28e"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_e_20261227T193640Z/E_faults/gamma_apf_diag.jsonl",
+      "bytes": 16447,
+      "sha256_16": "4e24a201be29822c"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_e_20261227T193640Z/E_faults/gamma_lidar_scans.npz",
+      "bytes": 44493,
+      "sha256_16": "5febae72184b9788"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F1_beta_b2_baseline/beta_pose.jsonl",
+      "bytes": 2697083,
+      "sha256_16": "136da58cea8d8e2a"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F1_beta_b2_baseline/beta_trace.json",
+      "bytes": 3513065,
+      "sha256_16": "fd4b41ad41744a33"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F1_beta_b2_baseline/beta_sblp_events.jsonl",
+      "bytes": 38308,
+      "sha256_16": "c8b759be723ee3ee"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F1_beta_b2_baseline/beta_apf_diag.jsonl",
+      "bytes": 23322,
+      "sha256_16": "065b569fc0185496"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F1_beta_b2_baseline/beta_lidar_scans.npz",
+      "bytes": 235842,
+      "sha256_16": "9ec50d06c4c03c9d"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F1_beta_b2_candidate/beta_pose.jsonl",
+      "bytes": 2639416,
+      "sha256_16": "53b7fe96584e73bf"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F1_beta_b2_candidate/beta_trace.json",
+      "bytes": 3469012,
+      "sha256_16": "91ff87c189257ba0"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F1_beta_b2_candidate/beta_sblp_events.jsonl",
+      "bytes": 10994,
+      "sha256_16": "c2a0ac82231c6046"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F1_beta_b2_candidate/beta_apf_diag.jsonl",
+      "bytes": 30102,
+      "sha256_16": "53b719fafcb83f80"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F1_beta_b2_candidate/beta_lidar_scans.npz",
+      "bytes": 289541,
+      "sha256_16": "7770e626769fc1b1"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F2_beta_close_baseline/beta_pose.jsonl",
+      "bytes": 3623145,
+      "sha256_16": "a6d17f69e6ffe827"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F2_beta_close_baseline/beta_trace.json",
+      "bytes": 3357582,
+      "sha256_16": "4d96c6f4c8cda37d"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F2_beta_close_baseline/beta_sblp_events.jsonl",
+      "bytes": 6761,
+      "sha256_16": "21cd4522d2935b31"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F2_beta_close_baseline/beta_apf_diag.jsonl",
+      "bytes": 146841,
+      "sha256_16": "3ce7150ee2fc7a40"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F2_beta_close_baseline/beta_lidar_scans.npz",
+      "bytes": 224919,
+      "sha256_16": "dd1996fbe8746fe0"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F2_beta_close_candidate/beta_pose.jsonl",
+      "bytes": 2655268,
+      "sha256_16": "968dd2f8f2e84360"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F2_beta_close_candidate/beta_trace.json",
+      "bytes": 3494905,
+      "sha256_16": "84963252de9d270b"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F2_beta_close_candidate/beta_sblp_events.jsonl",
+      "bytes": 11239,
+      "sha256_16": "95b38158da25b398"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F2_beta_close_candidate/beta_apf_diag.jsonl",
+      "bytes": 16644,
+      "sha256_16": "3922b2e5f3264b64"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F2_beta_close_candidate/beta_lidar_scans.npz",
+      "bytes": 293606,
+      "sha256_16": "b3a9e6cb834fef1f"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F4_gamma_close_baseline/gamma_pose.jsonl",
+      "bytes": 2661046,
+      "sha256_16": "c4b743038552784a"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F4_gamma_close_baseline/gamma_trace.json",
+      "bytes": 3385612,
+      "sha256_16": "bf1b3fb2d9da3e0e"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F4_gamma_close_baseline/gamma_sblp_events.jsonl",
+      "bytes": 3164,
+      "sha256_16": "8c50f2c79543bad8"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F4_gamma_close_baseline/gamma_apf_diag.jsonl",
+      "bytes": 141629,
+      "sha256_16": "105c69efb81e6bee"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F4_gamma_close_baseline/gamma_lidar_scans.npz",
+      "bytes": 199568,
+      "sha256_16": "0bbb9dfde4732ab4"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F4_gamma_close_candidate/gamma_pose.jsonl",
+      "bytes": 2642640,
+      "sha256_16": "ce9caad344aa1677"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F4_gamma_close_candidate/gamma_trace.json",
+      "bytes": 3446141,
+      "sha256_16": "e46561769ce07899"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F4_gamma_close_candidate/gamma_sblp_events.jsonl",
+      "bytes": 11062,
+      "sha256_16": "7a7c6a3c3fd4e16b"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F4_gamma_close_candidate/gamma_apf_diag.jsonl",
+      "bytes": 67127,
+      "sha256_16": "2cbb8c8869354d6c"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_f_20261227T191342Z/F4_gamma_close_candidate/gamma_lidar_scans.npz",
+      "bytes": 256091,
+      "sha256_16": "47eb23ac686aa116"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_u_20261227T221120Z/U1_holdout_17_23_37/alpha_pose.jsonl",
+      "bytes": 13616934,
+      "sha256_16": "0ee0a111f0d113c6"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_u_20261227T221120Z/U1_holdout_17_23_37/alpha_trace.json",
+      "bytes": 16642622,
+      "sha256_16": "6d277375bbc7483b"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_u_20261227T221120Z/U1_holdout_17_23_37/alpha_sblp_events.jsonl",
+      "bytes": 14646,
+      "sha256_16": "33aa1722cfd22469"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_u_20261227T221120Z/U1_holdout_17_23_37/alpha_apf_diag.jsonl",
+      "bytes": 712823,
+      "sha256_16": "a09fb2c6cf929e5c"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_u_20261227T221120Z/U1_holdout_17_23_37/alpha_lidar_scans.npz",
+      "bytes": 1153126,
+      "sha256_16": "1d87338dc6c89bf2"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_u_20261227T221120Z/U1_holdout_17_23_37/beta_pose.jsonl",
+      "bytes": 13492189,
+      "sha256_16": "06ac25280945a31e"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_u_20261227T221120Z/U1_holdout_17_23_37/beta_trace.json",
+      "bytes": 10388317,
+      "sha256_16": "7d5a80577a1972f4"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_u_20261227T221120Z/U1_holdout_17_23_37/beta_sblp_events.jsonl",
+      "bytes": 8353,
+      "sha256_16": "024d01295a4b34e3"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_u_20261227T221120Z/U1_holdout_17_23_37/beta_apf_diag.jsonl",
+      "bytes": 227515,
+      "sha256_16": "f0974ed3b01f825e"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_u_20261227T221120Z/U1_holdout_17_23_37/beta_lidar_scans.npz",
+      "bytes": 992997,
+      "sha256_16": "e39d2332bce3b5ca"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_u_20261227T221120Z/U1_holdout_17_23_37/gamma_pose.jsonl",
+      "bytes": 13531954,
+      "sha256_16": "7a66f88b6415937c"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_u_20261227T221120Z/U1_holdout_17_23_37/gamma_trace.json",
+      "bytes": 7867949,
+      "sha256_16": "cbbb0c00ceb8c986"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_u_20261227T221120Z/U1_holdout_17_23_37/gamma_sblp_events.jsonl",
+      "bytes": 22270,
+      "sha256_16": "beb326141eb96fe9"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_u_20261227T221120Z/U1_holdout_17_23_37/gamma_apf_diag.jsonl",
+      "bytes": 660625,
+      "sha256_16": "5f911da6e0bff8ef"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_group_u_20261227T221120Z/U1_holdout_17_23_37/gamma_lidar_scans.npz",
+      "bytes": 974251,
+      "sha256_16": "207db5e4f49d468d"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_off_alpha_beta/alpha_pose.jsonl",
+      "bytes": 1664303,
+      "sha256_16": "ab83cf18e1d1db1f"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_off_alpha_beta/alpha_trace.json",
+      "bytes": 789309,
+      "sha256_16": "6ec16296e30b8109"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_off_alpha_beta/alpha_sblp_events.jsonl",
+      "bytes": 4860,
+      "sha256_16": "22297d1b4cc3b5cc"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_off_alpha_beta/alpha_apf_diag.jsonl",
+      "bytes": 102381,
+      "sha256_16": "e50d198f990756ff"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_off_alpha_beta/beta_pose.jsonl",
+      "bytes": 2287385,
+      "sha256_16": "d841b91cd53dd90c"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_off_alpha_beta/beta_trace.json",
+      "bytes": 608891,
+      "sha256_16": "13fee1474a0b19a5"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_off_alpha_beta/beta_sblp_events.jsonl",
+      "bytes": 4910,
+      "sha256_16": "9c0f61a38b7c38e7"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_off_alpha_beta/beta_apf_diag.jsonl",
+      "bytes": 103900,
+      "sha256_16": "98a437c37971c798"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_on_alpha_beta/alpha_pose.jsonl",
+      "bytes": 2510733,
+      "sha256_16": "7939418ebea969d5"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_on_alpha_beta/alpha_trace.json",
+      "bytes": 483482,
+      "sha256_16": "6ca1ee8a018f6eaa"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_on_alpha_beta/alpha_sblp_events.jsonl",
+      "bytes": 4845,
+      "sha256_16": "378b49d868fa4dc8"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_on_alpha_beta/alpha_apf_diag.jsonl",
+      "bytes": 101768,
+      "sha256_16": "42f3dee9f6620797"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_on_alpha_beta/alpha_lidar_scans.npz",
+      "bytes": 21026,
+      "sha256_16": "e4b0c53967ca67d1"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_on_alpha_beta/beta_pose.jsonl",
+      "bytes": 2858053,
+      "sha256_16": "5335ed4022d219e0"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_on_alpha_beta/beta_trace.json",
+      "bytes": 380560,
+      "sha256_16": "808227df08002c0a"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_on_alpha_beta/beta_sblp_events.jsonl",
+      "bytes": 4884,
+      "sha256_16": "12dc5ea3b9e4ab5e"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_on_alpha_beta/beta_apf_diag.jsonl",
+      "bytes": 102036,
+      "sha256_16": "29e84f5f48de3e36"
+    },
+    {
+      "path": "docs/validation/task51_autonomous_navigation_and_sensor_coverage/runs/T51_recorder_bench_20261227T193026Z/RB_on_alpha_beta/beta_lidar_scans.npz",
+      "bytes": 108493,
+      "sha256_16": "2862c8a48b5c72a1"
+    }
+  ]
+}

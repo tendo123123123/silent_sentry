@@ -1,0 +1,7 @@
+tag,robot,seed,succeeded,aborted,rec_attempts,rec_succeeded,safe_hold,status
+F1_beta_b2_baseline,beta,777,0,20,0,0,False,CHECK
+F1_beta_b2_candidate,beta,777,0,5,2,0,True,PASS
+F2_beta_close_baseline,beta,2026,2,0,0,0,False,PASS
+F2_beta_close_candidate,beta,2026,0,5,2,0,True,PASS
+F4_gamma_close_baseline,gamma,42,0,0,0,0,False,CHECK
+F4_gamma_close_candidate,gamma,42,0,5,2,0,True,PASS

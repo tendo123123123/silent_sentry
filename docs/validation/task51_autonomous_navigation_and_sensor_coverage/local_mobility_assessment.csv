@@ -1,0 +1,7 @@
+tag,robot,apf_frames,near_obs_frames_lt3m,rec_attempts,rec_succeeded
+F1_beta_b2_baseline,beta,38,0,0,0
+F1_beta_b2_candidate,beta,49,0,2,0
+F2_beta_close_baseline,beta,238,0,0,0
+F2_beta_close_candidate,beta,27,0,2,0
+F4_gamma_close_baseline,gamma,230,0,0,0
+F4_gamma_close_candidate,gamma,109,0,2,0

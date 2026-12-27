@@ -1,0 +1,240 @@
+grp,tag,robot,wp_id,attempts,rejection_reasons_json
+A,A1_alpha_s42,alpha,A1_alpha_s42_alpha_seed42_w001,8,"{""terrain_lethal"": 2, ""center_outside"": 5}"
+A,A1_alpha_s42,alpha,A1_alpha_s42_alpha_seed42_w002,1,{}
+A,A1_alpha_s42,alpha,A1_alpha_s42_alpha_seed42_w003,2,"{""center_outside"": 1}"
+A,A2_alpha_s101,alpha,A2_alpha_s101_alpha_seed101_w001,1,{}
+A,A2_alpha_s101,alpha,A2_alpha_s101_alpha_seed101_w002,3,"{""center_outside"": 2}"
+A,A3_alpha_s777,alpha,A3_alpha_s777_alpha_seed777_w001,2,"{""terminal_footprint_outside"": 1}"
+A,A3_alpha_s777,alpha,A3_alpha_s777_alpha_seed777_w002,1,{}
+A,A3_alpha_s777,alpha,A3_alpha_s777_alpha_seed777_w003,1,{}
+A,A4_beta_s777,beta,A4_beta_s777_beta_seed777_w001,3,"{""terrain_lethal"": 2}"
+A,A4_beta_s777,beta,A4_beta_s777_beta_seed777_w002,2,"{""terrain_lethal"": 1}"
+A,A4_beta_s777,beta,A4_beta_s777_beta_seed777_w003,1,{}
+A,A5_beta_s2026,beta,A5_beta_s2026_beta_seed2026_w001,3,"{""center_outside"": 2}"
+A,A5_beta_s2026,beta,A5_beta_s2026_beta_seed2026_w002,1,{}
+A,A5_beta_s2026,beta,A5_beta_s2026_beta_seed2026_w003,1,{}
+A,A5_beta_s2026,beta,A5_beta_s2026_beta_seed2026_w004,3,"{""center_outside"": 1, ""terrain_lethal"": 1}"
+A,A5_beta_s2026,beta,A5_beta_s2026_beta_seed2026_w005,6,"{""terrain_lethal"": 5}"
+A,A5_beta_s2026,beta,A5_beta_s2026_beta_seed2026_w006,2,"{""terrain_lethal"": 1}"
+A,A5_beta_s2026,beta,A5_beta_s2026_beta_seed2026_w007,1,{}
+A,A5_beta_s2026,beta,A5_beta_s2026_beta_seed2026_w008,1,{}
+A,A6_gamma_s42,gamma,A6_gamma_s42_gamma_seed42_w001,1,{}
+A,A6_gamma_s42,gamma,A6_gamma_s42_gamma_seed42_w002,5,"{""center_outside"": 4}"
+A,A6_gamma_s42,gamma,A6_gamma_s42_gamma_seed42_w003,2,"{""center_outside"": 1}"
+A,A6_gamma_s42,gamma,A6_gamma_s42_gamma_seed42_w004,1,{}
+A,A6_gamma_s42,gamma,A6_gamma_s42_gamma_seed42_w005,2,"{""center_outside"": 1}"
+A,A6_gamma_s42,gamma,A6_gamma_s42_gamma_seed42_w006,1,{}
+B,B1_ab_42_101,alpha,B1_ab_42_101_alpha_seed42_w001,8,"{""terrain_lethal"": 2, ""center_outside"": 5}"
+B,B1_ab_42_101,alpha,B1_ab_42_101_alpha_seed42_w002,1,{}
+B,B1_ab_42_101,alpha,B1_ab_42_101_alpha_seed42_w003,2,"{""center_outside"": 1}"
+B,B1_ab_42_101,alpha,B1_ab_42_101_alpha_seed42_w004,1,{}
+B,B1_ab_42_101,beta,B1_ab_42_101_beta_seed101_w001,1,{}
+B,B1_ab_42_101,beta,B1_ab_42_101_beta_seed101_w002,1,{}
+B,B2_ab_2026_777,alpha,B2_ab_2026_777_alpha_seed2026_w001,3,"{""center_outside"": 2}"
+B,B2_ab_2026_777,alpha,B2_ab_2026_777_alpha_seed2026_w002,1,{}
+B,B2_ab_2026_777,alpha,B2_ab_2026_777_alpha_seed2026_w003,3,"{""terrain_lethal"": 1, ""center_outside"": 1}"
+B,B2_ab_2026_777,alpha,B2_ab_2026_777_alpha_seed2026_w004,2,"{""center_outside"": 1}"
+B,B2_ab_2026_777,alpha,B2_ab_2026_777_alpha_seed2026_w005,1,{}
+B,B2_ab_2026_777,beta,B2_ab_2026_777_beta_seed777_w001,3,"{""terrain_lethal"": 2}"
+B,B2_ab_2026_777,beta,B2_ab_2026_777_beta_seed777_w002,2,"{""terrain_lethal"": 1}"
+B,B2_ab_2026_777,beta,B2_ab_2026_777_beta_seed777_w003,1,{}
+B,B2_ab_2026_777,beta,B2_ab_2026_777_beta_seed777_w004,4,"{""center_outside"": 3}"
+B,B2_ab_2026_777,beta,B2_ab_2026_777_beta_seed777_w005,2,"{""terrain_lethal"": 1}"
+C,C1_42_101_2026,alpha,C1_42_101_2026_alpha_seed42_w001,8,"{""terrain_lethal"": 2, ""center_outside"": 5}"
+C,C1_42_101_2026,alpha,C1_42_101_2026_alpha_seed42_w002,1,{}
+C,C1_42_101_2026,alpha,C1_42_101_2026_alpha_seed42_w003,2,"{""center_outside"": 1}"
+C,C1_42_101_2026,alpha,C1_42_101_2026_alpha_seed42_w004,1,{}
+C,C1_42_101_2026,alpha,C1_42_101_2026_alpha_seed42_w005,1,{}
+C,C1_42_101_2026,alpha,C1_42_101_2026_alpha_seed42_w006,1,{}
+C,C1_42_101_2026,alpha,C1_42_101_2026_alpha_seed42_w007,3,"{""center_outside"": 2}"
+C,C1_42_101_2026,alpha,C1_42_101_2026_alpha_seed42_w008,1,{}
+C,C1_42_101_2026,alpha,C1_42_101_2026_alpha_seed42_w009,2,"{""center_outside"": 1}"
+C,C1_42_101_2026,alpha,C1_42_101_2026_alpha_seed42_w010,1,{}
+C,C1_42_101_2026,alpha,C1_42_101_2026_alpha_seed42_w011,1,{}
+C,C1_42_101_2026,beta,C1_42_101_2026_beta_seed101_w001,1,{}
+C,C1_42_101_2026,beta,C1_42_101_2026_beta_seed101_w002,3,"{""terminal_footprint_outside"": 1, ""center_outside"": 1}"
+C,C1_42_101_2026,beta,C1_42_101_2026_beta_seed101_w003,4,"{""center_outside"": 1, ""terrain_lethal"": 2}"
+C,C1_42_101_2026,beta,C1_42_101_2026_beta_seed101_w004,2,"{""center_outside"": 1}"
+C,C1_42_101_2026,beta,C1_42_101_2026_beta_seed101_w005,3,"{""terrain_lethal"": 1, ""center_outside"": 1}"
+C,C1_42_101_2026,beta,C1_42_101_2026_beta_seed101_w006,5,"{""center_outside"": 3, ""terrain_lethal"": 1}"
+C,C1_42_101_2026,beta,C1_42_101_2026_beta_seed101_w007,1,{}
+C,C1_42_101_2026,beta,C1_42_101_2026_beta_seed101_w008,1,{}
+C,C1_42_101_2026,gamma,C1_42_101_2026_gamma_seed2026_w001,3,"{""center_outside"": 2}"
+C,C1_42_101_2026,gamma,C1_42_101_2026_gamma_seed2026_w002,1,{}
+C,C1_42_101_2026,gamma,C1_42_101_2026_gamma_seed2026_w003,1,{}
+C,C1_42_101_2026,gamma,C1_42_101_2026_gamma_seed2026_w004,2,"{""center_outside"": 1}"
+C,C1_42_101_2026,gamma,C1_42_101_2026_gamma_seed2026_w005,1,{}
+C,C1_42_101_2026,gamma,C1_42_101_2026_gamma_seed2026_w006,1,{}
+C,C1_42_101_2026,gamma,C1_42_101_2026_gamma_seed2026_w007,1,{}
+C,C1_42_101_2026,gamma,C1_42_101_2026_gamma_seed2026_w008,1,{}
+C,C1_42_101_2026,gamma,C1_42_101_2026_gamma_seed2026_w009,1,{}
+C,C1_42_101_2026,gamma,C1_42_101_2026_gamma_seed2026_w010,1,{}
+C,C1_42_101_2026,gamma,C1_42_101_2026_gamma_seed2026_w011,2,"{""terrain_lethal"": 1}"
+C,C1_42_101_2026,gamma,C1_42_101_2026_gamma_seed2026_w012,1,{}
+C,C2_101_2026_42,alpha,C2_101_2026_42_alpha_seed101_w001,1,{}
+C,C2_101_2026_42,alpha,C2_101_2026_42_alpha_seed101_w002,3,"{""center_outside"": 2}"
+C,C2_101_2026_42,beta,C2_101_2026_42_beta_seed2026_w001,3,"{""center_outside"": 2}"
+C,C2_101_2026_42,beta,C2_101_2026_42_beta_seed2026_w002,1,{}
+C,C2_101_2026_42,beta,C2_101_2026_42_beta_seed2026_w003,1,{}
+C,C2_101_2026_42,beta,C2_101_2026_42_beta_seed2026_w004,3,"{""center_outside"": 1, ""terrain_lethal"": 1}"
+C,C2_101_2026_42,beta,C2_101_2026_42_beta_seed2026_w005,1,{}
+C,C2_101_2026_42,beta,C2_101_2026_42_beta_seed2026_w006,1,{}
+C,C2_101_2026_42,beta,C2_101_2026_42_beta_seed2026_w007,2,"{""terrain_lethal"": 1}"
+C,C2_101_2026_42,beta,C2_101_2026_42_beta_seed2026_w008,1,{}
+C,C2_101_2026_42,gamma,C2_101_2026_42_gamma_seed42_w001,1,{}
+C,C2_101_2026_42,gamma,C2_101_2026_42_gamma_seed42_w002,5,"{""center_outside"": 4}"
+C,C2_101_2026_42,gamma,C2_101_2026_42_gamma_seed42_w003,2,"{""center_outside"": 1}"
+C,C2_101_2026_42,gamma,C2_101_2026_42_gamma_seed42_w004,1,{}
+C,C2_101_2026_42,gamma,C2_101_2026_42_gamma_seed42_w005,1,{}
+C,C3_2026_42_101,alpha,C3_2026_42_101_alpha_seed2026_w001,3,"{""center_outside"": 2}"
+C,C3_2026_42_101,alpha,C3_2026_42_101_alpha_seed2026_w002,1,{}
+C,C3_2026_42_101,alpha,C3_2026_42_101_alpha_seed2026_w003,3,"{""terrain_lethal"": 1, ""center_outside"": 1}"
+C,C3_2026_42_101,alpha,C3_2026_42_101_alpha_seed2026_w004,2,"{""center_outside"": 1}"
+C,C3_2026_42_101,alpha,C3_2026_42_101_alpha_seed2026_w005,1,{}
+C,C3_2026_42_101,alpha,C3_2026_42_101_alpha_seed2026_w006,1,{}
+C,C3_2026_42_101,alpha,C3_2026_42_101_alpha_seed2026_w007,1,{}
+C,C3_2026_42_101,alpha,C3_2026_42_101_alpha_seed2026_w008,1,{}
+C,C3_2026_42_101,alpha,C3_2026_42_101_alpha_seed2026_w009,1,{}
+C,C3_2026_42_101,alpha,C3_2026_42_101_alpha_seed2026_w010,1,{}
+C,C3_2026_42_101,alpha,C3_2026_42_101_alpha_seed2026_w011,9,"{""center_outside"": 8}"
+C,C3_2026_42_101,beta,C3_2026_42_101_beta_seed42_w001,1,{}
+C,C3_2026_42_101,beta,C3_2026_42_101_beta_seed42_w002,5,"{""center_outside"": 4}"
+C,C3_2026_42_101,beta,C3_2026_42_101_beta_seed42_w003,2,"{""center_outside"": 1}"
+C,C3_2026_42_101,beta,C3_2026_42_101_beta_seed42_w004,3,"{""terrain_lethal"": 1, ""center_outside"": 1}"
+C,C3_2026_42_101,beta,C3_2026_42_101_beta_seed42_w005,1,{}
+C,C3_2026_42_101,beta,C3_2026_42_101_beta_seed42_w006,1,{}
+C,C3_2026_42_101,beta,C3_2026_42_101_beta_seed42_w007,7,"{""center_outside"": 5, ""terrain_lethal"": 1}"
+C,C3_2026_42_101,beta,C3_2026_42_101_beta_seed42_w008,1,{}
+C,C3_2026_42_101,beta,C3_2026_42_101_beta_seed42_w009,1,{}
+C,C3_2026_42_101,beta,C3_2026_42_101_beta_seed42_w010,8,"{""center_outside"": 5, ""terrain_lethal"": 2}"
+C,C3_2026_42_101,gamma,C3_2026_42_101_gamma_seed101_w001,1,{}
+C,C3_2026_42_101,gamma,C3_2026_42_101_gamma_seed101_w002,1,{}
+C,C3_2026_42_101,gamma,C3_2026_42_101_gamma_seed101_w003,8,"{""center_outside"": 7}"
+C,C3_2026_42_101,gamma,C3_2026_42_101_gamma_seed101_w004,3,"{""center_outside"": 2}"
+C,C3_2026_42_101,gamma,C3_2026_42_101_gamma_seed101_w005,6,"{""center_outside"": 5}"
+C,C3_2026_42_101,gamma,C3_2026_42_101_gamma_seed101_w006,39,"{""terrain_lethal"": 17, ""center_outside"": 20, ""terminal_footprint_outside"": 1}"
+C,C3_2026_42_101,gamma,C3_2026_42_101_gamma_seed101_w007,16,"{""center_outside"": 12, ""terminal_footprint_outside"": 1, ""terrain_lethal"": 2}"
+C,C3_2026_42_101,gamma,C3_2026_42_101_gamma_seed101_w008,2,"{""center_outside"": 1}"
+D,D1_ext_7_777_31415,alpha,D1_ext_7_777_31415_alpha_seed7_w001,1,{}
+D,D1_ext_7_777_31415,alpha,D1_ext_7_777_31415_alpha_seed7_w002,1,{}
+D,D1_ext_7_777_31415,alpha,D1_ext_7_777_31415_alpha_seed7_w003,6,"{""center_outside"": 5}"
+D,D1_ext_7_777_31415,alpha,D1_ext_7_777_31415_alpha_seed7_w004,15,"{""center_outside"": 13, ""terrain_lethal"": 1}"
+D,D1_ext_7_777_31415,alpha,D1_ext_7_777_31415_alpha_seed7_w005,2,"{""center_outside"": 1}"
+D,D1_ext_7_777_31415,alpha,D1_ext_7_777_31415_alpha_seed7_w006,1,{}
+D,D1_ext_7_777_31415,alpha,D1_ext_7_777_31415_alpha_seed7_w007,5,"{""center_outside"": 4}"
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w001,3,"{""terrain_lethal"": 2}"
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w002,2,"{""terrain_lethal"": 1}"
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w003,1,{}
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w004,4,"{""center_outside"": 3}"
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w005,2,"{""terrain_lethal"": 1}"
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w006,4,"{""center_outside"": 3}"
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w007,2,"{""terrain_lethal"": 1}"
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w008,1,{}
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w009,3,"{""center_outside"": 1, ""terrain_lethal"": 1}"
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w010,2,"{""terrain_lethal"": 1}"
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w011,5,"{""terrain_lethal"": 2, ""center_outside"": 2}"
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w012,3,"{""center_outside"": 2}"
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w013,3,"{""terrain_lethal"": 1, ""center_outside"": 1}"
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w014,2,"{""center_outside"": 1}"
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w015,2,"{""terrain_lethal"": 1}"
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w016,8,"{""center_outside"": 6, ""terminal_footprint_outside"": 1}"
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w017,5,"{""terrain_lethal"": 1, ""center_outside"": 2, ""terminal_footprint_outside"": 1}"
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w001,1,{}
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w002,1,{}
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w003,2,"{""center_outside"": 1}"
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w004,1,{}
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w005,1,{}
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w006,1,{}
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w007,1,{}
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w008,1,{}
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w009,1,{}
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w010,2,"{""center_outside"": 1}"
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w011,7,"{""center_outside"": 6}"
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w012,3,"{""center_outside"": 2}"
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w013,2,"{""center_outside"": 1}"
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w014,2,"{""center_outside"": 1}"
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w015,1,{}
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w016,4,"{""center_outside"": 3}"
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w017,1,{}
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w018,10,"{""center_outside"": 9}"
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w019,5,"{""center_outside"": 4}"
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w020,1,{}
+D,D1_ext_7_777_31415,gamma,D1_ext_7_777_31415_gamma_seed31415_w021,1,{}
+E,E_faults,alpha,E_alpha_seed42_w001,8,"{""terrain_lethal"": 2, ""center_outside"": 5}"
+E,E_faults,alpha,E_alpha_seed42_w002,1,{}
+E,E_faults,beta,E_beta_seed101_w001,1,{}
+E,E_faults,beta,E_beta_seed101_w002,1,{}
+E,E_faults,beta,E_beta_seed101_w003,6,"{""center_outside"": 3, ""terrain_lethal"": 2}"
+E,E_faults,gamma,E_gamma_seed2026_w001,3,"{""center_outside"": 2}"
+E,E_faults,gamma,E_gamma_restored_seed2026_w001,3,"{""center_outside"": 2}"
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w001,3,"{""terminal_footprint_outside"": 1, ""center_outside"": 1}"
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w002,1,{}
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w003,2,"{""terrain_lethal"": 1}"
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w004,5,"{""center_outside"": 3, ""terrain_lethal"": 1}"
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w005,2,"{""terrain_lethal"": 1}"
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w006,1,{}
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w007,2,"{""center_outside"": 1}"
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w008,3,"{""terrain_lethal"": 2}"
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w009,3,"{""center_outside"": 1, ""terrain_lethal"": 1}"
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w010,2,"{""terrain_lethal"": 1}"
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w011,5,"{""terrain_lethal"": 2, ""center_outside"": 2}"
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w012,3,"{""center_outside"": 2}"
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w013,5,"{""terrain_lethal"": 2, ""center_outside"": 2}"
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w014,12,"{""terrain_lethal"": 8, ""center_outside"": 3}"
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w015,1,{}
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w016,1,{}
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w017,1,{}
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w018,2,"{""center_outside"": 1}"
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w019,2,"{""center_outside"": 1}"
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w020,4,"{""terrain_lethal"": 2, ""terminal_footprint_outside"": 1}"
+F,F1_beta_b2_baseline,beta,F1_beta_b2_baseline_beta_seed777_w021,4,"{""center_outside"": 2, ""terrain_lethal"": 1}"
+F,F1_beta_b2_candidate,beta,F1_beta_b2_candidate_beta_seed777_w001,3,"{""center_outside"": 2}"
+F,F1_beta_b2_candidate,beta,F1_beta_b2_candidate_beta_seed777_w002,1,{}
+F,F1_beta_b2_candidate,beta,F1_beta_b2_candidate_beta_seed777_w003,7,"{""terrain_lethal"": 3, ""center_outside"": 3}"
+F,F1_beta_b2_candidate,beta,F1_beta_b2_candidate_beta_seed777_w004,1,{}
+F,F1_beta_b2_candidate,beta,F1_beta_b2_candidate_beta_seed777_w005,1,{}
+F,F2_beta_close_baseline,beta,F2_beta_close_baseline_beta_seed2026_w001,4,"{""center_outside"": 2, ""terrain_lethal"": 1}"
+F,F2_beta_close_baseline,beta,F2_beta_close_baseline_beta_seed2026_w002,1,{}
+F,F2_beta_close_baseline,beta,F2_beta_close_baseline_beta_seed2026_w003,2,"{""center_outside"": 1}"
+F,F2_beta_close_candidate,beta,F2_beta_close_candidate_beta_seed2026_w001,4,"{""center_outside"": 2, ""terrain_lethal"": 1}"
+F,F2_beta_close_candidate,beta,F2_beta_close_candidate_beta_seed2026_w002,3,"{""terrain_lethal"": 1, ""center_outside"": 1}"
+F,F2_beta_close_candidate,beta,F2_beta_close_candidate_beta_seed2026_w003,7,"{""terrain_lethal"": 5, ""terminal_footprint_outside"": 1}"
+F,F2_beta_close_candidate,beta,F2_beta_close_candidate_beta_seed2026_w004,1,{}
+F,F2_beta_close_candidate,beta,F2_beta_close_candidate_beta_seed2026_w005,1,{}
+F,F4_gamma_close_baseline,gamma,F4_gamma_close_baseline_gamma_seed42_w001,1,{}
+F,F4_gamma_close_candidate,gamma,F4_gamma_close_candidate_gamma_seed42_w001,1,{}
+F,F4_gamma_close_candidate,gamma,F4_gamma_close_candidate_gamma_seed42_w002,5,"{""center_outside"": 4}"
+F,F4_gamma_close_candidate,gamma,F4_gamma_close_candidate_gamma_seed42_w003,2,"{""center_outside"": 1}"
+F,F4_gamma_close_candidate,gamma,F4_gamma_close_candidate_gamma_seed42_w004,1,{}
+F,F4_gamma_close_candidate,gamma,F4_gamma_close_candidate_gamma_seed42_w005,1,{}
+U,U1_holdout_17_23_37,alpha,U1_holdout_17_23_37_alpha_seed17_w001,1,{}
+U,U1_holdout_17_23_37,alpha,U1_holdout_17_23_37_alpha_seed17_w002,1,{}
+U,U1_holdout_17_23_37,alpha,U1_holdout_17_23_37_alpha_seed17_w003,4,"{""terrain_lethal"": 3}"
+U,U1_holdout_17_23_37,alpha,U1_holdout_17_23_37_alpha_seed17_w004,2,"{""center_outside"": 1}"
+U,U1_holdout_17_23_37,alpha,U1_holdout_17_23_37_alpha_seed17_w005,1,{}
+U,U1_holdout_17_23_37,alpha,U1_holdout_17_23_37_alpha_seed17_w006,1,{}
+U,U1_holdout_17_23_37,alpha,U1_holdout_17_23_37_alpha_seed17_w007,3,"{""center_outside"": 2}"
+U,U1_holdout_17_23_37,beta,U1_holdout_17_23_37_beta_seed23_w001,1,{}
+U,U1_holdout_17_23_37,beta,U1_holdout_17_23_37_beta_seed23_w002,1,{}
+U,U1_holdout_17_23_37,beta,U1_holdout_17_23_37_beta_seed23_w003,4,"{""terrain_lethal"": 1, ""center_outside"": 2}"
+U,U1_holdout_17_23_37,beta,U1_holdout_17_23_37_beta_seed23_w004,2,"{""terrain_lethal"": 1}"
+U,U1_holdout_17_23_37,gamma,U1_holdout_17_23_37_gamma_seed37_w001,1,{}
+U,U1_holdout_17_23_37,gamma,U1_holdout_17_23_37_gamma_seed37_w002,1,{}
+U,U1_holdout_17_23_37,gamma,U1_holdout_17_23_37_gamma_seed37_w003,1,{}
+U,U1_holdout_17_23_37,gamma,U1_holdout_17_23_37_gamma_seed37_w004,1,{}
+U,U1_holdout_17_23_37,gamma,U1_holdout_17_23_37_gamma_seed37_w005,2,"{""center_outside"": 1}"
+U,U1_holdout_17_23_37,gamma,U1_holdout_17_23_37_gamma_seed37_w006,1,{}
+U,U1_holdout_17_23_37,gamma,U1_holdout_17_23_37_gamma_seed37_w007,2,"{""center_outside"": 1}"
+U,U1_holdout_17_23_37,gamma,U1_holdout_17_23_37_gamma_seed37_w008,3,"{""center_outside"": 2}"
+U,U1_holdout_17_23_37,gamma,U1_holdout_17_23_37_gamma_seed37_w009,1,{}
+U,U1_holdout_17_23_37,gamma,U1_holdout_17_23_37_gamma_seed37_w010,3,"{""center_outside"": 2}"
+U,U1_holdout_17_23_37,gamma,U1_holdout_17_23_37_gamma_seed37_w011,5,"{""center_outside"": 3, ""terminal_footprint_outside"": 1}"
+U,U1_holdout_17_23_37,gamma,U1_holdout_17_23_37_gamma_seed37_w012,2,"{""center_outside"": 1}"
+RB,RB_off_alpha_beta,alpha,RB_off_alpha_beta_alpha_seed42_w001,8,"{""terrain_lethal"": 2, ""center_outside"": 5}"
+RB,RB_off_alpha_beta,alpha,RB_off_alpha_beta_alpha_seed42_w002,1,{}
+RB,RB_off_alpha_beta,beta,RB_off_alpha_beta_beta_seed101_w001,1,{}
+RB,RB_off_alpha_beta,beta,RB_off_alpha_beta_beta_seed101_w002,7,"{""terminal_footprint_outside"": 1, ""center_outside"": 3, ""terrain_lethal"": 2}"
+RB,RB_on_alpha_beta,alpha,RB_on_alpha_beta_alpha_seed42_w001,8,"{""terrain_lethal"": 2, ""center_outside"": 5}"
+RB,RB_on_alpha_beta,alpha,RB_on_alpha_beta_alpha_seed42_w002,1,{}
+RB,RB_on_alpha_beta,beta,RB_on_alpha_beta_beta_seed101_w001,1,{}
+RB,RB_on_alpha_beta,beta,RB_on_alpha_beta_beta_seed101_w002,7,"{""terminal_footprint_outside"": 1, ""center_outside"": 3, ""terrain_lethal"": 2}"

@@ -1,0 +1,10 @@
+fault_test,detail_json
+E6_invalid_geofence_rollback,"{""rejected_event_seen"": true, ""error_msg"": ""polygon must have at least 3 vertices"", ""geometry_check_hit"": true, ""polygon_version_unchanged"": true}"
+E5_valid_geofence_update,"{""alpha_polygon_version"": 1, ""beta_polygon_version"": 0, ""gamma_polygon_version"": 0, ""isolated_to_alpha"": true}"
+E7_watchdog_unavailable_service_ack,"{""ack_state"": ""CONTAINMENT_FAILED"", ""wd_enforced_flag"": false, ""failed_explicitly"": true, ""events"": [{""sim_s"": 0.0, ""wall_s"": 110087.0383, ""state"": ""WATCHDOG_TRIGGERED"", ""detail"": ""SYNTH_TEST: service_unavailable_probe""}, {""sim_s"": 0.0, ""wa"
+E8_geofence_missing_tf_fail_closed,"{""verified_by_gtest"": ""APFTest.GeofenceFailClosedOnMissingPolygonOrTF"", ""production_behavior"": ""returns zero-velocity NoValidControl on missing polygon or TF exception""}"
+E2_beta_cancel_goal,"{""cancel_requested"": true, ""new_events"": [""CANCEL_REQUESTED"", ""CANCEL_RESPONSE"", ""CANCELED"", ""DISPATCHED"", ""ACCEPTED""]}"
+E1_gamma_sblp_terminate,"{""alpha_last_imu_age_s"": 0.003, ""beta_last_imu_age_s"": 0.04, ""gamma_state_terminated"": true}"
+E3_gamma_bridge_interrupt,"{""last_pre_kill_imu_ns"": 99856310000000, ""sig_send_clk_ns"": 99856600000000, ""bridge_exit_clk_ns"": 99858300000000, ""clock_advanced_during_teardown"": true, ""teardown_wall_s"": 2.5522, ""post_signal_callbacks"": 55, ""post_wait_imu_age_s"": 5.267, "
+E4_gamma_restore,"{""gamma_imu_fresh"": true, ""imu_pubs"": {""alpha"": 1, ""beta"": 1, ""gamma"": 1}, ""cmd_pubs"": {""alpha"": 1, ""beta"": 1, ""gamma"": 1}, ""recovery_clean"": true}"
+E11_E12_watchdog_enforcement_chain,"{""alpha"": {""watchdog_verdict"": ""OK"", ""enforced"": false, ""ack_state"": null, ""ack_events"": []}, ""beta"": {""watchdog_verdict"": ""OK"", ""enforced"": false, ""ack_state"": null, ""ack_events"": []}, ""gamma"": {""watchdog_verdict"": ""OK"", ""enforced"": false,"

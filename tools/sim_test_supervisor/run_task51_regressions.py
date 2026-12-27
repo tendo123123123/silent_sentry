@@ -80,7 +80,7 @@ def main() -> int:
             results.append(r)
 
         py_suites = [
-            ("sim_test_supervisor", REPO / "tools/sim_test_supervisor", ""),
+            ("sim_test_supervisor", REPO / "tools/sim_test_supervisor", str(REPO)),
             ("sblp_planner", REPO / "src/2_ugv_fleet_brain/sblp_planner/test", str(REPO / "src/2_ugv_fleet_brain/sblp_planner")),
             ("silent_sentry_eval", REPO / "tools/silent_sentry_eval", f"{REPO / 'tools/silent_sentry_eval'}:{REPO / 'tools/silent_sentry_eval/src'}"),
             ("silent_sentry_recorder", REPO / "tools/silent_sentry_recorder", f"{REPO / 'tools/silent_sentry_recorder'}:{REPO / 'tools/silent_sentry_recorder/src'}"),

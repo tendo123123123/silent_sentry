@@ -1,0 +1,58 @@
+grp,tag,robot,sim_s,ack_state,detail
+A,A1_alpha_s42,alpha,,OBSERVED_HEALTHY,no_trigger
+A,A2_alpha_s101,alpha,,OBSERVED_HEALTHY,no_trigger
+A,A3_alpha_s777,alpha,,OBSERVED_HEALTHY,no_trigger
+A,A4_beta_s777,beta,,OBSERVED_HEALTHY,no_trigger
+A,A5_beta_s2026,beta,,OBSERVED_HEALTHY,no_trigger
+A,A6_gamma_s42,gamma,,OBSERVED_HEALTHY,no_trigger
+B,B1_ab_42_101,alpha,,OBSERVED_HEALTHY,no_trigger
+B,B1_ab_42_101,beta,,OBSERVED_HEALTHY,no_trigger
+B,B2_ab_2026_777,alpha,,OBSERVED_HEALTHY,no_trigger
+B,B2_ab_2026_777,beta,,OBSERVED_HEALTHY,no_trigger
+C,C1_42_101_2026,alpha,,OBSERVED_HEALTHY,no_trigger
+C,C1_42_101_2026,beta,,OBSERVED_HEALTHY,no_trigger
+C,C1_42_101_2026,gamma,,OBSERVED_HEALTHY,no_trigger
+C,C2_101_2026_42,alpha,,OBSERVED_HEALTHY,no_trigger
+C,C2_101_2026_42,beta,,OBSERVED_HEALTHY,no_trigger
+C,C2_101_2026_42,gamma,104179.39,WATCHDOG_TRIGGERED,"immobilized: commanded (v=0.25, w=+0.07) for 60.16s: net=0.0000m, cum=0.0000m, |dyaw|=0.00deg"
+C,C2_101_2026_42,gamma,104179.39,CONTAINMENT_REQUESTED,calling sblp/terminate_session
+C,C2_101_2026_42,gamma,104179.75,REQUEST_ACKNOWLEDGED,session=C2_101_2026_42_gamma_seed42 state=TERMINATED
+C,C2_101_2026_42,gamma,104179.75,ACTION_TERMINATED,session state confirmed
+C,C3_2026_42_101,alpha,,OBSERVED_HEALTHY,no_trigger
+C,C3_2026_42_101,beta,,OBSERVED_HEALTHY,no_trigger
+C,C3_2026_42_101,gamma,,OBSERVED_HEALTHY,no_trigger
+D,D1_ext_7_777_31415,alpha,105885.1,WATCHDOG_TRIGGERED,"immobilized: commanded (v=0.25, w=+0.07) for 60.00s: net=0.1113m, cum=0.1440m, |dyaw|=8.55deg"
+D,D1_ext_7_777_31415,alpha,105885.1,CONTAINMENT_REQUESTED,calling sblp/terminate_session
+D,D1_ext_7_777_31415,alpha,105885.2,REQUEST_ACKNOWLEDGED,session=D1_ext_7_777_31415_alpha_seed7 state=TERMINATING
+D,D1_ext_7_777_31415,alpha,105885.2,ACTION_TERMINATED,session state confirmed
+D,D1_ext_7_777_31415,alpha,106718.2,PHYSICAL_STOP_VERIFIED,lat=1.01s
+D,D1_ext_7_777_31415,beta,106473.69,WATCHDOG_TRIGGERED,"oscillating_no_progress: commanded (v=0.08, w=+0.02) for 60.03s: net=0.1428m, cum=0.2098m, |dyaw|=3.89deg"
+D,D1_ext_7_777_31415,beta,106473.69,CONTAINMENT_REQUESTED,calling sblp/terminate_session
+D,D1_ext_7_777_31415,beta,106473.75,REQUEST_ACKNOWLEDGED,session=D1_ext_7_777_31415_beta_seed777 state=TERMINATING
+D,D1_ext_7_777_31415,beta,106473.75,ACTION_TERMINATED,session state confirmed
+D,D1_ext_7_777_31415,beta,106718.18,PHYSICAL_STOP_VERIFIED,lat=1.01s
+D,D1_ext_7_777_31415,gamma,,OBSERVED_HEALTHY,no_trigger
+E,E_faults,alpha,,OBSERVED_HEALTHY,no_trigger
+E,E_faults,beta,,OBSERVED_HEALTHY,no_trigger
+E,E_faults,gamma,,OBSERVED_HEALTHY,no_trigger
+F,F1_beta_b2_baseline,beta,,OBSERVED_HEALTHY,no_trigger
+F,F1_beta_b2_candidate,beta,,OBSERVED_HEALTHY,no_trigger
+F,F2_beta_close_baseline,beta,,OBSERVED_HEALTHY,no_trigger
+F,F2_beta_close_candidate,beta,,OBSERVED_HEALTHY,no_trigger
+F,F4_gamma_close_baseline,gamma,,OBSERVED_HEALTHY,no_trigger
+F,F4_gamma_close_candidate,gamma,,OBSERVED_HEALTHY,no_trigger
+U,U1_holdout_17_23_37,alpha,,OBSERVED_HEALTHY,no_trigger
+U,U1_holdout_17_23_37,beta,107204.09,WATCHDOG_TRIGGERED,"immobilized: commanded (v=0.25, w=-0.07) for 60.01s: net=0.0313m, cum=0.0958m, |dyaw|=4.79deg"
+U,U1_holdout_17_23_37,beta,107204.09,CONTAINMENT_REQUESTED,calling sblp/terminate_session
+U,U1_holdout_17_23_37,beta,107204.2,REQUEST_ACKNOWLEDGED,session=U1_holdout_17_23_37_beta_seed23 state=TERMINATING
+U,U1_holdout_17_23_37,beta,107204.2,ACTION_TERMINATED,session state confirmed
+U,U1_holdout_17_23_37,beta,107616.49,PHYSICAL_STOP_VERIFIED,lat=1.02s
+U,U1_holdout_17_23_37,gamma,107571.2,WATCHDOG_TRIGGERED,"immobilized: commanded (v=0.08, w=+0.00) for 60.00s: net=0.0054m, cum=0.0229m, |dyaw|=0.65deg"
+U,U1_holdout_17_23_37,gamma,107571.2,CONTAINMENT_REQUESTED,calling sblp/terminate_session
+U,U1_holdout_17_23_37,gamma,107571.27,REQUEST_ACKNOWLEDGED,session=U1_holdout_17_23_37_gamma_seed37 state=TERMINATING
+U,U1_holdout_17_23_37,gamma,107571.27,ACTION_TERMINATED,session state confirmed
+U,U1_holdout_17_23_37,gamma,107616.47,PHYSICAL_STOP_VERIFIED,lat=1.01s
+RB,RB_off_alpha_beta,alpha,,OBSERVED_HEALTHY,no_trigger
+RB,RB_off_alpha_beta,beta,,OBSERVED_HEALTHY,no_trigger
+RB,RB_on_alpha_beta,alpha,,OBSERVED_HEALTHY,no_trigger
+RB,RB_on_alpha_beta,beta,,OBSERVED_HEALTHY,no_trigger

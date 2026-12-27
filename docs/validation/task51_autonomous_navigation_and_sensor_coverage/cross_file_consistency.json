@@ -1,0 +1,116 @@
+{
+  "sessions_total": 22,
+  "sessions_ok": 22,
+  "results": [
+    {
+      "run_dir": "A1_alpha_s42",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "A2_alpha_s101",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "A3_alpha_s777",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "A4_beta_s777",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "A5_beta_s2026",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "A6_gamma_s42",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "B1_ab_42_101",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "B2_ab_2026_777",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "C1_42_101_2026",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "C2_101_2026_42",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "C3_2026_42_101",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "D1_ext_7_777_31415",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "E_faults",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "F1_beta_b2_baseline",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "F1_beta_b2_candidate",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "F2_beta_close_baseline",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "F2_beta_close_candidate",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "F4_gamma_close_baseline",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "F4_gamma_close_candidate",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "U1_holdout_17_23_37",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "RB_off_alpha_beta",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "run_dir": "RB_on_alpha_beta",
+      "ok": true,
+      "errors": []
+    }
+  ]
+}

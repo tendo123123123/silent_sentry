@@ -65,6 +65,51 @@ sys.path.insert(0, str(REPO / "tools/sim_test_supervisor"))
 sys.path.insert(0, str(REPO / "src/2_ugv_fleet_brain/sblp_planner"))
 from sblp_planner.sblp_core import ALPHA_FULL_COLLISION_BOUNDS, evaluate_trajectory_containment  # noqa: E402
 from task34_source_pose_parser import StrictGzPoseObserver  # noqa: E402
+
+
+class PoseSubprocProxy:
+    """Drop-in GIL-free replacement for StrictGzPoseObserver using task51_pose_subproc.py."""
+
+    def __init__(self, topic: str, bot: str, raw_jsonl_path: Path):
+        self.topic = topic
+        self.bot = bot
+        self.raw_jsonl_path = Path(raw_jsonl_path)
+        self.status_path = self.raw_jsonl_path.with_suffix(".status.json")
+        self.proc: subprocess.Popen | None = None
+        self.lock = threading.Lock()
+        self.samples: list[dict[str, Any]] = []
+        self._last_count = 0
+
+    def start(self) -> None:
+        self.proc = _spawn_owned([
+            sys.executable,
+            str(REPO / "tools/sim_test_supervisor/task51_pose_subproc.py"),
+            self.topic, self.bot, str(self.raw_jsonl_path),
+        ], self.raw_jsonl_path.with_suffix(".subproc.log"))
+
+    def poll(self) -> tuple[int, dict[str, Any] | None]:
+        if not self.status_path.exists():
+            return 0, None
+        try:
+            st = json.loads(self.status_path.read_text())
+            n = int(st.get("count", 0))
+            last = st.get("last")
+            with self.lock:
+                self._last_count = n
+                if last is not None:
+                    self.samples = [last]
+            return n, last
+        except Exception:
+            return self._last_count, (self.samples[-1] if self.samples else None)
+
+    def stop(self) -> None:
+        if self.proc is None:
+            return
+        try:
+            cleanup_owned_group(self.proc.pid, self.proc)
+        except Exception:
+            pass
+        self.proc = None
 from task37_independent_raster import load_dem_bin  # noqa: E402
 from task39_campaign import _dem_at  # noqa: E402
 from task39_runner_utils import cleanup_owned_group, despawn_and_confirm_strict_v2  # noqa: E402
@@ -871,7 +916,7 @@ def _terminate_sblp_gracefully(
             break
     ts0 = clk_node.get_clock().now().nanoseconds * 1e-9
     tw0 = time.monotonic()
-    while (time.monotonic() - tw0) < 45.0:
+    while (time.monotonic() - tw0) < 120.0:
         spin_all(nlist, 0.08)
         for n in nodes.values():
             n.resolve_pending_tf()
@@ -881,17 +926,34 @@ def _terminate_sblp_gracefully(
             continue
         all_stopped = True
         for b, n in nodes.items():
-            with obs[b].lock:
-                gt_ch = [(float(p["src_sim_s"]), float(p["x"]), float(p["y"]), float(p.get("yaw", 0.0)))
-                         for p in obs[b].samples if p.get("src_sim_s") is not None]
+            if hasattr(obs[b], "poll"):
+                obs[b].poll()
+                if obs[b].raw_jsonl_path.exists():
+                    lines = obs[b].raw_jsonl_path.read_text().splitlines()
+                    gt_ch = []
+                    for ln in lines[-400:]:
+                        if not ln.strip():
+                            continue
+                        p = json.loads(ln)
+                        if p.get("src_sim_s") is not None:
+                            gt_ch.append((float(p["src_sim_s"]), float(p["x"]), float(p["y"]), float(p.get("yaw", 0.0))))
+                else:
+                    gt_ch = []
+            else:
+                with obs[b].lock:
+                    gt_ch = [(float(p["src_sim_s"]), float(p["x"]), float(p["y"]), float(p.get("yaw", 0.0)))
+                             for p in obs[b].samples if p.get("src_sim_s") is not None]
             sr_t = stop_req_map[b]
+            if not gt_ch or gt_ch[-1][0] < sr_t + 3.5:
+                all_stopped = False
+                break
             res = find_earliest_causal_verified_stop(n.wheel_mag_hist, gt_ch, sr_t, wheel_complete_hist=n.wheel_cmp_hist)
             disp = {e["wp_id"] for e in n.sblp_events if e.get("event") == "DISPATCHED" and e.get("wp_id")}
             done = {e["wp_id"] for e in n.sblp_events if e.get("event") in ("SUCCEEDED", "CANCELED", "ABORTED", "REJECTED") and e.get("wp_id")}
             if not res.get("verified_stopped") or not disp.issubset(done):
                 all_stopped = False
                 break
-        if all_stopped or sim_el >= max_stop_sim_s:
+        if all_stopped or sim_el >= max(max_stop_sim_s, 45.0):
             break
     for n in nodes.values():
         n.resolve_pending_tf(flush_all=True)
@@ -1217,7 +1279,7 @@ def run_async_session(
             sid = f"{tag}_{b}_seed{seeds[b]}"
             sxy = (spawn_overrides[b][0], spawn_overrides[b][1]) if (spawn_overrides and b in spawn_overrides) else None
             syaw = spawn_overrides[b][2] if (spawn_overrides and b in spawn_overrides) else 0.0
-            obs[b] = StrictGzPoseObserver("/world/thar_desert/dynamic_pose/info", b, raw_jsonl_path=sdir / f"{b}_pose.jsonl")
+            obs[b] = PoseSubprocProxy("/world/thar_desert/dynamic_pose/info", b, raw_jsonl_path=sdir / f"{b}_pose.jsonl")
             obs[b].start()
             nodes[b] = T51Observer(b, sdir, seeds[b], sid, regions[b], record_lidar=record_lidar)
             owned[b] = _spawn_sblp_robot_stack(
@@ -1249,9 +1311,12 @@ def run_async_session(
             for b in order:
                 n = nodes[b]
                 n.resolve_pending_tf()
-                with obs[b].lock:
-                    gn = len(obs[b].samples)
-                    gl = dict(obs[b].samples[-1]) if gn else None
+                if hasattr(obs[b], "poll"):
+                    gn, gl = obs[b].poll()
+                else:
+                    with obs[b].lock:
+                        gn = len(obs[b].samples)
+                        gl = dict(obs[b].samples[-1]) if gn else None
                 newly_triggered = n.eval_watchdog(gl, gn)
                 if newly_triggered:
                     print(f"  [{tag}] WATCHDOG ENFORCED on {b}: {n.wd_verdict} ({n.wd_reason})", flush=True)
@@ -1325,16 +1390,19 @@ def run_group_e_faults(out_dir: Path, dem: np.ndarray) -> dict[str, Any]:
             spin_all(nlist, 0.05)
             for b, n in nodes.items():
                 n.resolve_pending_tf()
-                with obs[b].lock:
-                    gn = len(obs[b].samples)
-                    gl = dict(obs[b].samples[-1]) if gn else None
+                if hasattr(obs[b], "poll"):
+                    gn, gl = obs[b].poll()
+                else:
+                    with obs[b].lock:
+                        gn = len(obs[b].samples)
+                        gl = dict(obs[b].samples[-1]) if gn else None
                 nt = n.eval_watchdog(gl, gn)
                 n.enforce_watchdog_with_ack(nt)
 
     try:
         for b in bots:
             sid = f"E_{b}_seed{seeds[b]}"
-            obs[b] = StrictGzPoseObserver("/world/thar_desert/dynamic_pose/info", b, raw_jsonl_path=sdir / f"{b}_pose.jsonl")
+            obs[b] = PoseSubprocProxy("/world/thar_desert/dynamic_pose/info", b, raw_jsonl_path=sdir / f"{b}_pose.jsonl")
             obs[b].start()
             nodes[b] = T51Observer(b, sdir, seeds[b], sid, regions[b], record_lidar=True)
             owned[b] = _spawn_sblp_robot_stack(sdir, b, dem, seed=seeds[b], session_id=sid, poly=regions[b])

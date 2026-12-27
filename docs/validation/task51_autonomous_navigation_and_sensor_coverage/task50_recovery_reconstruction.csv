@@ -1,0 +1,12 @@
+grp,tag,robot,wp_id,status,step_len_m,phys_err_m,min_phys_err_m
+A,A5_beta_s2026,beta,A5_beta_s2026_beta_seed2026_w007,ABORTED,8.0,11.9778,11.9778
+A,A5_beta_s2026,beta,A5_beta_s2026_beta_seed2026_w008,ABORTED,8.0,4.0223,4.0223
+A,A6_gamma_s42,gamma,A6_gamma_s42_gamma_seed42_w006,CANCELED,8.0,9.1954,9.1954
+C,C2_101_2026_42,beta,C2_101_2026_42_beta_seed2026_w007,ABORTED,8.0,12.0798,12.0798
+C,C2_101_2026_42,beta,C2_101_2026_42_beta_seed2026_w008,ABORTED,8.0,3.9202,3.9201
+C,C2_101_2026_42,gamma,C2_101_2026_42_gamma_seed42_w006,ABORTED,8.0,9.1146,9.1146
+C,C2_101_2026_42,gamma,C2_101_2026_42_gamma_seed42_w007,ABORTED,8.0,7.0206,7.0202
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w007,ABORTED,8.0,9.261,9.261
+D,D1_ext_7_777_31415,beta,D1_ext_7_777_31415_beta_seed777_w008,ABORTED,8.0,7.3932,7.3932
+F,F1_beta_b2_candidate,beta,F1_beta_b2_candidate_beta_seed777_w004,ABORTED,8.0,8.1754,8.1754
+F,F1_beta_b2_candidate,beta,F1_beta_b2_candidate_beta_seed777_w005,ABORTED,8.0,7.8248,7.8248

@@ -1,0 +1,718 @@
+{
+  "verifier": "task51_replay_verify.py (v10)",
+  "sessions_total": 22,
+  "sessions_ok": 16,
+  "results": [
+    {
+      "ok": true,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "A1_alpha_s42",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 3,
+          "actions_completed": 3,
+          "actions_unresolved": 0,
+          "pose_samples": 10231,
+          "tf_exact": 373,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": true,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "A2_alpha_s101",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 10807,
+          "tf_exact": 372,
+          "tf_fallback": 1,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": true,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "A3_alpha_s777",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 3,
+          "actions_completed": 3,
+          "actions_unresolved": 0,
+          "pose_samples": 10263,
+          "tf_exact": 373,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": true,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "A4_beta_s777",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 3,
+          "actions_completed": 3,
+          "actions_unresolved": 0,
+          "pose_samples": 10266,
+          "tf_exact": 329,
+          "tf_fallback": 44,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": true,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "A5_beta_s2026",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 8,
+          "actions_completed": 8,
+          "actions_unresolved": 0,
+          "pose_samples": 9997,
+          "tf_exact": 373,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": true,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "A6_gamma_s42",
+      "errors": [],
+      "robots": {
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 6,
+          "actions_completed": 6,
+          "actions_unresolved": 0,
+          "pose_samples": 10018,
+          "tf_exact": 374,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": false,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "B1_ab_42_101",
+      "errors": [
+        "alpha:removed_final_stop_evidence",
+        "beta:removed_final_stop_evidence"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": false,
+          "errors": [
+            "removed_final_stop_evidence"
+          ],
+          "actions_dispatched": 4,
+          "actions_completed": 4,
+          "actions_unresolved": 0,
+          "pose_samples": 14698,
+          "tf_exact": 484,
+          "tf_fallback": 7,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": false,
+          "errors": [
+            "removed_final_stop_evidence"
+          ],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 14922,
+          "tf_exact": 417,
+          "tf_fallback": 19,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 54.05
+      }
+    },
+    {
+      "ok": false,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "B2_ab_2026_777",
+      "errors": [
+        "alpha:removed_final_stop_evidence"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": false,
+          "errors": [
+            "removed_final_stop_evidence"
+          ],
+          "actions_dispatched": 5,
+          "actions_completed": 5,
+          "actions_unresolved": 0,
+          "pose_samples": 12708,
+          "tf_exact": 492,
+          "tf_fallback": 7,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 5,
+          "actions_completed": 5,
+          "actions_unresolved": 0,
+          "pose_samples": 14876,
+          "tf_exact": 427,
+          "tf_fallback": 18,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 4.23
+      }
+    },
+    {
+      "ok": false,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "C1_42_101_2026",
+      "errors": [
+        "alpha:modified_recorder_freeze_timestamp:freeze=103571.53<stop_req=103609.18",
+        "alpha:removed_final_stop_evidence",
+        "beta:modified_recorder_freeze_timestamp:freeze=103571.53<stop_req=103609.26",
+        "beta:removed_final_stop_evidence",
+        "gamma:modified_recorder_freeze_timestamp:freeze=103571.53<stop_req=103609.22",
+        "gamma:removed_final_stop_evidence"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": false,
+          "errors": [
+            "modified_recorder_freeze_timestamp:freeze=103571.53<stop_req=103609.18",
+            "removed_final_stop_evidence"
+          ],
+          "actions_dispatched": 11,
+          "actions_completed": 11,
+          "actions_unresolved": 0,
+          "pose_samples": 29486,
+          "tf_exact": 953,
+          "tf_fallback": 30,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": false,
+          "errors": [
+            "modified_recorder_freeze_timestamp:freeze=103571.53<stop_req=103609.26",
+            "removed_final_stop_evidence"
+          ],
+          "actions_dispatched": 8,
+          "actions_completed": 8,
+          "actions_unresolved": 0,
+          "pose_samples": 28481,
+          "tf_exact": 847,
+          "tf_fallback": 49,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": false,
+          "errors": [
+            "modified_recorder_freeze_timestamp:freeze=103571.53<stop_req=103609.22",
+            "removed_final_stop_evidence"
+          ],
+          "actions_dispatched": 12,
+          "actions_completed": 12,
+          "actions_unresolved": 0,
+          "pose_samples": 29405,
+          "tf_exact": 673,
+          "tf_fallback": 99,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 55.52,
+        "alpha_gamma": 69.45,
+        "beta_gamma": 13.93
+      }
+    },
+    {
+      "ok": false,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "C2_101_2026_42",
+      "errors": [
+        "alpha:modified_recorder_freeze_timestamp:freeze=104470.35<stop_req=104517.62",
+        "alpha:removed_final_stop_evidence",
+        "beta:modified_recorder_freeze_timestamp:freeze=104470.35<stop_req=104517.7",
+        "beta:removed_final_stop_evidence",
+        "gamma:modified_recorder_freeze_timestamp:freeze=104470.35<stop_req=104516.89",
+        "gamma:removed_final_stop_evidence"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": false,
+          "errors": [
+            "modified_recorder_freeze_timestamp:freeze=104470.35<stop_req=104517.62",
+            "removed_final_stop_evidence"
+          ],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 30493,
+          "tf_exact": 996,
+          "tf_fallback": 25,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": false,
+          "errors": [
+            "modified_recorder_freeze_timestamp:freeze=104470.35<stop_req=104517.7",
+            "removed_final_stop_evidence"
+          ],
+          "actions_dispatched": 8,
+          "actions_completed": 8,
+          "actions_unresolved": 0,
+          "pose_samples": 31446,
+          "tf_exact": 853,
+          "tf_fallback": 59,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": false,
+          "errors": [
+            "modified_recorder_freeze_timestamp:freeze=104470.35<stop_req=104516.89",
+            "removed_final_stop_evidence"
+          ],
+          "actions_dispatched": 5,
+          "actions_completed": 5,
+          "actions_unresolved": 0,
+          "pose_samples": 29336,
+          "tf_exact": 629,
+          "tf_fallback": 114,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 4.78,
+        "alpha_gamma": 86.38,
+        "beta_gamma": 82.18
+      }
+    },
+    {
+      "ok": false,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "C3_2026_42_101",
+      "errors": [
+        "alpha:modified_recorder_freeze_timestamp:freeze=105320.45<stop_req=105357.08",
+        "alpha:removed_final_stop_evidence",
+        "beta:modified_recorder_freeze_timestamp:freeze=105320.45<stop_req=105357.09",
+        "beta:removed_final_stop_evidence",
+        "gamma:modified_recorder_freeze_timestamp:freeze=105320.45<stop_req=105357.0",
+        "gamma:removed_final_stop_evidence"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": false,
+          "errors": [
+            "modified_recorder_freeze_timestamp:freeze=105320.45<stop_req=105357.08",
+            "removed_final_stop_evidence"
+          ],
+          "actions_dispatched": 11,
+          "actions_completed": 11,
+          "actions_unresolved": 0,
+          "pose_samples": 27557,
+          "tf_exact": 976,
+          "tf_fallback": 23,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": false,
+          "errors": [
+            "modified_recorder_freeze_timestamp:freeze=105320.45<stop_req=105357.09",
+            "removed_final_stop_evidence"
+          ],
+          "actions_dispatched": 10,
+          "actions_completed": 10,
+          "actions_unresolved": 0,
+          "pose_samples": 28639,
+          "tf_exact": 847,
+          "tf_fallback": 50,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": false,
+          "errors": [
+            "modified_recorder_freeze_timestamp:freeze=105320.45<stop_req=105357.0",
+            "removed_final_stop_evidence"
+          ],
+          "actions_dispatched": 8,
+          "actions_completed": 8,
+          "actions_unresolved": 0,
+          "pose_samples": 29917,
+          "tf_exact": 745,
+          "tf_fallback": 73,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 4.34,
+        "alpha_gamma": 18.34,
+        "beta_gamma": 14.0
+      }
+    },
+    {
+      "ok": true,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "D1_ext_7_777_31415",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 7,
+          "actions_completed": 7,
+          "actions_unresolved": 0,
+          "pose_samples": 68418,
+          "tf_exact": 2412,
+          "tf_fallback": 8,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 17,
+          "actions_completed": 17,
+          "actions_unresolved": 0,
+          "pose_samples": 68304,
+          "tf_exact": 2400,
+          "tf_fallback": 1,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 21,
+          "actions_completed": 21,
+          "actions_unresolved": 0,
+          "pose_samples": 68174,
+          "tf_exact": 2381,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 2.77,
+        "alpha_gamma": 5.77,
+        "beta_gamma": 3.0
+      }
+    },
+    {
+      "ok": true,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "E_faults",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 3792,
+          "tf_exact": 66,
+          "tf_fallback": 5,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 3,
+          "actions_completed": 3,
+          "actions_unresolved": 0,
+          "pose_samples": 3728,
+          "tf_exact": 62,
+          "tf_fallback": 4,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 3327,
+          "tf_exact": 42,
+          "tf_fallback": 7,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 1.27,
+        "alpha_gamma": 2.73,
+        "beta_gamma": 2.28
+      }
+    },
+    {
+      "ok": true,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "F1_beta_b2_baseline",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 21,
+          "actions_completed": 21,
+          "actions_unresolved": 0,
+          "pose_samples": 6925,
+          "tf_exact": 253,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": true,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "F1_beta_b2_candidate",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 5,
+          "actions_completed": 5,
+          "actions_unresolved": 0,
+          "pose_samples": 6791,
+          "tf_exact": 253,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": true,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "F2_beta_close_baseline",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 3,
+          "actions_completed": 3,
+          "actions_unresolved": 0,
+          "pose_samples": 9322,
+          "tf_exact": 253,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": true,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "F2_beta_close_candidate",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 5,
+          "actions_completed": 5,
+          "actions_unresolved": 0,
+          "pose_samples": 6811,
+          "tf_exact": 253,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": true,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "F4_gamma_close_baseline",
+      "errors": [],
+      "robots": {
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 1,
+          "actions_completed": 1,
+          "actions_unresolved": 0,
+          "pose_samples": 6857,
+          "tf_exact": 253,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": true,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "F4_gamma_close_candidate",
+      "errors": [],
+      "robots": {
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 5,
+          "actions_completed": 5,
+          "actions_unresolved": 0,
+          "pose_samples": 6809,
+          "tf_exact": 253,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": true,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "U1_holdout_17_23_37",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 7,
+          "actions_completed": 7,
+          "actions_unresolved": 0,
+          "pose_samples": 34589,
+          "tf_exact": 1214,
+          "tf_fallback": 6,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 4,
+          "actions_completed": 4,
+          "actions_unresolved": 0,
+          "pose_samples": 34466,
+          "tf_exact": 1205,
+          "tf_fallback": 1,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 12,
+          "actions_completed": 12,
+          "actions_unresolved": 0,
+          "pose_samples": 34339,
+          "tf_exact": 1184,
+          "tf_fallback": 1,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 2.87,
+        "alpha_gamma": 5.82,
+        "beta_gamma": 2.95
+      }
+    },
+    {
+      "ok": false,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "RB_off_alpha_beta",
+      "errors": [
+        "alpha:removed_final_stop_evidence"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": false,
+          "errors": [
+            "removed_final_stop_evidence"
+          ],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 4254,
+          "tf_exact": 204,
+          "tf_fallback": 5,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 5882,
+          "tf_exact": 192,
+          "tf_fallback": 1,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 3.92
+      }
+    },
+    {
+      "ok": true,
+      "verifier": "task51_replay_verify.py (v10)",
+      "run_dir": "RB_on_alpha_beta",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 6419,
+          "tf_exact": 183,
+          "tf_fallback": 3,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 7345,
+          "tf_exact": 169,
+          "tf_fallback": 3,
+          "tf_unavailable": 0
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 4.5
+      }
+    }
+  ]
+}
