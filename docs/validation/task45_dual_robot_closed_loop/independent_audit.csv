@@ -1,0 +1,11 @@
+finding_id,claim,verdict,evidence_source,notes
+P0.1,T44 P4 baseline did not reproduce T43 0.8619-0.8862 terra/GT,CONFIRMED,task44 controlled_route_comparison.csv,P4 base range=0.9274-0.9422
+P0.2,Four paired 80m trials mean phys err 0.9794m and 0.43045m,CONFIRMED,task44 controlled_route_comparison.csv,"base=0.9794m, cand=0.43045m"
+P0.3,Both heldout_ne trials aborted,CONFIRMED,task44 controlled_route_comparison.csv,"statuses=[('ABORTED', 'ABORTED')]"
+P0.4,Both seed101_short trials exhausted budgets,CONFIRMED,task44 controlled_route_comparison.csv,"statuses=[('SIM_BUDGET_CANCELED', 'SIM_BUDGET_CANCELED')]"
+P0.5,verified_stop_sim_s incorrectly uses t_stop_req,CONFIRMED,tools/sim_test_supervisor/task44_p4_campaign.py,"line assigns round(t_stop_req,4) instead of earliest causal verified stop"
+P0.6,12/14 verified_stop precede physical rest / first zero cmd,CONFIRMED,task44 goal_passage_timeline.csv,12/14 preceded rest or first zero cmd
+P0.7,8/14 closest-distance timestamps occur after terminal action result,CONFIRMED,task44 goal_passage_timeline.csv,8/14 occurred after terminal result (full-lifecycle min)
+P0.8,P6 contains 4029 exact and 2640 fallback TF lookups,CONFIRMED,task44 production_sblp_results.csv,"exact=4029, fallback=2640, 60.41% exact"
+P0.9,D4 and D6 reuse the same measurement,CONFIRMED,task44 dual_robot_isolation_results.csv,deltas_equal=True
+P0.10,D8 does not exercise an accepted Nav2 action,CONFIRMED,task44_p5_dual_robot.py,sblp_goal_generator launched without Nav2 server

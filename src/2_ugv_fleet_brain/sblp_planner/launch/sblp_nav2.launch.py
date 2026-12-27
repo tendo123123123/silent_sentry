@@ -16,10 +16,23 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
+import tempfile
+from pathlib import Path
+import yaml
+
+
+def _wrap_yaml_for_ns(src_path: str, ns: str) -> str:
+    clean_ns = ns.strip('/')
+    if not clean_ns:
+        return src_path
+    data = yaml.safe_load(Path(src_path).read_text()) or {}
+    out = Path(tempfile.gettempdir()) / f'ss_ns_{clean_ns}_{Path(src_path).name}'
+    out.write_text(yaml.safe_dump({clean_ns: data}))
+    return str(out)
 
 
 def generate_launch_description():
@@ -45,7 +58,40 @@ def generate_launch_description():
     pose_max_age_s = LaunchConfiguration('pose_max_age_s')
     terrain_cost_threshold = LaunchConfiguration('terrain_cost_threshold')
 
+    def _setup_sblp(context):
+        ns = str(context.launch_configurations.get('namespace', '')).strip('/')
+        p_file = _wrap_yaml_for_ns(LaunchConfiguration('params_file').perform(context), ns)
+        return [
+            Node(
+                package='sblp_planner',
+                executable='sblp_goal_generator',
+                name='sblp_goal_generator',
+                namespace=ns,
+                output='screen',
+                remappings=[('/tf', 'tf'), ('/tf_static', 'tf_static')],
+                parameters=[p_file, {
+                    'use_sim_time': ParameterValue(use_sim_time, value_type=bool),
+                    'use_terrain_gating': ParameterValue(use_terrain_gating, value_type=bool),
+                    'seed': ParameterValue(seed, value_type=int),
+                    'session_id': ParameterValue(session_id, value_type=str),
+                    'l_min': ParameterValue(l_min, value_type=float),
+                    'l_max': ParameterValue(l_max, value_type=float),
+                    'levy_beta': ParameterValue(levy_beta, value_type=float),
+                    'goal_timeout_s': ParameterValue(goal_timeout_s, value_type=float),
+                    'goal_progress_timeout_s': ParameterValue(goal_progress_timeout_s, value_type=float),
+                    'goal_progress_distance_m': ParameterValue(goal_progress_distance_m, value_type=float),
+                    'pose_max_age_s': ParameterValue(pose_max_age_s, value_type=float),
+                    'terrain_costmap_path': terrain_map,
+                    'terrain_cost_threshold': ParameterValue(terrain_cost_threshold, value_type=float),
+                    'terrain_origin_x': -450.0,
+                    'terrain_origin_y': -150.0,
+                    'terrain_resolution': 1.0,
+                }],
+            )
+        ]
+
     return LaunchDescription([
+        DeclareLaunchArgument('namespace', default_value=''),
         DeclareLaunchArgument('params_file', default_value=default_config,
                               description='Path to sblp_params.yaml'),
         DeclareLaunchArgument('use_sim_time', default_value='true'),
@@ -64,28 +110,5 @@ def generate_launch_description():
         DeclareLaunchArgument('goal_progress_distance_m', default_value='0.5'),
         DeclareLaunchArgument('pose_max_age_s', default_value='2.0'),
         DeclareLaunchArgument('terrain_cost_threshold', default_value='0.8'),
-        Node(
-            package='sblp_planner',
-            executable='sblp_goal_generator',
-            name='sblp_goal_generator',
-            output='screen',
-            parameters=[params_file, {
-                'use_sim_time': ParameterValue(use_sim_time, value_type=bool),
-                'use_terrain_gating': ParameterValue(use_terrain_gating, value_type=bool),
-                'seed': ParameterValue(seed, value_type=int),
-                'session_id': ParameterValue(session_id, value_type=str),
-                'l_min': ParameterValue(l_min, value_type=float),
-                'l_max': ParameterValue(l_max, value_type=float),
-                'levy_beta': ParameterValue(levy_beta, value_type=float),
-                'goal_timeout_s': ParameterValue(goal_timeout_s, value_type=float),
-                'goal_progress_timeout_s': ParameterValue(goal_progress_timeout_s, value_type=float),
-                'goal_progress_distance_m': ParameterValue(goal_progress_distance_m, value_type=float),
-                'pose_max_age_s': ParameterValue(pose_max_age_s, value_type=float),
-                'terrain_costmap_path': terrain_map,
-                'terrain_cost_threshold': ParameterValue(terrain_cost_threshold, value_type=float),
-                'terrain_origin_x': -450.0,
-                'terrain_origin_y': -150.0,
-                'terrain_resolution': 1.0,
-            }],
-        ),
+        OpaqueFunction(function=_setup_sblp),
     ])
