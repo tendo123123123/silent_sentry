@@ -1,0 +1,15 @@
+finding_id,claim,verdict,evidence_source,notes
+P0.1,tf_provenance.csv has exact=0 fallback=0 unavailable=1435,CONFIRMED,task45 tf_provenance.csv,"exact=0, fallback=0, unavailable=1435"
+P0.2,"RobotTelemetry TransformListener subscribed to global /tf,/tf_static",CONFIRMED,task45_dual_nav.py,ROS2 tf2 TransformListener uses global /tf unless tf/tf_static explicitly remapped
+P0.3,All 8 command_authority rows report cmd_vel_max_pubs=2,CONFIRMED,task45 command_authority_results.csv,"pubs=[2, 2, 2, 2, 2, 2, 2, 2]"
+P0.4,Emergency publisher in RobotTelemetry accounts for 2nd endpoint,CONFIRMED,task45_dual_nav.py,create_publisher(/{bot}/cmd_vel) exists permanently=True
+P0.5,task45_report.py prefers passing executions across campaign attempts,CONFIRMED,task45_report.py,if sid not in stages_map or st.get('pass')
+P0.6,Task 45 replay report ran synthetic tests without live trace replay,CONFIRMED,task45 replay_verification.json,only test_task45_integrity.py recorded
+P0.7,r3 replay loop in task45_report.py contains only pass,CONFIRMED,task45_report.py,literal pass body
+P0.8,R7 verifies IMU loss without stale-estimator verdict or stop check,CONFIRMED,task45 dual_robot_fault_isolation.csv,only alpha_deltas and beta_deltas recorded
+P0.9,R6 checks SBLP states without UUID-linked cancel & physical stop,CONFIRMED,task45 dual_robot_fault_isolation.csv,"only alpha_accepted,beta_accepted,term_b_ok,alpha_state,beta_state"
+P0.10,Global /clock bridge owned by Alpha,CONFIRMED,task45_dual_nav.py,if bot != 'alpha': strips /clock
+P0.11,6/8 stop_request_s precede terminal_result_s,CONFIRMED,task45 corrected_goal_timeline.csv,6/8 preceded terminal_result_s because t_stop_req used latest gz sample stamp instead of actual event time
+P0.12,6 paired 80m trials base=1.0815167m cand=0.4138000m,CONFIRMED,task45 localization_repeatability.csv,"base=1.0815167m, cand=0.4138000m"
+P0.13,Task 43 collapse reproduced under identical load?,NOT_COMPLETED,task44/task45 controlled baseline,P4/P2 base range 0.9216-0.9422 vs T43 0.8619-0.8862; full synchronous SBLP base load not re-run
+P0.14,Task 44 SBLP repeats & matched fixed-goal comparison completed?,PARTIALLY_COMPLETED,task44/task45,"seed42/101/2026/7/777 run once in T44 P6; T45 fixed-goal r1-r3 done, T45 SBLP repeats pending"
