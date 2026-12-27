@@ -127,7 +127,9 @@ public:
       double best_rev_gap = 0.0;
       for (double rd : rev_dists) {
         for (double rk : rev_ks) {
-          const double rear_gap = clearance(rk, -rd, obstacles);
+          const double rear_gap = cfg_.enable_short_escape_arcs
+            ? reverseEscapeClearance(rk, -rd, obstacles)
+            : clearance(rk, -rd, obstacles);
           if (rear_gap <= 0) continue;
           if (pose_allowed && !arcAllowed(rk, -rd, pose_allowed)) {
             ++gf_blocked;
@@ -161,6 +163,40 @@ private:
     }
     return true;
   }
+  // Task 51 P2.3: For reverse escape arcs, allow backing away from a front-bumper
+  // obstacle (p.x > 0 at s = 0) ONLY if clearance strictly grows along every future
+  // pose (i >= 1) and no rear/side obstacle overlaps the padded footprint at s = 0.
+  double reverseEscapeClearance(double k, double length,
+                                const std::vector<ObstaclePoint> & obstacles) const {
+    double gap = std::numeric_limits<double>::infinity();
+    const int steps = std::max(1, static_cast<int>(std::ceil(std::abs(length) / 0.1)));
+    // Check i = 0 strictly against obstacles at/behind center (never reverse into rear contact).
+    for (const auto & p : obstacles) {
+      if (p.x > 0.0) continue;
+      const double bx = std::abs(p.x) - cfg_.half_length;
+      const double by = std::abs(p.y) - cfg_.half_width;
+      const double d = std::hypot(std::max(0.0, bx), std::max(0.0, by)) - 0.05;
+      if (d <= 0) return 0;
+    }
+    // Check i = 1..steps with full padded footprint against ALL obstacles.
+    for (int i = 1; i <= steps; ++i) {
+      const double s = length * i / steps;
+      const double theta = k * s;
+      const double x = std::abs(k) < 1e-8 ? s : std::sin(theta) / k;
+      const double y = std::abs(k) < 1e-8 ? 0.0 : (1 - std::cos(theta)) / k;
+      const double c = std::cos(theta), sn = std::sin(theta);
+      for (const auto & p : obstacles) {
+        const double dx = p.x - x, dy = p.y - y;
+        const double bx = std::abs(c * dx + sn * dy) - cfg_.half_length;
+        const double by = std::abs(-sn * dx + c * dy) - cfg_.half_width;
+        const double d = std::hypot(std::max(0.0, bx), std::max(0.0, by)) - 0.05;
+        if (d <= 0) return 0;
+        gap = std::min(gap, d);
+      }
+    }
+    return gap;
+  }
+
   double clearance(double k, double length,
                    const std::vector<ObstaclePoint> & obstacles) const {
     double gap = std::numeric_limits<double>::infinity();
