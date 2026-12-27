@@ -347,11 +347,30 @@ class SBLPGoalGenerator(Node):
                 sd = footprint_signed_distance(
                     pose_now[0], pose_now[1], pose_now[2],
                     self.core.polygon, bounds=self.core.cfg.footprint_bounds)
-                is_rec = sess is not None and sess.state == SessionState.RECOVERING
-                if sd < 0.0 and not is_rec:
-                    gf_breach = 'footprint_outside_geofence'
-                elif sd < margin and not is_rec:
-                    gf_breach = 'geofence_runtime_margin_breach'
+                # Task 51 P0.8: NEVER bypass operational geofence containment during recovery!
+                if sd < 0.0:
+                    # Only permit an active recovery goal whose endpoint is STRICTLY inside the polygon.
+                    rec_inward = (
+                        sess is not None and sess.state == SessionState.RECOVERING
+                        and self._active_goal_xy is not None
+                        and footprint_signed_distance(
+                            self._active_goal_xy[0], self._active_goal_xy[1],
+                            self._active_goal_yaw or 0.0,
+                            self.core.polygon, bounds=self.core.cfg.footprint_bounds) > 0.5
+                    )
+                    if not rec_inward:
+                        gf_breach = 'footprint_outside_geofence'
+                elif sd < margin:
+                    rec_inward = (
+                        sess is not None and sess.state == SessionState.RECOVERING
+                        and self._active_goal_xy is not None
+                        and footprint_signed_distance(
+                            self._active_goal_xy[0], self._active_goal_xy[1],
+                            self._active_goal_yaw or 0.0,
+                            self.core.polygon, bounds=self.core.cfg.footprint_bounds) > sd + 0.5
+                    )
+                    if not rec_inward:
+                        gf_breach = 'geofence_runtime_margin_breach'
             reason = (gf_breach if gf_breach is not None else
                       'pose unavailable or stale' if distance is None else
                       'no map-frame goal progress' if stalled else

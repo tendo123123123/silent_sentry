@@ -77,6 +77,10 @@ class APFController : public nav2_core::Controller {
   double footprintSignedDistance(double x, double y, double yaw,
                                  const std::vector<ObstaclePoint> & poly,
                                  double margin_m) const;
+  static bool segmentsIntersect(const ObstaclePoint & a1, const ObstaclePoint & a2,
+                                const ObstaclePoint & b1, const ObstaclePoint & b2);
+  static bool footprintContainedExact(const std::array<ObstaclePoint, 4> & corners,
+                                      const std::vector<ObstaclePoint> & poly);
 
   // Force computation
   using Vec2 = ObstaclePoint;
@@ -147,7 +151,10 @@ class APFController : public nav2_core::Controller {
   // Task 50: continuous estimated-footprint geofence protection & curved reverse
   bool enable_geofence_protection_{false};
   bool enable_curved_reverse_{false};
+  bool enable_short_escape_arcs_{false};
   double geofence_margin_m_{0.6};
+  double geofence_uncertainty_gain_{0.0};
+  double geofence_max_margin_m_{2.5};
   std::string geofence_frame_{"map"};
   std::string geofence_state_topic_{"sblp/session_state"};
   std::mutex geofence_mutex_;

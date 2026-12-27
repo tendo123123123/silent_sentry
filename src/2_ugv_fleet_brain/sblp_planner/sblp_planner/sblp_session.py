@@ -308,34 +308,47 @@ class SBLPSessionManager:
         was_recovery = rec is not None and rec.goal_kind == 'recovery'
 
         if status_label == 'SUCCEEDED':
-            # Compute meaningful progress against failure anchor when recovering.
-            disp_from_anchor = None
-            if self.local_failure_anchor_xy is not None and est_xy is not None:
-                disp_from_anchor = math.hypot(
-                    est_xy[0] - self.local_failure_anchor_xy[0],
-                    est_xy[1] - self.local_failure_anchor_xy[1],
-                )
+            # Task 51 P0.4: Recovery success STRICTLY requires finite, non-None
+            # failure anchor AND terminal estimated position with verified displacement!
+            anchor_ok = (
+                self.local_failure_anchor_xy is not None
+                and all(math.isfinite(float(v)) for v in self.local_failure_anchor_xy)
+            )
+            est_ok = (
+                est_xy is not None
+                and all(math.isfinite(float(v)) for v in est_xy)
+            )
+            disp_from_anchor = (
+                math.hypot(float(est_xy[0]) - float(self.local_failure_anchor_xy[0]),
+                           float(est_xy[1]) - float(self.local_failure_anchor_xy[1]))
+                if (anchor_ok and est_ok) else None
+            )
             if was_recovery and self.enable_failure_recovery:
-                if disp_from_anchor is None or disp_from_anchor >= self.recovery_progress_m:
+                if disp_from_anchor is not None and disp_from_anchor >= self.recovery_progress_m:
                     self.state = SessionState.RECOVERY_VERIFICATION
-                    self._record_transition('RECOVERY_VERIFICATION', sim_t_s, f'disp={disp_from_anchor}')
+                    self._record_transition('RECOVERY_VERIFICATION', sim_t_s, f'disp={disp_from_anchor:.3f}m')
                     self.successful_recoveries += 1
                     self.consecutive_aborts = 0
                     self.local_cluster_aborts = 0
                     self.local_failure_anchor_xy = None
                     self.recovery_attempts = 0
                     self.state = SessionState.ACTIVE
-                    self._record_transition('RECOVERY_SUCCEEDED', sim_t_s, f'disp={disp_from_anchor}')
+                    self._record_transition('RECOVERY_SUCCEEDED', sim_t_s, f'disp={disp_from_anchor:.3f}m')
                 else:
                     self.failed_recoveries += 1
-                    self._record_transition('RECOVERY_FAILED', sim_t_s, f'insufficient_progress:{disp_from_anchor:.2f}m')
+                    detail = (
+                        'missing_or_nonfinite_progress_evidence'
+                        if disp_from_anchor is None
+                        else f'insufficient_progress:{disp_from_anchor:.2f}m'
+                    )
+                    self._record_transition('RECOVERY_FAILED', sim_t_s, detail)
                     if self.recovery_attempts >= self.max_recovery_attempts:
-                        self.enter_safe_hold('recovery_insufficient_progress', sim_t_s)
+                        self.enter_safe_hold(detail, sim_t_s)
                     else:
                         self.state = SessionState.RECOVERY_PENDING
             else:
                 self.consecutive_aborts = 0
-                if disp_from_anchor is None or disp_from_anchor >= self.local_cluster_radius_m:
+                if disp_from_anchor is not None and disp_from_anchor >= self.local_cluster_radius_m:
                     self.local_cluster_aborts = 0
                     self.local_failure_anchor_xy = None
                     self.recovery_attempts = 0

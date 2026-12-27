@@ -200,3 +200,108 @@ TEST_F(APFTest, ClearTurnSpeedConfigurableAndObstacleGated) {
   ct_ctrl.deactivate(); ct_ctrl.cleanup();
   executor.remove_node(node2->get_node_base_interface());
 }
+
+TEST_F(APFTest, GeofenceFailClosedOnMissingPolygonOrTF) {
+  auto n = std::make_shared<rclcpp_lifecycle::LifecycleNode>("apf_test_gf_fc");
+  auto tf_buf = std::make_shared<tf2_ros::Buffer>(n->get_clock());
+  n->declare_parameter("FollowPath.enable_geofence_protection", true);
+  n->declare_parameter("FollowPath.geofence_margin_m", 0.6);
+  // 1) Missing polygon -> MUST fail closed!
+  bot_navigation::APFController c1;
+  c1.configure(n, "FollowPath", tf_buf, nullptr);
+  c1.activate();
+  executor.add_node(n->get_node_base_interface());
+  for (int i = 0; i < 100 && scan_pub->get_subscription_count() < 2; ++i) {
+    executor.spin_some(); std::this_thread::sleep_for(10ms);
+  }
+  nav_msgs::msg::Path path;
+  path.header.frame_id = "odom";
+  geometry_msgs::msg::PoseStamped g;
+  g.header.frame_id = "odom"; g.pose.position.x = 5.0; g.pose.orientation.w = 1;
+  path.poses.push_back(g);
+  c1.setPlan(path);
+  sensors();
+  geometry_msgs::msg::PoseStamped pose;
+  pose.header.frame_id = "odom"; pose.header.stamp = n->now(); pose.pose.orientation.w = 1;
+  EXPECT_THROW(c1.computeVelocityCommands(pose, geometry_msgs::msg::Twist(), nullptr),
+               nav2_core::NoValidControl);
+  c1.deactivate(); c1.cleanup();
+
+  // 2) Valid polygon but missing map->odom TF -> MUST fail closed!
+  auto n2 = std::make_shared<rclcpp_lifecycle::LifecycleNode>("apf_test_gf_notf");
+  auto tf_buf2 = std::make_shared<tf2_ros::Buffer>(n2->get_clock());
+  n2->declare_parameter("FollowPath.enable_geofence_protection", true);
+  n2->declare_parameter("FollowPath.geofence_polygon", std::vector<double>{-20,-20, 20,-20, 20,20, -20,20});
+  bot_navigation::APFController c2;
+  c2.configure(n2, "FollowPath", tf_buf2, nullptr);
+  c2.activate();
+  executor.add_node(n2->get_node_base_interface());
+  for (int i = 0; i < 100 && scan_pub->get_subscription_count() < 2; ++i) {
+    executor.spin_some(); std::this_thread::sleep_for(10ms);
+  }
+  c2.setPlan(path);
+  sensors();
+  pose.header.stamp = n2->now();
+  EXPECT_THROW(c2.computeVelocityCommands(pose, geometry_msgs::msg::Twist(), nullptr),
+               nav2_core::NoValidControl);
+  c2.deactivate(); c2.cleanup();
+  executor.remove_node(n->get_node_base_interface());
+  executor.remove_node(n2->get_node_base_interface());
+}
+
+TEST_F(APFTest, GeofenceByValueTransformDeterminism) {
+  auto n = std::make_shared<rclcpp_lifecycle::LifecycleNode>("apf_test_gf_val");
+  auto tf_buf = std::make_shared<tf2_ros::Buffer>(n->get_clock());
+  geometry_msgs::msg::TransformStamped t;
+  t.header.frame_id = "map"; t.child_frame_id = "odom"; t.header.stamp = n->now();
+  t.transform.translation.x = 12.5; t.transform.translation.y = -4.0;
+  t.transform.rotation.z = std::sin(0.35); t.transform.rotation.w = std::cos(0.35);
+  tf_buf->setTransform(t, "test", true);
+
+  n->declare_parameter("FollowPath.enable_geofence_protection", true);
+  n->declare_parameter("FollowPath.geofence_margin_m", 0.5);
+  n->declare_parameter("FollowPath.geofence_polygon", std::vector<double>{0,-15, 25,-15, 25,10, 0,10});
+  bot_navigation::APFController c;
+  c.configure(n, "FollowPath", tf_buf, nullptr);
+  c.activate();
+  executor.add_node(n->get_node_base_interface());
+  for (int i = 0; i < 100 && scan_pub->get_subscription_count() < 2; ++i) {
+    executor.spin_some(); std::this_thread::sleep_for(10ms);
+  }
+  nav_msgs::msg::Path path;
+  path.header.frame_id = "odom";
+  geometry_msgs::msg::PoseStamped g;
+  g.header.frame_id = "odom"; g.pose.position.x = 6.0; g.pose.orientation.w = 1;
+  path.poses.push_back(g);
+  c.setPlan(path);
+  sensors();
+  geometry_msgs::msg::PoseStamped pose;
+  pose.header.frame_id = "odom"; pose.header.stamp = n->now(); pose.pose.orientation.w = 1;
+  const auto first = c.computeVelocityCommands(pose, geometry_msgs::msg::Twist(), nullptr).twist;
+  for (int k = 0; k < 5; ++k) {
+    pose.header.stamp = n->now();
+    sensors();
+    const auto again = c.computeVelocityCommands(pose, geometry_msgs::msg::Twist(), nullptr).twist;
+    EXPECT_NEAR(again.linear.x, first.linear.x, 1e-9);
+    EXPECT_NEAR(again.angular.z, first.angular.z, 1e-9);
+  }
+  c.deactivate(); c.cleanup();
+  executor.remove_node(n->get_node_base_interface());
+}
+
+TEST_F(APFTest, ShortEscapeArcClearsWallAtFourMeters) {
+  bot_navigation::AckermannAvoidance::Config cfg;
+  cfg.radius = 3.36; cfg.horizon = 6.0; cfg.enable_short_escape_arcs = false;
+  std::vector<bot_navigation::ObstaclePoint> obs;
+  for (double y = -8.0; y <= 8.0; y += 0.25) obs.push_back({4.0, y});
+  // Rear also blocked -> default 6m-only forward selector fails
+  for (double y = -4.0; y <= 4.0; y += 0.25) obs.push_back({-1.5, y});
+  bot_navigation::AckermannAvoidance base(cfg);
+  EXPECT_FALSE(base.select(10.0, 0.0, 0.0, obs, true).valid);
+
+  cfg.enable_short_escape_arcs = true; cfg.escape_horizon = 2.0;
+  bot_navigation::AckermannAvoidance esc(cfg);
+  const auto arc = esc.select(10.0, 0.0, 0.0, obs, true);
+  EXPECT_TRUE(arc.valid);
+  EXPECT_FALSE(arc.reverse);
+}

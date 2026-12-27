@@ -140,7 +140,12 @@ void APFController::configure(
   nav2_util::declare_parameter_if_not_declared(node, name + ".enable_curved_reverse",
     rclcpp::ParameterValue(false));
   node->get_parameter(name + ".enable_curved_reverse", enable_curved_reverse_);
+  nav2_util::declare_parameter_if_not_declared(node, name + ".enable_short_escape_arcs",
+    rclcpp::ParameterValue(false));
+  node->get_parameter(name + ".enable_short_escape_arcs", enable_short_escape_arcs_);
   read_double("geofence_margin_m", geofence_margin_m_);
+  read_double("geofence_uncertainty_gain", geofence_uncertainty_gain_);
+  read_double("geofence_max_margin_m", geofence_max_margin_m_);
   nav2_util::declare_parameter_if_not_declared(node, name + ".geofence_frame",
     rclcpp::ParameterValue(std::string("map")));
   node->get_parameter(name + ".geofence_frame", geofence_frame_);
@@ -174,6 +179,7 @@ void APFController::configure(
   avoidance_cfg.radius = min_turning_radius_;
   avoidance_cfg.horizon = avoidance_horizon_;
   avoidance_cfg.enable_curved_reverse = enable_curved_reverse_;
+  avoidance_cfg.enable_short_escape_arcs = enable_short_escape_arcs_;
   avoidance_ = AckermannAvoidance(avoidance_cfg);
 
   RCLCPP_INFO(logger_, "APFController configured:");
@@ -348,12 +354,73 @@ bool APFController::pointInGeofence(double x, double y, const std::vector<Obstac
   return inside;
 }
 
+static double segCross(const ObstaclePoint & a, const ObstaclePoint & b,
+                       const ObstaclePoint & c) {
+  return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+}
+
+bool APFController::segmentsIntersect(
+    const ObstaclePoint & a1, const ObstaclePoint & a2,
+    const ObstaclePoint & b1, const ObstaclePoint & b2) {
+  constexpr double eps = 1e-9;
+  const double o1 = segCross(a1, a2, b1);
+  const double o2 = segCross(a1, a2, b2);
+  const double o3 = segCross(b1, b2, a1);
+  const double o4 = segCross(b1, b2, a2);
+  if (((o1 > eps && o2 < -eps) || (o1 < -eps && o2 > eps)) &&
+      ((o3 > eps && o4 < -eps) || (o3 < -eps && o4 > eps))) {
+    return true;
+  }
+  return ptToSegDist(b1.x, b1.y, a1.x, a1.y, a2.x, a2.y) <= eps ||
+         ptToSegDist(b2.x, b2.y, a1.x, a1.y, a2.x, a2.y) <= eps ||
+         ptToSegDist(a1.x, a1.y, b1.x, b1.y, b2.x, b2.y) <= eps ||
+         ptToSegDist(a2.x, a2.y, b1.x, b1.y, b2.x, b2.y) <= eps;
+}
+
+bool APFController::footprintContainedExact(
+    const std::array<ObstaclePoint, 4> & corners,
+    const std::vector<ObstaclePoint> & poly) {
+  // Exact concave-safe check: all 4 corners inside, NO footprint edge crosses any
+  // polygon edge, and NO polygon vertex lies strictly inside the footprint quad.
+  if (poly.size() < 3) return false;
+  for (size_t i = 0; i < 4; ++i) {
+    const auto & c1 = corners[i];
+    const auto & c2 = corners[(i + 1) % 4];
+    for (size_t j = 0; j < poly.size(); ++j) {
+      const auto & e1 = poly[j];
+      const auto & e2 = poly[(j + 1) % poly.size()];
+      // Proper interior crossing invalidates containment even when all 4 corners are inside!
+      constexpr double eps = 1e-9;
+      const double o1 = segCross(c1, c2, e1);
+      const double o2 = segCross(c1, c2, e2);
+      const double o3 = segCross(e1, e2, c1);
+      const double o4 = segCross(e1, e2, c2);
+      if (((o1 > eps && o2 < -eps) || (o1 < -eps && o2 > eps)) &&
+          ((o3 > eps && o4 < -eps) || (o3 < -eps && o4 > eps))) {
+        return false;
+      }
+    }
+  }
+  // Check no polygon vertex lies strictly inside the footprint quad (convex CCW corners).
+  for (const auto & v : poly) {
+    bool inside_quad = true;
+    for (size_t i = 0; i < 4; ++i) {
+      if (segCross(corners[i], corners[(i + 1) % 4], v) <= 1e-9) {
+        inside_quad = false;
+        break;
+      }
+    }
+    if (inside_quad) return false;
+  }
+  return true;
+}
+
 double APFController::footprintSignedDistance(
     double x, double y, double yaw,
     const std::vector<ObstaclePoint> & poly,
     double margin_m) const {
   if (poly.size() < 3) return -std::numeric_limits<double>::infinity();
-  // ALPHA_FULL_COLLISION_BOUNDS expanded by localization/braking margin_m
+  // ALPHA_FULL_COLLISION_BOUNDS expanded by localization/braking margin_m (CCW order)
   const double xmin = -0.685 - margin_m, xmax = 0.700 + margin_m;
   const double ymin = -0.405 - margin_m, ymax = 0.405 + margin_m;
   const double c = std::cos(yaw), s = std::sin(yaw);
@@ -364,6 +431,7 @@ double APFController::footprintSignedDistance(
     {x + xmin * c - ymax * s, y + xmin * s + ymax * c},
   }};
   double min_d = std::numeric_limits<double>::infinity();
+  bool all_in = true;
   for (const auto & pt : corners) {
     const bool in = pointInGeofence(pt.x, pt.y, poly);
     double d_edge = std::numeric_limits<double>::infinity();
@@ -373,7 +441,13 @@ double APFController::footprintSignedDistance(
       d_edge = std::min(d_edge, ptToSegDist(pt.x, pt.y, e1.x, e1.y, e2.x, e2.y));
     }
     const double sd = in ? d_edge : -d_edge;
+    if (!in) all_in = false;
     min_d = std::min(min_d, sd);
+  }
+  if (!all_in) return min_d;
+  // Task 51 P0.9: Exact concave-polygon edge/vertex check.
+  if (!footprintContainedExact(corners, poly)) {
+    return -1e-3;
   }
   return min_d;
 }
@@ -505,51 +579,65 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
   const bool reverse_allowed = !reversing_ ||
     (now - reverse_started_).seconds() < reverse_max_time_;
 
-  // Task 50 P4.2: Continuous estimated-footprint geofence protection on candidate arcs.
+  // Task 51 P0.6/P0.7/P4.2: Value-captured (zero dangling refs!) fail-closed geofence gate.
   std::function<bool(double, double, double)> geofence_pred = nullptr;
   bool gf_active = false;
   int gf_ver = -1;
   double gf_cur_sd = 0.0;
-  std::vector<ObstaclePoint> gf_poly_copy;
+  double eff_margin = geofence_margin_m_;
   if (enable_geofence_protection_) {
+    std::vector<ObstaclePoint> gf_poly_copy;
     {
       std::lock_guard<std::mutex> lock(geofence_mutex_);
       gf_poly_copy = geofence_poly_;
       gf_ver = geofence_poly_ver_;
     }
-    if (gf_poly_copy.size() >= 3 && tf_) {
-      try {
-        const auto tf_mp = tf_->lookupTransform(
-          geofence_frame_, pose.header.frame_id, tf2::TimePointZero,
-          tf2::durationFromSec(0.05));
-        const double tx = tf_mp.transform.translation.x;
-        const double ty = tf_mp.transform.translation.y;
-        const double tyaw = tf2::getYaw(tf_mp.transform.rotation);
-        const double ct = std::cos(tyaw), st = std::sin(tyaw);
-        auto odom_to_map = [&](double ox, double oy, double oyaw) {
-          return std::array<double, 3>{
-            tx + ct * ox - st * oy,
-            ty + st * ox + ct * oy,
-            oyaw + tyaw};
-        };
-        const auto cur_m = odom_to_map(rx, ry, ryaw);
-        gf_cur_sd = footprintSignedDistance(cur_m[0], cur_m[1], cur_m[2], gf_poly_copy, geofence_margin_m_);
-        gf_active = true;
-        geofence_pred = [&, odom_to_map](double bx, double by, double btheta) -> bool {
-          const double ox = rx + c_yaw * bx - s_yaw * by;
-          const double oy = ry + s_yaw * bx + c_yaw * by;
-          const auto m = odom_to_map(ox, oy, ryaw + btheta);
-          const double sd = footprintSignedDistance(m[0], m[1], m[2], gf_poly_copy, geofence_margin_m_);
-          if (gf_cur_sd >= 0.0) {
-            return sd >= 0.0;
-          }
-          // Already inside margin or outside: allow ONLY arcs that strictly move inward.
-          return sd > gf_cur_sd;
-        };
-      } catch (const tf2::TransformException &) {
-        gf_active = false;
-      }
+    // Fail-closed: if geofence protection is enabled, missing polygon or TF MUST stop motion.
+    if (gf_poly_copy.size() < 3) {
+      throw nav2_core::NoValidControl("APF: geofence polygon missing or invalid (fail-closed)");
     }
+    if (!tf_) {
+      throw nav2_core::NoValidControl("APF: geofence TF buffer unavailable (fail-closed)");
+    }
+    geometry_msgs::msg::TransformStamped tf_mp;
+    try {
+      tf_mp = tf_->lookupTransform(
+        geofence_frame_, pose.header.frame_id, tf2::TimePointZero,
+        tf2::durationFromSec(0.05));
+    } catch (const tf2::TransformException &) {
+      throw nav2_core::NoValidControl("APF: geofence transform unavailable (fail-closed)");
+    }
+    // Add chord-sagitta bound (0.06 m) + transform-age uncertainty allowance when configured.
+    const double tf_age_s = std::max(0.0, (now - rclcpp::Time(tf_mp.header.stamp)).seconds());
+    eff_margin = std::clamp(
+      geofence_margin_m_ + 0.06 + geofence_uncertainty_gain_ * tf_age_s,
+      geofence_margin_m_,
+      geofence_max_margin_m_);
+    const double tx = tf_mp.transform.translation.x;
+    const double ty = tf_mp.transform.translation.y;
+    const double tyaw = tf2::getYaw(tf_mp.transform.rotation);
+    const double ct = std::cos(tyaw), st = std::sin(tyaw);
+    const double cur_mx = tx + ct * rx - st * ry;
+    const double cur_my = ty + st * rx + ct * ry;
+    const double cur_myaw = ryaw + tyaw;
+    gf_cur_sd = footprintSignedDistance(cur_mx, cur_my, cur_myaw, gf_poly_copy, eff_margin);
+    gf_active = true;
+    // STRICT by-value captures ONLY (zero references to stack/block locals!).
+    geofence_pred = [this, rx, ry, ryaw, c_yaw, s_yaw, tx, ty, ct, st, tyaw,
+                     eff_margin, gf_cur_sd, poly = std::move(gf_poly_copy)](
+                        double bx, double by, double btheta) -> bool {
+      const double ox = rx + c_yaw * bx - s_yaw * by;
+      const double oy = ry + s_yaw * bx + c_yaw * by;
+      const double mx = tx + ct * ox - st * oy;
+      const double my = ty + st * ox + ct * oy;
+      const double myaw = ryaw + btheta + tyaw;
+      const double sd = footprintSignedDistance(mx, my, myaw, poly, eff_margin);
+      if (gf_cur_sd >= 0.0) {
+        return sd >= 0.0;
+      }
+      // Already inside margin or outside: allow ONLY arcs that strictly move inward.
+      return sd > gf_cur_sd;
+    };
   }
 
   const auto arc = avoidance_.select(goal_rx, goal_ry, desired_heading,
