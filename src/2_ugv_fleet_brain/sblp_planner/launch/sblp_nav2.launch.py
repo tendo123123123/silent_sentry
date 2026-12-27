@@ -59,6 +59,10 @@ def generate_launch_description():
     goal_progress_distance_m = LaunchConfiguration('goal_progress_distance_m')
     pose_max_age_s = LaunchConfiguration('pose_max_age_s')
     terrain_cost_threshold = LaunchConfiguration('terrain_cost_threshold')
+    enable_failure_recovery = LaunchConfiguration('enable_failure_recovery')
+    max_consecutive_aborts = LaunchConfiguration('max_consecutive_aborts')
+    max_recovery_attempts = LaunchConfiguration('max_recovery_attempts')
+    geofence_runtime_margin_m = LaunchConfiguration('geofence_runtime_margin_m')
 
     def _setup_sblp(context):
         ns = str(context.launch_configurations.get('namespace', '')).strip('/')
@@ -88,6 +92,10 @@ def generate_launch_description():
                     'terrain_origin_x': -450.0,
                     'terrain_origin_y': -150.0,
                     'terrain_resolution': 1.0,
+                    'enable_failure_recovery': ParameterValue(enable_failure_recovery, value_type=bool),
+                    'max_consecutive_aborts': ParameterValue(max_consecutive_aborts, value_type=int),
+                    'max_recovery_attempts': ParameterValue(max_recovery_attempts, value_type=int),
+                    'geofence_runtime_margin_m': ParameterValue(geofence_runtime_margin_m, value_type=float),
                 }],
             )
         ]
@@ -112,5 +120,9 @@ def generate_launch_description():
         DeclareLaunchArgument('goal_progress_distance_m', default_value='0.5'),
         DeclareLaunchArgument('pose_max_age_s', default_value='2.0'),
         DeclareLaunchArgument('terrain_cost_threshold', default_value='0.8'),
+        DeclareLaunchArgument('enable_failure_recovery', default_value='true'),
+        DeclareLaunchArgument('max_consecutive_aborts', default_value='3'),
+        DeclareLaunchArgument('max_recovery_attempts', default_value='2'),
+        DeclareLaunchArgument('geofence_runtime_margin_m', default_value='0.25'),
         OpaqueFunction(function=_setup_sblp),
     ])

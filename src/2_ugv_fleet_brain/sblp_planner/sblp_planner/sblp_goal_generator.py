@@ -34,10 +34,12 @@ from sblp_planner.sblp_core import (
     NoValidWaypoint,
     SBLPConfig,
     SBLPCore,
+    Waypoint,
     footprint_in_polygon,
+    footprint_signed_distance,
     reshape_flat_polygon,
 )
-from sblp_planner.sblp_session import SBLPSessionManager
+from sblp_planner.sblp_session import SBLPSessionManager, SessionState
 from sblp_planner.sblp_terrain import load_terrain_costmap
 
 
@@ -82,6 +84,13 @@ class SBLPGoalGenerator(Node):
         self.declare_parameter('terrain_resolution', 1.0)
         self.declare_parameter('terrain_cost_threshold', 0.7)
         self.declare_parameter('terrain_flip_y', True)
+        # Task 50: bounded failure recovery & runtime geofence margin
+        self.declare_parameter('enable_failure_recovery', True)
+        self.declare_parameter('max_consecutive_aborts', 3)
+        self.declare_parameter('max_recovery_attempts', 2)
+        self.declare_parameter('local_cluster_radius_m', 2.0)
+        self.declare_parameter('recovery_progress_m', 2.0)
+        self.declare_parameter('geofence_runtime_margin_m', 0.25)
 
         gp = self.get_parameter
         seed = gp('seed').value
@@ -95,6 +104,7 @@ class SBLPGoalGenerator(Node):
         self.pose_max_age_s = gp('pose_max_age_s').value
         self.progress_timeout_s = gp('goal_progress_timeout_s').value
         self.progress_distance_m = gp('goal_progress_distance_m').value
+        self.geofence_runtime_margin_m = float(gp('geofence_runtime_margin_m').value)
 
         config = SBLPConfig(
             max_linear_vel=gp('max_linear_vel').value,
@@ -126,7 +136,16 @@ class SBLPGoalGenerator(Node):
                 f'threshold={gp("terrain_cost_threshold").value})')
 
         self.core = SBLPCore(config, rng=rng, terrain_cost_fn=terrain_fn)
-        self.session = SBLPSessionManager(session_id=self.session_id, seed=self.seed)
+        self.session = SBLPSessionManager(
+            session_id=self.session_id,
+            seed=self.seed,
+            enable_failure_recovery=bool(gp('enable_failure_recovery').value),
+            max_consecutive_aborts=int(gp('max_consecutive_aborts').value),
+            max_recovery_attempts=int(gp('max_recovery_attempts').value),
+            local_cluster_radius_m=float(gp('local_cluster_radius_m').value),
+            recovery_progress_m=float(gp('recovery_progress_m').value),
+        )
+        self._last_emitted_recovery_idx = 0
 
         # ── Runtime state ─────────────────────────────────────────────────
         self.busy = False
@@ -260,6 +279,42 @@ class SBLPGoalGenerator(Node):
             self._active_goal_xy[0] - pose[0],
             self._active_goal_xy[1] - pose[1]), 2)
 
+    def _flush_recovery_events(self):
+        trans = getattr(self.session, 'recovery_transitions', [])
+        idx = getattr(self, '_last_emitted_recovery_idx', 0)
+        while idx < len(trans):
+            t = trans[idx]
+            idx += 1
+            self._publish_event(None, t['event'], extra={
+                'state': t['state'],
+                'consecutive_aborts': t['consecutive_aborts'],
+                'local_cluster_aborts': t['local_cluster_aborts'],
+                'recovery_attempts': t['recovery_attempts'],
+                'detail': t['detail'],
+            })
+        self._last_emitted_recovery_idx = idx
+
+    def _select_recovery_waypoint(self, x: float, y: float, yaw: float) -> Waypoint | None:
+        """Select a collision-checked, geofence-contained recovery waypoint away from the failure cluster."""
+        # Prefer escaping opposite the last failed goal heading, then sweep 8 radial angles.
+        if self.session.last_failed_goal_xy is not None:
+            fx, fy = self.session.last_failed_goal_xy
+            base_h = math.atan2(y - fy, x - fx)
+        else:
+            base_h = yaw + math.pi
+        offsets = [0.0, math.pi / 4.0, -math.pi / 4.0, math.pi / 2.0, -math.pi / 2.0,
+                   3.0 * math.pi / 4.0, -3.0 * math.pi / 4.0, math.pi]
+        steps = [max(self.core.cfg.l_min, 8.0), 12.0]
+        for step in steps:
+            for off in offsets:
+                h = math.atan2(math.sin(base_h + off), math.cos(base_h + off))
+                cx = x + step * math.cos(h)
+                cy = y + step * math.sin(h)
+                ok, _ = self.core._route_check_detail(x, y, cx, cy, target_yaw=h)
+                if ok:
+                    return Waypoint(cx, cy, h, 'recovery', 1, step, off, {}, 'PASS')
+        return None
+
     # ── Main loop ────────────────────────────────────────────────────────
     def _tick(self):
         # Enforce strict session termination: never generate or dispatch again.
@@ -267,10 +322,18 @@ class SBLPGoalGenerator(Node):
         if sess is not None and sess.is_terminating_or_terminated:
             self._publish_session_state('terminated_idle')
             return
+        if sess is not None and sess.in_safe_hold:
+            self._publish_session_state('safe_hold_idle')
+            return
 
         if self.busy and self._goal_start is not None:
             age = (self.get_clock().now() - self._goal_start).nanoseconds / 1e9
-            distance = self._map_distance_to_goal()
+            pose_now = self._current_pose() if hasattr(self, '_current_pose') else None
+            distance = (
+                round(math.hypot(self._active_goal_xy[0] - pose_now[0], self._active_goal_xy[1] - pose_now[1]), 2)
+                if (pose_now is not None and self._active_goal_xy is not None)
+                else self._map_distance_to_goal()
+            )
             now = self.get_clock().now()
             if distance is not None and (self._progress_distance is None or
                     distance <= self._progress_distance - self.progress_distance_m):
@@ -278,7 +341,19 @@ class SBLPGoalGenerator(Node):
                 self._progress_time = now
             stalled = (self._progress_time is not None and
                        (now - self._progress_time).nanoseconds / 1e9 > self.progress_timeout_s)
-            reason = ('pose unavailable or stale' if distance is None else
+            gf_breach = None
+            margin = getattr(self, 'geofence_runtime_margin_m', 0.25)
+            if pose_now is not None and margin >= 0.0:
+                sd = footprint_signed_distance(
+                    pose_now[0], pose_now[1], pose_now[2],
+                    self.core.polygon, bounds=self.core.cfg.footprint_bounds)
+                is_rec = sess is not None and sess.state == SessionState.RECOVERING
+                if sd < 0.0 and not is_rec:
+                    gf_breach = 'footprint_outside_geofence'
+                elif sd < margin and not is_rec:
+                    gf_breach = 'geofence_runtime_margin_breach'
+            reason = (gf_breach if gf_breach is not None else
+                      'pose unavailable or stale' if distance is None else
                       'no map-frame goal progress' if stalled else
                       'goal timeout' if age > self.goal_timeout_s else None)
             if reason and not getattr(self, '_cancel_requested', False) and self._goal_handle is not None:
@@ -289,7 +364,7 @@ class SBLPGoalGenerator(Node):
                             f'{reason} after {age:.0f}s '
                             f'(last remaining={self._last_distance_remaining}, '
                             f'best remaining={self._best_distance_remaining}, '
-                            f'map distance={self._map_distance_to_goal()}, '
+                            f'map distance={distance}, '
                             f'recoveries={self._last_recoveries}); canceling and reselecting.')
                         rec_ref = sess.active_goal
                         self._goal_handle.cancel_goal_async().add_done_callback(
@@ -300,7 +375,7 @@ class SBLPGoalGenerator(Node):
                         f'SBLP: canceling: {reason} after {age:.0f}s '
                         f'(last remaining={self._last_distance_remaining}, '
                         f'best remaining={self._best_distance_remaining}, '
-                        f'map distance={self._map_distance_to_goal()}, '
+                        f'map distance={distance}, '
                         f'recoveries={self._last_recoveries}); canceling and reselecting.')
                     self._goal_handle.cancel_goal_async()
                     self._cancel_requested = True
@@ -310,6 +385,28 @@ class SBLPGoalGenerator(Node):
                 f'SBLP: holding (geofence safety hold: {self._geofence_hold_reason}); awaiting explicit valid update.',
                 throttle_duration_sec=5.0)
             return
+
+        # Task 50 bounded recovery state handling
+        if sess is not None and sess.state == SessionState.RECOVERY_PENDING:
+            if self.busy:
+                return
+            pose = self._current_pose()
+            if pose is None:
+                self.get_logger().warn('SBLP: holding recovery pending fresh pose TF.', throttle_duration_sec=5.0)
+                return
+            if not self._nav.server_is_ready():
+                return
+            rec_wp = self._select_recovery_waypoint(pose[0], pose[1], pose[2])
+            if rec_wp is None:
+                sess.enter_safe_hold('no_valid_recovery_waypoint', self._sim_now_s())
+                self._flush_recovery_events()
+                self._publish_session_state('safe_hold_entered')
+                self.get_logger().error('SBLP: no checked recovery waypoint available; entering SAFE_HOLD.')
+                return
+            self._send_goal(rec_wp, origin_pose=pose, goal_kind='recovery')
+            self._flush_recovery_events()
+            return
+
         if sess is not None and not sess.can_dispatch():
             return
         if self.busy:
@@ -346,8 +443,11 @@ class SBLPGoalGenerator(Node):
             return
         self._send_goal(wp, origin_pose=(x, y, yaw))
 
-    def _send_goal(self, wp, origin_pose=None):
-        rec = self.session.begin_goal(wp.x, wp.y, wp.step_len, wp.source, self._sim_now_s())
+    def _send_goal(self, wp, origin_pose=None, goal_kind: str = 'stochastic'):
+        orig_xy = (origin_pose[0], origin_pose[1]) if origin_pose is not None else None
+        rec = self.session.begin_goal(
+            wp.x, wp.y, wp.step_len, wp.source, self._sim_now_s(),
+            goal_kind=goal_kind, origin_xy=orig_xy)
         if rec is None:
             return
 
@@ -459,17 +559,24 @@ class SBLPGoalGenerator(Node):
     def _result_cb(self, future):
         status = future.result().status
         label = {4: 'SUCCEEDED', 5: 'CANCELED', 6: 'ABORTED'}.get(status, str(status))
-        md = self._map_distance_to_goal()
+        pose_now = self._current_pose()
+        est_xy = (pose_now[0], pose_now[1]) if pose_now is not None else None
+        md = (
+            round(math.hypot(self._active_goal_xy[0] - pose_now[0], self._active_goal_xy[1] - pose_now[1]), 2)
+            if (pose_now is not None and self._active_goal_xy is not None) else None
+        )
         rec = self.session.on_goal_result(
             label, self._sim_now_s(),
             remaining_m=self._last_distance_remaining,
             map_dist_m=md,
             recoveries=self._last_recoveries,
+            est_xy=est_xy,
         )
         self._publish_event(rec, label)
+        self._flush_recovery_events()
         suffix = ('session TERMINATED; no further waypoints.'
                   if self.session.is_terminating_or_terminated
-                  else 'generating next Lévy waypoint.')
+                  else f'state={self.session.state.value}.')
         self.get_logger().info(
             f'SBLP: goal [{rec.wp_id if rec else "?"}] finished [{label}] '
             f'(last remaining={self._last_distance_remaining}, '

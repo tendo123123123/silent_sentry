@@ -72,6 +72,11 @@ class APFController : public nav2_core::Controller {
   // Callbacks
   void scanCallback(const sensor_msgs::msg::PointCloud2::SharedPtr msg);
   void imuCallback(const sensor_msgs::msg::Imu::SharedPtr msg);
+  void sessionStateCallback(const std_msgs::msg::String::SharedPtr msg);
+  bool pointInGeofence(double x, double y, const std::vector<ObstaclePoint> & poly) const;
+  double footprintSignedDistance(double x, double y, double yaw,
+                                 const std::vector<ObstaclePoint> & poly,
+                                 double margin_m) const;
 
   // Force computation
   using Vec2 = ObstaclePoint;
@@ -93,6 +98,7 @@ class APFController : public nav2_core::Controller {
   // Subscriptions & diagnostics publisher
   rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr scan_sub_;
   rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr imu_sub_;
+  rclcpp::Subscription<std_msgs::msg::String>::SharedPtr state_sub_;
   rclcpp::Publisher<std_msgs::msg::String>::SharedPtr diag_pub_;
   rclcpp::Time last_diag_stamp_{0, 0, RCL_ROS_TIME};
 
@@ -138,6 +144,15 @@ class APFController : public nav2_core::Controller {
   double clear_turn_min_clearance_{0.5};
   double clear_turn_heading_deg_{60.0};
   double clear_turn_heading_rad_{60.0 * M_PI / 180.0};
+  // Task 50: continuous estimated-footprint geofence protection & curved reverse
+  bool enable_geofence_protection_{false};
+  bool enable_curved_reverse_{false};
+  double geofence_margin_m_{0.6};
+  std::string geofence_frame_{"map"};
+  std::string geofence_state_topic_{"sblp/session_state"};
+  std::mutex geofence_mutex_;
+  std::vector<ObstaclePoint> geofence_poly_;
+  int geofence_poly_ver_{-1};
   AckermannAvoidance avoidance_;
   rclcpp::Time reverse_started_{0, 0, RCL_ROS_TIME};
   bool reversing_{false};

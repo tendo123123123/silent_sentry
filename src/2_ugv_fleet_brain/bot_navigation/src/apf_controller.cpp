@@ -25,6 +25,7 @@
 #include <cmath>
 #include <cstdio>
 #include <limits>
+#include <regex>
 
 #include <pluginlib/class_list_macros.hpp>
 #include <nav2_util/geometry_utils.hpp>
@@ -133,6 +134,31 @@ void APFController::configure(
   read_double("clear_turn_min_clearance", clear_turn_min_clearance_);
   read_double("clear_turn_heading_deg", clear_turn_heading_deg_);
   clear_turn_heading_rad_ = clear_turn_heading_deg_ * M_PI / 180.0;
+  nav2_util::declare_parameter_if_not_declared(node, name + ".enable_geofence_protection",
+    rclcpp::ParameterValue(false));
+  node->get_parameter(name + ".enable_geofence_protection", enable_geofence_protection_);
+  nav2_util::declare_parameter_if_not_declared(node, name + ".enable_curved_reverse",
+    rclcpp::ParameterValue(false));
+  node->get_parameter(name + ".enable_curved_reverse", enable_curved_reverse_);
+  read_double("geofence_margin_m", geofence_margin_m_);
+  nav2_util::declare_parameter_if_not_declared(node, name + ".geofence_frame",
+    rclcpp::ParameterValue(std::string("map")));
+  node->get_parameter(name + ".geofence_frame", geofence_frame_);
+  nav2_util::declare_parameter_if_not_declared(node, name + ".geofence_state_topic",
+    rclcpp::ParameterValue(std::string("sblp/session_state")));
+  node->get_parameter(name + ".geofence_state_topic", geofence_state_topic_);
+  nav2_util::declare_parameter_if_not_declared(node, name + ".geofence_polygon",
+    rclcpp::ParameterValue(std::vector<double>{}));
+  std::vector<double> flat_poly;
+  node->get_parameter(name + ".geofence_polygon", flat_poly);
+  if (flat_poly.size() >= 6 && flat_poly.size() % 2 == 0) {
+    std::lock_guard<std::mutex> lock(geofence_mutex_);
+    geofence_poly_.clear();
+    for (size_t i = 0; i < flat_poly.size(); i += 2) {
+      geofence_poly_.push_back({flat_poly[i], flat_poly[i + 1]});
+    }
+    geofence_poly_ver_ = 0;
+  }
   if (k_att_ <= 0 || wheelbase_ <= 0 || min_turning_radius_ <= 0 ||
       approach_distance_ <= 0 || sensor_timeout_ <= 0 || creep_speed_ < 0 ||
       max_linear_vel_ < creep_speed_ || avoidance_horizon_ < 2.0 ||
@@ -147,6 +173,7 @@ void APFController::configure(
   AckermannAvoidance::Config avoidance_cfg;
   avoidance_cfg.radius = min_turning_radius_;
   avoidance_cfg.horizon = avoidance_horizon_;
+  avoidance_cfg.enable_curved_reverse = enable_curved_reverse_;
   avoidance_ = AckermannAvoidance(avoidance_cfg);
 
   RCLCPP_INFO(logger_, "APFController configured:");
@@ -180,6 +207,12 @@ void APFController::activate() {
     imu_topic_, rclcpp::SensorDataQoS(),
     std::bind(&APFController::imuCallback, this, std::placeholders::_1));
 
+  if (enable_geofence_protection_) {
+    state_sub_ = node->create_subscription<std_msgs::msg::String>(
+      geofence_state_topic_, rclcpp::QoS(10),
+      std::bind(&APFController::sessionStateCallback, this, std::placeholders::_1));
+  }
+
   // Read-only throttled controller diagnostics (no behavioral effect)
   diag_pub_ = node->create_publisher<std_msgs::msg::String>(
     "apf/diagnostics", rclcpp::SensorDataQoS());
@@ -194,12 +227,14 @@ void APFController::activate() {
 void APFController::deactivate() {
   scan_sub_.reset();
   imu_sub_.reset();
+  state_sub_.reset();
   diag_pub_.reset();
 }
 
 void APFController::cleanup() {
   scan_sub_.reset();
   imu_sub_.reset();
+  state_sub_.reset();
   diag_pub_.reset();
 }
 
@@ -246,6 +281,101 @@ void APFController::imuCallback(const sensor_msgs::msg::Imu::SharedPtr msg) {
   latest_pitch_ = pitch;
   latest_imu_stamp_ = rclcpp::Time(msg->header.stamp);
   imu_received_ = true;
+}
+
+void APFController::sessionStateCallback(const std_msgs::msg::String::SharedPtr msg) {
+  // Parse active_polygon: [[x0, y0], ...] and polygon_version from sblp/session_state JSON.
+  const std::string & s = msg->data;
+  const auto ppos = s.find("\"active_polygon\"");
+  if (ppos == std::string::npos) return;
+  const auto lb = s.find('[', ppos);
+  if (lb == std::string::npos) return;
+  int depth = 0;
+  size_t rb = std::string::npos;
+  for (size_t i = lb; i < s.size(); ++i) {
+    if (s[i] == '[') ++depth;
+    else if (s[i] == ']') {
+      --depth;
+      if (depth == 0) { rb = i; break; }
+    }
+  }
+  if (rb == std::string::npos) return;
+  const std::string sub = s.substr(lb, rb - lb + 1);
+  static const std::regex pair_re(R"(\[\s*([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*,\s*([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*\])");
+  std::vector<ObstaclePoint> poly;
+  for (auto it = std::sregex_iterator(sub.begin(), sub.end(), pair_re);
+       it != std::sregex_iterator(); ++it) {
+    const double px = std::stod((*it)[1].str());
+    const double py = std::stod((*it)[2].str());
+    if (!std::isfinite(px) || !std::isfinite(py)) return;
+    poly.push_back({px, py});
+  }
+  if (poly.size() < 3) return;
+  int ver = 0;
+  const auto vpos = s.find("\"polygon_version\"");
+  if (vpos != std::string::npos) {
+    const auto cpos = s.find(':', vpos);
+    if (cpos != std::string::npos) {
+      try { ver = std::stoi(s.substr(cpos + 1)); } catch (...) {}
+    }
+  }
+  std::lock_guard<std::mutex> lock(geofence_mutex_);
+  geofence_poly_ = std::move(poly);
+  geofence_poly_ver_ = ver;
+}
+
+static double ptToSegDist(double px, double py, double ax, double ay, double bx, double by) {
+  const double dx = bx - ax, dy = by - ay;
+  const double l2 = dx * dx + dy * dy;
+  if (l2 <= 1e-18) return std::hypot(px - ax, py - ay);
+  const double t = std::clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0.0, 1.0);
+  return std::hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+bool APFController::pointInGeofence(double x, double y, const std::vector<ObstaclePoint> & poly) const {
+  const size_t n = poly.size();
+  if (n < 3) return false;
+  bool inside = false;
+  for (size_t i = 0; i < n; ++i) {
+    const auto & a = poly[i];
+    const auto & b = poly[(i + 1) % n];
+    if (ptToSegDist(x, y, a.x, a.y, b.x, b.y) <= 1e-9) return true;
+    if ((a.y > y) != (b.y > y)) {
+      const double xi = a.x + (y - a.y) * (b.x - a.x) / (b.y - a.y);
+      if (x < xi) inside = !inside;
+    }
+  }
+  return inside;
+}
+
+double APFController::footprintSignedDistance(
+    double x, double y, double yaw,
+    const std::vector<ObstaclePoint> & poly,
+    double margin_m) const {
+  if (poly.size() < 3) return -std::numeric_limits<double>::infinity();
+  // ALPHA_FULL_COLLISION_BOUNDS expanded by localization/braking margin_m
+  const double xmin = -0.685 - margin_m, xmax = 0.700 + margin_m;
+  const double ymin = -0.405 - margin_m, ymax = 0.405 + margin_m;
+  const double c = std::cos(yaw), s = std::sin(yaw);
+  const std::array<ObstaclePoint, 4> corners{{
+    {x + xmin * c - ymin * s, y + xmin * s + ymin * c},
+    {x + xmax * c - ymin * s, y + xmax * s + ymin * c},
+    {x + xmax * c - ymax * s, y + xmax * s + ymax * c},
+    {x + xmin * c - ymax * s, y + xmin * s + ymax * c},
+  }};
+  double min_d = std::numeric_limits<double>::infinity();
+  for (const auto & pt : corners) {
+    const bool in = pointInGeofence(pt.x, pt.y, poly);
+    double d_edge = std::numeric_limits<double>::infinity();
+    for (size_t j = 0; j < poly.size(); ++j) {
+      const auto & e1 = poly[j];
+      const auto & e2 = poly[(j + 1) % poly.size()];
+      d_edge = std::min(d_edge, ptToSegDist(pt.x, pt.y, e1.x, e1.y, e2.x, e2.y));
+    }
+    const double sd = in ? d_edge : -d_edge;
+    min_d = std::min(min_d, sd);
+  }
+  return min_d;
 }
 
 // ---- Main Control Loop ----
@@ -374,9 +504,60 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
   const auto now = node_.lock()->now();
   const bool reverse_allowed = !reversing_ ||
     (now - reverse_started_).seconds() < reverse_max_time_;
+
+  // Task 50 P4.2: Continuous estimated-footprint geofence protection on candidate arcs.
+  std::function<bool(double, double, double)> geofence_pred = nullptr;
+  bool gf_active = false;
+  int gf_ver = -1;
+  double gf_cur_sd = 0.0;
+  std::vector<ObstaclePoint> gf_poly_copy;
+  if (enable_geofence_protection_) {
+    {
+      std::lock_guard<std::mutex> lock(geofence_mutex_);
+      gf_poly_copy = geofence_poly_;
+      gf_ver = geofence_poly_ver_;
+    }
+    if (gf_poly_copy.size() >= 3 && tf_) {
+      try {
+        const auto tf_mp = tf_->lookupTransform(
+          geofence_frame_, pose.header.frame_id, tf2::TimePointZero,
+          tf2::durationFromSec(0.05));
+        const double tx = tf_mp.transform.translation.x;
+        const double ty = tf_mp.transform.translation.y;
+        const double tyaw = tf2::getYaw(tf_mp.transform.rotation);
+        const double ct = std::cos(tyaw), st = std::sin(tyaw);
+        auto odom_to_map = [&](double ox, double oy, double oyaw) {
+          return std::array<double, 3>{
+            tx + ct * ox - st * oy,
+            ty + st * ox + ct * oy,
+            oyaw + tyaw};
+        };
+        const auto cur_m = odom_to_map(rx, ry, ryaw);
+        gf_cur_sd = footprintSignedDistance(cur_m[0], cur_m[1], cur_m[2], gf_poly_copy, geofence_margin_m_);
+        gf_active = true;
+        geofence_pred = [&, odom_to_map](double bx, double by, double btheta) -> bool {
+          const double ox = rx + c_yaw * bx - s_yaw * by;
+          const double oy = ry + s_yaw * bx + c_yaw * by;
+          const auto m = odom_to_map(ox, oy, ryaw + btheta);
+          const double sd = footprintSignedDistance(m[0], m[1], m[2], gf_poly_copy, geofence_margin_m_);
+          if (gf_cur_sd >= 0.0) {
+            return sd >= 0.0;
+          }
+          // Already inside margin or outside: allow ONLY arcs that strictly move inward.
+          return sd > gf_cur_sd;
+        };
+      } catch (const tf2::TransformException &) {
+        gf_active = false;
+      }
+    }
+  }
+
   const auto arc = avoidance_.select(goal_rx, goal_ry, desired_heading,
-                                      obs_robot, reverse_allowed);
+                                      obs_robot, reverse_allowed, geofence_pred);
   if (!arc.valid) {
+    if (gf_active && arc.geofence_blocked > 0) {
+      throw nav2_core::NoValidControl("APF: geofence boundary blocks all candidate arcs");
+    }
     throw nav2_core::NoValidControl("APF: no clear forward or permitted reverse arc");
   }
   if (arc.reverse && !reversing_) reverse_started_ = now;
@@ -446,7 +627,7 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
     }
     const double goal_bearing_deg = std::atan2(goal_ry, goal_rx) * 180.0 / M_PI;
     const double clr_out = std::isfinite(arc.clearance) ? arc.clearance : -1.0;
-    char buf[640];
+    char buf[768];
     std::snprintf(buf, sizeof(buf),
       "{\"stamp_s\":%.4f,\"pose_frame\":\"%s\",\"goal_dist_m\":%.3f,"
       "\"goal_bearing_deg\":%.2f,\"actual_yaw_deg\":%.2f,\"desired_heading_deg\":%.2f,"
@@ -455,7 +636,8 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
       "\"pitch_deg\":%.2f,\"arc_valid\":%s,\"arc_reverse\":%s,\"arc_avoiding\":%s,"
       "\"arc_k\":%.4f,\"arc_clearance_m\":%.3f,\"reverse_allowed\":%s,"
       "\"steer_deg\":%.2f,\"v_cmd\":%.4f,\"w_cmd\":%.4f,\"mode\":\"%s\","
-      "\"clear_turn_active\":%s}",
+      "\"clear_turn_active\":%s,\"geofence_active\":%s,\"geofence_blocked_arcs\":%d,"
+      "\"geofence_min_sd_m\":%.3f,\"geofence_poly_ver\":%d}",
       now.seconds(), pose.header.frame_id.c_str(), goal_distance,
       goal_bearing_deg, ryaw * 180.0 / M_PI, desired_heading * 180.0 / M_PI,
       heading_factor, f_att.x, f_att.y, f_rep.x, f_rep.y,
@@ -466,7 +648,9 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
       reverse_allowed ? "true" : "false", steer * 180.0 / M_PI,
       linear_vel, angular_vel,
       arc.reverse ? "reverse" : arc.avoiding ? "avoid" : clear_turn_active ? "clear_turn" : "approach",
-      clear_turn_active ? "true" : "false");
+      clear_turn_active ? "true" : "false",
+      gf_active ? "true" : "false", arc.geofence_blocked,
+      gf_active ? gf_cur_sd : 0.0, gf_ver);
     std_msgs::msg::String dmsg;
     dmsg.data = buf;
     diag_pub_->publish(dmsg);

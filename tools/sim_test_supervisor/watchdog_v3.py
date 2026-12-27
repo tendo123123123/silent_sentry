@@ -52,6 +52,9 @@ class WatchdogConfigV3:
     oscillation_window_s: float = 12.0
     oscillation_min_span_m: float = 0.30
     max_reversals_without_progress: int = 2
+    # Task 50 P5.2: optional minimum elapsed duration before flagging oscillation
+    # (0.0 preserves exact Task 15-49 unit-test semantics; campaign uses >= 10.0s).
+    oscillation_min_elapsed_s: float = 0.0
     telemetry_timeout_s: float = 2.5
     sim_pause_timeout_s: float = 3.0
     startup_grace_s: float = 1.0
@@ -542,6 +545,21 @@ class SimulationWatchdogV3:
         self._reversal_times.clear()
         self._active_cmd_dir = 0
 
+    def reset_for_new_goal(self) -> None:
+        """Reset per-goal progress/oscillation windows without clearing fatal/safety termination."""
+        if self._terminal_status is not None and self._terminal_status.reason in (
+            TerminationReasonV3.MISSING_TELEMETRY,
+            TerminationReasonV3.STALE_TELEMETRY,
+            TerminationReasonV3.SIM_PAUSED,
+            TerminationReasonV3.SIM_CLOCK_RESET,
+            TerminationReasonV3.TIMEOUT,
+            TerminationReasonV3.INTERRUPTED,
+            TerminationReasonV3.EXCEPTION,
+        ):
+            return
+        self._terminal_status = None
+        self._reset_all_motion()
+
     def _update_physical_stall_onset(
         self, sim_s: float, gt_x: float, gt_y: float, gt_yaw: float, cmd_linear_active: bool
     ) -> None:
@@ -691,6 +709,7 @@ class SimulationWatchdogV3:
             osc_elapsed = sim_s - self._osc_window[0][0]
             if (
                 len(self._reversal_times) >= self.cfg.max_reversals_without_progress
+                and osc_elapsed >= self.cfg.oscillation_min_elapsed_s
                 and bbox_span < self.cfg.oscillation_min_span_m
             ):
                 return self._terminate(
