@@ -1,0 +1,34 @@
+{
+  "rtf_60s_by_n": {
+    "0": 1.0,
+    "1": 1.0,
+    "2": 0.9514,
+    "3": 0.6413
+  },
+  "m12_gamma_backlog_old": 0,
+  "m12_gamma_new_after_kill": 88,
+  "m12_gamma_final_stale": true,
+  "endurance_v2_actions": 18,
+  "endurance_v2_succeeded": 13,
+  "endurance_v2_canceled": 5,
+  "endurance_v2_phys_1m": 1,
+  "endurance_v2_phys_2m": 10,
+  "endurance_v2_stops_verified": 18,
+  "endurance_v2_total_phys_overlap_s": 243.0,
+  "endurance_v2_min_polygon_clearance_m": 24.2988,
+  "endurance_v2_replay_v6_ok": true,
+  "post_gz_pubs": {
+    "alpha_imu": 0,
+    "alpha_navsat": 71,
+    "beta_imu": 0,
+    "beta_navsat": 14,
+    "gamma_imu": 0,
+    "gamma_navsat": 5
+  },
+  "regression_totals": {
+    "passed": 471,
+    "failed": 0,
+    "skipped": 0,
+    "total": 471
+  }
+}

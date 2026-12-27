@@ -1,0 +1,3 @@
+run_id,mode,nav_pass,nav_total,replay_v6_ok,note
+T47_all_20261227T085621Z,all,3,6,False,60s RTF benchmark + M12 backlog proof + endurance attempt 1 (45s timeout left E1_L3/E2_L1/E2_L2 ACTIVE — preserved honestly)
+T47_endurance_20261227T090924Z,endurance,4,6,True,"Endurance attempt 2 (120s sim budget + cancel-on-timeout); 18/18 stops verified, 0 orphaned ACTIVE"

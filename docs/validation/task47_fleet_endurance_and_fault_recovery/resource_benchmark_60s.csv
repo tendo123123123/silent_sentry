@@ -1,0 +1,5 @@
+label,n_robots,wall_s,sim_s,achieved_rtf,median_10s_rtf,min_10s_rtf,robot_cpu_pct,gz_cpu_pct,robot_rss_mib,gz_rss_mib,sys_mem_used_gib,imu_hz_sim_json
+0_robots_idle,0,60.05,60.05,1.0,1.0,1.0,0.0,55.2,0.0,26326.2,64.35,{}
+1_robot_alpha,1,60.01,60.01,1.0,0.9999,0.9999,197.4,59.9,1057.9,26341.0,65.93,"{""alpha"": 99.95}"
+2_robots_ab,2,60.02,57.1,0.9514,0.9503,0.9396,409.8,66.6,2234.7,26355.9,66.4,"{""alpha"": 99.77, ""beta"": 92.92}"
+3_robots_all,3,60.04,38.5,0.6413,0.6424,0.6359,557.8,72.4,3577.3,26370.7,67.16,"{""alpha"": 99.64, ""beta"": 86.88, ""gamma"": 88.55}"
