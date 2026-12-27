@@ -1,0 +1,12 @@
+{
+  "task": "Task 45 \u2014 Dual-Robot Closed-Loop Simulation, Localization Repeatability and Measurement Integrity",
+  "baseline_commit": "030f922d8c4a1380efd581c048f54181454c64b0",
+  "m1_commit": "5fedb13e8bcc8e1281941cd3c381c88cc8f270eb",
+  "dual_campaign_dirs": [
+    "P4_dual_campaign_20261227T065432Z",
+    "P4_dual_campaign_20261227T070046Z"
+  ],
+  "p2_paired_runs": 18,
+  "localization_profile": "task24",
+  "zero_delta_debounce_s": 0.1
+}

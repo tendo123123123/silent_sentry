@@ -1,0 +1,16 @@
+{
+  "verifier": "task45_replay_verify.py (v4)",
+  "deliberate_corruptions_tested": 10,
+  "deliberate_corruptions_rejected": 10,
+  "checks": [
+    {
+      "check": "test_task45_integrity.py (10/10 deliberate corruptions)",
+      "rc": 0,
+      "ok": true
+    }
+  ],
+  "t44_p6_v3_baseline": {
+    "passed": 5,
+    "total": 5
+  }
+}

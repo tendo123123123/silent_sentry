@@ -106,6 +106,8 @@ def _setup_nav2(context):
                 ('/odom', 'odometry/filtered'),
                 ('/odometry/filtered', 'odometry/filtered'),
                 ('/scan/obstacles', 'scan/obstacles'),
+                ('/imu', 'imu'),
+                ('/imu/data_filtered', 'imu/data_filtered'),
             ],
         ),
         Node(

@@ -1,0 +1,21 @@
+{
+  "p0_audit_confirmed": 10,
+  "p2_paired_total": 9,
+  "p2_terra_gt_improved_pairs": 9,
+  "p2_map_rmse_improved_pairs": 8,
+  "p4_dual_stages_passed": 10,
+  "p4_dual_stages_total": 10,
+  "p4_final_gz_pubs": {
+    "alpha_imu": 0,
+    "beta_imu": 0,
+    "alpha_navsat": 63,
+    "beta_navsat": 11
+  },
+  "p6_replay_v4_corruptions_rejected": 10,
+  "p6_regression_totals": {
+    "passed": 456,
+    "failed": 0,
+    "skipped": 0,
+    "total": 456
+  }
+}

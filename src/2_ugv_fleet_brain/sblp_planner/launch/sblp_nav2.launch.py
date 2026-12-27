@@ -30,6 +30,8 @@ def _wrap_yaml_for_ns(src_path: str, ns: str) -> str:
     if not clean_ns:
         return src_path
     data = yaml.safe_load(Path(src_path).read_text()) or {}
+    if '/**' in data:
+        return src_path
     out = Path(tempfile.gettempdir()) / f'ss_ns_{clean_ns}_{Path(src_path).name}'
     out.write_text(yaml.safe_dump({clean_ns: data}))
     return str(out)

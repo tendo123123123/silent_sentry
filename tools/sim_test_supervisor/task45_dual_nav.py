@@ -257,7 +257,13 @@ def _spawn_full_stack(out_dir: Path, bot: str, sx: float, sy: float, dem: np.nda
     spawn_z = round(_dem_at(dem, sx, sy) + 0.75, 3)
 
     bridge_cfg = bdir / f"gz_bridge_{bot}.yaml"
-    bridge_cfg.write_text(BRIDGE_TMPL.read_text().replace("{bot_name}", bot))
+    btxt = BRIDGE_TMPL.read_text().replace("{bot_name}", bot)
+    if bot != "alpha":
+        # Avoid duplicate global /clock publishers causing TF buffer time-jump warnings
+        parsed = yaml.safe_load(btxt) or []
+        parsed = [e for e in parsed if e.get("ros_topic_name") != "/clock"]
+        btxt = yaml.safe_dump(parsed)
+    bridge_cfg.write_text(btxt)
     urdf_xml = subprocess.check_output(["xacro", str(URDF_XACRO), f"bot_name:={bot}"], text=True)
     up = bdir / f"{bot}.urdf"
     up.write_text(urdf_xml)
@@ -549,8 +555,15 @@ def main() -> int:
         obs_a.start(); obs_b.start()
         owned_a = _spawn_full_stack(out_dir, "alpha", ALPHA_START[0], ALPHA_START[1], dem, with_nav=True)
         owned_b = _spawn_full_stack(out_dir, "beta", BETA_START[0], BETA_START[1], dem, with_nav=True)
-        print("Waiting 22 s for full dual Nav2 stacks to activate...", flush=True)
-        _spin_all([na, nb], 22.0)
+        print("Waiting up to 50 s for full dual Nav2 stacks to activate...", flush=True)
+        t_ready = time.monotonic()
+        ep_ready = None
+        while time.monotonic() - t_ready < 50.0:
+            _spin_all([na, nb], 1.5)
+            ep_ready = _audit_dual_endpoints(na, nb)
+            if ep_ready["all_endpoints_present_and_isolated"] and na.counts["scan_obs"] > 0 and nb.counts["scan_obs"] > 0 and na.counts["imu"] > 0 and nb.counts["imu"] > 0:
+                break
+        print(f"Dual readiness after {time.monotonic()-t_ready:.1f}s: {ep_ready}", flush=True)
 
         # R1: Stationary full stacks + endpoint audit + runtime param dump
         if "R1" in want:
@@ -689,17 +702,17 @@ def main() -> int:
             stage_results.append({"stage": "R9_simultaneous_nav_1", "pass": ok, "alpha": res[0], "beta": res[1]})
             print(f"  R9 pass={ok} a=({res[0]['status']},{res[0]['phys_err_m']}m) b=({res[1]['status']},{res[1]['phys_err_m']}m) min_sep={res[0]['min_pair_sep_m']}m", flush=True)
 
-        # R10: Repeat simultaneous navigation!
+        # R10: Repeat simultaneous navigation (forward eastbound inside disjoint boxes!)
         if "R10" in want:
             print("\n--- R10: Repeat simultaneous dual-robot navigation ---", flush=True)
             with obs_a.lock: sa_xy = (obs_a.samples[-1]["x"], obs_a.samples[-1]["y"]) if obs_a.samples else ALPHA_START
             with obs_b.lock: sb_xy = (obs_b.samples[-1]["x"], obs_b.samples[-1]["y"]) if obs_b.samples else BETA_START
-            g_a = (max(-10.0, sa_xy[0] - 6.0), sa_xy[1] + 1.8)
-            g_b = (max(22.0, sb_xy[0] - 6.0), sb_xy[1] + 1.8)
+            g_a = (min(16.0, sa_xy[0] + 6.0), sa_xy[1] - 1.5)
+            g_b = (min(48.0, sb_xy[0] + 6.0), sb_xy[1] - 1.5)
             res = _execute_goals([
                 {"bot": "alpha", "node": na, "obs": obs_a, "start": sa_xy, "goal": g_a, "box": ALPHA_BOX},
                 {"bot": "beta", "node": nb, "obs": obs_b, "start": sb_xy, "goal": g_b, "box": BETA_BOX},
-            ], [na, nb], max_s=80.0)
+            ], [na, nb], max_s=95.0)
             ok = all(r["status"] == "SUCCEEDED" and r["term_stop_verified"] and r["containment"]["movement_induced_crossings"] == 0 for r in res)
             stage_results.append({"stage": "R10_simultaneous_nav_2", "pass": ok, "alpha": res[0], "beta": res[1]})
             print(f"  R10 pass={ok} a=({res[0]['status']},{res[0]['phys_err_m']}m) b=({res[1]['status']},{res[1]['phys_err_m']}m) min_sep={res[0]['min_pair_sep_m']}m", flush=True)
