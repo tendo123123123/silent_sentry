@@ -1,0 +1,406 @@
+{
+  "verifier": "task49_replay_verify.py (v8, separate process)",
+  "runs": {
+    "A/A1_alpha_s42": {
+      "ok": false,
+      "verifier": "task49_replay_verify.py (v8)",
+      "run_dir": "A1_alpha_s42",
+      "errors": [
+        "alpha:session_duration_mismatch:sum=251.39,raw=265.67"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=251.39,raw=265.67"
+          ],
+          "actions_dispatched": 3,
+          "actions_completed": 3,
+          "pose_samples": 12879,
+          "tf_exact": 394,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      },
+      "exit_code": 1
+    },
+    "A/A2_alpha_s101": {
+      "ok": false,
+      "verifier": "task49_replay_verify.py (v8)",
+      "run_dir": "A2_alpha_s101",
+      "errors": [
+        "alpha:session_duration_mismatch:sum=631.45,raw=653.81"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=631.45,raw=653.81"
+          ],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "pose_samples": 32684,
+          "tf_exact": 1258,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      },
+      "exit_code": 1
+    },
+    "A/A3_alpha_s777": {
+      "ok": false,
+      "verifier": "task49_replay_verify.py (v8)",
+      "run_dir": "A3_alpha_s777",
+      "errors": [
+        "alpha:session_duration_mismatch:sum=194.72,raw=208.62"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=194.72,raw=208.62"
+          ],
+          "actions_dispatched": 3,
+          "actions_completed": 3,
+          "pose_samples": 10432,
+          "tf_exact": 386,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      },
+      "exit_code": 1
+    },
+    "B/B1_ab_42_101": {
+      "ok": false,
+      "verifier": "task49_replay_verify.py (v8)",
+      "run_dir": "B1_ab_42_101",
+      "errors": [
+        "alpha:session_duration_mismatch:sum=248.7,raw=277.65",
+        "beta:session_duration_mismatch:sum=247.6,raw=286.85"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=248.7,raw=277.65"
+          ],
+          "actions_dispatched": 4,
+          "actions_completed": 4,
+          "pose_samples": 13886,
+          "tf_exact": 493,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=247.6,raw=286.85"
+          ],
+          "actions_dispatched": 4,
+          "actions_completed": 4,
+          "pose_samples": 14345,
+          "tf_exact": 36,
+          "tf_fallback": 454,
+          "tf_unavailable": 0
+        }
+      },
+      "exit_code": 1
+    },
+    "B/B2_ab_2026_777": {
+      "ok": false,
+      "verifier": "task49_replay_verify.py (v8)",
+      "run_dir": "B2_ab_2026_777",
+      "errors": [
+        "alpha:session_duration_mismatch:sum=249.15,raw=276.03",
+        "beta:session_duration_mismatch:sum=247.76,raw=284.80"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=249.15,raw=276.03"
+          ],
+          "actions_dispatched": 5,
+          "actions_completed": 5,
+          "pose_samples": 13804,
+          "tf_exact": 493,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=247.76,raw=284.80"
+          ],
+          "actions_dispatched": 15,
+          "actions_completed": 15,
+          "pose_samples": 14240,
+          "tf_exact": 39,
+          "tf_fallback": 451,
+          "tf_unavailable": 0
+        }
+      },
+      "exit_code": 1
+    },
+    "C/C1_42_101_2026": {
+      "ok": false,
+      "verifier": "task49_replay_verify.py (v8)",
+      "run_dir": "C1_42_101_2026",
+      "errors": [
+        "alpha:session_duration_mismatch:sum=369.02,raw=406.43",
+        "beta:session_duration_mismatch:sum=367.88,raw=415.18",
+        "gamma:session_duration_mismatch:sum=366.48,raw=423.95"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=369.02,raw=406.43"
+          ],
+          "actions_dispatched": 7,
+          "actions_completed": 7,
+          "pose_samples": 20327,
+          "tf_exact": 736,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=367.88,raw=415.18"
+          ],
+          "actions_dispatched": 6,
+          "actions_completed": 6,
+          "pose_samples": 20764,
+          "tf_exact": 8,
+          "tf_fallback": 725,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=366.48,raw=423.95"
+          ],
+          "actions_dispatched": 6,
+          "actions_completed": 6,
+          "pose_samples": 21201,
+          "tf_exact": 6,
+          "tf_fallback": 725,
+          "tf_unavailable": 0
+        }
+      },
+      "exit_code": 1
+    },
+    "C/C2_101_2026_42": {
+      "ok": false,
+      "verifier": "task49_replay_verify.py (v8)",
+      "run_dir": "C2_101_2026_42",
+      "errors": [
+        "alpha:session_duration_mismatch:sum=369.28,raw=404.94",
+        "beta:session_duration_mismatch:sum=367.86,raw=413.80",
+        "gamma:session_duration_mismatch:sum=366.49,raw=422.77"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=369.28,raw=404.94"
+          ],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "pose_samples": 20253,
+          "tf_exact": 736,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=367.86,raw=413.80"
+          ],
+          "actions_dispatched": 50,
+          "actions_completed": 50,
+          "pose_samples": 20695,
+          "tf_exact": 7,
+          "tf_fallback": 726,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=366.49,raw=422.77"
+          ],
+          "actions_dispatched": 42,
+          "actions_completed": 42,
+          "pose_samples": 21142,
+          "tf_exact": 6,
+          "tf_fallback": 725,
+          "tf_unavailable": 0
+        }
+      },
+      "exit_code": 1
+    },
+    "C/C3_2026_42_101": {
+      "ok": false,
+      "verifier": "task49_replay_verify.py (v8)",
+      "run_dir": "C3_2026_42_101",
+      "errors": [
+        "alpha:session_duration_mismatch:sum=369.18,raw=406.45",
+        "beta:session_duration_mismatch:sum=367.88,raw=417.15",
+        "gamma:session_duration_mismatch:sum=366.43,raw=424.98"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=369.18,raw=406.45"
+          ],
+          "actions_dispatched": 4,
+          "actions_completed": 4,
+          "pose_samples": 20328,
+          "tf_exact": 736,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=367.88,raw=417.15"
+          ],
+          "actions_dispatched": 8,
+          "actions_completed": 8,
+          "pose_samples": 20863,
+          "tf_exact": 9,
+          "tf_fallback": 724,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=366.43,raw=424.98"
+          ],
+          "actions_dispatched": 4,
+          "actions_completed": 4,
+          "pose_samples": 21253,
+          "tf_exact": 5,
+          "tf_fallback": 725,
+          "tf_unavailable": 0
+        }
+      },
+      "exit_code": 1
+    },
+    "D/D1_ext_7_777_31415": {
+      "ok": false,
+      "verifier": "task49_replay_verify.py (v8)",
+      "run_dir": "D1_ext_7_777_31415",
+      "errors": [
+        "alpha:session_duration_mismatch:sum=608.91,raw=670.62",
+        "beta:session_duration_mismatch:sum=607.85,raw=681.24",
+        "gamma:session_duration_mismatch:sum=606.53,raw=689.95",
+        "gamma:missing_stop_evidence"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=608.91,raw=670.62"
+          ],
+          "actions_dispatched": 14,
+          "actions_completed": 14,
+          "pose_samples": 33536,
+          "tf_exact": 1216,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=607.85,raw=681.24"
+          ],
+          "actions_dispatched": 68,
+          "actions_completed": 68,
+          "pose_samples": 34067,
+          "tf_exact": 9,
+          "tf_fallback": 1204,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": false,
+          "errors": [
+            "session_duration_mismatch:sum=606.53,raw=689.95",
+            "missing_stop_evidence"
+          ],
+          "actions_dispatched": 10,
+          "actions_completed": 10,
+          "pose_samples": 34501,
+          "tf_exact": 7,
+          "tf_fallback": 1204,
+          "tf_unavailable": 0
+        }
+      },
+      "exit_code": 1
+    },
+    "E/E_faults": {
+      "ok": false,
+      "verifier": "task49_replay_verify.py (v8)",
+      "run_dir": "E_faults",
+      "errors": [
+        "alpha:missing_watchdog_history",
+        "alpha:session_duration_mismatch:sum=34.74,raw=51.25",
+        "beta:missing_watchdog_history",
+        "beta:session_duration_mismatch:sum=33.52,raw=60.34",
+        "beta:missing_stop_evidence",
+        "gamma:missing_watchdog_history",
+        "gamma:session_duration_mismatch:sum=32.14,raw=69.36",
+        "gamma:missing_terminal_result:E_gamma_restored_seed2026_w001:IN_FLIGHT",
+        "removed_sensor_interruption"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": false,
+          "errors": [
+            "missing_watchdog_history",
+            "session_duration_mismatch:sum=34.74,raw=51.25"
+          ],
+          "actions_dispatched": 1,
+          "actions_completed": 1,
+          "pose_samples": 2570,
+          "tf_exact": 52,
+          "tf_fallback": 7,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": false,
+          "errors": [
+            "missing_watchdog_history",
+            "session_duration_mismatch:sum=33.52,raw=60.34",
+            "missing_stop_evidence"
+          ],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "pose_samples": 3023,
+          "tf_exact": 50,
+          "tf_fallback": 2,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": false,
+          "errors": [
+            "missing_watchdog_history",
+            "session_duration_mismatch:sum=32.14,raw=69.36",
+            "missing_terminal_result:E_gamma_restored_seed2026_w001:IN_FLIGHT"
+          ],
+          "actions_dispatched": 2,
+          "actions_completed": 1,
+          "pose_samples": 3375,
+          "tf_exact": 9,
+          "tf_fallback": 1,
+          "tf_unavailable": 0
+        }
+      },
+      "exit_code": 1
+    }
+  },
+  "total_checked": 10,
+  "total_ok": 0
+}

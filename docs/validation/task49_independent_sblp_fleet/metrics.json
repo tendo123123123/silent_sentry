@@ -1,0 +1,86 @@
+{
+  "total_generated_waypoints": 262,
+  "total_actions": 262,
+  "succeeded": 80,
+  "aborted": 160,
+  "canceled": 21,
+  "phys_le_1m": 8,
+  "phys_le_2m": 50,
+  "rejections_by_reason": {
+    "terrain_lethal": 184,
+    "center_outside": 261,
+    "terminal_footprint_outside": 8
+  },
+  "group_e_summary": {
+    "E6_invalid_geofence_rollback": {
+      "rejected_event_seen": true,
+      "polygon_version_unchanged": true
+    },
+    "E5_valid_geofence_update": {
+      "alpha_polygon_version": 0,
+      "beta_polygon_version": 0,
+      "gamma_polygon_version": 0,
+      "isolated_to_alpha": false
+    },
+    "E2_beta_cancel_goal": {
+      "cancel_requested": true,
+      "new_events": [
+        "CANCEL_REQUESTED",
+        "CANCEL_RESPONSE",
+        "CANCELED",
+        "DISPATCHED",
+        "ACCEPTED"
+      ]
+    },
+    "E1_gamma_sblp_terminate": {
+      "alpha_last_imu_age_s": 0.0,
+      "beta_last_imu_age_s": 0.009,
+      "gamma_state_terminated": true
+    },
+    "E3_gamma_bridge_interrupt": {
+      "last_pre_kill_imu_ns": 80184040000000,
+      "sig_send_clk_ns": 80184100000000,
+      "bridge_exit_clk_ns": 80184100000000,
+      "teardown_wall_s": 0.636,
+      "post_signal_callbacks": 16,
+      "queued_pre_kill": 0,
+      "produced_during_teardown": 0,
+      "received_after_exit": 16,
+      "post_wait_imu_age_s": 3.158,
+      "stale_detected": true,
+      "alpha_beta_remained_live": {
+        "alpha": true,
+        "beta": true
+      },
+      "verified_interruption": false
+    },
+    "E4_gamma_restore": {
+      "gamma_imu_fresh": true,
+      "imu_pubs": {
+        "alpha": 1,
+        "beta": 1,
+        "gamma": 1
+      },
+      "cmd_pubs": {
+        "alpha": 1,
+        "beta": 1,
+        "gamma": 1
+      },
+      "recovery_clean": true
+    }
+  },
+  "replay_v8_ok": 0,
+  "replay_v8_total": 10,
+  "regression_totals": {
+    "passed": 527,
+    "failed": 0,
+    "skipped": 0,
+    "total": 527
+  },
+  "cross_file_consistency": {
+    "wp_eq_actions": true,
+    "terminal_sum_eq_actions": true,
+    "distinct_uuids_eq_with_uuid": true,
+    "zero_home_paths": true
+  }
+}

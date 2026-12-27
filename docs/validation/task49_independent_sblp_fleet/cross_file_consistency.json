@@ -1,0 +1,6 @@
+{
+  "wp_eq_actions": true,
+  "terminal_sum_eq_actions": true,
+  "distinct_uuids_eq_with_uuid": true,
+  "zero_home_paths": true
+}
