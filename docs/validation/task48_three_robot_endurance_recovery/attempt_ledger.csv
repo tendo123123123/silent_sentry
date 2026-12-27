@@ -1,0 +1,8 @@
+run_id,mode,outcome,notes
+T48_ab_20261227T101620Z,ab,COMPLETED,commit=5d0f69e
+T48_bench_20261227T110120Z,bench,COMPLETED,commit=6b9db5b
+T48_endurance3_20261227T104532Z,endurance3,COMPLETED,commit=6b9db5b
+T48_m12_20261227T105913Z,m12,COMPLETED,commit=6b9db5b
+T48_matrix_a_20261227T100321Z,matrix_a,FAILED_EARLY,topic_gids AttributeError fixed immediately
+T48_matrix_a_20261227T100352Z,matrix_a,COMPLETED,commit=5d0f69e
+T48_matrix_b_20261227T102540Z,matrix_b,COMPLETED,commit=5d0f69e

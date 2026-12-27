@@ -1,0 +1,34 @@
+{
+  "endurance_actions": 27,
+  "endurance_succeeded": 27,
+  "endurance_canceled": 0,
+  "endurance_aborted": 0,
+  "endurance_phys_1m": 0,
+  "endurance_phys_2m": 19,
+  "endurance_stops_verified": 27,
+  "endurance_complete_3of3_robot_routes": 9,
+  "endurance_complete_9of9_sessions": 3,
+  "endurance_total_phys_overlap_s": 252.7,
+  "endurance_total_goal_overlap_s": 154.5,
+  "endurance_min_sat_clearance_m": 28.4072,
+  "replay_v7_ok_sessions": 18,
+  "replay_v7_total_sessions": 19,
+  "m12_queued": 0,
+  "m12_during_shutdown": 391,
+  "m12_after_exit": 0,
+  "m12_recovery_clean": true,
+  "post_gz_pubs": {
+    "alpha_imu": 0,
+    "alpha_navsat": 92,
+    "beta_imu": 0,
+    "beta_navsat": 22,
+    "gamma_imu": 0,
+    "gamma_navsat": 15
+  },
+  "regression_totals": {
+    "passed": 504,
+    "failed": 0,
+    "skipped": 0,
+    "total": 504
+  }
+}

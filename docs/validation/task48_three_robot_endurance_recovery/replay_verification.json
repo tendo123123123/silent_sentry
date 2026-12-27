@@ -1,0 +1,722 @@
+{
+  "verifier": "task48_replay_verify.py (v7, separate process)",
+  "runs": {
+    "matrix_a/A1_0deg": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "A1_0deg",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 2499,
+          "tf_exact": 0,
+          "tf_fallback": 161,
+          "tf_unavailable": 1,
+          "watchdog_samples": 66
+        }
+      },
+      "stages": {
+        "A1_0deg_approach": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "A1_0deg_turn_0": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    },
+    "matrix_a/A2_45deg": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "A2_45deg",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 2851,
+          "tf_exact": 0,
+          "tf_fallback": 189,
+          "tf_unavailable": 1,
+          "watchdog_samples": 81
+        }
+      },
+      "stages": {
+        "A2_45deg_approach": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "A2_45deg_turn_45": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    },
+    "matrix_a/A3_90deg": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "A3_90deg",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 9918,
+          "tf_exact": 0,
+          "tf_fallback": 529,
+          "tf_unavailable": 1,
+          "watchdog_samples": 249
+        }
+      },
+      "stages": {
+        "A3_90deg_approach": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "A3_90deg_turn_90": {
+          "replay_ok": true,
+          "stage_pass": false,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    },
+    "matrix_a/A4_135deg": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "A4_135deg",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 3352,
+          "tf_exact": 0,
+          "tf_fallback": 225,
+          "tf_unavailable": 1,
+          "watchdog_samples": 98
+        }
+      },
+      "stages": {
+        "A4_135deg_approach": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "A4_135deg_turn_135": {
+          "replay_ok": true,
+          "stage_pass": false,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    },
+    "matrix_a/A5_orig_L3": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "A5_orig_L3",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 8654,
+          "tf_exact": 0,
+          "tf_fallback": 602,
+          "tf_unavailable": 1,
+          "watchdog_samples": 281
+        }
+      },
+      "stages": {
+        "A5_orig_L3_L1": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "A5_orig_L3_L2": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "A5_orig_L3_L3": {
+          "replay_ok": true,
+          "stage_pass": false,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    },
+    "matrix_a/A6_175deg": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "A6_175deg",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 7701,
+          "tf_exact": 0,
+          "tf_fallback": 529,
+          "tf_unavailable": 1,
+          "watchdog_samples": 250
+        }
+      },
+      "stages": {
+        "A6_175deg_approach": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "A6_175deg_turn_175": {
+          "replay_ok": true,
+          "stage_pass": false,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    },
+    "ab/CT_heldout_135": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "CT_heldout_135",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 3594,
+          "tf_exact": 0,
+          "tf_fallback": 242,
+          "tf_unavailable": 1,
+          "watchdog_samples": 107
+        }
+      },
+      "stages": {
+        "CT_heldout_135_approach": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "CT_heldout_135_turn_135": {
+          "replay_ok": true,
+          "stage_pass": false,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    },
+    "ab/CT_heldout_175": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "CT_heldout_175",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 5146,
+          "tf_exact": 0,
+          "tf_fallback": 352,
+          "tf_unavailable": 1,
+          "watchdog_samples": 161
+        }
+      },
+      "stages": {
+        "CT_heldout_175_approach": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "CT_heldout_175_turn_175": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    },
+    "ab/CT_orig_r1": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "CT_orig_r1",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 5744,
+          "tf_exact": 0,
+          "tf_fallback": 402,
+          "tf_unavailable": 1,
+          "watchdog_samples": 182
+        }
+      },
+      "stages": {
+        "CT_orig_r1_L1": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "CT_orig_r1_L2": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "CT_orig_r1_L3": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    },
+    "ab/CT_orig_r2": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "CT_orig_r2",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 5803,
+          "tf_exact": 0,
+          "tf_fallback": 406,
+          "tf_unavailable": 1,
+          "watchdog_samples": 184
+        }
+      },
+      "stages": {
+        "CT_orig_r2_L1": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "CT_orig_r2_L2": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "CT_orig_r2_L3": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    },
+    "ab/CT_orig_r3": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "CT_orig_r3",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 5842,
+          "tf_exact": 0,
+          "tf_fallback": 409,
+          "tf_unavailable": 1,
+          "watchdog_samples": 184
+        }
+      },
+      "stages": {
+        "CT_orig_r3_L1": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "CT_orig_r3_L2": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "CT_orig_r3_L3": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    },
+    "matrix_b/B1_alpha": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "B1_alpha",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 8599,
+          "tf_exact": 0,
+          "tf_fallback": 602,
+          "tf_unavailable": 1,
+          "watchdog_samples": 279
+        }
+      },
+      "stages": {
+        "B1_alpha_L1": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "B1_alpha_L2": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "B1_alpha_L3": {
+          "replay_ok": true,
+          "stage_pass": false,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    },
+    "matrix_b/B2_beta": {
+      "ok": false,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "B2_beta",
+      "errors": [
+        "B2_beta_L3:beta:removed_stop_evidence"
+      ],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 8597,
+          "tf_exact": 0,
+          "tf_fallback": 601,
+          "tf_unavailable": 1,
+          "watchdog_samples": 280
+        }
+      },
+      "stages": {
+        "B2_beta_L1": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "B2_beta_L2": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "B2_beta_L3": {
+          "replay_ok": false,
+          "stage_pass": false,
+          "errors": [
+            "beta:removed_stop_evidence"
+          ]
+        }
+      },
+      "exit_code": 1
+    },
+    "matrix_b/B3_gamma": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "B3_gamma",
+      "errors": [],
+      "robots": {
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 9202,
+          "tf_exact": 0,
+          "tf_fallback": 650,
+          "tf_unavailable": 1,
+          "watchdog_samples": 301
+        }
+      },
+      "stages": {
+        "B3_gamma_L1": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "B3_gamma_L2": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "B3_gamma_L3": {
+          "replay_ok": true,
+          "stage_pass": false,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    },
+    "matrix_b/B4_ab": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "B4_ab",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 9494,
+          "tf_exact": 1,
+          "tf_fallback": 620,
+          "tf_unavailable": 1,
+          "watchdog_samples": 296
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 9870,
+          "tf_exact": 0,
+          "tf_fallback": 615,
+          "tf_unavailable": 1,
+          "watchdog_samples": 299
+        }
+      },
+      "stages": {
+        "B4_ab_L1": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "B4_ab_L2": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "B4_ab_L3": {
+          "replay_ok": true,
+          "stage_pass": false,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    },
+    "matrix_b/B5_abc": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "B5_abc",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 10737,
+          "tf_exact": 5,
+          "tf_fallback": 664,
+          "tf_unavailable": 1,
+          "watchdog_samples": 438
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 11124,
+          "tf_exact": 3,
+          "tf_fallback": 659,
+          "tf_unavailable": 1,
+          "watchdog_samples": 437
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 11505,
+          "tf_exact": 3,
+          "tf_fallback": 655,
+          "tf_unavailable": 1,
+          "watchdog_samples": 473
+        }
+      },
+      "stages": {
+        "B5_abc_L1": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "B5_abc_L2": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "B5_abc_L3": {
+          "replay_ok": true,
+          "stage_pass": false,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    },
+    "endurance3/S1": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "S1",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 8335,
+          "tf_exact": 11,
+          "tf_fallback": 457,
+          "tf_unavailable": 2,
+          "watchdog_samples": 277
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 8791,
+          "tf_exact": 8,
+          "tf_fallback": 462,
+          "tf_unavailable": 1,
+          "watchdog_samples": 267
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 9006,
+          "tf_exact": 3,
+          "tf_fallback": 450,
+          "tf_unavailable": 1,
+          "watchdog_samples": 289
+        }
+      },
+      "stages": {
+        "S1_L1": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "S1_L2": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "S1_L3": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    },
+    "endurance3/S2": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "S2",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 6839,
+          "tf_exact": 6,
+          "tf_fallback": 459,
+          "tf_unavailable": 1,
+          "watchdog_samples": 273
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 7201,
+          "tf_exact": 4,
+          "tf_fallback": 456,
+          "tf_unavailable": 1,
+          "watchdog_samples": 276
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 7721,
+          "tf_exact": 4,
+          "tf_fallback": 451,
+          "tf_unavailable": 1,
+          "watchdog_samples": 290
+        }
+      },
+      "stages": {
+        "S2_L1": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "S2_L2": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "S2_L3": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    },
+    "endurance3/S3": {
+      "ok": true,
+      "verifier": "task48_replay_verify.py (v7)",
+      "run_dir": "S3",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 6731,
+          "tf_exact": 6,
+          "tf_fallback": 455,
+          "tf_unavailable": 1,
+          "watchdog_samples": 272
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 7088,
+          "tf_exact": 5,
+          "tf_fallback": 450,
+          "tf_unavailable": 1,
+          "watchdog_samples": 272
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "pose_samples": 7596,
+          "tf_exact": 5,
+          "tf_fallback": 446,
+          "tf_unavailable": 1,
+          "watchdog_samples": 291
+        }
+      },
+      "stages": {
+        "S3_L1": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "S3_L2": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        },
+        "S3_L3": {
+          "replay_ok": true,
+          "stage_pass": true,
+          "errors": []
+        }
+      },
+      "exit_code": 0
+    }
+  },
+  "total_checked": 19,
+  "total_ok": 18
+}
