@@ -1,0 +1,7 @@
+site,robot_x,robot_y,robot_z,dem_z,dem_slope_deg,pgm_center,pgm_min_7x7,glb_material,verts_within_4m,z_min,z_max,min_horiz_dist_m,evidence_class,caveat
+Beta_B2,106.401,-36.529,5.124,4.863,12.97,207,0,15_-_Default,2278,5.93,10.02,0.1,geometric_proximity_and_lidar_rejection,Combined Gazebo collision entity terrain_with_vegetation_collision prevents material-specific contact attribution
+Beta_B2,106.401,-36.529,5.124,4.863,12.97,207,0,14_-_Bark,1290,4.39,9.25,0.67,geometric_proximity_and_lidar_rejection,Tree trunk material within 0.67m of center (inside inflated 0.85x0.55m swept footprint)
+Beta_B2,106.401,-36.529,5.124,4.863,12.97,207,0,Default_OBJ,2400,4.69,5.59,3.28,proximity_only,Secondary mesh cluster at 3.28m
+Gamma_C2,-6.287,84.16,2.457,2.273,6.52,243,241,wild_rooibos_bush_leaves,19419,2.63,3.32,0.59,geometric_proximity_and_lidar_rejection,Low shrub foliage within 0.59m; open in 1m PGM costmap (min=241)
+Gamma_C2,-6.287,84.16,2.457,2.273,6.52,243,241,wild_rooibos_bush,3704,2.52,3.25,0.65,geometric_proximity_and_lidar_rejection,Shrub body within 0.65m; APF min_obs_dist dropped to 0.634m
+Gamma_C2,-6.287,84.16,2.457,2.273,6.52,243,241,wild_rooibos_bush_twigs,2629,2.52,3.35,0.68,geometric_proximity_and_lidar_rejection,Shrub twigs within 0.68m
