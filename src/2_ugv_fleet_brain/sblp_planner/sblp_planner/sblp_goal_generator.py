@@ -344,9 +344,9 @@ class SBLPGoalGenerator(Node):
                 self._publish_event(None, 'NO_VALID_WAYPOINT', extra={'detail': str(exc)})
                 self._publish_session_state('no_valid_waypoint')
             return
-        self._send_goal(wp)
+        self._send_goal(wp, origin_pose=(x, y, yaw))
 
-    def _send_goal(self, wp):
+    def _send_goal(self, wp, origin_pose=None):
         rec = self.session.begin_goal(wp.x, wp.y, wp.step_len, wp.source, self._sim_now_s())
         if rec is None:
             return
@@ -386,14 +386,20 @@ class SBLPGoalGenerator(Node):
         self._progress_distance = self._map_distance_to_goal()
         self._progress_time = self._goal_start
         fp_ok = footprint_in_polygon(wp.x, wp.y, wp.yaw, self.core.polygon, bounds=self.core.cfg.footprint_bounds)
-        self._publish_event(rec, 'DISPATCHED', extra={
+        extra_ev = {
             'yaw': round(wp.yaw, 5),
             'attempts': int(wp.attempts),
             'turn_angle_rad': round(wp.turn_angle, 5),
             'rejection_reasons': dict(getattr(wp, 'rejection_reasons', {})),
             'terrain_gate': getattr(wp, 'terrain_gate_result', 'NOT_CONFIGURED'),
             'footprint_contained_at_goal': bool(fp_ok),
-        })
+            'generation_source': wp.source,
+            'candidate_xy': [round(wp.x, 4), round(wp.y, 4)],
+        }
+        if origin_pose is not None:
+            extra_ev['origin_xy'] = [round(origin_pose[0], 4), round(origin_pose[1], 4)]
+            extra_ev['origin_yaw_rad'] = round(origin_pose[2], 5)
+        self._publish_event(rec, 'DISPATCHED', extra=extra_ev)
         self._publish_session_state('dispatched')
         self.get_logger().info(
             f'SBLP: dispatching Lévy goal [{rec.wp_id}] ({wp.x:.1f}, {wp.y:.1f}) '
