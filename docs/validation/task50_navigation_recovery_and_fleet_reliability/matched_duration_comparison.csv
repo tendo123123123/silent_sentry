@@ -1,0 +1,11 @@
+campaign,group,window,generated,succeeded,aborted,canceled,unresolved,phys_le_2m
+task49,A,first_180s,8,7,0,1,0,5
+task50_matched,A,first_180s,24,12,8,4,0,9
+task49,B,first_240s,28,13,11,4,0,8
+task50_matched,B,first_240s,15,12,0,3,0,9
+task49,C,first_360s,129,35,85,9,0,18
+task50_matched,C,first_360s,55,37,10,8,0,22
+task50_full,C,full_duration,70,48,10,12,0,28
+task49,D,first_600s,92,25,64,3,0,19
+task50_matched,D,first_600s,29,21,6,2,0,14
+task50_full,D,full_duration,39,29,6,4,0,19

@@ -1,0 +1,601 @@
+{
+  "verifier": "task50_replay_verify.py (v9)",
+  "total_checked": 22,
+  "total_ok": 22,
+  "runs": {
+    "A/A1_alpha_s42": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "A1_alpha_s42",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 3,
+          "actions_completed": 3,
+          "actions_unresolved": 0,
+          "pose_samples": 9469,
+          "tf_exact": 373,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "A/A2_alpha_s101": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "A2_alpha_s101",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 9479,
+          "tf_exact": 373,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "A/A3_alpha_s777": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "A3_alpha_s777",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 3,
+          "actions_completed": 3,
+          "actions_unresolved": 0,
+          "pose_samples": 9480,
+          "tf_exact": 373,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "A/A4_beta_s777": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "A4_beta_s777",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 3,
+          "actions_completed": 3,
+          "actions_unresolved": 0,
+          "pose_samples": 9471,
+          "tf_exact": 373,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "A/A5_beta_s2026": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "A5_beta_s2026",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 8,
+          "actions_completed": 8,
+          "actions_unresolved": 0,
+          "pose_samples": 9455,
+          "tf_exact": 373,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "A/A6_gamma_s42": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "A6_gamma_s42",
+      "errors": [],
+      "robots": {
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 6,
+          "actions_completed": 6,
+          "actions_unresolved": 0,
+          "pose_samples": 9461,
+          "tf_exact": 373,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "B/B1_ab_42_101": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "B1_ab_42_101",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 4,
+          "actions_completed": 4,
+          "actions_unresolved": 0,
+          "pose_samples": 14866,
+          "tf_exact": 499,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 4,
+          "actions_completed": 4,
+          "actions_unresolved": 0,
+          "pose_samples": 14621,
+          "tf_exact": 23,
+          "tf_fallback": 469,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "B/B2_ab_2026_777": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "B2_ab_2026_777",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 5,
+          "actions_completed": 5,
+          "actions_unresolved": 0,
+          "pose_samples": 12936,
+          "tf_exact": 494,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 3,
+          "actions_completed": 3,
+          "actions_unresolved": 0,
+          "pose_samples": 12863,
+          "tf_exact": 30,
+          "tf_fallback": 461,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "C/C1_42_101_2026": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "C1_42_101_2026",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 9,
+          "actions_completed": 9,
+          "actions_unresolved": 0,
+          "pose_samples": 31595,
+          "tf_exact": 1217,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 14,
+          "actions_completed": 14,
+          "actions_unresolved": 0,
+          "pose_samples": 31533,
+          "tf_exact": 1191,
+          "tf_fallback": 23,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 10,
+          "actions_completed": 10,
+          "actions_unresolved": 0,
+          "pose_samples": 31461,
+          "tf_exact": 1183,
+          "tf_fallback": 29,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "C/C2_101_2026_42": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "C2_101_2026_42",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 31431,
+          "tf_exact": 1218,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 8,
+          "actions_completed": 8,
+          "actions_unresolved": 0,
+          "pose_samples": 31356,
+          "tf_exact": 1177,
+          "tf_fallback": 38,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 7,
+          "actions_completed": 7,
+          "actions_unresolved": 0,
+          "pose_samples": 31273,
+          "tf_exact": 1175,
+          "tf_fallback": 37,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "C/C3_2026_42_101": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "C3_2026_42_101",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 3,
+          "actions_completed": 3,
+          "actions_unresolved": 0,
+          "pose_samples": 31625,
+          "tf_exact": 1213,
+          "tf_fallback": 4,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 9,
+          "actions_completed": 9,
+          "actions_unresolved": 0,
+          "pose_samples": 31553,
+          "tf_exact": 1201,
+          "tf_fallback": 13,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 8,
+          "actions_completed": 8,
+          "actions_unresolved": 0,
+          "pose_samples": 31478,
+          "tf_exact": 1192,
+          "tf_fallback": 20,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "D/D1_ext_7_777_31415": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "D1_ext_7_777_31415",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 12,
+          "actions_completed": 12,
+          "actions_unresolved": 0,
+          "pose_samples": 62216,
+          "tf_exact": 2411,
+          "tf_fallback": 5,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 8,
+          "actions_completed": 8,
+          "actions_unresolved": 0,
+          "pose_samples": 62149,
+          "tf_exact": 2403,
+          "tf_fallback": 10,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 19,
+          "actions_completed": 19,
+          "actions_unresolved": 0,
+          "pose_samples": 62077,
+          "tf_exact": 2399,
+          "tf_fallback": 12,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "E/E_faults": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "E_faults",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 1,
+          "actions_completed": 1,
+          "actions_unresolved": 0,
+          "pose_samples": 1717,
+          "tf_exact": 55,
+          "tf_fallback": 4,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 1652,
+          "tf_exact": 51,
+          "tf_fallback": 4,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 1502,
+          "tf_exact": 37,
+          "tf_fallback": 5,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "F/F1_beta_b2_baseline": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "F1_beta_b2_baseline",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 20,
+          "actions_completed": 20,
+          "actions_unresolved": 0,
+          "pose_samples": 6432,
+          "tf_exact": 253,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "F/F1_beta_b2_candidate": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "F1_beta_b2_candidate",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 5,
+          "actions_completed": 5,
+          "actions_unresolved": 0,
+          "pose_samples": 6439,
+          "tf_exact": 253,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "F/F4_gamma_c2_baseline": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "F4_gamma_c2_baseline",
+      "errors": [],
+      "robots": {
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 6464,
+          "tf_exact": 254,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "F/F4_gamma_c2_candidate": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "F4_gamma_c2_candidate",
+      "errors": [],
+      "robots": {
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 6438,
+          "tf_exact": 253,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "T/T1_alpha_solo": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "T1_alpha_solo",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 1,
+          "actions_completed": 1,
+          "actions_unresolved": 0,
+          "pose_samples": 2663,
+          "tf_exact": 103,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "T/T2_beta_solo": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "T2_beta_solo",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 3,
+          "actions_completed": 3,
+          "actions_unresolved": 0,
+          "pose_samples": 2674,
+          "tf_exact": 103,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "T/T3_gamma_solo": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "T3_gamma_solo",
+      "errors": [],
+      "robots": {
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 2673,
+          "tf_exact": 103,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "T/T4_order_abg": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "T4_order_abg",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 1,
+          "actions_completed": 1,
+          "actions_unresolved": 0,
+          "pose_samples": 2783,
+          "tf_exact": 107,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 1,
+          "actions_completed": 1,
+          "actions_unresolved": 0,
+          "pose_samples": 2713,
+          "tf_exact": 98,
+          "tf_fallback": 6,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 2643,
+          "tf_exact": 94,
+          "tf_fallback": 8,
+          "tf_unavailable": 0
+        }
+      }
+    },
+    "T/T5_order_gba": {
+      "ok": true,
+      "verifier": "task50_replay_verify.py (v9)",
+      "run_dir": "T5_order_gba",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 1,
+          "actions_completed": 1,
+          "actions_unresolved": 0,
+          "pose_samples": 2646,
+          "tf_exact": 96,
+          "tf_fallback": 5,
+          "tf_unavailable": 0
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 1,
+          "actions_completed": 1,
+          "actions_unresolved": 0,
+          "pose_samples": 2718,
+          "tf_exact": 97,
+          "tf_fallback": 7,
+          "tf_unavailable": 0
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions_dispatched": 2,
+          "actions_completed": 2,
+          "actions_unresolved": 0,
+          "pose_samples": 2791,
+          "tf_exact": 107,
+          "tf_fallback": 0,
+          "tf_unavailable": 0
+        }
+      }
+    }
+  }
+}

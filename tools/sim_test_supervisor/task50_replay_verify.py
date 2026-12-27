@@ -252,7 +252,7 @@ def verify_async_sblp_fleet_v9(
                 rerr.append(f"incorrect_session_duration_window:end={win_end}>freeze={rep_freeze}")
 
         # Recovery state machine checks (1, 2, 6)
-        rec_evs = [e for e in evs if str(e.get("event", "")).startswith("RECOVERY_") or e.get("event") in ("FAILURE_DETECTED", "SAFE_HOLD_ENTERED", "SAFE_HOLD")]
+        rec_evs = [e for e in evs if str(e.get("event", "")).startswith("RECOVERY_") or e.get("event") in ("FAILURE_DETECTED", "SAFE_HOLD_ENTERED", "SAFE_HOLD", "TERMINATED")]
         rep_rec = tr.get("recovery_summary") or {}
         if rep_rec:
             rep_succ = int(rep_rec.get("successful_recoveries") or 0)
@@ -419,11 +419,14 @@ def verify_async_sblp_fleet_v9(
                 pi, pj = poses_by_bot[bi], poses_by_bot[bj]
                 if not pi or not pj:
                     continue
-                step_i = max(1, len(pi) // 60)
+                step_i = max(1, len(pi) // 600)
                 min_d = float("inf")
+                j_idx = 0
                 for a in pi[::step_i]:
                     ta = int(a["stamp_ns"])
-                    b_near = min(pj, key=lambda q: abs(int(q["stamp_ns"]) - ta))
+                    while j_idx + 1 < len(pj) and abs(int(pj[j_idx + 1]["stamp_ns"]) - ta) <= abs(int(pj[j_idx]["stamp_ns"]) - ta):
+                        j_idx += 1
+                    b_near = pj[j_idx]
                     if abs(int(b_near["stamp_ns"]) - ta) <= 300_000_000:
                         d = polygon_clearance_m(
                             rot_corners(float(a["x"]), float(a["y"]), float(a.get("yaw", 0.0))),

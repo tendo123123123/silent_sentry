@@ -1,0 +1,9 @@
+group,session,robot_id,aborted,max_consecutive_aborts,recovery_attempts,safe_hold_entered
+A,A5_beta_s2026,beta,5,5,2,True
+A,A6_gamma_s42,gamma,3,3,1,False
+C,C2_101_2026_42,beta,5,5,2,True
+C,C2_101_2026_42,gamma,5,5,2,True
+D,D1_ext_7_777_31415,alpha,1,1,0,False
+D,D1_ext_7_777_31415,beta,5,5,2,True
+F,F1_beta_b2_baseline,beta,19,19,0,False
+F,F1_beta_b2_candidate,beta,5,5,2,True

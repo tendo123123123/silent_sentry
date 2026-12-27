@@ -1,0 +1,1616 @@
+{
+  "entries": [
+    {
+      "group": "A",
+      "session": "A1_alpha_s42",
+      "file": "alpha_apf_diag.jsonl",
+      "bytes": 216530,
+      "sha256_16": "2a9ccbb4d9392337"
+    },
+    {
+      "group": "A",
+      "session": "A1_alpha_s42",
+      "file": "alpha_pose.jsonl",
+      "bytes": 3682585,
+      "sha256_16": "f6fd04d5e4a47b6f"
+    },
+    {
+      "group": "A",
+      "session": "A1_alpha_s42",
+      "file": "alpha_sblp_events.jsonl",
+      "bytes": 6471,
+      "sha256_16": "5253bdc80b7c460e"
+    },
+    {
+      "group": "A",
+      "session": "A1_alpha_s42",
+      "file": "alpha_trace.json",
+      "bytes": 4949494,
+      "sha256_16": "ccedceca26bccc63"
+    },
+    {
+      "group": "A",
+      "session": "A1_alpha_s42",
+      "file": "coverage_summary.json",
+      "bytes": 1323,
+      "sha256_16": "883d36b875ed5b80"
+    },
+    {
+      "group": "A",
+      "session": "A1_alpha_s42",
+      "file": "coverage_timeseries.json",
+      "bytes": 1310,
+      "sha256_16": "13c0bb55ac9bbfb4"
+    },
+    {
+      "group": "A",
+      "session": "A1_alpha_s42",
+      "file": "summary.json",
+      "bytes": 2439,
+      "sha256_16": "d400efb001f4c9ca"
+    },
+    {
+      "group": "A",
+      "session": "A2_alpha_s101",
+      "file": "alpha_apf_diag.jsonl",
+      "bytes": 219134,
+      "sha256_16": "01c1f0f3681cb5e8"
+    },
+    {
+      "group": "A",
+      "session": "A2_alpha_s101",
+      "file": "alpha_pose.jsonl",
+      "bytes": 3684468,
+      "sha256_16": "3e5037be18e8e760"
+    },
+    {
+      "group": "A",
+      "session": "A2_alpha_s101",
+      "file": "alpha_sblp_events.jsonl",
+      "bytes": 4798,
+      "sha256_16": "919c39f237ee0d33"
+    },
+    {
+      "group": "A",
+      "session": "A2_alpha_s101",
+      "file": "alpha_trace.json",
+      "bytes": 4942133,
+      "sha256_16": "abd5336f1639834c"
+    },
+    {
+      "group": "A",
+      "session": "A2_alpha_s101",
+      "file": "coverage_summary.json",
+      "bytes": 1322,
+      "sha256_16": "96cb50c63ea6c2a4"
+    },
+    {
+      "group": "A",
+      "session": "A2_alpha_s101",
+      "file": "coverage_timeseries.json",
+      "bytes": 1301,
+      "sha256_16": "3090b3637808e9a3"
+    },
+    {
+      "group": "A",
+      "session": "A2_alpha_s101",
+      "file": "summary.json",
+      "bytes": 2441,
+      "sha256_16": "dd8d50820b190745"
+    },
+    {
+      "group": "A",
+      "session": "A3_alpha_s777",
+      "file": "alpha_apf_diag.jsonl",
+      "bytes": 220602,
+      "sha256_16": "487032b6add13107"
+    },
+    {
+      "group": "A",
+      "session": "A3_alpha_s777",
+      "file": "alpha_imu_events.jsonl",
+      "bytes": 111,
+      "sha256_16": "6c9b5708a9337eba"
+    },
+    {
+      "group": "A",
+      "session": "A3_alpha_s777",
+      "file": "alpha_pose.jsonl",
+      "bytes": 3672406,
+      "sha256_16": "2ad28f79bbc9c1cc"
+    },
+    {
+      "group": "A",
+      "session": "A3_alpha_s777",
+      "file": "alpha_sblp_events.jsonl",
+      "bytes": 6494,
+      "sha256_16": "54e032945e3ebfc9"
+    },
+    {
+      "group": "A",
+      "session": "A3_alpha_s777",
+      "file": "alpha_trace.json",
+      "bytes": 4944359,
+      "sha256_16": "fe9072b5ffe802d2"
+    },
+    {
+      "group": "A",
+      "session": "A3_alpha_s777",
+      "file": "coverage_summary.json",
+      "bytes": 1323,
+      "sha256_16": "be3762f444d7068b"
+    },
+    {
+      "group": "A",
+      "session": "A3_alpha_s777",
+      "file": "coverage_timeseries.json",
+      "bytes": 1311,
+      "sha256_16": "d2690724160f8031"
+    },
+    {
+      "group": "A",
+      "session": "A3_alpha_s777",
+      "file": "summary.json",
+      "bytes": 2442,
+      "sha256_16": "477337b7b9a6db43"
+    },
+    {
+      "group": "A",
+      "session": "A4_beta_s777",
+      "file": "beta_apf_diag.jsonl",
+      "bytes": 217017,
+      "sha256_16": "22542c73bd9d535e"
+    },
+    {
+      "group": "A",
+      "session": "A4_beta_s777",
+      "file": "beta_pose.jsonl",
+      "bytes": 3666061,
+      "sha256_16": "bf5c3be21adaebcd"
+    },
+    {
+      "group": "A",
+      "session": "A4_beta_s777",
+      "file": "beta_sblp_events.jsonl",
+      "bytes": 6470,
+      "sha256_16": "2ef791b1ab235021"
+    },
+    {
+      "group": "A",
+      "session": "A4_beta_s777",
+      "file": "beta_trace.json",
+      "bytes": 4949986,
+      "sha256_16": "f4c05fade3d4b90c"
+    },
+    {
+      "group": "A",
+      "session": "A4_beta_s777",
+      "file": "coverage_summary.json",
+      "bytes": 1321,
+      "sha256_16": "2f10a9d1af58cea8"
+    },
+    {
+      "group": "A",
+      "session": "A4_beta_s777",
+      "file": "coverage_timeseries.json",
+      "bytes": 1306,
+      "sha256_16": "613f9d63f2f72fa0"
+    },
+    {
+      "group": "A",
+      "session": "A4_beta_s777",
+      "file": "summary.json",
+      "bytes": 2430,
+      "sha256_16": "02f80be2c6682f1e"
+    },
+    {
+      "group": "A",
+      "session": "A5_beta_s2026",
+      "file": "beta_apf_diag.jsonl",
+      "bytes": 155285,
+      "sha256_16": "e97717c78497dafc"
+    },
+    {
+      "group": "A",
+      "session": "A5_beta_s2026",
+      "file": "beta_pose.jsonl",
+      "bytes": 3671725,
+      "sha256_16": "eb56e77b338e0e76"
+    },
+    {
+      "group": "A",
+      "session": "A5_beta_s2026",
+      "file": "beta_sblp_events.jsonl",
+      "bytes": 15919,
+      "sha256_16": "2062bd2fd47255c0"
+    },
+    {
+      "group": "A",
+      "session": "A5_beta_s2026",
+      "file": "beta_trace.json",
+      "bytes": 5017805,
+      "sha256_16": "c7942cc081e4f805"
+    },
+    {
+      "group": "A",
+      "session": "A5_beta_s2026",
+      "file": "coverage_summary.json",
+      "bytes": 1317,
+      "sha256_16": "3e782d8867c5c8a5"
+    },
+    {
+      "group": "A",
+      "session": "A5_beta_s2026",
+      "file": "coverage_timeseries.json",
+      "bytes": 1302,
+      "sha256_16": "7e59ff07bdf0660b"
+    },
+    {
+      "group": "A",
+      "session": "A5_beta_s2026",
+      "file": "summary.json",
+      "bytes": 2429,
+      "sha256_16": "7fcbc679c937cf7f"
+    },
+    {
+      "group": "A",
+      "session": "A6_gamma_s42",
+      "file": "coverage_summary.json",
+      "bytes": 1323,
+      "sha256_16": "b19146db202386b9"
+    },
+    {
+      "group": "A",
+      "session": "A6_gamma_s42",
+      "file": "coverage_timeseries.json",
+      "bytes": 1316,
+      "sha256_16": "e887e9670cf2e276"
+    },
+    {
+      "group": "A",
+      "session": "A6_gamma_s42",
+      "file": "gamma_apf_diag.jsonl",
+      "bytes": 199598,
+      "sha256_16": "ce1d55e0719dd1b3"
+    },
+    {
+      "group": "A",
+      "session": "A6_gamma_s42",
+      "file": "gamma_pose.jsonl",
+      "bytes": 3671546,
+      "sha256_16": "d0d5c9bc067af8a8"
+    },
+    {
+      "group": "A",
+      "session": "A6_gamma_s42",
+      "file": "gamma_sblp_events.jsonl",
+      "bytes": 12427,
+      "sha256_16": "3c4a79ce128a5faf"
+    },
+    {
+      "group": "A",
+      "session": "A6_gamma_s42",
+      "file": "gamma_trace.json",
+      "bytes": 4975129,
+      "sha256_16": "18e275cc684baefd"
+    },
+    {
+      "group": "A",
+      "session": "A6_gamma_s42",
+      "file": "summary.json",
+      "bytes": 2438,
+      "sha256_16": "c46afdeb7311138a"
+    },
+    {
+      "group": "B",
+      "session": "B1_ab_42_101",
+      "file": "alpha_apf_diag.jsonl",
+      "bytes": 271107,
+      "sha256_16": "7ad9136f5ceefa32"
+    },
+    {
+      "group": "B",
+      "session": "B1_ab_42_101",
+      "file": "alpha_pose.jsonl",
+      "bytes": 5799042,
+      "sha256_16": "28e8ee9db626584e"
+    },
+    {
+      "group": "B",
+      "session": "B1_ab_42_101",
+      "file": "alpha_sblp_events.jsonl",
+      "bytes": 8149,
+      "sha256_16": "6d906fbf99218697"
+    },
+    {
+      "group": "B",
+      "session": "B1_ab_42_101",
+      "file": "alpha_trace.json",
+      "bytes": 6685956,
+      "sha256_16": "8453d9f062a44e42"
+    },
+    {
+      "group": "B",
+      "session": "B1_ab_42_101",
+      "file": "beta_apf_diag.jsonl",
+      "bytes": 271065,
+      "sha256_16": "adcec74d428df4c4"
+    },
+    {
+      "group": "B",
+      "session": "B1_ab_42_101",
+      "file": "beta_imu_events.jsonl",
+      "bytes": 441,
+      "sha256_16": "72628175ebd97021"
+    },
+    {
+      "group": "B",
+      "session": "B1_ab_42_101",
+      "file": "beta_pose.jsonl",
+      "bytes": 5648525,
+      "sha256_16": "36ef7c95f5456b5c"
+    },
+    {
+      "group": "B",
+      "session": "B1_ab_42_101",
+      "file": "beta_sblp_events.jsonl",
+      "bytes": 8143,
+      "sha256_16": "52269a40168401fd"
+    },
+    {
+      "group": "B",
+      "session": "B1_ab_42_101",
+      "file": "beta_trace.json",
+      "bytes": 6574173,
+      "sha256_16": "5a5549d0b98adc00"
+    },
+    {
+      "group": "B",
+      "session": "B1_ab_42_101",
+      "file": "coverage_summary.json",
+      "bytes": 2268,
+      "sha256_16": "cb8690b44bddc3fd"
+    },
+    {
+      "group": "B",
+      "session": "B1_ab_42_101",
+      "file": "coverage_timeseries.json",
+      "bytes": 3925,
+      "sha256_16": "c201ae798b1381a8"
+    },
+    {
+      "group": "B",
+      "session": "B1_ab_42_101",
+      "file": "summary.json",
+      "bytes": 3781,
+      "sha256_16": "2a873b37b1045408"
+    },
+    {
+      "group": "B",
+      "session": "B2_ab_2026_777",
+      "file": "alpha_apf_diag.jsonl",
+      "bytes": 273163,
+      "sha256_16": "73e8dcf7c5aa79ba"
+    },
+    {
+      "group": "B",
+      "session": "B2_ab_2026_777",
+      "file": "alpha_pose.jsonl",
+      "bytes": 5032462,
+      "sha256_16": "ba400b331df854f0"
+    },
+    {
+      "group": "B",
+      "session": "B2_ab_2026_777",
+      "file": "alpha_sblp_events.jsonl",
+      "bytes": 10005,
+      "sha256_16": "a6d524edb5de1c3e"
+    },
+    {
+      "group": "B",
+      "session": "B2_ab_2026_777",
+      "file": "alpha_trace.json",
+      "bytes": 6597373,
+      "sha256_16": "1061ca3a42197c7e"
+    },
+    {
+      "group": "B",
+      "session": "B2_ab_2026_777",
+      "file": "beta_apf_diag.jsonl",
+      "bytes": 275978,
+      "sha256_16": "4f5499668af6ab61"
+    },
+    {
+      "group": "B",
+      "session": "B2_ab_2026_777",
+      "file": "beta_pose.jsonl",
+      "bytes": 4980215,
+      "sha256_16": "404adb961046daf2"
+    },
+    {
+      "group": "B",
+      "session": "B2_ab_2026_777",
+      "file": "beta_sblp_events.jsonl",
+      "bytes": 6519,
+      "sha256_16": "fa4b63015a8a080b"
+    },
+    {
+      "group": "B",
+      "session": "B2_ab_2026_777",
+      "file": "beta_trace.json",
+      "bytes": 6564148,
+      "sha256_16": "0cb6bbe18a0365d8"
+    },
+    {
+      "group": "B",
+      "session": "B2_ab_2026_777",
+      "file": "coverage_summary.json",
+      "bytes": 2266,
+      "sha256_16": "dddab745ffb73b00"
+    },
+    {
+      "group": "B",
+      "session": "B2_ab_2026_777",
+      "file": "coverage_timeseries.json",
+      "bytes": 3490,
+      "sha256_16": "a24374cface34476"
+    },
+    {
+      "group": "B",
+      "session": "B2_ab_2026_777",
+      "file": "summary.json",
+      "bytes": 3785,
+      "sha256_16": "74d1540bcf739edc"
+    },
+    {
+      "group": "C",
+      "session": "C1_42_101_2026",
+      "file": "alpha_apf_diag.jsonl",
+      "bytes": 703896,
+      "sha256_16": "ae63235838c60475"
+    },
+    {
+      "group": "C",
+      "session": "C1_42_101_2026",
+      "file": "alpha_imu_events.jsonl",
+      "bytes": 220,
+      "sha256_16": "e112cc9ae550976b"
+    },
+    {
+      "group": "C",
+      "session": "C1_42_101_2026",
+      "file": "alpha_pose.jsonl",
+      "bytes": 12277008,
+      "sha256_16": "06800978e3c42198"
+    },
+    {
+      "group": "C",
+      "session": "C1_42_101_2026",
+      "file": "alpha_sblp_events.jsonl",
+      "bytes": 16699,
+      "sha256_16": "4600ecc54971b9ef"
+    },
+    {
+      "group": "C",
+      "session": "C1_42_101_2026",
+      "file": "alpha_trace.json",
+      "bytes": 16503098,
+      "sha256_16": "eec88207745018cf"
+    },
+    {
+      "group": "C",
+      "session": "C1_42_101_2026",
+      "file": "beta_apf_diag.jsonl",
+      "bytes": 699306,
+      "sha256_16": "9c9aae03fb33fe69"
+    },
+    {
+      "group": "C",
+      "session": "C1_42_101_2026",
+      "file": "beta_pose.jsonl",
+      "bytes": 12199544,
+      "sha256_16": "00db565b9d30e21e"
+    },
+    {
+      "group": "C",
+      "session": "C1_42_101_2026",
+      "file": "beta_sblp_events.jsonl",
+      "bytes": 25325,
+      "sha256_16": "0837dc65f11ec1fd"
+    },
+    {
+      "group": "C",
+      "session": "C1_42_101_2026",
+      "file": "beta_trace.json",
+      "bytes": 16432990,
+      "sha256_16": "2d75965bb1b1191e"
+    },
+    {
+      "group": "C",
+      "session": "C1_42_101_2026",
+      "file": "coverage_summary.json",
+      "bytes": 3255,
+      "sha256_16": "111000986891c76c"
+    },
+    {
+      "group": "C",
+      "session": "C1_42_101_2026",
+      "file": "coverage_timeseries.json",
+      "bytes": 13649,
+      "sha256_16": "447803deeb99e8e2"
+    },
+    {
+      "group": "C",
+      "session": "C1_42_101_2026",
+      "file": "gamma_apf_diag.jsonl",
+      "bytes": 612276,
+      "sha256_16": "b24a8421f8c6614d"
+    },
+    {
+      "group": "C",
+      "session": "C1_42_101_2026",
+      "file": "gamma_imu_events.jsonl",
+      "bytes": 559,
+      "sha256_16": "5fd2f3eb78a846d0"
+    },
+    {
+      "group": "C",
+      "session": "C1_42_101_2026",
+      "file": "gamma_pose.jsonl",
+      "bytes": 12235953,
+      "sha256_16": "75f5dd4104e76d40"
+    },
+    {
+      "group": "C",
+      "session": "C1_42_101_2026",
+      "file": "gamma_sblp_events.jsonl",
+      "bytes": 18643,
+      "sha256_16": "386b8b31a1a8ce61"
+    },
+    {
+      "group": "C",
+      "session": "C1_42_101_2026",
+      "file": "gamma_trace.json",
+      "bytes": 16326440,
+      "sha256_16": "0b53d8df8b211845"
+    },
+    {
+      "group": "C",
+      "session": "C1_42_101_2026",
+      "file": "summary.json",
+      "bytes": 5202,
+      "sha256_16": "d80de34eeeda24fa"
+    },
+    {
+      "group": "C",
+      "session": "C2_101_2026_42",
+      "file": "alpha_apf_diag.jsonl",
+      "bytes": 272758,
+      "sha256_16": "71492ed1bde0b55d"
+    },
+    {
+      "group": "C",
+      "session": "C2_101_2026_42",
+      "file": "alpha_pose.jsonl",
+      "bytes": 12229990,
+      "sha256_16": "8540f8df49239d59"
+    },
+    {
+      "group": "C",
+      "session": "C2_101_2026_42",
+      "file": "alpha_sblp_events.jsonl",
+      "bytes": 4811,
+      "sha256_16": "c956f5c119abd76e"
+    },
+    {
+      "group": "C",
+      "session": "C2_101_2026_42",
+      "file": "alpha_trace.json",
+      "bytes": 16783883,
+      "sha256_16": "66cebf09c80e35ee"
+    },
+    {
+      "group": "C",
+      "session": "C2_101_2026_42",
+      "file": "beta_apf_diag.jsonl",
+      "bytes": 159069,
+      "sha256_16": "f769f16f90161789"
+    },
+    {
+      "group": "C",
+      "session": "C2_101_2026_42",
+      "file": "beta_pose.jsonl",
+      "bytes": 12181112,
+      "sha256_16": "9d2c4d66341ca904"
+    },
+    {
+      "group": "C",
+      "session": "C2_101_2026_42",
+      "file": "beta_sblp_events.jsonl",
+      "bytes": 15969,
+      "sha256_16": "5cb1b7f43828ccb7"
+    },
+    {
+      "group": "C",
+      "session": "C2_101_2026_42",
+      "file": "beta_trace.json",
+      "bytes": 16807488,
+      "sha256_16": "dd471bdc13cc0d27"
+    },
+    {
+      "group": "C",
+      "session": "C2_101_2026_42",
+      "file": "coverage_summary.json",
+      "bytes": 3227,
+      "sha256_16": "1b540fbcb7aeb0b4"
+    },
+    {
+      "group": "C",
+      "session": "C2_101_2026_42",
+      "file": "coverage_timeseries.json",
+      "bytes": 13110,
+      "sha256_16": "0549e3a529fa9528"
+    },
+    {
+      "group": "C",
+      "session": "C2_101_2026_42",
+      "file": "gamma_apf_diag.jsonl",
+      "bytes": 192835,
+      "sha256_16": "33077e7b5eaa4b21"
+    },
+    {
+      "group": "C",
+      "session": "C2_101_2026_42",
+      "file": "gamma_imu_events.jsonl",
+      "bytes": 448,
+      "sha256_16": "f763dcf17c6fa467"
+    },
+    {
+      "group": "C",
+      "session": "C2_101_2026_42",
+      "file": "gamma_pose.jsonl",
+      "bytes": 12187463,
+      "sha256_16": "3f2f92d13853407e"
+    },
+    {
+      "group": "C",
+      "session": "C2_101_2026_42",
+      "file": "gamma_sblp_events.jsonl",
+      "bytes": 14071,
+      "sha256_16": "8550a22be2f32877"
+    },
+    {
+      "group": "C",
+      "session": "C2_101_2026_42",
+      "file": "gamma_trace.json",
+      "bytes": 16675378,
+      "sha256_16": "2499f0e04188d6c7"
+    },
+    {
+      "group": "C",
+      "session": "C2_101_2026_42",
+      "file": "summary.json",
+      "bytes": 5175,
+      "sha256_16": "4a13c288ef9faea4"
+    },
+    {
+      "group": "C",
+      "session": "C3_2026_42_101",
+      "file": "alpha_apf_diag.jsonl",
+      "bytes": 187247,
+      "sha256_16": "d3214e0ffbd2fbf7"
+    },
+    {
+      "group": "C",
+      "session": "C3_2026_42_101",
+      "file": "alpha_pose.jsonl",
+      "bytes": 12437344,
+      "sha256_16": "535f526d2f65c771"
+    },
+    {
+      "group": "C",
+      "session": "C3_2026_42_101",
+      "file": "alpha_sblp_events.jsonl",
+      "bytes": 6529,
+      "sha256_16": "257243287ff410a1"
+    },
+    {
+      "group": "C",
+      "session": "C3_2026_42_101",
+      "file": "alpha_trace.json",
+      "bytes": 16798647,
+      "sha256_16": "24e648d64bd8a88d"
+    },
+    {
+      "group": "C",
+      "session": "C3_2026_42_101",
+      "file": "beta_apf_diag.jsonl",
+      "bytes": 338470,
+      "sha256_16": "7a6ae614b165b841"
+    },
+    {
+      "group": "C",
+      "session": "C3_2026_42_101",
+      "file": "beta_pose.jsonl",
+      "bytes": 12146645,
+      "sha256_16": "f16c9e09fe7b2074"
+    },
+    {
+      "group": "C",
+      "session": "C3_2026_42_101",
+      "file": "beta_sblp_events.jsonl",
+      "bytes": 20824,
+      "sha256_16": "9735bb06103779e0"
+    },
+    {
+      "group": "C",
+      "session": "C3_2026_42_101",
+      "file": "beta_trace.json",
+      "bytes": 16716228,
+      "sha256_16": "13a96eb8f0bbbc2a"
+    },
+    {
+      "group": "C",
+      "session": "C3_2026_42_101",
+      "file": "coverage_summary.json",
+      "bytes": 3244,
+      "sha256_16": "1fc95682986f028e"
+    },
+    {
+      "group": "C",
+      "session": "C3_2026_42_101",
+      "file": "coverage_timeseries.json",
+      "bytes": 13585,
+      "sha256_16": "18082bf70c14f625"
+    },
+    {
+      "group": "C",
+      "session": "C3_2026_42_101",
+      "file": "gamma_apf_diag.jsonl",
+      "bytes": 701403,
+      "sha256_16": "d4c2fc3d71c74b21"
+    },
+    {
+      "group": "C",
+      "session": "C3_2026_42_101",
+      "file": "gamma_imu_events.jsonl",
+      "bytes": 333,
+      "sha256_16": "f65c7727af5c3520"
+    },
+    {
+      "group": "C",
+      "session": "C3_2026_42_101",
+      "file": "gamma_pose.jsonl",
+      "bytes": 12265035,
+      "sha256_16": "4c7c6627ded1fc6c"
+    },
+    {
+      "group": "C",
+      "session": "C3_2026_42_101",
+      "file": "gamma_sblp_events.jsonl",
+      "bytes": 16108,
+      "sha256_16": "e56c472126f56925"
+    },
+    {
+      "group": "C",
+      "session": "C3_2026_42_101",
+      "file": "gamma_trace.json",
+      "bytes": 16396305,
+      "sha256_16": "f833c6bde1e2fad2"
+    },
+    {
+      "group": "C",
+      "session": "C3_2026_42_101",
+      "file": "summary.json",
+      "bytes": 5189,
+      "sha256_16": "22d927bd5105c41f"
+    },
+    {
+      "group": "D",
+      "session": "D1_ext_7_777_31415",
+      "file": "alpha_apf_diag.jsonl",
+      "bytes": 918708,
+      "sha256_16": "94f883ab507f0b09"
+    },
+    {
+      "group": "D",
+      "session": "D1_ext_7_777_31415",
+      "file": "alpha_imu_events.jsonl",
+      "bytes": 333,
+      "sha256_16": "191cce083d44f46c"
+    },
+    {
+      "group": "D",
+      "session": "D1_ext_7_777_31415",
+      "file": "alpha_pose.jsonl",
+      "bytes": 24289359,
+      "sha256_16": "9bd59a77b2915fb7"
+    },
+    {
+      "group": "D",
+      "session": "D1_ext_7_777_31415",
+      "file": "alpha_sblp_events.jsonl",
+      "bytes": 93906,
+      "sha256_16": "b5aea58c97211af9"
+    },
+    {
+      "group": "D",
+      "session": "D1_ext_7_777_31415",
+      "file": "alpha_trace.json",
+      "bytes": 33163989,
+      "sha256_16": "e7623d00f8f705a1"
+    },
+    {
+      "group": "D",
+      "session": "D1_ext_7_777_31415",
+      "file": "beta_apf_diag.jsonl",
+      "bytes": 331134,
+      "sha256_16": "44d5a07bf3946ba2"
+    },
+    {
+      "group": "D",
+      "session": "D1_ext_7_777_31415",
+      "file": "beta_pose.jsonl",
+      "bytes": 24169548,
+      "sha256_16": "1f429733fed5c0e1"
+    },
+    {
+      "group": "D",
+      "session": "D1_ext_7_777_31415",
+      "file": "beta_sblp_events.jsonl",
+      "bytes": 17217,
+      "sha256_16": "44cdbbddf70923b4"
+    },
+    {
+      "group": "D",
+      "session": "D1_ext_7_777_31415",
+      "file": "beta_trace.json",
+      "bytes": 33256786,
+      "sha256_16": "628edb1f35189719"
+    },
+    {
+      "group": "D",
+      "session": "D1_ext_7_777_31415",
+      "file": "coverage_summary.json",
+      "bytes": 3256,
+      "sha256_16": "12a7d62e85a7216b"
+    },
+    {
+      "group": "D",
+      "session": "D1_ext_7_777_31415",
+      "file": "coverage_timeseries.json",
+      "bytes": 27174,
+      "sha256_16": "bea497b7d654dcff"
+    },
+    {
+      "group": "D",
+      "session": "D1_ext_7_777_31415",
+      "file": "gamma_apf_diag.jsonl",
+      "bytes": 1413629,
+      "sha256_16": "16a1cf293f8dcd52"
+    },
+    {
+      "group": "D",
+      "session": "D1_ext_7_777_31415",
+      "file": "gamma_imu_events.jsonl",
+      "bytes": 997,
+      "sha256_16": "af2ac1d21572bb9e"
+    },
+    {
+      "group": "D",
+      "session": "D1_ext_7_777_31415",
+      "file": "gamma_pose.jsonl",
+      "bytes": 24143790,
+      "sha256_16": "50a1f4cc18140e30"
+    },
+    {
+      "group": "D",
+      "session": "D1_ext_7_777_31415",
+      "file": "gamma_sblp_events.jsonl",
+      "bytes": 35797,
+      "sha256_16": "236b5642793d0709"
+    },
+    {
+      "group": "D",
+      "session": "D1_ext_7_777_31415",
+      "file": "gamma_trace.json",
+      "bytes": 31858311,
+      "sha256_16": "b02a5dc189013d46"
+    },
+    {
+      "group": "D",
+      "session": "D1_ext_7_777_31415",
+      "file": "summary.json",
+      "bytes": 5215,
+      "sha256_16": "c449f41dc65e1e3c"
+    },
+    {
+      "group": "E",
+      "session": "E_faults",
+      "file": "alpha_apf_diag.jsonl",
+      "bytes": 29398,
+      "sha256_16": "f2aaa2ae22cc4d07"
+    },
+    {
+      "group": "E",
+      "session": "E_faults",
+      "file": "alpha_pose.jsonl",
+      "bytes": 664825,
+      "sha256_16": "266f419858ab8ca4"
+    },
+    {
+      "group": "E",
+      "session": "E_faults",
+      "file": "alpha_sblp_events.jsonl",
+      "bytes": 3188,
+      "sha256_16": "f4be3de550550982"
+    },
+    {
+      "group": "E",
+      "session": "E_faults",
+      "file": "alpha_trace.json",
+      "bytes": 772055,
+      "sha256_16": "15d0c67151920d0b"
+    },
+    {
+      "group": "E",
+      "session": "E_faults",
+      "file": "beta_apf_diag.jsonl",
+      "bytes": 29496,
+      "sha256_16": "fa95b65ddcf74024"
+    },
+    {
+      "group": "E",
+      "session": "E_faults",
+      "file": "beta_pose.jsonl",
+      "bytes": 640213,
+      "sha256_16": "9db2287024e1b902"
+    },
+    {
+      "group": "E",
+      "session": "E_faults",
+      "file": "beta_sblp_events.jsonl",
+      "bytes": 5578,
+      "sha256_16": "06393e41a9667214"
+    },
+    {
+      "group": "E",
+      "session": "E_faults",
+      "file": "beta_trace.json",
+      "bytes": 686614,
+      "sha256_16": "be4d649f3ab4048f"
+    },
+    {
+      "group": "E",
+      "session": "E_faults",
+      "file": "coverage_summary.json",
+      "bytes": 3209,
+      "sha256_16": "2118d8336a161cd8"
+    },
+    {
+      "group": "E",
+      "session": "E_faults",
+      "file": "coverage_timeseries.json",
+      "bytes": 649,
+      "sha256_16": "6204d0ef1bdffba9"
+    },
+    {
+      "group": "E",
+      "session": "E_faults",
+      "file": "fault_results.json",
+      "bytes": 1480,
+      "sha256_16": "f5642211ba7503be"
+    },
+    {
+      "group": "E",
+      "session": "E_faults",
+      "file": "gamma_apf_diag.jsonl",
+      "bytes": 12793,
+      "sha256_16": "233d739ee94c9cf9"
+    },
+    {
+      "group": "E",
+      "session": "E_faults",
+      "file": "gamma_imu_events.jsonl",
+      "bytes": 446,
+      "sha256_16": "366682750badd977"
+    },
+    {
+      "group": "E",
+      "session": "E_faults",
+      "file": "gamma_pose.jsonl",
+      "bytes": 580224,
+      "sha256_16": "6f21c29d0825fd1f"
+    },
+    {
+      "group": "E",
+      "session": "E_faults",
+      "file": "gamma_sblp_events.jsonl",
+      "bytes": 6053,
+      "sha256_16": "8538ac7d4c571165"
+    },
+    {
+      "group": "E",
+      "session": "E_faults",
+      "file": "gamma_trace.json",
+      "bytes": 679666,
+      "sha256_16": "238e947d661b05a3"
+    },
+    {
+      "group": "E",
+      "session": "E_faults",
+      "file": "summary.json",
+      "bytes": 7089,
+      "sha256_16": "ebe0167d1cc893b8"
+    },
+    {
+      "group": "F",
+      "session": "F1_beta_b2_baseline",
+      "file": "beta_apf_diag.jsonl",
+      "bytes": 27013,
+      "sha256_16": "d797505e1b194abd"
+    },
+    {
+      "group": "F",
+      "session": "F1_beta_b2_baseline",
+      "file": "beta_pose.jsonl",
+      "bytes": 2494666,
+      "sha256_16": "03a29a09c7655cc5"
+    },
+    {
+      "group": "F",
+      "session": "F1_beta_b2_baseline",
+      "file": "beta_sblp_events.jsonl",
+      "bytes": 36499,
+      "sha256_16": "f5b26d18589ebae9"
+    },
+    {
+      "group": "F",
+      "session": "F1_beta_b2_baseline",
+      "file": "beta_trace.json",
+      "bytes": 3516164,
+      "sha256_16": "f90576399eec0c86"
+    },
+    {
+      "group": "F",
+      "session": "F1_beta_b2_baseline",
+      "file": "coverage_summary.json",
+      "bytes": 1302,
+      "sha256_16": "acf396581e2e9045"
+    },
+    {
+      "group": "F",
+      "session": "F1_beta_b2_baseline",
+      "file": "coverage_timeseries.json",
+      "bytes": 848,
+      "sha256_16": "6313354420858b6a"
+    },
+    {
+      "group": "F",
+      "session": "F1_beta_b2_baseline",
+      "file": "summary.json",
+      "bytes": 2427,
+      "sha256_16": "a3872cfe4bbec024"
+    },
+    {
+      "group": "F",
+      "session": "F1_beta_b2_candidate",
+      "file": "beta_apf_diag.jsonl",
+      "bytes": 26355,
+      "sha256_16": "536da207795bbcb6"
+    },
+    {
+      "group": "F",
+      "session": "F1_beta_b2_candidate",
+      "file": "beta_pose.jsonl",
+      "bytes": 2487711,
+      "sha256_16": "3e9169890c5087ce"
+    },
+    {
+      "group": "F",
+      "session": "F1_beta_b2_candidate",
+      "file": "beta_sblp_events.jsonl",
+      "bytes": 10982,
+      "sha256_16": "1b132604dac709c7"
+    },
+    {
+      "group": "F",
+      "session": "F1_beta_b2_candidate",
+      "file": "beta_trace.json",
+      "bytes": 3485388,
+      "sha256_16": "3b73dba7b7bbd9ad"
+    },
+    {
+      "group": "F",
+      "session": "F1_beta_b2_candidate",
+      "file": "coverage_summary.json",
+      "bytes": 1305,
+      "sha256_16": "23c32a93186aca3b"
+    },
+    {
+      "group": "F",
+      "session": "F1_beta_b2_candidate",
+      "file": "coverage_timeseries.json",
+      "bytes": 852,
+      "sha256_16": "48ba44f2d3cdef5a"
+    },
+    {
+      "group": "F",
+      "session": "F1_beta_b2_candidate",
+      "file": "summary.json",
+      "bytes": 2430,
+      "sha256_16": "5365b000bb15ab3c"
+    },
+    {
+      "group": "F",
+      "session": "F4_gamma_c2_baseline",
+      "file": "coverage_summary.json",
+      "bytes": 1322,
+      "sha256_16": "71695966a2de7d07"
+    },
+    {
+      "group": "F",
+      "session": "F4_gamma_c2_baseline",
+      "file": "coverage_timeseries.json",
+      "bytes": 874,
+      "sha256_16": "5d694f9ad4492397"
+    },
+    {
+      "group": "F",
+      "session": "F4_gamma_c2_baseline",
+      "file": "gamma_apf_diag.jsonl",
+      "bytes": 147433,
+      "sha256_16": "dc7d1bbab21052e4"
+    },
+    {
+      "group": "F",
+      "session": "F4_gamma_c2_baseline",
+      "file": "gamma_imu_events.jsonl",
+      "bytes": 222,
+      "sha256_16": "4379f6230cddfe33"
+    },
+    {
+      "group": "F",
+      "session": "F4_gamma_c2_baseline",
+      "file": "gamma_pose.jsonl",
+      "bytes": 2498963,
+      "sha256_16": "560d395ea134a4fa"
+    },
+    {
+      "group": "F",
+      "session": "F4_gamma_c2_baseline",
+      "file": "gamma_sblp_events.jsonl",
+      "bytes": 4862,
+      "sha256_16": "6890746e4a687717"
+    },
+    {
+      "group": "F",
+      "session": "F4_gamma_c2_baseline",
+      "file": "gamma_trace.json",
+      "bytes": 3360056,
+      "sha256_16": "0a08b936b531253a"
+    },
+    {
+      "group": "F",
+      "session": "F4_gamma_c2_baseline",
+      "file": "summary.json",
+      "bytes": 2456,
+      "sha256_16": "aa3813538537fdc3"
+    },
+    {
+      "group": "F",
+      "session": "F4_gamma_c2_candidate",
+      "file": "coverage_summary.json",
+      "bytes": 1323,
+      "sha256_16": "9f9e59730cc750f4"
+    },
+    {
+      "group": "F",
+      "session": "F4_gamma_c2_candidate",
+      "file": "coverage_timeseries.json",
+      "bytes": 874,
+      "sha256_16": "7b376d44cb5b7a7e"
+    },
+    {
+      "group": "F",
+      "session": "F4_gamma_c2_candidate",
+      "file": "gamma_apf_diag.jsonl",
+      "bytes": 147124,
+      "sha256_16": "485310223198c8b6"
+    },
+    {
+      "group": "F",
+      "session": "F4_gamma_c2_candidate",
+      "file": "gamma_imu_events.jsonl",
+      "bytes": 111,
+      "sha256_16": "28855fe2c3bbfc29"
+    },
+    {
+      "group": "F",
+      "session": "F4_gamma_c2_candidate",
+      "file": "gamma_pose.jsonl",
+      "bytes": 2489223,
+      "sha256_16": "796d6d5363a71f56"
+    },
+    {
+      "group": "F",
+      "session": "F4_gamma_c2_candidate",
+      "file": "gamma_sblp_events.jsonl",
+      "bytes": 4881,
+      "sha256_16": "16e493bbd939128f"
+    },
+    {
+      "group": "F",
+      "session": "F4_gamma_c2_candidate",
+      "file": "gamma_trace.json",
+      "bytes": 3353615,
+      "sha256_16": "f2647349500385ae"
+    },
+    {
+      "group": "F",
+      "session": "F4_gamma_c2_candidate",
+      "file": "summary.json",
+      "bytes": 2456,
+      "sha256_16": "fa27818513df5f80"
+    },
+    {
+      "group": "T",
+      "session": "T1_alpha_solo",
+      "file": "alpha_apf_diag.jsonl",
+      "bytes": 55075,
+      "sha256_16": "aa61da126fe0f77c"
+    },
+    {
+      "group": "T",
+      "session": "T1_alpha_solo",
+      "file": "alpha_pose.jsonl",
+      "bytes": 1032852,
+      "sha256_16": "a31d6c46fe9253d2"
+    },
+    {
+      "group": "T",
+      "session": "T1_alpha_solo",
+      "file": "alpha_sblp_events.jsonl",
+      "bytes": 3096,
+      "sha256_16": "7b34e1df55b216b3"
+    },
+    {
+      "group": "T",
+      "session": "T1_alpha_solo",
+      "file": "alpha_trace.json",
+      "bytes": 1360294,
+      "sha256_16": "a667153613954582"
+    },
+    {
+      "group": "T",
+      "session": "T1_alpha_solo",
+      "file": "coverage_summary.json",
+      "bytes": 1322,
+      "sha256_16": "53e1c7fa5dcabfce"
+    },
+    {
+      "group": "T",
+      "session": "T1_alpha_solo",
+      "file": "coverage_timeseries.json",
+      "bytes": 219,
+      "sha256_16": "902e815ab048723b"
+    },
+    {
+      "group": "T",
+      "session": "T1_alpha_solo",
+      "file": "summary.json",
+      "bytes": 2437,
+      "sha256_16": "848cbdacfeecee27"
+    },
+    {
+      "group": "T",
+      "session": "T2_beta_solo",
+      "file": "beta_apf_diag.jsonl",
+      "bytes": 53327,
+      "sha256_16": "46c26199dd5d503a"
+    },
+    {
+      "group": "T",
+      "session": "T2_beta_solo",
+      "file": "beta_pose.jsonl",
+      "bytes": 1035612,
+      "sha256_16": "4c84fad09f8af525"
+    },
+    {
+      "group": "T",
+      "session": "T2_beta_solo",
+      "file": "beta_sblp_events.jsonl",
+      "bytes": 6457,
+      "sha256_16": "6c2e9c571fd6fc7e"
+    },
+    {
+      "group": "T",
+      "session": "T2_beta_solo",
+      "file": "beta_trace.json",
+      "bytes": 1361305,
+      "sha256_16": "533a5e2e7df75d30"
+    },
+    {
+      "group": "T",
+      "session": "T2_beta_solo",
+      "file": "coverage_summary.json",
+      "bytes": 1312,
+      "sha256_16": "05d12db5b5b5855e"
+    },
+    {
+      "group": "T",
+      "session": "T2_beta_solo",
+      "file": "coverage_timeseries.json",
+      "bytes": 216,
+      "sha256_16": "c5f47e1fd3942e91"
+    },
+    {
+      "group": "T",
+      "session": "T2_beta_solo",
+      "file": "summary.json",
+      "bytes": 2419,
+      "sha256_16": "0784221a40512e75"
+    },
+    {
+      "group": "T",
+      "session": "T3_gamma_solo",
+      "file": "coverage_summary.json",
+      "bytes": 1322,
+      "sha256_16": "5e1f8149b37f31a9"
+    },
+    {
+      "group": "T",
+      "session": "T3_gamma_solo",
+      "file": "coverage_timeseries.json",
+      "bytes": 220,
+      "sha256_16": "697dfb611477741d"
+    },
+    {
+      "group": "T",
+      "session": "T3_gamma_solo",
+      "file": "gamma_apf_diag.jsonl",
+      "bytes": 54319,
+      "sha256_16": "df2cd62c13f45cea"
+    },
+    {
+      "group": "T",
+      "session": "T3_gamma_solo",
+      "file": "gamma_pose.jsonl",
+      "bytes": 1037477,
+      "sha256_16": "a89ac77b610436ef"
+    },
+    {
+      "group": "T",
+      "session": "T3_gamma_solo",
+      "file": "gamma_sblp_events.jsonl",
+      "bytes": 4753,
+      "sha256_16": "bc85b9811c53449b"
+    },
+    {
+      "group": "T",
+      "session": "T3_gamma_solo",
+      "file": "gamma_trace.json",
+      "bytes": 1360207,
+      "sha256_16": "c8f00f099e357d67"
+    },
+    {
+      "group": "T",
+      "session": "T3_gamma_solo",
+      "file": "summary.json",
+      "bytes": 2439,
+      "sha256_16": "81ac77e7976d3d79"
+    },
+    {
+      "group": "T",
+      "session": "T4_order_abg",
+      "file": "alpha_apf_diag.jsonl",
+      "bytes": 52012,
+      "sha256_16": "d872f41d4ed781a0"
+    },
+    {
+      "group": "T",
+      "session": "T4_order_abg",
+      "file": "alpha_pose.jsonl",
+      "bytes": 1080443,
+      "sha256_16": "dbc323d7acfaaa44"
+    },
+    {
+      "group": "T",
+      "session": "T4_order_abg",
+      "file": "alpha_sblp_events.jsonl",
+      "bytes": 3085,
+      "sha256_16": "106d5e454a8c1f9f"
+    },
+    {
+      "group": "T",
+      "session": "T4_order_abg",
+      "file": "alpha_trace.json",
+      "bytes": 1428808,
+      "sha256_16": "679607c13c8bb879"
+    },
+    {
+      "group": "T",
+      "session": "T4_order_abg",
+      "file": "beta_apf_diag.jsonl",
+      "bytes": 52332,
+      "sha256_16": "6c41a662f7467378"
+    },
+    {
+      "group": "T",
+      "session": "T4_order_abg",
+      "file": "beta_pose.jsonl",
+      "bytes": 1046815,
+      "sha256_16": "475c60a669aa9046"
+    },
+    {
+      "group": "T",
+      "session": "T4_order_abg",
+      "file": "beta_sblp_events.jsonl",
+      "bytes": 3058,
+      "sha256_16": "43483f223d3a5bfc"
+    },
+    {
+      "group": "T",
+      "session": "T4_order_abg",
+      "file": "beta_trace.json",
+      "bytes": 1387902,
+      "sha256_16": "6e8edd35292a5c13"
+    },
+    {
+      "group": "T",
+      "session": "T4_order_abg",
+      "file": "coverage_summary.json",
+      "bytes": 3222,
+      "sha256_16": "ce940a1734c34af1"
+    },
+    {
+      "group": "T",
+      "session": "T4_order_abg",
+      "file": "coverage_timeseries.json",
+      "bytes": 649,
+      "sha256_16": "fdda4ce41baebba1"
+    },
+    {
+      "group": "T",
+      "session": "T4_order_abg",
+      "file": "gamma_apf_diag.jsonl",
+      "bytes": 51955,
+      "sha256_16": "972bc6386222ea3c"
+    },
+    {
+      "group": "T",
+      "session": "T4_order_abg",
+      "file": "gamma_pose.jsonl",
+      "bytes": 1022062,
+      "sha256_16": "8b062a775368cb5b"
+    },
+    {
+      "group": "T",
+      "session": "T4_order_abg",
+      "file": "gamma_sblp_events.jsonl",
+      "bytes": 4800,
+      "sha256_16": "a12ea0fe65431f39"
+    },
+    {
+      "group": "T",
+      "session": "T4_order_abg",
+      "file": "gamma_trace.json",
+      "bytes": 1359073,
+      "sha256_16": "fd6719245a0d5e1d"
+    },
+    {
+      "group": "T",
+      "session": "T4_order_abg",
+      "file": "summary.json",
+      "bytes": 5161,
+      "sha256_16": "1662e7f87f9fdc34"
+    },
+    {
+      "group": "T",
+      "session": "T5_order_gba",
+      "file": "alpha_apf_diag.jsonl",
+      "bytes": 51401,
+      "sha256_16": "a5746e9ae911911b"
+    },
+    {
+      "group": "T",
+      "session": "T5_order_gba",
+      "file": "alpha_pose.jsonl",
+      "bytes": 1027173,
+      "sha256_16": "51f33a5cf81b078a"
+    },
+    {
+      "group": "T",
+      "session": "T5_order_gba",
+      "file": "alpha_sblp_events.jsonl",
+      "bytes": 3079,
+      "sha256_16": "735892d80e75d707"
+    },
+    {
+      "group": "T",
+      "session": "T5_order_gba",
+      "file": "alpha_trace.json",
+      "bytes": 1340471,
+      "sha256_16": "d8794d3976dec3dd"
+    },
+    {
+      "group": "T",
+      "session": "T5_order_gba",
+      "file": "beta_apf_diag.jsonl",
+      "bytes": 51718,
+      "sha256_16": "549e69d449b4ff92"
+    },
+    {
+      "group": "T",
+      "session": "T5_order_gba",
+      "file": "beta_pose.jsonl",
+      "bytes": 1049078,
+      "sha256_16": "73a9e4e44af5a17d"
+    },
+    {
+      "group": "T",
+      "session": "T5_order_gba",
+      "file": "beta_sblp_events.jsonl",
+      "bytes": 3055,
+      "sha256_16": "cb9265c8426e0083"
+    },
+    {
+      "group": "T",
+      "session": "T5_order_gba",
+      "file": "beta_trace.json",
+      "bytes": 1390326,
+      "sha256_16": "ae93a3b0ebe2fef0"
+    },
+    {
+      "group": "T",
+      "session": "T5_order_gba",
+      "file": "coverage_summary.json",
+      "bytes": 3223,
+      "sha256_16": "79d9997f7214505c"
+    },
+    {
+      "group": "T",
+      "session": "T5_order_gba",
+      "file": "coverage_timeseries.json",
+      "bytes": 650,
+      "sha256_16": "e9dd1e93b414a679"
+    },
+    {
+      "group": "T",
+      "session": "T5_order_gba",
+      "file": "gamma_apf_diag.jsonl",
+      "bytes": 51940,
+      "sha256_16": "f31f4d4d51333964"
+    },
+    {
+      "group": "T",
+      "session": "T5_order_gba",
+      "file": "gamma_pose.jsonl",
+      "bytes": 1080480,
+      "sha256_16": "07b3341833227c1b"
+    },
+    {
+      "group": "T",
+      "session": "T5_order_gba",
+      "file": "gamma_sblp_events.jsonl",
+      "bytes": 4790,
+      "sha256_16": "4c564bc6481154d9"
+    },
+    {
+      "group": "T",
+      "session": "T5_order_gba",
+      "file": "gamma_trace.json",
+      "bytes": 1435905,
+      "sha256_16": "5ec72535b9811abc"
+    },
+    {
+      "group": "T",
+      "session": "T5_order_gba",
+      "file": "summary.json",
+      "bytes": 5163,
+      "sha256_16": "5c59edaf8c9baa6c"
+    }
+  ],
+  "total_files": 230,
+  "total_bytes": 590177283
+}

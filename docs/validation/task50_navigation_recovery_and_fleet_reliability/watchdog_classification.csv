@@ -1,0 +1,7 @@
+session,robot_id,first_trig_sim_s,rule,prev60s_disp,succ_after,classification,reason
+A2_alpha_s101,alpha,77563.3,oscillating_no_progress,0.148m/60s,0,TRUE_POSITIVE,Genuine no-progress stall
+B2_ab_2026_777,beta,78676.02,oscillating_no_progress,7.724m/60s,1,FALSE_POSITIVE,2 reversals in 1.55s during normal maneuver
+C2_101_2026_42,alpha,79520.6,oscillating_no_progress,0.140m/60s,0,TRUE_POSITIVE,Genuine no-progress stall
+C3_2026_42_101,alpha,79855.8,oscillating_no_progress,16.907m/60s,1,FALSE_POSITIVE,2 reversals in 1.03s during normal maneuver
+D1_ext_7_777_31415,alpha,80685.91,oscillating_no_progress,14.471m/60s,4,FALSE_POSITIVE,2 reversals in 2.28s; latched 3358/3954 samples
+D1_ext_7_777_31415,beta,80539.93,oscillating_no_progress,7.621m/60s,1,FALSE_POSITIVE,2 reversals in 0.73s during normal maneuver

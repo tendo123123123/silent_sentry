@@ -1,0 +1,5 @@
+session,robot_id,enable_failure_recovery,generated,aborted,max_consecutive_aborts,safe_hold_entered,stop_verified
+F1_beta_b2_baseline,beta,False,20,19,19,False,True
+F1_beta_b2_candidate,beta,True,5,5,5,True,True
+F4_gamma_c2_baseline,gamma,False,2,0,0,False,True
+F4_gamma_c2_candidate,gamma,True,2,0,0,False,True

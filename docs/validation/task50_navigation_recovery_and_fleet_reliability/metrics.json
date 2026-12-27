@@ -1,0 +1,42 @@
+{
+  "total_sessions": 22,
+  "total_actions": 198,
+  "succeeded": 108,
+  "aborted": 48,
+  "canceled": 42,
+  "unresolved": 0,
+  "phys_le_1m": 16,
+  "phys_le_2m": 71,
+  "movement_geofence_crossings": 5,
+  "verified_stops": 38,
+  "total_stops": 38,
+  "replay_v9_ok": 22,
+  "replay_v9_total": 22,
+  "regression_totals": {
+    "total": 572,
+    "passed": 572,
+    "failed": 0
+  },
+  "cross_file_consistency": {
+    "ok": true,
+    "checks": {
+      "wp_eq_actions": true,
+      "no_duplicate_wp_ids": true,
+      "no_duplicate_uuids": true,
+      "terminal_sum_eq_actions": true,
+      "zero_unresolved_actions": true,
+      "zero_home_paths": true
+    },
+    "counts": {
+      "waypoints": 198,
+      "actions": 198,
+      "succeeded": 108,
+      "aborted": 48,
+      "canceled": 42,
+      "rejected": 0,
+      "unresolved": 0,
+      "distinct_uuids": 198,
+      "home_path_files": []
+    }
+  }
+}
