@@ -56,7 +56,7 @@ DEM_BIN = REPO / "src/2_ugv_fleet_brain/bot_navigation/maps/synthetic_dem.bin"
 
 sys.path.insert(0, str(REPO / "tools/sim_test_supervisor"))
 sys.path.insert(0, str(REPO / "src/2_ugv_fleet_brain/sblp_planner"))
-from sblp_planner.sblp_core import ALPHA_FULL_COLLISION_BOUNDS, evaluate_trajectory_containment, is_footprint_contained  # noqa: E402
+from sblp_planner.sblp_core import ALPHA_FULL_COLLISION_BOUNDS, evaluate_trajectory_containment, footprint_in_polygon  # noqa: E402
 from task34_source_pose_parser import StrictGzPoseObserver  # noqa: E402
 from task37_independent_raster import load_dem_bin  # noqa: E402
 from task39_runner_utils import cleanup_owned_group  # noqa: E402
@@ -384,6 +384,13 @@ class T48Observer(Node):
         self.cmd_auth_hist.append(rec)
         return rec
 
+    def topic_gids(self, topic: str) -> tuple[int, list[str], list[str]]:
+        info = self.get_publishers_info_by_topic(topic)
+        return len(info), sorted({f"{p.node_namespace}/{p.node_name}".replace("//", "/") for p in info}), sorted({bytes(p.endpoint_gid).hex() for p in info})
+
+    def sub_nodes(self, topic: str) -> list[str]:
+        return sorted({f"{p.node_namespace}/{p.node_name}".replace("//", "/") for p in self.get_subscriptions_info_by_topic(topic)})
+
     def sensors_fresh(self, max_age_wall_s: float = 3.0) -> tuple[bool, list[str]]:
         now_w = time.monotonic()
         stale = [k for k in ("imu", "odom", "js", "scan_obs") if now_w - self.last_sensor_wall.get(k, 0.0) > max_age_wall_s]
@@ -615,7 +622,7 @@ def run_supervised_leg(
                 # O(1) live containment check
                 poly = rot_corners(gt_x, gt_y, gt_yaw, bounds=ALPHA_FULL_COLLISION_BOUNDS)
                 cur_polys[b] = poly
-                if not is_footprint_contained(gt_x, gt_y, gt_yaw, FLEET_CONFIG[b]["box"], bounds=ALPHA_FULL_COLLISION_BOUNDS):
+                if not footprint_in_polygon(gt_x, gt_y, gt_yaw, FLEET_CONFIG[b]["box"], bounds=ALPHA_FULL_COLLISION_BOUNDS):
                     t["containment_violation"] = True
                     halt_reason = halt_reason or f"{b}:containment_violation"
                 if int(gt_last["entity_id"]) != t["entity_id"]:

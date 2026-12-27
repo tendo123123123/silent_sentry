@@ -37,6 +37,7 @@
 #include <nav_msgs/msg/path.hpp>
 #include <sensor_msgs/msg/point_cloud2.hpp>
 #include <sensor_msgs/msg/imu.hpp>
+#include <std_msgs/msg/string.hpp>
 #include <tf2_ros/buffer.h>
 #include <bot_navigation/ackermann_avoidance.hpp>
 
@@ -89,9 +90,11 @@ class APFController : public nav2_core::Controller {
   std::string plugin_name_;
   rclcpp::Logger logger_{rclcpp::get_logger("APFController")};
 
-  // Subscriptions
+  // Subscriptions & diagnostics publisher
   rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr scan_sub_;
   rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr imu_sub_;
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr diag_pub_;
+  rclcpp::Time last_diag_stamp_{0, 0, RCL_ROS_TIME};
 
   // Latest sensor data (thread-safe)
   sensor_msgs::msg::PointCloud2::SharedPtr latest_scan_;
@@ -129,6 +132,12 @@ class APFController : public nav2_core::Controller {
   double avoidance_speed_{0.25};
   double reverse_speed_{0.15};
   double reverse_max_time_{10.0};
+  // Configurable Task 48 clear-turn speed (default OFF preserves exact baseline)
+  bool enable_clear_turn_speed_{false};
+  double clear_turn_speed_{0.25};
+  double clear_turn_min_clearance_{0.5};
+  double clear_turn_heading_deg_{60.0};
+  double clear_turn_heading_rad_{60.0 * M_PI / 180.0};
   AckermannAvoidance avoidance_;
   rclcpp::Time reverse_started_{0, 0, RCL_ROS_TIME};
   bool reversing_{false};

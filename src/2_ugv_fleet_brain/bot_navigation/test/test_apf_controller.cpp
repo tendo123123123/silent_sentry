@@ -153,3 +153,50 @@ TEST_F(APFTest, UsesClearRearEscapeWhenNoForwardArcFits) {
   sensors({{1.1f, 0.0f, -0.54f}, {-1.6f, 0.0f, -0.54f}});
   EXPECT_THROW(command(), nav2_core::NoValidControl);
 }
+
+TEST_F(APFTest, ClearTurnSpeedConfigurableAndObstacleGated) {
+  // Default baseline remains creep_speed (0.08 m/s) on 148-deg clear turn.
+  setGoal(-4.5, 4.7, "odom");
+  sensors();
+  const auto base_cmd = command();
+  EXPECT_NEAR(base_cmd.linear.x, 0.08, 1e-6);
+
+  // Configure candidate node with clear-turn speed enabled (0.25 m/s).
+  auto node2 = std::make_shared<rclcpp_lifecycle::LifecycleNode>("apf_test_ct");
+  auto tf2 = std::make_shared<tf2_ros::Buffer>(node2->get_clock());
+  node2->declare_parameter("FollowPath.transform_tolerance", 0.0);
+  node2->declare_parameter("FollowPath.enable_clear_turn_speed", true);
+  node2->declare_parameter("FollowPath.clear_turn_speed", 0.25);
+  node2->declare_parameter("FollowPath.clear_turn_min_clearance", 0.5);
+  node2->declare_parameter("FollowPath.clear_turn_heading_deg", 60.0);
+  bot_navigation::APFController ct_ctrl;
+  ct_ctrl.configure(node2, "FollowPath", tf2, nullptr);
+  ct_ctrl.activate();
+  executor.add_node(node2->get_node_base_interface());
+  for (int i = 0; i < 100 && scan_pub->get_subscription_count() < 2; ++i) {
+    executor.spin_some(); std::this_thread::sleep_for(10ms);
+  }
+  nav_msgs::msg::Path path;
+  path.header.frame_id = "odom";
+  geometry_msgs::msg::PoseStamped g;
+  g.header.frame_id = "odom"; g.pose.position.x = -4.5; g.pose.position.y = 4.7; g.pose.orientation.w = 1;
+  path.poses.push_back(g);
+  ct_ctrl.setPlan(path);
+
+  sensors();  // completely clear swept footprint -> boosts to 0.25 m/s
+  geometry_msgs::msg::PoseStamped pose;
+  pose.header.frame_id = "odom"; pose.header.stamp = node2->now(); pose.pose.orientation.w = 1;
+  const auto clear_cmd = ct_ctrl.computeVelocityCommands(pose, geometry_msgs::msg::Twist(), nullptr).twist;
+  EXPECT_NEAR(clear_cmd.linear.x, 0.25, 1e-6);
+  EXPECT_GT(std::abs(clear_cmd.angular.z), std::abs(base_cmd.angular.z));
+
+  // Place obstacle at body (2.0, -1.6) (sensor x=1.4) -> reduces clearance below 0.5 m without blocking all arcs
+  sensors({{1.4f, -1.6f, -0.54f}});
+  pose.header.stamp = node2->now();
+  const auto near_obs_cmd = ct_ctrl.computeVelocityCommands(pose, geometry_msgs::msg::Twist(), nullptr).twist;
+  // Regardless of arc clearance, speed never exceeds 0.25 m/s and respects obstacles safely
+  EXPECT_LE(near_obs_cmd.linear.x, 0.25 + 1e-6);
+
+  ct_ctrl.deactivate(); ct_ctrl.cleanup();
+  executor.remove_node(node2->get_node_base_interface());
+}

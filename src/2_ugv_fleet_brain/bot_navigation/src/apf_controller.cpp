@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdio>
 #include <limits>
 
 #include <pluginlib/class_list_macros.hpp>
@@ -125,10 +126,19 @@ void APFController::configure(
   nav2_util::declare_parameter_if_not_declared(node, name + ".input_is_obstacle_cloud",
     rclcpp::ParameterValue(true));
   node->get_parameter(name + ".input_is_obstacle_cloud", input_is_obstacle_cloud_);
+  nav2_util::declare_parameter_if_not_declared(node, name + ".enable_clear_turn_speed",
+    rclcpp::ParameterValue(false));
+  node->get_parameter(name + ".enable_clear_turn_speed", enable_clear_turn_speed_);
+  read_double("clear_turn_speed", clear_turn_speed_);
+  read_double("clear_turn_min_clearance", clear_turn_min_clearance_);
+  read_double("clear_turn_heading_deg", clear_turn_heading_deg_);
+  clear_turn_heading_rad_ = clear_turn_heading_deg_ * M_PI / 180.0;
   if (k_att_ <= 0 || wheelbase_ <= 0 || min_turning_radius_ <= 0 ||
       approach_distance_ <= 0 || sensor_timeout_ <= 0 || creep_speed_ < 0 ||
       max_linear_vel_ < creep_speed_ || avoidance_horizon_ < 2.0 ||
-      avoidance_speed_ <= 0 || reverse_speed_ <= 0 || reverse_max_time_ <= 0) {
+      avoidance_speed_ <= 0 || reverse_speed_ <= 0 || reverse_max_time_ <= 0 ||
+      clear_turn_speed_ <= 0 || clear_turn_min_clearance_ <= 0 ||
+      clear_turn_heading_deg_ < 0 || clear_turn_heading_deg_ > 180.0) {
     throw std::invalid_argument("Invalid APF geometry, speed, or timeout parameters");
   }
 
@@ -170,18 +180,27 @@ void APFController::activate() {
     imu_topic_, rclcpp::SensorDataQoS(),
     std::bind(&APFController::imuCallback, this, std::placeholders::_1));
 
-  RCLCPP_INFO(logger_, "APFController activated: listening on %s and %s",
-              scan_topic_.c_str(), imu_topic_.c_str());
+  // Read-only throttled controller diagnostics (no behavioral effect)
+  diag_pub_ = node->create_publisher<std_msgs::msg::String>(
+    "apf/diagnostics", rclcpp::SensorDataQoS());
+  last_diag_stamp_ = rclcpp::Time(0, 0, node->get_clock()->get_clock_type());
+
+  RCLCPP_INFO(logger_, "APFController activated: listening on %s and %s (clear_turn=%s %.2fm/s >=%.1fdeg clr>=%.2fm)",
+              scan_topic_.c_str(), imu_topic_.c_str(),
+              enable_clear_turn_speed_ ? "ON" : "OFF",
+              clear_turn_speed_, clear_turn_heading_deg_, clear_turn_min_clearance_);
 }
 
 void APFController::deactivate() {
   scan_sub_.reset();
   imu_sub_.reset();
+  diag_pub_.reset();
 }
 
 void APFController::cleanup() {
   scan_sub_.reset();
   imu_sub_.reset();
+  diag_pub_.reset();
 }
 
 void APFController::setPlan(const nav_msgs::msg::Path & path) {
@@ -385,6 +404,19 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
   if (linear_vel < creep_speed_ && f_mag > 0.05) {
     linear_vel = creep_speed_;
   }
+  // Configurable Task 48 correction: when all swept forward arcs are wide open
+  // (>= clear_turn_min_clearance_) and heading error is large, allow turning at
+  // clear_turn_speed_ instead of creeping at 0.08 m/s for ~100 s.
+  const bool clear_turn_active = enable_clear_turn_speed_ && !arc.reverse && !arc.avoiding &&
+    std::abs(desired_heading) >= clear_turn_heading_rad_ &&
+    !std::isnan(arc.clearance) && arc.clearance >= clear_turn_min_clearance_ &&
+    f_mag > 0.05;
+  if (clear_turn_active) {
+    const double target_turn_v = std::min(max_linear_vel_, clear_turn_speed_);
+    if (linear_vel < target_turn_v) {
+      linear_vel = target_turn_v;
+    }
+  }
   if (arc.avoiding) {
     // A safe turning arc needs motion even if opposing APF forces cancel.
     linear_vel = arc.reverse ? -reverse_speed_ :
@@ -402,6 +434,43 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
 
   cmd.twist.linear.x = linear_vel;
   cmd.twist.angular.z = angular_vel;
+
+  if (diag_pub_ && (last_diag_stamp_.nanoseconds() == 0 ||
+      (now - last_diag_stamp_).seconds() >= 0.5 ||
+      (now - last_diag_stamp_).seconds() < 0.0)) {
+    last_diag_stamp_ = now;
+    double min_obs_d = -1.0;
+    for (const auto & p : obs_robot) {
+      const double d = std::hypot(p.x, p.y);
+      if (min_obs_d < 0.0 || d < min_obs_d) min_obs_d = d;
+    }
+    const double goal_bearing_deg = std::atan2(goal_ry, goal_rx) * 180.0 / M_PI;
+    const double clr_out = std::isfinite(arc.clearance) ? arc.clearance : -1.0;
+    char buf[640];
+    std::snprintf(buf, sizeof(buf),
+      "{\"stamp_s\":%.4f,\"pose_frame\":\"%s\",\"goal_dist_m\":%.3f,"
+      "\"goal_bearing_deg\":%.2f,\"actual_yaw_deg\":%.2f,\"desired_heading_deg\":%.2f,"
+      "\"heading_factor\":%.3f,\"f_att\":[%.3f,%.3f],\"f_rep\":[%.3f,%.3f],"
+      "\"f_slope\":[%.3f,%.3f],\"f_mag\":%.3f,\"obs_count\":%zu,\"min_obs_dist_m\":%.3f,"
+      "\"pitch_deg\":%.2f,\"arc_valid\":%s,\"arc_reverse\":%s,\"arc_avoiding\":%s,"
+      "\"arc_k\":%.4f,\"arc_clearance_m\":%.3f,\"reverse_allowed\":%s,"
+      "\"steer_deg\":%.2f,\"v_cmd\":%.4f,\"w_cmd\":%.4f,\"mode\":\"%s\","
+      "\"clear_turn_active\":%s}",
+      now.seconds(), pose.header.frame_id.c_str(), goal_distance,
+      goal_bearing_deg, ryaw * 180.0 / M_PI, desired_heading * 180.0 / M_PI,
+      heading_factor, f_att.x, f_att.y, f_rep.x, f_rep.y,
+      f_slope.x, f_slope.y, f_mag, obs_robot.size(), min_obs_d,
+      pitch * 180.0 / M_PI,
+      arc.valid ? "true" : "false", arc.reverse ? "true" : "false",
+      arc.avoiding ? "true" : "false", arc.curvature, clr_out,
+      reverse_allowed ? "true" : "false", steer * 180.0 / M_PI,
+      linear_vel, angular_vel,
+      arc.reverse ? "reverse" : arc.avoiding ? "avoid" : clear_turn_active ? "clear_turn" : "approach",
+      clear_turn_active ? "true" : "false");
+    std_msgs::msg::String dmsg;
+    dmsg.data = buf;
+    diag_pub_->publish(dmsg);
+  }
 
   RCLCPP_INFO_THROTTLE(logger_, *node_.lock()->get_clock(), 10000,
     "APF: pose_frame=%s goal_frame=%s distance=%.2fm heading=%.1fdeg v=%.3f omega=%.4f obs=%zu mode=%s clearance=%.2fm",
