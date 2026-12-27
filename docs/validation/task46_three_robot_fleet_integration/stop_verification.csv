@@ -1,0 +1,11 @@
+stage,robot_id,verified,latency_s,terminal_s,stop_req_s,first_zero_cmd_s,rest_start_s,verified_stop_s
+M1_alpha_only,alpha,True,1.16,62681.15,62681.15,62681.2,62681.27,62682.31
+M2_beta_only,beta,True,1.29,62698.8,62698.8,62698.84,62698.89,62700.09
+M3_gamma_only,gamma,True,1.33,62717.7,62717.7,62717.73,62717.81,62719.03
+M7_all_three_simultaneous_1,alpha,True,1.01,62729.6,62738.4,,62738.43,62739.41
+M7_all_three_simultaneous_1,beta,True,1.01,62729.9,62738.4,,62738.43,62739.41
+M7_all_three_simultaneous_1,gamma,True,1.27,62738.4,62738.4,62738.4,62738.47,62739.67
+M8_all_three_simultaneous_2,alpha,True,1.0,62753.22,62758.19,,62758.21,62759.19
+M8_all_three_simultaneous_2,beta,True,1.01,62753.75,62758.18,,62758.21,62759.19
+M8_all_three_simultaneous_2,gamma,True,1.29,62758.18,62758.18,62758.2,62758.29,62759.47
+M10_cancel_gamma,gamma,True,1.35,62768.88,62768.88,62769.08,62769.13,62770.23

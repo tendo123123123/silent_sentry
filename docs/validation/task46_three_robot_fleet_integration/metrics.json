@@ -1,0 +1,33 @@
+{
+  "p0_audit_confirmed": 12,
+  "t_passed": 6,
+  "t_total": 6,
+  "m_passed": 6,
+  "m_total": 7,
+  "simultaneous_3_robot_m7_together_s": 8.74,
+  "simultaneous_3_robot_m8_together_s": 7.64,
+  "tf_total_exact": 183,
+  "tf_total_fallback": 1295,
+  "tf_total_unavailable": 3,
+  "max_cmd_vel_pubs": 1,
+  "rtf_by_n": {
+    "1": 1.00022,
+    "2": 0.71171,
+    "3": 0.14023
+  },
+  "final_gz_pubs": {
+    "alpha_imu": 0,
+    "alpha_navsat": 69,
+    "beta_imu": 0,
+    "beta_navsat": 12,
+    "gamma_imu": 0,
+    "gamma_navsat": 2
+  },
+  "live_replay_v5_ok": true,
+  "regression_totals": {
+    "passed": 457,
+    "failed": 0,
+    "skipped": 0,
+    "total": 457
+  }
+}

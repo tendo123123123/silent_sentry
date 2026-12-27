@@ -1,0 +1,4 @@
+robot_id,pose_samples,post_despawn_imu_pubs,post_despawn_navsat_pubs,tf_exact,tf_fallback,tf_unavailable
+alpha,8422,0,69,65,440,1
+beta,7709,0,12,74,439,1
+gamma,7440,0,2,44,416,1

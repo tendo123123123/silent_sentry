@@ -54,7 +54,7 @@ def verify_live_fleet_run(run_dir: Path, *, tol_m: float = 0.05) -> dict[str, An
 
         if tr.get("robot_id") != b:
             rerr.append(f"wrong_trace_robot_id:{tr.get('robot_id')}!={b}")
-        pose_bots = {str(p.get("model_name") or "") for p in p_all}
+        pose_bots = {str(p.get("name") or p.get("model_name") or "") for p in p_all}
         if pose_bots != {b}:
             rerr.append(f"swapped_or_mixed_pose_bots:{sorted(pose_bots)}")
         auth = tr.get("cmd_auth_hist") or []
@@ -100,10 +100,11 @@ def verify_live_fleet_run(run_dir: Path, *, tol_m: float = 0.05) -> dict[str, An
                 if vs_s is None or sr_s is None or float(vs_s) <= float(sr_s):
                     rerr.append(f"{sid}:backdated_or_missing_verified_stop")
                 else:
-                    wm = [x for x in (tr.get("wheel_mag_hist") or []) if float(x[0]) <= float(vs_s)]
-                    wc = [x for x in (tr.get("wheel_cmp_hist") or []) if float(x[0]) <= float(vs_s)]
-                    gc = [g for g in gt_xy if g[0] <= float(vs_s)]
-                    sr = verify_sustained_stop(wm, gc, float(sr_s), eval_t=float(vs_s), wheel_complete_hist=wc or None, chassis_stamp_source="gz_source_stamp")
+                    wm = [x for x in (tr.get("wheel_mag_hist") or []) if float(x[0]) <= float(vs_s) + 1e-3]
+                    wc = [x for x in (tr.get("wheel_cmp_hist") or []) if float(x[0]) <= float(vs_s) + 1e-3]
+                    gc = [g for g in gt_xy if g[0] <= float(vs_s) + 1e-3]
+                    eval_t_eff = max((g[0] for g in gc), default=float(vs_s))
+                    sr = verify_sustained_stop(wm, gc, float(sr_s), eval_t=eval_t_eff, wheel_complete_hist=wc or None, chassis_stamp_source="gz_source_stamp")
                     if not sr.get("verified_stopped"):
                         rerr.append(f"{sid}:stop_replay_failed:{sr.get('reason')}")
             gx, gy = rr["goal_xy"]

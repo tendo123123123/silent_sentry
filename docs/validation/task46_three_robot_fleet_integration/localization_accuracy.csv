@@ -1,0 +1,11 @@
+stage,robot_id,rmse_exact_m,rmse_fallback_incl_m,exact_pct,trn_pub,trn_applied,trn_gated,bad_imu,imu_dup
+M1_alpha_only,alpha,0.1318,0.2646,19.76,12,12,0,0,0
+M2_beta_only,beta,0.136,0.3381,16.73,11,11,0,0,0
+M3_gamma_only,gamma,0.2507,0.3701,4.14,9,9,0,1,0
+M7_all_three_simultaneous_1,alpha,0.1495,0.4096,8.67,19,19,0,0,0
+M7_all_three_simultaneous_1,beta,0.1794,0.6273,10.5,17,17,0,0,0
+M7_all_three_simultaneous_1,gamma,0.3107,0.5188,3.46,9,9,0,1,0
+M8_all_three_simultaneous_2,alpha,0.3171,0.4512,9.78,24,24,0,0,0
+M8_all_three_simultaneous_2,beta,0.5029,0.7311,11.11,23,23,0,0,0
+M8_all_three_simultaneous_2,gamma,0.6529,0.6308,5.3,10,10,0,1,0
+M10_cancel_gamma,gamma,0.8385,0.6775,7.69,10,10,0,1,0
