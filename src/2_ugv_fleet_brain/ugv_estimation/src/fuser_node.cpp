@@ -452,13 +452,13 @@ void FuserNode::wheel_callback(const nav_msgs::msg::Odometry::ConstSharedPtr msg
     if (enable_wheel_spin_stall_gate_ && imu_fresh) {
         const double abs_wk = std::abs(omega_z);
         const double abs_wi = std::abs(last_imu_omega_z_);
-        if (std::abs(vx) >= 0.05 && abs_wk >= 0.015 && abs_wi < 0.25 * abs_wk) {
+        if (std::abs(vx) >= 0.05 && abs_wk >= 0.015 && abs_wi < 0.12 * abs_wk) {
             wheel_spin_stall_accum_s_ = std::min(10.0, wheel_spin_stall_accum_s_ + dt);
-        } else if (std::abs(vx) < 0.03 || abs_wi >= 0.40 * abs_wk) {
+        } else if (std::abs(vx) < 0.03 || abs_wi >= 0.25 * abs_wk) {
             wheel_spin_stall_accum_s_ = std::max(0.0, wheel_spin_stall_accum_s_ - 2.0 * dt);
         }
         const bool was_stalled = wheel_spin_stall_active_;
-        wheel_spin_stall_active_ = (wheel_spin_stall_accum_s_ >= 1.5);
+        wheel_spin_stall_active_ = (wheel_spin_stall_accum_s_ >= 3.0);
         if (wheel_spin_stall_active_) {
             eff_vx = 0.0;
             ++wheel_spin_stall_count_;
