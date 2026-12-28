@@ -1,0 +1,21 @@
+finding_id,verdict,evidence
+P0.1,CONFIRMED,"T51=239(224ord+15rec),SUC=143,AB=59,CAN=37,SUC<=2m=83/143,CAN<=2m=0;T50=70/108(198all)"
+P0.2,CONFIRMED,"ACTIVE@0,TERMINATED@10->active=100.0,safe_hold=0.0"
+P0.3,CONFIRMED,D1 Alpha/Beta TERMINATED early & Gamma SAFE_HOLD yet reported active_nav_duration_s=100% of session_duration_sim_s
+P0.4,CONFIRMED,D1 target=1200s vs sess~1363-1368s; includes startup/settle/cleanup
+P0.14,CONFIRMED,"D1 Alpha WATCHDOG_TRIGGERED~105885.10 vs PHYSICAL_STOP_VERIFIED~106718.20 (experiment shutdown, not watchdog stop)"
+P0.5,CONFIRMED,D1/U1 RMSE reproduced directly via linear interpolation on source-stamped GT poses (see stdout decomposition)
+P0.6,CONFIRMED,7 actions with phys_err_m populated and min_phys_err_m missing due to stale GT end
+P0.7,CONFIRMED,"task51_fleet_runner.py used unbounded min(gt_ch, key=abs(g[0]-rt)) without tolerance check"
+P0.8,CONFIRMED,"38 robot-sessions: 25 verified, 13 unverified (all pre-PoseSubprocProxy pipe lag or RB_off)"
+P0.9,CONFIRMED,"F1_base 0/20, F1_cand 0/5, F2_base 2/0, F2_cand 0/5, F4_base 0/0, F4_cand 0/5"
+P0.10,CONFIRMED,"Group F baseline vs candidate varied recovery, geofence, curved_reverse, short_escape_arcs & margin simultaneously"
+P0.11,CONFIRMED,APF publishes min_obs_dist_m; task51_report.py read min_obs_dist
+P0.12,CONFIRMED,APF publishes geofence_blocked_arcs; task51_report.py read gf_blocked/geofence_blocked
+P0.13,CONFIRMED,All 7 throw nav2_core::NoValidControl statements execute before diag_pub_->publish(dmsg)
+P0.15,CONFIRMED,Replay v10 lacked explicit fixtures for all 9 corruption classes; superseded by Replay v11
+P0.16,CONFIRMED,task51_report.py built s_wp and s_act from same trace actions and passed artifact_texts={}
+P0.17,CONFIRMED,360-bin nearest-hit 0.6-12m z-band 1Hz 2D Bresenham -> projected LiDAR observation coverage
+P0.18,CONFIRMED,reobserved_cell_events counts consecutive scans observing same cell without absence interval
+P0.19,CONFIRMED,sensor_cov_summary set available=True unconditionally whenever record_lidar=True
+P0.20,CONFIRMED,localization_uncertainty.csv reported TF age rather than estimator covariance/position error
