@@ -161,59 +161,77 @@ hardware_interface::CallbackReturn EmconSystemInterface::on_cleanup(
 hardware_interface::return_type EmconSystemInterface::read(
   const rclcpp::Time & /*time*/, const rclcpp::Duration & /*period*/)
 {
-  std::lock_guard<std::mutex> lock(state_mutex_);
+  bool need_resub = false;
+  uint64_t zero_ticks_snapshot = 0;
+  {
+    std::lock_guard<std::mutex> lock(state_mutex_);
 
-  for (size_t i = 0; i < joints_.size(); ++i) {
-    const auto & joint = joints_[i];
-    // Write into the framework's state interfaces via the base class helpers.
-    // The key format is "<joint_name>/<interface_name>".
-    const std::string pos_key = joint.name + "/" + hardware_interface::HW_IF_POSITION;
-    const std::string vel_key = joint.name + "/" + hardware_interface::HW_IF_VELOCITY;
+    for (size_t i = 0; i < joints_.size(); ++i) {
+      const auto & joint = joints_[i];
+      const std::string pos_key = joint.name + "/" + hardware_interface::HW_IF_POSITION;
+      const std::string vel_key = joint.name + "/" + hardware_interface::HW_IF_VELOCITY;
 
-    if (has_state(pos_key)) {
-      set_state(pos_key, joint.position);
-    }
-    if (has_state(vel_key)) {
-      set_state(vel_key, joint.velocity);
-    }
-  }
-
-  if (gz_state_msg_count_ == 0) {
-    // Allow brief startup before warning once inbound state never arrives
-    ++nonzero_cmd_while_zero_state_ticks_;
-    if (nonzero_cmd_while_zero_state_ticks_ >= 500 && !warned_zero_joint_state_) {
-      warned_zero_joint_state_ = true;
-      RCLCPP_ERROR(
-        get_logger(),
-        "[EMCON] ZERO inbound gz-transport joint_state messages received on '/world/%s/model/%s/joint_state' after %lu read ticks!",
-        world_name_.c_str(), bot_name_.c_str(),
-        static_cast<unsigned long>(nonzero_cmd_while_zero_state_ticks_));
-    }
-  } else {
-    bool any_cmd_nonzero = false;
-    bool any_vel_nonzero = false;
-    for (const auto & j : joints_) {
-      if (j.command_interface_type == hardware_interface::HW_IF_VELOCITY && std::abs(j.command) > 0.5) {
-        any_cmd_nonzero = true;
+      if (has_state(pos_key)) {
+        set_state(pos_key, joint.position);
       }
-      if (std::abs(j.velocity) > 0.01) {
-        any_vel_nonzero = true;
+      if (has_state(vel_key)) {
+        set_state(vel_key, joint.velocity);
       }
     }
-    if (any_cmd_nonzero && !any_vel_nonzero) {
+
+    if (gz_state_msg_count_ == 0) {
       ++nonzero_cmd_while_zero_state_ticks_;
+      zero_ticks_snapshot = nonzero_cmd_while_zero_state_ticks_;
+      if (nonzero_cmd_while_zero_state_ticks_ % 100 == 0 && gz_node_) {
+        need_resub = true;
+      }
       if (nonzero_cmd_while_zero_state_ticks_ >= 500 && !warned_zero_joint_state_) {
         warned_zero_joint_state_ = true;
         RCLCPP_ERROR(
           get_logger(),
-          "[EMCON] Potential silent inbound joint_state drop for model='%s': outbound cmd_vel > 0.5 rad/s while all joint velocities remain 0.0 for %lu ticks!",
-          bot_name_.c_str(),
+          "[EMCON] ZERO inbound gz-transport joint_state messages received on '/world/%s/model/%s/joint_state' after %lu read ticks! Holding wheel cmd_vel=0 (fail-safe).",
+          world_name_.c_str(), bot_name_.c_str(),
           static_cast<unsigned long>(nonzero_cmd_while_zero_state_ticks_));
       }
     } else {
-      nonzero_cmd_while_zero_state_ticks_ = 0;
-      warned_zero_joint_state_ = false;
+      bool any_cmd_nonzero = false;
+      bool any_vel_nonzero = false;
+      for (const auto & j : joints_) {
+        if (j.command_interface_type == hardware_interface::HW_IF_VELOCITY && std::abs(j.command) > 0.5) {
+          any_cmd_nonzero = true;
+        }
+        if (std::abs(j.velocity) > 0.01) {
+          any_vel_nonzero = true;
+        }
+      }
+      if (any_cmd_nonzero && !any_vel_nonzero) {
+        ++nonzero_cmd_while_zero_state_ticks_;
+        if (nonzero_cmd_while_zero_state_ticks_ >= 500 && !warned_zero_joint_state_) {
+          warned_zero_joint_state_ = true;
+          RCLCPP_ERROR(
+            get_logger(),
+            "[EMCON] Potential silent inbound joint_state drop for model='%s': outbound cmd_vel > 0.5 rad/s while all joint velocities remain 0.0 for %lu ticks!",
+            bot_name_.c_str(),
+            static_cast<unsigned long>(nonzero_cmd_while_zero_state_ticks_));
+        }
+      } else {
+        nonzero_cmd_while_zero_state_ticks_ = 0;
+        warned_zero_joint_state_ = false;
+      }
     }
+  }
+  if (need_resub && gz_node_) {
+    const std::string joint_state_topic =
+      "/world/" + world_name_ + "/model/" + bot_name_ + "/joint_state";
+    gz_node_->Unsubscribe(joint_state_topic);
+    const bool ok = gz_node_->Subscribe(
+      joint_state_topic, &EmconSystemInterface::on_gz_joint_state, this);
+    RCLCPP_WARN(
+      get_logger(),
+      "[EMCON] Retrying gz-transport subscribe '%s' after %lu ticks (ok=%s)",
+      joint_state_topic.c_str(),
+      static_cast<unsigned long>(zero_ticks_snapshot),
+      ok ? "true" : "false");
   }
 
   return hardware_interface::return_type::OK;
@@ -242,8 +260,17 @@ hardware_interface::return_type EmconSystemInterface::write(
     }
 
     if (!std::isnan(joint.command)) {
+      // Fail-safe: never drive wheels open-loop with zero inbound joint_state messages.
+      double out_cmd = joint.command;
+      {
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        if (gz_state_msg_count_ == 0 &&
+            joint.command_interface_type == hardware_interface::HW_IF_VELOCITY) {
+          out_cmd = 0.0;
+        }
+      }
       gz::msgs::Double msg;
-      msg.set_data(joint.command);
+      msg.set_data(out_cmd);
 
       // Non-blocking publish
       joint.pub.Publish(msg);

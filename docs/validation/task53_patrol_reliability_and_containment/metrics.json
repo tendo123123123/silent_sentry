@@ -1,0 +1,22 @@
+{
+  "task": 53,
+  "sessions_evaluated": 31,
+  "replay_v12_ok": 31,
+  "replay_v12_total": 31,
+  "all_stops_verified": true,
+  "production_total_actions": 145,
+  "production_succeeded": 76,
+  "production_aborted": 61,
+  "production_canceled": 8,
+  "production_unresolved": 0,
+  "production_total_le_2m": 52,
+  "production_succeeded_le_2m": 51,
+  "production_succeeded_le_1m": 16,
+  "production_geofence_crossings": 2,
+  "production_max_excursion_m": 15.04547,
+  "recovery_attempts": 36,
+  "recovery_succeeded": 0,
+  "recovery_failed": 36,
+  "safe_hold_episodes": 18,
+  "figures_generated": 30
+}
