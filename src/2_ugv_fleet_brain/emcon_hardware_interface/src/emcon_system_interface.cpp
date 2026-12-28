@@ -7,7 +7,7 @@
 
 #include "emcon_hardware_interface/emcon_system_interface.hpp"
 
-#include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <limits>
 #include <mutex>
@@ -163,8 +163,11 @@ hardware_interface::return_type EmconSystemInterface::read(
 {
   bool need_resub = false;
   uint64_t zero_ticks_snapshot = 0;
+  const double now_wall_s = std::chrono::duration<double>(
+      std::chrono::steady_clock::now().time_since_epoch()).count();
   {
     std::lock_guard<std::mutex> lock(state_mutex_);
+    const auto hsnap = feedback_health_.evaluate(now_wall_s, false);
 
     for (size_t i = 0; i < joints_.size(); ++i) {
       const auto & joint = joints_[i];
@@ -179,7 +182,7 @@ hardware_interface::return_type EmconSystemInterface::read(
       }
     }
 
-    if (gz_state_msg_count_ == 0) {
+    if (!hsnap.ever_valid) {
       ++nonzero_cmd_while_zero_state_ticks_;
       zero_ticks_snapshot = nonzero_cmd_while_zero_state_ticks_;
       if (nonzero_cmd_while_zero_state_ticks_ % 100 == 0 && gz_node_) {
@@ -189,35 +192,26 @@ hardware_interface::return_type EmconSystemInterface::read(
         warned_zero_joint_state_ = true;
         RCLCPP_ERROR(
           get_logger(),
-          "[EMCON] ZERO inbound gz-transport joint_state messages received on '/world/%s/model/%s/joint_state' after %lu read ticks! Holding wheel cmd_vel=0 (fail-safe).",
+          "[EMCON] ZERO valid complete inbound gz-transport joint_state messages on '/world/%s/model/%s/joint_state' after %lu ticks (reason=%s)! Holding wheel cmd_vel=0 (fail-safe).",
           world_name_.c_str(), bot_name_.c_str(),
-          static_cast<unsigned long>(nonzero_cmd_while_zero_state_ticks_));
+          static_cast<unsigned long>(nonzero_cmd_while_zero_state_ticks_),
+          hsnap.fault_reason.c_str());
+      }
+    } else if (!hsnap.healthy) {
+      if (!warned_fault_active_) {
+        warned_fault_active_ = true;
+        RCLCPP_ERROR(
+          get_logger(),
+          "[EMCON] Continuous wheel-feedback fault active for '%s': %s (rejected=%lu, missing_wheel=%lu, nonfinite=%lu). Holding wheel cmd_vel=0.",
+          bot_name_.c_str(), hsnap.fault_reason.c_str(),
+          static_cast<unsigned long>(hsnap.rejected_msgs),
+          static_cast<unsigned long>(hsnap.missing_wheel_msgs),
+          static_cast<unsigned long>(hsnap.nonfinite_msgs));
       }
     } else {
-      bool any_cmd_nonzero = false;
-      bool any_vel_nonzero = false;
-      for (const auto & j : joints_) {
-        if (j.command_interface_type == hardware_interface::HW_IF_VELOCITY && std::abs(j.command) > 0.5) {
-          any_cmd_nonzero = true;
-        }
-        if (std::abs(j.velocity) > 0.01) {
-          any_vel_nonzero = true;
-        }
-      }
-      if (any_cmd_nonzero && !any_vel_nonzero) {
-        ++nonzero_cmd_while_zero_state_ticks_;
-        if (nonzero_cmd_while_zero_state_ticks_ >= 500 && !warned_zero_joint_state_) {
-          warned_zero_joint_state_ = true;
-          RCLCPP_ERROR(
-            get_logger(),
-            "[EMCON] Potential silent inbound joint_state drop for model='%s': outbound cmd_vel > 0.5 rad/s while all joint velocities remain 0.0 for %lu ticks!",
-            bot_name_.c_str(),
-            static_cast<unsigned long>(nonzero_cmd_while_zero_state_ticks_));
-        }
-      } else {
-        nonzero_cmd_while_zero_state_ticks_ = 0;
-        warned_zero_joint_state_ = false;
-      }
+      nonzero_cmd_while_zero_state_ticks_ = 0;
+      warned_zero_joint_state_ = false;
+      warned_fault_active_ = false;
     }
   }
   if (need_resub && gz_node_) {
@@ -260,11 +254,14 @@ hardware_interface::return_type EmconSystemInterface::write(
     }
 
     if (!std::isnan(joint.command)) {
-      // Fail-safe: never drive wheels open-loop with zero inbound joint_state messages.
+      // Fail-safe: never drive wheels open-loop unless continuous per-joint feedback is healthy.
       double out_cmd = joint.command;
       {
+        const double now_wall_s = std::chrono::duration<double>(
+            std::chrono::steady_clock::now().time_since_epoch()).count();
         std::lock_guard<std::mutex> lock(state_mutex_);
-        if (gz_state_msg_count_ == 0 &&
+        const auto hsnap = feedback_health_.evaluate(now_wall_s, false);
+        if (!hsnap.healthy &&
             joint.command_interface_type == hardware_interface::HW_IF_VELOCITY) {
           out_cmd = 0.0;
         }
@@ -283,21 +280,39 @@ hardware_interface::return_type EmconSystemInterface::write(
 //  gz-transport callback — Runs on gz-transport's I/O thread
 void EmconSystemInterface::on_gz_joint_state(const gz::msgs::Model & msg)
 {
-  std::lock_guard<std::mutex> lock(state_mutex_);
-  ++gz_state_msg_count_;
-
+  const double wall_s = std::chrono::duration<double>(
+      std::chrono::steady_clock::now().time_since_epoch()).count();
+  std::vector<EmconFeedbackHealth::JointObs> obs;
+  obs.reserve(msg.joint_size());
   for (int j = 0; j < msg.joint_size(); ++j) {
     const auto & gz_joint = msg.joint(j);
-    const std::string & gz_name = gz_joint.name();
+    EmconFeedbackHealth::JointObs jo;
+    jo.name = gz_joint.name();
+    jo.has_axis = gz_joint.has_axis1();
+    if (jo.has_axis) {
+      jo.position = gz_joint.axis1().position();
+      jo.velocity = gz_joint.axis1().velocity();
+    }
+    obs.push_back(std::move(jo));
+  }
+  const bool has_stamp = msg.has_header() && msg.header().has_stamp();
+  const double src_sim_s = has_stamp
+    ? (static_cast<double>(msg.header().stamp().sec()) +
+       static_cast<double>(msg.header().stamp().nsec()) * 1e-9)
+    : -1.0;
 
-    // Find the matching joint in our list
+  std::lock_guard<std::mutex> lock(state_mutex_);
+  // Validate BEFORE counting or updating live joint state!
+  if (!feedback_health_.ingestFrame(obs, wall_s, src_sim_s, has_stamp)) {
+    return;
+  }
+  ++gz_state_msg_count_;
+
+  for (const auto & jo : obs) {
     for (auto & joint : joints_) {
-      if (joint.name == gz_name) {
-        // Gazebo Model message: axis1 contains the joint state
-        if (gz_joint.has_axis1()) {
-          joint.position = gz_joint.axis1().position();
-          joint.velocity = gz_joint.axis1().velocity();
-        }
+      if (joint.name == jo.name) {
+        joint.position = jo.position;
+        joint.velocity = jo.velocity;
         break;
       }
     }

@@ -154,6 +154,10 @@ void APFController::configure(
   nav2_util::declare_parameter_if_not_declared(node, name + ".corr_diag_topic",
     rclcpp::ParameterValue(std::string("fuser/correction_diag")));
   node->get_parameter(name + ".corr_diag_topic", corr_diag_topic_);
+  nav2_util::declare_parameter_if_not_declared(node, name + ".joint_state_topic",
+    rclcpp::ParameterValue(std::string("joint_states")));
+  node->get_parameter(name + ".joint_state_topic", joint_state_topic_);
+  read_double("js_stale_timeout_s", js_stale_timeout_s_);
   {
     GeofenceSupervisor::Config gcfg;
     gcfg.base_margin_m = geofence_margin_m_;
@@ -237,6 +241,17 @@ void APFController::activate() {
       corr_diag_sub_ = node->create_subscription<std_msgs::msg::String>(
         corr_diag_topic_, rclcpp::QoS(20),
         std::bind(&APFController::corrDiagCallback, this, std::placeholders::_1));
+      joint_state_sub_ = node->create_subscription<sensor_msgs::msg::JointState>(
+        joint_state_topic_, rclcpp::SensorDataQoS(),
+        std::bind(&APFController::jointStateCallback, this, std::placeholders::_1));
+      std::lock_guard<std::mutex> lock(geofence_mutex_);
+      activation_s_ = node->now().seconds();
+      last_trn_corr_s_ = -1.0;
+      last_trn_jump_m_ = 0.0;
+      last_trn_innov_m_ = 0.0;
+      last_trn_seq_ = -1;
+      js_received_valid_ = false;
+      last_valid_js_s_ = -1.0;
     }
   }
 
@@ -256,6 +271,7 @@ void APFController::deactivate() {
   imu_sub_.reset();
   state_sub_.reset();
   corr_diag_sub_.reset();
+  joint_state_sub_.reset();
   diag_pub_.reset();
 }
 
@@ -264,6 +280,7 @@ void APFController::cleanup() {
   imu_sub_.reset();
   state_sub_.reset();
   corr_diag_sub_.reset();
+  joint_state_sub_.reset();
   diag_pub_.reset();
 }
 
@@ -312,32 +329,81 @@ void APFController::imuCallback(const sensor_msgs::msg::Imu::SharedPtr msg) {
   imu_received_ = true;
 }
 
-void APFController::corrDiagCallback(const std_msgs::msg::String::SharedPtr msg) {
-  const std::string & s = msg->data;
-  if (s.find("\"trn_fac\":true") == std::string::npos ||
-      s.find("\"gated\":true") != std::string::npos) {
-    return;
-  }
-  double corr_jump = 0.0;
-  // Estimate correction jump from pred_map vs corr_xyzy when both are present
-  const auto p_corr = s.find("\"corr_xyzy\"");
-  const auto p_pred = s.find("\"pred_map\"");
-  static const std::regex pair2_re(R"(\[\s*([-+]?\d+(?:\.\d+)?)\s*,\s*([-+]?\d+(?:\.\d+)?))");
-  std::smatch m1, m2;
-  if (p_corr != std::string::npos && p_pred != std::string::npos) {
-    const std::string s1 = s.substr(p_corr);
-    const std::string s2 = s.substr(p_pred);
-    if (std::regex_search(s1, m1, pair2_re) && std::regex_search(s2, m2, pair2_re)) {
-      const double cx = std::stod(m1[1].str()), cy = std::stod(m1[2].str());
-      const double px = std::stod(m2[1].str()), py = std::stod(m2[2].str());
-      const double d = std::hypot(cx - px, cy - py);
-      if (std::isfinite(d)) corr_jump = d;
+void APFController::jointStateCallback(const sensor_msgs::msg::JointState::SharedPtr msg) {
+  if (!msg || msg->name.empty() || msg->velocity.size() != msg->name.size()) return;
+  static const char * kReqWheels[4] = {
+    "base_front_left_wheel_joint",
+    "base_front_right_wheel_joint",
+    "base_back_left_wheel_joint",
+    "base_back_right_wheel_joint",
+  };
+  int found = 0;
+  for (int w = 0; w < 4; ++w) {
+    for (size_t i = 0; i < msg->name.size(); ++i) {
+      if (msg->name[i] == kReqWheels[w]) {
+        if (!std::isfinite(msg->velocity[i])) return;
+        if (msg->position.size() == msg->name.size() && !std::isfinite(msg->position[i])) return;
+        ++found;
+        break;
+      }
     }
   }
+  if (found != 4) return;
   const double now_s = node_.lock() ? node_.lock()->now().seconds() : 0.0;
   std::lock_guard<std::mutex> lock(geofence_mutex_);
+  if (last_valid_js_s_ >= 0.0 && now_s < last_valid_js_s_) return;
+  js_received_valid_ = true;
+  last_valid_js_s_ = now_s;
+}
+
+void APFController::corrDiagCallback(const std_msgs::msg::String::SharedPtr msg) {
+  // Task 54 P1.3 (fixes Task 53 P0.7): Parse ACTUAL fuser_node.cpp schema:
+  //   accepted TRN: trn_fac=true, gated=false, finite=true, pred_xyzy, opt_xyzy, corr_xyzy, seq, src_ns
+  const std::string & s = msg->data;
+  if (s.find("\"trn_fac\":true") == std::string::npos ||
+      s.find("\"gated\":true") != std::string::npos ||
+      s.find("\"finite\":false") != std::string::npos) {
+    return;
+  }
+  auto extract_pair = [&](const char * key, double & ox, double & oy) -> bool {
+    const std::string pat = std::string("\"") + key + "\"";
+    const auto pos = s.find(pat);
+    if (pos == std::string::npos) return false;
+    static const std::regex pair2_re(R"(\[\s*([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*,\s*([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?))");
+    std::smatch m;
+    const std::string sub = s.substr(pos);
+    if (!std::regex_search(sub, m, pair2_re)) return false;
+    try {
+      ox = std::stod(m[1].str());
+      oy = std::stod(m[2].str());
+      return std::isfinite(ox) && std::isfinite(oy);
+    } catch (...) {
+      return false;
+    }
+  };
+  int64_t seq = -1;
+  {
+    const auto spos = s.find("\"seq\":");
+    if (spos != std::string::npos) {
+      try { seq = std::stoll(s.substr(spos + 6)); } catch (...) { seq = -1; }
+    }
+  }
+  double px = 0.0, py = 0.0, ox = 0.0, oy = 0.0, cx = 0.0, cy = 0.0;
+  const bool has_pred = extract_pair("pred_xyzy", px, py) || extract_pair("pred_map", px, py);
+  const bool has_opt = extract_pair("opt_xyzy", ox, oy);
+  const bool has_corr = extract_pair("corr_xyzy", cx, cy);
+  if (!has_pred || (!has_opt && !has_corr)) return;
+  const double applied_jump = has_opt ? std::hypot(ox - px, oy - py) : std::hypot(cx - px, cy - py);
+  const double innov = has_corr ? std::hypot(cx - px, cy - py) : applied_jump;
+  if (!std::isfinite(applied_jump) || !std::isfinite(innov)) return;
+  const double now_s = node_.lock() ? node_.lock()->now().seconds() : 0.0;
+  std::lock_guard<std::mutex> lock(geofence_mutex_);
+  if (seq >= 0 && last_trn_seq_ >= 0 && seq <= last_trn_seq_) return;  // reject duplicate/out-of-order seq
+  if (last_trn_corr_s_ >= 0.0 && now_s < last_trn_corr_s_) return;    // reject timestamp reversal
+  if (seq >= 0) last_trn_seq_ = seq;
   last_trn_corr_s_ = now_s;
-  last_trn_jump_m_ = corr_jump;
+  last_trn_jump_m_ = applied_jump;
+  last_trn_innov_m_ = innov;
 }
 
 void APFController::sessionStateCallback(const std_msgs::msg::String::SharedPtr msg) {
@@ -633,6 +699,12 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
   // Task 51 P0.6/P0.7/P4.2: Value-captured (zero dangling refs!) fail-closed geofence gate.
   std::function<bool(double, double, double)> geofence_pred = nullptr;
   bool gf_active = false;
+  bool gf_inward_only = false;
+  double gf_speed_cap_mps = 1e9;
+  double gf_trn_age_s = 0.0;
+  double gf_trn_jump_m = 0.0;
+  double gf_trn_innov_m = 0.0;
+  bool wheel_health_ok = true;
   int gf_ver = -1;
   double gf_cur_sd = 0.0;
   double eff_margin = geofence_margin_m_;
@@ -695,12 +767,26 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
     const double cur_my = ty + st * rx + ct * ry;
     const double cur_myaw = ryaw + tyaw;
     if (enable_geofence_supervisor_) {
-      double last_trn_s = -1.0, last_jump = 0.0;
+      double last_trn_s = -1.0, last_jump = 0.0, last_innov = 0.0, act_s = 0.0, last_js_s = -1.0;
+      bool js_ok_ever = false;
       {
         std::lock_guard<std::mutex> lock(geofence_mutex_);
         last_trn_s = last_trn_corr_s_;
         last_jump = last_trn_jump_m_;
+        last_innov = last_trn_innov_m_;
+        act_s = (activation_s_ >= 0.0) ? activation_s_ : now.seconds();
+        js_ok_ever = js_received_valid_;
+        last_js_s = last_valid_js_s_;
       }
+      // P0.8 fix: if NO accepted TRN correction has ever arrived, measure age from activation (never 0.0!)
+      gf_trn_age_s = (last_trn_s >= 0.0) ? std::max(0.0, now.seconds() - last_trn_s) : std::max(0.0, now.seconds() - act_s);
+      gf_trn_jump_m = last_jump;
+      gf_trn_innov_m = last_innov;
+      // P0.9 fix: propagate live continuous wheel-feedback health (when joint_states arrived or post-grace)
+      const double uptime_s = std::max(0.0, now.seconds() - act_s);
+      wheel_health_ok = js_ok_ever
+        ? ((now.seconds() - last_js_s) <= js_stale_timeout_s_)
+        : (uptime_s <= std::max(3.0, js_stale_timeout_s_));
       GeofenceSupervisor::Inputs gin;
       gin.now_s = now.seconds();
       gin.tf_available = true;
@@ -710,15 +796,18 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
       gin.est_y = cur_my;
       gin.est_yaw = cur_myaw;
       gin.speed_mps = max_linear_vel_;
-      gin.trn_age_s = (last_trn_s >= 0.0) ? std::max(0.0, now.seconds() - last_trn_s) : 0.0;
-      gin.last_trn_jump_m = last_jump;
+      gin.trn_age_s = gf_trn_age_s;
+      gin.last_trn_jump_m = gf_trn_jump_m;
       gin.obs_fresh = true;
+      gin.zero_wheel_feedback_fault = !wheel_health_ok;
       gin.poly_version = gf_ver;
       gin.poly = gf_poly_copy;
       const auto gdec = gf_supervisor_.update(gin);
       last_gf_state_ = gdec.state;
       eff_margin = gdec.margin.total_m;
       gf_cur_sd = gdec.conservative_clearance_m;
+      gf_inward_only = gdec.inward_only;
+      gf_speed_cap_mps = gdec.max_allowed_speed_mps;
       gf_active = true;
       if (!gdec.motion_allowed) {
         emit_reject_diag(GeofenceSupervisor::stateName(gdec.state), 0, true, gf_cur_sd, gf_ver);
@@ -726,15 +815,16 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
             std::string("APF geofence supervisor HOLD: ") + gdec.reason);
       }
       const auto gmargin = gdec.margin;
+      const bool inw = gf_inward_only;
       geofence_pred = [this, rx, ry, ryaw, c_yaw, s_yaw, tx, ty, ct, st, tyaw,
-                       gmargin, gf_cur_sd, poly = std::move(gf_poly_copy)](
+                       gmargin, gf_cur_sd, inw, poly = std::move(gf_poly_copy)](
                           double bx, double by, double btheta) -> bool {
         const double ox = rx + c_yaw * bx - s_yaw * by;
         const double oy = ry + s_yaw * bx + c_yaw * by;
         const double mx = tx + ct * ox - st * oy;
         const double my = ty + st * ox + ct * oy;
         const double myaw = ryaw + btheta + tyaw;
-        return gf_supervisor_.poseAllowedInMap(mx, my, myaw, poly, gmargin, gf_cur_sd);
+        return gf_supervisor_.poseAllowedInMap(mx, my, myaw, poly, gmargin, gf_cur_sd, inw);
       };
     } else {
       eff_margin = std::clamp(
@@ -816,13 +906,22 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
       std::min(max_linear_vel_, avoidance_speed_);
   }
   // Apply external caps last: creep must not override a requested speed cap.
+  const double unrestricted_v_cmd = linear_vel;
   if (speed_limit_ > 0.0) {
     const double limit = speed_limit_is_pct_
       ? max_linear_vel_ * speed_limit_ / 100.0 : speed_limit_;
     linear_vel = std::copysign(std::min(std::abs(linear_vel), limit), linear_vel);
   }
+  // Task 54 P1.1 (fixes Task 53 P0.5): strictly enforce GeofenceSupervisor speed limit
+  // on the final published command (forward AND reverse), preserving Ackermann curvature!
+  if (enable_geofence_supervisor_ && gf_active && std::isfinite(gf_speed_cap_mps)) {
+    const double cap = std::max(0.0, gf_speed_cap_mps);
+    if (std::abs(linear_vel) > cap) {
+      linear_vel = std::copysign(cap, linear_vel);
+    }
+  }
 
-  // Angular velocity from Ackermann: ω = v * tan(δ) / L
+  // Angular velocity from Ackermann: ω = v * tan(δ) / L (curvature preserved!)
   double angular_vel = linear_vel * std::tan(steer) / wheelbase_;
 
   cmd.twist.linear.x = linear_vel;
@@ -839,7 +938,7 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
     }
     const double goal_bearing_deg = std::atan2(goal_ry, goal_rx) * 180.0 / M_PI;
     const double clr_out = std::isfinite(arc.clearance) ? arc.clearance : -1.0;
-    char buf[768];
+    char buf[1536];
     std::snprintf(buf, sizeof(buf),
       "{\"stamp_s\":%.4f,\"pose_frame\":\"%s\",\"goal_dist_m\":%.3f,"
       "\"goal_bearing_deg\":%.2f,\"actual_yaw_deg\":%.2f,\"desired_heading_deg\":%.2f,"
@@ -850,7 +949,9 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
       "\"steer_deg\":%.2f,\"v_cmd\":%.4f,\"w_cmd\":%.4f,\"mode\":\"%s\","
       "\"clear_turn_active\":%s,\"geofence_active\":%s,\"geofence_blocked_arcs\":%d,"
       "\"geofence_min_sd_m\":%.3f,\"geofence_poly_ver\":%d,"
-      "\"gf_supervisor_active\":%s,\"gf_state\":\"%s\",\"gf_margin_m\":%.3f}",
+      "\"gf_supervisor_active\":%s,\"gf_state\":\"%s\",\"gf_margin_m\":%.3f,"
+      "\"gf_inward_only\":%s,\"gf_speed_cap_mps\":%.3f,\"unrestricted_v_cmd\":%.4f,"
+      "\"trn_age_s\":%.2f,\"trn_applied_jump_m\":%.3f,\"trn_innov_m\":%.3f,\"wheel_health_ok\":%s}",
       now.seconds(), pose.header.frame_id.c_str(), goal_distance,
       goal_bearing_deg, ryaw * 180.0 / M_PI, desired_heading * 180.0 / M_PI,
       heading_factor, f_att.x, f_att.y, f_rep.x, f_rep.y,
@@ -866,7 +967,12 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
       gf_active ? gf_cur_sd : 0.0, gf_ver,
       enable_geofence_supervisor_ ? "true" : "false",
       GeofenceSupervisor::stateName(last_gf_state_),
-      eff_margin);
+      eff_margin,
+      gf_inward_only ? "true" : "false",
+      (std::isfinite(gf_speed_cap_mps) && gf_speed_cap_mps < 1e6) ? gf_speed_cap_mps : -1.0,
+      unrestricted_v_cmd,
+      gf_trn_age_s, gf_trn_jump_m, gf_trn_innov_m,
+      wheel_health_ok ? "true" : "false");
     std_msgs::msg::String dmsg;
     dmsg.data = buf;
     diag_pub_->publish(dmsg);

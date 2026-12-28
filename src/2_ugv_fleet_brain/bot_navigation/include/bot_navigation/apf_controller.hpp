@@ -37,6 +37,7 @@
 #include <nav_msgs/msg/path.hpp>
 #include <sensor_msgs/msg/point_cloud2.hpp>
 #include <sensor_msgs/msg/imu.hpp>
+#include <sensor_msgs/msg/joint_state.hpp>
 #include <std_msgs/msg/string.hpp>
 #include <tf2_ros/buffer.h>
 #include <bot_navigation/ackermann_avoidance.hpp>
@@ -75,6 +76,7 @@ class APFController : public nav2_core::Controller {
   void imuCallback(const sensor_msgs::msg::Imu::SharedPtr msg);
   void sessionStateCallback(const std_msgs::msg::String::SharedPtr msg);
   void corrDiagCallback(const std_msgs::msg::String::SharedPtr msg);
+  void jointStateCallback(const sensor_msgs::msg::JointState::SharedPtr msg);
   bool pointInGeofence(double x, double y, const std::vector<ObstaclePoint> & poly) const;
   double footprintSignedDistance(double x, double y, double yaw,
                                  const std::vector<ObstaclePoint> & poly,
@@ -106,6 +108,7 @@ class APFController : public nav2_core::Controller {
   rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr imu_sub_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr state_sub_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr corr_diag_sub_;
+  rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_state_sub_;
   rclcpp::Publisher<std_msgs::msg::String>::SharedPtr diag_pub_;
   rclcpp::Time last_diag_stamp_{0, 0, RCL_ROS_TIME};
 
@@ -164,11 +167,18 @@ class APFController : public nav2_core::Controller {
   std::string geofence_frame_{"map"};
   std::string geofence_state_topic_{"sblp/session_state"};
   std::string corr_diag_topic_{"fuser/correction_diag"};
+  std::string joint_state_topic_{"joint_states"};
   std::mutex geofence_mutex_;
   std::vector<ObstaclePoint> geofence_poly_;
   int geofence_poly_ver_{-1};
   double last_trn_corr_s_{-1.0};
   double last_trn_jump_m_{0.0};
+  double last_trn_innov_m_{0.0};
+  int64_t last_trn_seq_{-1};
+  double activation_s_{-1.0};
+  double last_valid_js_s_{-1.0};
+  bool js_received_valid_{false};
+  double js_stale_timeout_s_{1.0};
   GeofenceSupervisor gf_supervisor_;
   GeofenceSupervisor::State last_gf_state_{GeofenceSupervisor::State::NORMAL};
   AckermannAvoidance avoidance_;

@@ -21,6 +21,7 @@
 #include <gz/transport/Node.hh>
 #include <gz/msgs/model.pb.h>
 #include <gz/msgs/double.pb.h>
+#include "emcon_hardware_interface/feedback_health.hpp"
 
 namespace emcon_hardware_interface
 {
@@ -86,10 +87,12 @@ private:
   /// Protects joints_ state data written by the gz-transport callback thread
   std::mutex state_mutex_;
 
-  /// Task 53 P4.2: Detect silent inbound /joint_state drop (e.g. C3/gamma 0-wheel fault)
+  /// Task 53 P4.2 / Task 54 P1.4: Continuous per-required-joint health validation
+  EmconFeedbackHealth feedback_health_;
   uint64_t gz_state_msg_count_ = 0;
   uint64_t nonzero_cmd_while_zero_state_ticks_ = 0;
   bool warned_zero_joint_state_ = false;
+  bool warned_fault_active_ = false;
 };
 
 }  // namespace emcon_hardware_interface

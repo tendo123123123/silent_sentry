@@ -162,10 +162,13 @@ class SBLPGoalGenerator(Node):
         self._geofence_hold_reason = None
         self._polygon_version = 0
         self._last_no_wp_log_s = -1e9
-        # Task 53 P3.3: Bounded recent traversed free-corridor buffer (production estimated poses ONLY)
+        # Task 53 P3.3 / Task 54 P2.2 & P2.3: Bounded recent traversed free-corridor buffer
+        # + failed recovery target exclusion memory (zero duplicate recovery retries!)
         self._recent_corridor = []
         self._corridor_max_len = 80
         self._corridor_min_spacing_m = 0.5
+        self._failed_recovery_targets = []  # [(tx, ty, anchor_x, anchor_y, sim_t_s)]
+        self._recovery_excl_radius_m = 2.5
 
         # ── TF for current map-frame pose ─────────────────────────────────
         self.tf_buffer = tf2_ros.Buffer()
@@ -312,40 +315,67 @@ class SBLPGoalGenerator(Node):
         if len(self._recent_corridor) > cap:
             self._recent_corridor = self._recent_corridor[-cap:]
 
-    def _select_recovery_waypoint(self, x: float, y: float, yaw: float) -> Waypoint | None:
-        """Select a collision-checked, geofence-contained recovery waypoint.
+    def _is_failed_recovery_target(self, cx: float, cy: float, ax: float, ay: float) -> bool:
+        rad = getattr(self, '_recovery_excl_radius_m', 2.5)
+        for tx, ty, fax, fay, _ts in getattr(self, '_failed_recovery_targets', []):
+            # Exclude if candidate is near a failed target AND robot has not meaningfully left that trap anchor.
+            if math.hypot(cx - tx, cy - ty) < rad and math.hypot(ax - fax, ay - fay) < rad:
+                return True
+        return False
 
-        Task 53 P3.3: First attempts retracing along the recently traversed free corridor
-        (3-10 m back), strictly revalidated against current terrain costmap AND geofence.
-        Falls back to radial escape sweep only if no corridor retrace waypoint passes checks.
+    def _record_failed_recovery_target(self, tx: float, ty: float, ax: float, ay: float, sim_t_s: float):
+        if not hasattr(self, '_failed_recovery_targets'):
+            self._failed_recovery_targets = []
+        self._failed_recovery_targets.append((float(tx), float(ty), float(ax), float(ay), float(sim_t_s)))
+        if len(self._failed_recovery_targets) > 20:
+            self._failed_recovery_targets = self._failed_recovery_targets[-20:]
+
+    def _select_recovery_waypoint(self, x: float, y: float, yaw: float) -> Waypoint | None:
+        """Select a diverse, collision-checked, geofence-contained recovery waypoint.
+
+        Task 54 P2.2/P2.3 (fixes Task 53 P0.2/P0.3):
+          1. Excludes recently failed recovery targets within 2.5 m of the current trap anchor
+             so attempt #2 NEVER repeats attempt #1 identically.
+          2. Validates every intermediate pose along the proposed corridor retrace segment
+             against terrain costmap AND geofence before accepting.
+          3. Falls back to diverse radial escape directions across [3, 5, 8, 12] m.
         """
         corridor = getattr(self, '_recent_corridor', [])
         if corridor:
-            # Prefer recent poses 3.0-10.0 m behind current position (most recent valid first)
-            for cx, cy, _cyaw in reversed(corridor):
+            for idx in range(len(corridor) - 1, -1, -1):
+                cx, cy, _cyaw = corridor[idx]
                 dist = math.hypot(cx - x, cy - y)
-                if 3.0 <= dist <= 10.0:
+                if 3.0 <= dist <= 10.0 and not self._is_failed_recovery_target(cx, cy, x, y):
                     h = math.atan2(cy - y, cx - x)
-                    ok, _ = self.core._route_check_detail(x, y, cx, cy, target_yaw=h)
-                    if ok:
+                    # Validate EVERY intermediate traversed pose along the corridor slice!
+                    seg_ok = True
+                    for k in range(idx, len(corridor)):
+                        px, py, pyaw = corridor[k]
+                        ok_k, _ = self.core._route_check_detail(x, y, px, py, target_yaw=pyaw)
+                        if not ok_k:
+                            seg_ok = False
+                            break
+                    if seg_ok:
                         return Waypoint(cx, cy, h, 'recovery_corridor_retrace', 1, dist, 0.0, {}, 'PASS')
-        # Fallback: escape opposite the last failed goal heading, then sweep 8 radial angles.
+        # Fallback: escape opposite the last failed goal heading, then sweep 8 diverse radial angles.
         if self.session.last_failed_goal_xy is not None:
             fx, fy = self.session.last_failed_goal_xy
             base_h = math.atan2(y - fy, x - fx)
         else:
             base_h = yaw + math.pi
-        offsets = [0.0, math.pi / 4.0, -math.pi / 4.0, math.pi / 2.0, -math.pi / 2.0,
+        offsets = [0.0, math.pi / 2.0, -math.pi / 2.0, math.pi / 4.0, -math.pi / 4.0,
                    3.0 * math.pi / 4.0, -3.0 * math.pi / 4.0, math.pi]
-        steps = [3.0, 5.0, max(self.core.cfg.l_min, 8.0), 12.0]
+        steps = [4.0, 6.0, max(self.core.cfg.l_min, 8.0), 12.0]
         for step in steps:
             for off in offsets:
                 h = math.atan2(math.sin(base_h + off), math.cos(base_h + off))
                 cx = x + step * math.cos(h)
                 cy = y + step * math.sin(h)
+                if self._is_failed_recovery_target(cx, cy, x, y):
+                    continue
                 ok, _ = self.core._route_check_detail(x, y, cx, cy, target_yaw=h)
                 if ok:
-                    return Waypoint(cx, cy, h, 'recovery', 1, step, off, {}, 'PASS')
+                    return Waypoint(cx, cy, h, 'recovery_diverse_radial', 1, step, off, {}, 'PASS')
         return None
 
     # ── Main loop ────────────────────────────────────────────────────────
@@ -626,6 +656,11 @@ class SBLPGoalGenerator(Node):
             recoveries=self._last_recoveries,
             est_xy=est_xy,
         )
+        # Task 54 P2.3 (fixes Task 53 P0.2): record failed recovery destination so retry #2
+        # NEVER repeats an identical failed target under unchanged conditions.
+        if rec is not None and rec.goal_kind == 'recovery' and label != 'SUCCEEDED':
+            ax, ay = (rec.origin_xy if rec.origin_xy is not None else (est_xy if est_xy is not None else (rec.x, rec.y)))
+            self._record_failed_recovery_target(rec.x, rec.y, ax, ay, self._sim_now_s())
         self._publish_event(rec, label)
         self._flush_recovery_events()
         suffix = ('session TERMINATED; no further waypoints.'

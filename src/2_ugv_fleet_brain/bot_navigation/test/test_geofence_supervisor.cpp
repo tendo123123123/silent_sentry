@@ -166,3 +166,14 @@ TEST(GeofenceSupervisor, P24_InwardRecoveryChecksClearanceAndFreshObs) {
   in.obs_fresh = false;
   EXPECT_FALSE(sup.canAttemptInwardRecovery(in, 9.0, 0.0, 0.0));
 }
+
+TEST(GeofenceSupervisor, P12_InwardOnlyRejectsOutwardEvenWithPositiveMargin) {
+  GeofenceSupervisor sup;
+  auto in = baseIn(5.0, 0.0, 0.0);
+  auto d = sup.update(in);
+  ASSERT_GT(d.conservative_clearance_m, 0.0);
+  // With inward_only=true, moving outward (5.0 -> 5.5) MUST be rejected even though sd > 0!
+  EXPECT_FALSE(sup.poseAllowedInMap(5.5, 0.0, 0.0, in.poly, d.margin, d.conservative_clearance_m, true));
+  // Moving inward (5.0 -> 4.5) MUST be allowed!
+  EXPECT_TRUE(sup.poseAllowedInMap(4.5, 0.0, 0.0, in.poly, d.margin, d.conservative_clearance_m, true));
+}

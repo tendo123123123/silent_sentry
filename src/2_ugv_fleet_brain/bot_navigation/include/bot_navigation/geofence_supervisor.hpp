@@ -333,14 +333,18 @@ class GeofenceSupervisor {
   }
 
   // Arc predicate: true iff (bx, by, btheta) in body frame preserves conservative containment
-  // or strictly improves signed clearance when already inside margin/outside.
+  // or strictly improves signed clearance when already inside margin/outside OR when inward_only=true.
   bool poseAllowedInMap(double mx, double my, double myaw,
                         const std::vector<ObstaclePoint> & poly,
                         const MarginBreakdown & margin,
-                        double current_cons_sd) const {
+                        double current_cons_sd,
+                        bool inward_only = false) const {
     const double sd = footprintSignedDistance(mx, my, myaw, poly, margin.total_m);
-    if (current_cons_sd >= 0.0) return sd >= 0.0;
-    return sd > current_cons_sd + 1e-4;
+    if (!std::isfinite(sd)) return false;
+    if (inward_only || current_cons_sd < 0.0) {
+      return sd > current_cons_sd + 1e-4;
+    }
+    return sd >= 0.0;
   }
 
  private:
