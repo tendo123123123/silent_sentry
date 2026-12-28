@@ -200,7 +200,11 @@ def _enrich_session_t54(sdir: Path, *, target_sim_s: float, region_mode: str) ->
             dual_proj[b] = compare_dual_lidar_projections(escans, rscans, regions[b], resolution_m=2.0 if region_mode == "whole_map" else 1.0)
 
         ctrl_log = (sdir / b / "controller.log").read_text(errors="replace") if (sdir / b / "controller.log").exists() else ""
-        emcon_faults = ctrl_log.count("ZERO valid complete") + ctrl_log.count("Continuous wheel-feedback fault active")
+        emcon_startup_holds = ctrl_log.count("awaiting_initial_valid_feedback")
+        emcon_faults = (
+            ctrl_log.count("ZERO valid complete")
+            + sum(1 for ln in ctrl_log.splitlines() if "Continuous wheel-feedback fault active" in ln and "awaiting_initial_valid_feedback" not in ln)
+        )
         apfs = _load_jsonl(sdir / f"{b}_apf_diag.jsonl")
         gf_states: dict[str, int] = {}
         apf_rej: dict[str, int] = {}
@@ -233,6 +237,7 @@ def _enrich_session_t54(sdir: Path, *, target_sim_s: float, region_mode: str) ->
         per_bot[b] = {
             "rmse_families": rmse_fams,
             "emcon_faults": emcon_faults,
+            "emcon_startup_holds": emcon_startup_holds,
             "wheel_cmp_total": len(wc),
             "wheel_cmp_nonzero": wc_nz,
             "action_counts": tr.get("action_counts"),
@@ -297,13 +302,14 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "--mode",
-        choices=["f2_120s", "group_c", "group_d", "group_u", "group_v", "w0", "w2_w3_w4", "w5"],
+        choices=["f2_120s", "group_c", "group_d", "group_u", "group_v", "w0", "w1_boundary", "w2_w3_w4", "w5"],
         required=True,
     )
     ap.add_argument("--sim-s", type=float, default=None)
+    ap.add_argument("--reps", type=int, default=1)
     args = ap.parse_args()
 
-    is_whole = args.mode in ("w0", "w2_w3_w4", "w5")
+    is_whole = args.mode in ("w0", "w1_boundary", "w2_w3_w4", "w5")
     reg_info = _apply_region_mode(is_whole)
     reg_mode = "whole_map" if is_whole else "legacy_small"
 
@@ -330,7 +336,7 @@ def main() -> int:
             dur = args.sim_s or 120.0
             combos = [(a, b, c) for a in (False, True) for b in (False, True) for c in (False, True)]
             rng = random.Random(5403)
-            for rep in range(1, 2):  # 1x120s first or pass --sim-s
+            for rep in range(1, max(1, int(args.reps)) + 1):
                 order = list(combos)
                 rng.shuffle(order)
                 for crev, sesc, rec in order:
@@ -377,6 +383,17 @@ def main() -> int:
             dur = args.sim_s or 60.0
             t51.run_async_session(out_dir, "W0_fullmap_smoke", ["alpha", "beta", "gamma"], {"alpha": 211, "beta": 307, "gamma": 401}, dem, target_sim_s=dur, curved_reverse=True, short_escape_arcs=False)
             payload["sessions"].append(_enrich_session_t54(out_dir / "W0_fullmap_smoke", target_sim_s=dur, region_mode=reg_mode))
+        elif args.mode == "w1_boundary":
+            dur = args.sim_s or 180.0
+            # Spawn near opposite sides of shared vertical borders X=-150 (A|B) and X=+150 (B|C)
+            # Clear local spots checked against continuous_planner_map.pgm / region_definition.json
+            t51.run_async_session(
+                out_dir, "W1_shared_boundary", ["alpha", "beta", "gamma"],
+                {"alpha": 173, "beta": 277, "gamma": 389}, dem,
+                target_sim_s=dur, curved_reverse=True, short_escape_arcs=False,
+                spawn_overrides={"alpha": (-158.0, -20.0, 0.0), "beta": (-142.0, -20.0, math.pi), "gamma": (158.0, -20.0, math.pi)},
+            )
+            payload["sessions"].append(_enrich_session_t54(out_dir / "W1_shared_boundary", target_sim_s=dur, region_mode=reg_mode))
         elif args.mode == "w2_w3_w4":
             dur = args.sim_s or 600.0
             for tag in ("W2_fullmap_211_307_401", "W3_fullmap_503_607_709", "W4_heldout_809_907_997"):

@@ -1,0 +1,11 @@
+case_id,status,evidence_kind,detail
+J1,PASS,gtest_emcon_hardware_interface,Clean startup becomes healthy after recovery dwell: [       OK ] FeedbackHealth.J1_CleanStartupBecomesHealthyAfterRecoveryDwell (0 ms); [  PASSED  ] 1 test.
+J2,PASS,gtest_emcon_hardware_interface,Delayed and zero-feedback hold motion (J2+J3): [       OK ] FeedbackHealth.J2_DelayedAndJ3_ZeroFeedbackHoldMotion (0 ms); [  PASSED  ] 1 test.
+J3,PASS,gtest_emcon_hardware_interface,Zero-feedback startup holds motion (combined J2+J3 test): [       OK ] FeedbackHealth.J2_DelayedAndJ3_ZeroFeedbackHoldMotion (0 ms); [  PASSED  ] 1 test.
+J4,PASS,gtest_emcon_hardware_interface,Valid feedback followed by interruption trips stale: [       OK ] FeedbackHealth.J4_ValidFollowedByInterruptionTripsStale (0 ms); [  PASSED  ] 1 test.
+J5,PASS,gtest_emcon_hardware_interface,Missing wheel joint and missing axis1 state rejected: [       OK ] FeedbackHealth.J5_MissingWheelAndMissingAxisRejected (0 ms); [  PASSED  ] 1 test.
+J6,PASS,gtest_emcon_hardware_interface,Frozen duplicate stamp and timestamp reversal rejected: [       OK ] FeedbackHealth.J6_FrozenStampAndTimestampReversalRejected (0 ms); [  PASSED  ] 1 test.
+J7,PASS,gtest_emcon_hardware_interface,Non-finite position or velocity payload rejected: [       OK ] FeedbackHealth.J7_NonFinitePayloadRejected (0 ms); [  PASSED  ] 1 test.
+J8,PASS,gtest_emcon_hardware_interface,Reconnect requires 3 valid fresh messages (J8+J9): [       OK ] FeedbackHealth.J8_ReconnectAndJ9_StationaryZeroVelocityHealthy (0 ms); [  PASSED  ] 1 test.
+J9,PASS,gtest_emcon_hardware_interface,Stationary zero velocity with fresh timestamps stays healthy (combined J8+J9): [       OK ] FeedbackHealth.J8_ReconnectAndJ9_StationaryZeroVelocityHealthy (0 ms); [  PASSED  ] 1 test.
+J10,PASS,live_gazebo_j10,"fault={'triggered': True, 'pid': None, 'cmd_hint': 'ros2 lifecycle set /gamma/controller_server deactivate', 't_wall_s': 83.27, 'rc': 0, 'stdout': 'Transitioning successful'}; alpha_stop=True/cross=0; beta_stop=True/cross=0; gamma_stop=True/cross=0"
