@@ -1,0 +1,4 @@
+robot,label,x_min,x_max,y_min,y_max,assigned_m2,spawn_x,spawn_y,spawn_occ,traversable_pct
+alpha,Region A (West),-450.0,-150.0,-150.0,150.0,90000.0,-335.0,0.0,0.1137,71.13
+beta,Region B (Center),-150.0,150.0,-150.0,150.0,90000.0,5.0,0.0,0.0784,80.49
+gamma,Region C (East),150.0,450.0,-150.0,150.0,90000.0,300.0,5.0,0.0078,73.13

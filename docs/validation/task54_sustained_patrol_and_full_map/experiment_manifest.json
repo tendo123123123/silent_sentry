@@ -1,0 +1,313 @@
+{
+  "code_commit": "07a1a5cd17f36f54abb4521864f2b386b135d367",
+  "sessions": [
+    {
+      "grp": "F2L",
+      "tag": "F2L_A0B0C0_r1",
+      "region_mode": "legacy_small",
+      "robots": [
+        "beta"
+      ],
+      "seeds": {
+        "beta": 2026
+      },
+      "target_sim_s": 120.0,
+      "common_mission_window_s": 120.0,
+      "replay_v13_ok": true,
+      "end_reason": "target_duration_reached",
+      "run_rel_dir": "runs/T54_f2_120s_20261228T151739Z/F2L_A0B0C0_r1"
+    },
+    {
+      "grp": "F2L",
+      "tag": "F2L_A0B0C1_r1",
+      "region_mode": "legacy_small",
+      "robots": [
+        "beta"
+      ],
+      "seeds": {
+        "beta": 2026
+      },
+      "target_sim_s": 120.0,
+      "common_mission_window_s": 120.0,
+      "replay_v13_ok": true,
+      "end_reason": "target_duration_reached",
+      "run_rel_dir": "runs/T54_f2_120s_20261228T151739Z/F2L_A0B0C1_r1"
+    },
+    {
+      "grp": "F2L",
+      "tag": "F2L_A0B1C0_r1",
+      "region_mode": "legacy_small",
+      "robots": [
+        "beta"
+      ],
+      "seeds": {
+        "beta": 2026
+      },
+      "target_sim_s": 120.0,
+      "common_mission_window_s": 120.0,
+      "replay_v13_ok": true,
+      "end_reason": "target_duration_reached",
+      "run_rel_dir": "runs/T54_f2_120s_20261228T151739Z/F2L_A0B1C0_r1"
+    },
+    {
+      "grp": "F2L",
+      "tag": "F2L_A0B1C1_r1",
+      "region_mode": "legacy_small",
+      "robots": [
+        "beta"
+      ],
+      "seeds": {
+        "beta": 2026
+      },
+      "target_sim_s": 120.0,
+      "common_mission_window_s": 120.0,
+      "replay_v13_ok": true,
+      "end_reason": "target_duration_reached",
+      "run_rel_dir": "runs/T54_f2_120s_20261228T151739Z/F2L_A0B1C1_r1"
+    },
+    {
+      "grp": "F2L",
+      "tag": "F2L_A1B0C0_r1",
+      "region_mode": "legacy_small",
+      "robots": [
+        "beta"
+      ],
+      "seeds": {
+        "beta": 2026
+      },
+      "target_sim_s": 120.0,
+      "common_mission_window_s": 120.0,
+      "replay_v13_ok": true,
+      "end_reason": "target_duration_reached",
+      "run_rel_dir": "runs/T54_f2_120s_20261228T151739Z/F2L_A1B0C0_r1"
+    },
+    {
+      "grp": "F2L",
+      "tag": "F2L_A1B0C1_r1",
+      "region_mode": "legacy_small",
+      "robots": [
+        "beta"
+      ],
+      "seeds": {
+        "beta": 2026
+      },
+      "target_sim_s": 120.0,
+      "common_mission_window_s": 120.0,
+      "replay_v13_ok": true,
+      "end_reason": "target_duration_reached",
+      "run_rel_dir": "runs/T54_f2_120s_20261228T151739Z/F2L_A1B0C1_r1"
+    },
+    {
+      "grp": "F2L",
+      "tag": "F2L_A1B1C0_r1",
+      "region_mode": "legacy_small",
+      "robots": [
+        "beta"
+      ],
+      "seeds": {
+        "beta": 2026
+      },
+      "target_sim_s": 120.0,
+      "common_mission_window_s": 120.0,
+      "replay_v13_ok": true,
+      "end_reason": "target_duration_reached",
+      "run_rel_dir": "runs/T54_f2_120s_20261228T151739Z/F2L_A1B1C0_r1"
+    },
+    {
+      "grp": "F2L",
+      "tag": "F2L_A1B1C1_r1",
+      "region_mode": "legacy_small",
+      "robots": [
+        "beta"
+      ],
+      "seeds": {
+        "beta": 2026
+      },
+      "target_sim_s": 120.0,
+      "common_mission_window_s": 120.0,
+      "replay_v13_ok": true,
+      "end_reason": "target_duration_reached",
+      "run_rel_dir": "runs/T54_f2_120s_20261228T151739Z/F2L_A1B1C1_r1"
+    },
+    {
+      "grp": "U",
+      "tag": "U1_post_emcon_17_23_37",
+      "region_mode": "legacy_small",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 17,
+        "beta": 23,
+        "gamma": 37
+      },
+      "target_sim_s": 600.0,
+      "common_mission_window_s": 600.0,
+      "replay_v13_ok": true,
+      "end_reason": "target_duration_reached",
+      "run_rel_dir": "runs/T54_group_u_20261228T154752Z/U1_post_emcon_17_23_37"
+    },
+    {
+      "grp": "U",
+      "tag": "U2_post_emcon_53_89_149",
+      "region_mode": "legacy_small",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 53,
+        "beta": 89,
+        "gamma": 149
+      },
+      "target_sim_s": 600.0,
+      "common_mission_window_s": 600.0,
+      "replay_v13_ok": true,
+      "end_reason": "target_duration_reached",
+      "run_rel_dir": "runs/T54_group_u_20261228T154752Z/U2_post_emcon_53_89_149"
+    },
+    {
+      "grp": "J10",
+      "tag": "J10_gamma_fault",
+      "region_mode": "whole_map",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 911,
+        "beta": 919,
+        "gamma": 929
+      },
+      "target_sim_s": 90.0,
+      "common_mission_window_s": 90.0,
+      "replay_v13_ok": true,
+      "end_reason": "target_duration_reached",
+      "run_rel_dir": "runs/T54_live_j10_20261228T154226Z/J10_gamma_fault"
+    },
+    {
+      "grp": "W0",
+      "tag": "W0_fullmap_smoke",
+      "region_mode": "whole_map",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 211,
+        "beta": 307,
+        "gamma": 401
+      },
+      "target_sim_s": 60.0,
+      "common_mission_window_s": 60.0,
+      "replay_v13_ok": true,
+      "end_reason": "target_duration_reached",
+      "run_rel_dir": "runs/T54_w0_20261228T145759Z/W0_fullmap_smoke"
+    },
+    {
+      "grp": "W1",
+      "tag": "W1_shared_boundary",
+      "region_mode": "whole_map",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 173,
+        "beta": 277,
+        "gamma": 389
+      },
+      "target_sim_s": 180.0,
+      "common_mission_window_s": 180.0,
+      "replay_v13_ok": true,
+      "end_reason": "target_duration_reached",
+      "run_rel_dir": "runs/T54_w1_boundary_20261228T150209Z/W1_shared_boundary"
+    },
+    {
+      "grp": "W2",
+      "tag": "W2_fullmap_211_307_401",
+      "region_mode": "whole_map",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 211,
+        "beta": 307,
+        "gamma": 401
+      },
+      "target_sim_s": 600.0,
+      "common_mission_window_s": 599.48,
+      "replay_v13_ok": true,
+      "end_reason": "target_duration_reached",
+      "run_rel_dir": "runs/T54_w2_w3_w4_20261228T164336Z/W2_fullmap_211_307_401"
+    },
+    {
+      "grp": "W3",
+      "tag": "W3_fullmap_503_607_709",
+      "region_mode": "whole_map",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 503,
+        "beta": 607,
+        "gamma": 709
+      },
+      "target_sim_s": 600.0,
+      "common_mission_window_s": 600.0,
+      "replay_v13_ok": true,
+      "end_reason": "target_duration_reached",
+      "run_rel_dir": "runs/T54_w2_w3_w4_20261228T164336Z/W3_fullmap_503_607_709"
+    },
+    {
+      "grp": "W4",
+      "tag": "W4_heldout_809_907_997",
+      "region_mode": "whole_map",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 809,
+        "beta": 907,
+        "gamma": 997
+      },
+      "target_sim_s": 600.0,
+      "common_mission_window_s": 600.0,
+      "replay_v13_ok": true,
+      "end_reason": "target_duration_reached",
+      "run_rel_dir": "runs/T54_w2_w3_w4_20261228T164336Z/W4_heldout_809_907_997"
+    },
+    {
+      "grp": "W5",
+      "tag": "W5_endurance_1013_1103_1201",
+      "region_mode": "whole_map",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 1013,
+        "beta": 1103,
+        "gamma": 1201
+      },
+      "target_sim_s": 1200.0,
+      "common_mission_window_s": 1200.0,
+      "replay_v13_ok": true,
+      "end_reason": "target_duration_reached",
+      "run_rel_dir": "runs/T54_w5_20261228T180317Z/W5_endurance_1013_1103_1201"
+    }
+  ]
+}

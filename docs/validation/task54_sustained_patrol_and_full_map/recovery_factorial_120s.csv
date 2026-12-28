@@ -1,0 +1,9 @@
+tag,A_curved_rev,B_short_esc,C_recovery_sm,succeeded,aborted,canceled,rec_attempts,rec_ok,safe_hold,rev_frames,rejections_json
+F2L_A0B0C0_r1,0,0,0,2,0,1,0,0,False,21,{}
+F2L_A0B0C1_r1,0,0,1,2,0,1,0,0,False,20,{}
+F2L_A0B1C0_r1,0,1,0,0,21,1,0,0,False,5,"{""no_clear_arc"": 288}"
+F2L_A0B1C1_r1,0,1,1,0,5,0,2,0,True,8,"{""no_clear_arc"": 69}"
+F2L_A1B0C0_r1,1,0,0,2,0,1,0,0,False,16,{}
+F2L_A1B0C1_r1,1,0,1,2,0,1,0,0,False,18,{}
+F2L_A1B1C0_r1,1,1,0,0,21,1,0,0,False,8,"{""no_clear_arc"": 289}"
+F2L_A1B1C1_r1,1,1,1,0,5,0,2,0,True,7,"{""no_clear_arc"": 68}"
