@@ -1,0 +1,29 @@
+{
+  "task": 52,
+  "code_commit": "7b8d113631033655dd1a380d237d8873d543acf4",
+  "sessions": [
+    "D:D1_ext_7_777_31415",
+    "U2:U2_unseen_53_89_149",
+    "U1:U1_hist_17_23_37",
+    "P5:F1_beta_rec_off",
+    "P5:F1_beta_short_esc",
+    "P5:F2_beta_base_m06",
+    "P5:F2_beta_full_cand",
+    "P5:F2_beta_margin_m10",
+    "P5:F4_gamma_full_cand",
+    "C:C1_42_101_2026",
+    "C:C2_101_2026_42",
+    "C:C3_2026_42_101",
+    "RB_B:B1_ab_42_101",
+    "RB_B:B2_ab_2026_777",
+    "RB_B:RB_off_alpha_beta"
+  ],
+  "unseen_seeds": {
+    "U2": {
+      "alpha": 53,
+      "beta": 89,
+      "gamma": 149
+    }
+  },
+  "regression_total_passed": 597
+}

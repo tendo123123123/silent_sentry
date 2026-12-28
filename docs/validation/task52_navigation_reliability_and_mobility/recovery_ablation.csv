@@ -1,0 +1,7 @@
+tag,robot,succeeded,aborted,canceled,rec_attempts,rec_succeeded,safe_hold,rmse_m
+F1_beta_rec_off,beta,0,19,1,0,0,False,0.1619
+F1_beta_short_esc,beta,0,5,0,2,0,True,0.1636
+F2_beta_base_m06,beta,2,0,1,0,0,False,1.2776
+F2_beta_full_cand,beta,0,5,0,2,0,True,0.0871
+F2_beta_margin_m10,beta,2,0,1,0,0,False,1.26
+F4_gamma_full_cand,gamma,0,5,0,2,0,True,1.5688

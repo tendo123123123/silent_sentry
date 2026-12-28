@@ -1,0 +1,21 @@
+{
+  "task": 52,
+  "sessions_evaluated": 15,
+  "replay_v11_ok": 15,
+  "replay_v11_total": 15,
+  "all_stops_verified": true,
+  "total_actions": 239,
+  "succeeded_actions": 127,
+  "aborted_actions": 94,
+  "canceled_actions": 18,
+  "unresolved_actions": 0,
+  "total_le_2m": 75,
+  "succeeded_le_2m": 71,
+  "physical_geofence_crossings": 25,
+  "max_excursion_m": 5.49945,
+  "recovery_attempts": 29,
+  "recovery_succeeded": 0,
+  "recovery_failed": 28,
+  "safe_hold_episodes": 14,
+  "figures_generated": 21
+}
