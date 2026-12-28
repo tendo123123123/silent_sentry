@@ -172,6 +172,10 @@ private:
     // Acceleration statistics for the slip-gating filter
     double last_wheel_vx_;                     ///< Last wheel speed measurement
     double last_imu_omega_z_;                  ///< Last finite IMU yaw rate
+    bool enable_wheel_spin_stall_gate_ = true; ///< Task 52 P3: physics wheel-vs-IMU yaw stall gate
+    double wheel_spin_stall_accum_s_ = 0.0;    ///< Sustained yaw-rate disagreement accumulator (s)
+    bool wheel_spin_stall_active_ = false;     ///< True when phantom wheel-spin translation suppressed
+    uint64_t wheel_spin_stall_count_ = 0;      ///< Number of suppressed wheel-spin integration steps
     AccelerationAccumulator accel_accum_;      ///< Independent IMU and wheel acceleration accumulators
 
     // Frame Names

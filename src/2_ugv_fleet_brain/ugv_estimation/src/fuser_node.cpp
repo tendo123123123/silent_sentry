@@ -106,6 +106,7 @@ FuserNode::FuserNode(const rclcpp::NodeOptions& options)
     this->declare_parameter<double>("initial_map_z", 0.0);
     this->declare_parameter<double>("initial_map_yaw", 0.0);
     this->declare_parameter<bool>("publish_diagnostics", false);
+    this->declare_parameter<bool>("enable_wheel_spin_stall_gate", true);
 }
 
 rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn
@@ -145,6 +146,10 @@ FuserNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("align_trn_rp_to_ahrs", config.align_trn_rp_to_ahrs);
     this->get_parameter("trn_cov_scale", trn_cov_scale_);
     this->get_parameter("max_trn_innovation_mahal", max_trn_innovation_mahal_);
+    this->get_parameter("enable_wheel_spin_stall_gate", enable_wheel_spin_stall_gate_);
+    wheel_spin_stall_accum_s_ = 0.0;
+    wheel_spin_stall_active_ = false;
+    wheel_spin_stall_count_ = 0;
 
     std::vector<double> sigmas;
     this->get_parameter("odom_sigmas", sigmas);
@@ -439,7 +444,40 @@ void FuserNode::wheel_callback(const nav_msgs::msg::Odometry::ConstSharedPtr msg
     }
 
     const double dt = wr.dt_s;
-    const double ds = vx * dt;
+    // Task 52 P3: Physics-based wheel-vs-IMU yaw-rate stall gate (ZERO ground truth).
+    // When wheels spin hard while steering (|vx|>=0.05 m/s, |omega_kin|>=0.015 rad/s)
+    // yet IMU gyroscope reads <25% of predicted kinematic yaw rate for >=1.5 s, the
+    // vehicle is physically jammed (wheel spin); suppress phantom ds translation.
+    double eff_vx = vx;
+    if (enable_wheel_spin_stall_gate_ && imu_fresh) {
+        const double abs_wk = std::abs(omega_z);
+        const double abs_wi = std::abs(last_imu_omega_z_);
+        if (std::abs(vx) >= 0.05 && abs_wk >= 0.015 && abs_wi < 0.25 * abs_wk) {
+            wheel_spin_stall_accum_s_ = std::min(10.0, wheel_spin_stall_accum_s_ + dt);
+        } else if (std::abs(vx) < 0.03 || abs_wi >= 0.40 * abs_wk) {
+            wheel_spin_stall_accum_s_ = std::max(0.0, wheel_spin_stall_accum_s_ - 2.0 * dt);
+        }
+        const bool was_stalled = wheel_spin_stall_active_;
+        wheel_spin_stall_active_ = (wheel_spin_stall_accum_s_ >= 1.5);
+        if (wheel_spin_stall_active_) {
+            eff_vx = 0.0;
+            ++wheel_spin_stall_count_;
+            if (!was_stalled) {
+                RCLCPP_WARN(get_logger(),
+                    "FuserNode [wheel_callback]: Wheel-vs-IMU yaw stall gate ACTIVE (vx=%.3f omega_kin=%.4f omega_imu=%.4f accum=%.2fs); suppressing phantom translation.",
+                    vx, omega_z, last_imu_omega_z_, wheel_spin_stall_accum_s_);
+            }
+        } else if (was_stalled) {
+            RCLCPP_INFO(get_logger(),
+                "FuserNode [wheel_callback]: Wheel-vs-IMU yaw stall gate CLEARED (omega_kin=%.4f omega_imu=%.4f).",
+                omega_z, last_imu_omega_z_);
+        }
+    } else if (!imu_fresh) {
+        wheel_spin_stall_accum_s_ = std::max(0.0, wheel_spin_stall_accum_s_ - dt);
+        if (wheel_spin_stall_accum_s_ < 0.5) wheel_spin_stall_active_ = false;
+    }
+
+    const double ds = eff_vx * dt;
     const double dtheta = (imu_fresh ? last_imu_omega_z_ : 0.0) * dt;
 
     // SE(3) Expmap: propagate on the manifold so rotation and translation

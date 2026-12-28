@@ -304,7 +304,7 @@ class SBLPGoalGenerator(Node):
             base_h = yaw + math.pi
         offsets = [0.0, math.pi / 4.0, -math.pi / 4.0, math.pi / 2.0, -math.pi / 2.0,
                    3.0 * math.pi / 4.0, -3.0 * math.pi / 4.0, math.pi]
-        steps = [max(self.core.cfg.l_min, 8.0), 12.0]
+        steps = [3.0, 5.0, max(self.core.cfg.l_min, 8.0), 12.0]
         for step in steps:
             for off in offsets:
                 h = math.atan2(math.sin(base_h + off), math.cos(base_h + off))

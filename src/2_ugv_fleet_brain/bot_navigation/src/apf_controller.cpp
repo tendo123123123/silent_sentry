@@ -585,6 +585,30 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
   int gf_ver = -1;
   double gf_cur_sd = 0.0;
   double eff_margin = geofence_margin_m_;
+  // Task 52 P6: Publish structured rejection diagnostic BEFORE throwing NoValidControl.
+  auto emit_reject_diag = [&](const char * reason, int gf_blk, bool gf_act_flag, double gf_sd, int gf_v) {
+    if (!diag_pub_) return;
+    double min_obs_d = -1.0;
+    for (const auto & p : obs_robot) {
+      const double d = std::hypot(p.x, p.y);
+      if (min_obs_d < 0.0 || d < min_obs_d) min_obs_d = d;
+    }
+    const std::string min_obs_str = (min_obs_d >= 0.0) ? std::to_string(min_obs_d) : "null";
+    char rbuf[512];
+    std::snprintf(rbuf, sizeof(rbuf),
+      "{\"stamp_s\":%.4f,\"rejected\":true,\"reject_reason\":\"%s\","
+      "\"obs_count\":%zu,\"min_obs_dist_m\":%s,\"arc_valid\":false,"
+      "\"geofence_active\":%s,\"geofence_blocked_arcs\":%d,"
+      "\"geofence_min_sd_m\":%.3f,\"geofence_poly_ver\":%d}",
+      now.seconds(), reason, obs_robot.size(),
+      min_obs_str.c_str(),
+      gf_act_flag ? "true" : "false", gf_blk,
+      gf_act_flag ? gf_sd : 0.0, gf_v);
+    std_msgs::msg::String dmsg;
+    dmsg.data = rbuf;
+    diag_pub_->publish(dmsg);
+  };
+
   if (enable_geofence_protection_) {
     std::vector<ObstaclePoint> gf_poly_copy;
     {
@@ -594,9 +618,11 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
     }
     // Fail-closed: if geofence protection is enabled, missing polygon or TF MUST stop motion.
     if (gf_poly_copy.size() < 3) {
+      emit_reject_diag("geofence_polygon_missing", 0, false, 0.0, gf_ver);
       throw nav2_core::NoValidControl("APF: geofence polygon missing or invalid (fail-closed)");
     }
     if (!tf_) {
+      emit_reject_diag("geofence_tf_buffer_missing", 0, false, 0.0, gf_ver);
       throw nav2_core::NoValidControl("APF: geofence TF buffer unavailable (fail-closed)");
     }
     geometry_msgs::msg::TransformStamped tf_mp;
@@ -605,6 +631,7 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
         geofence_frame_, pose.header.frame_id, tf2::TimePointZero,
         tf2::durationFromSec(0.05));
     } catch (const tf2::TransformException &) {
+      emit_reject_diag("geofence_tf_unavailable", 0, false, 0.0, gf_ver);
       throw nav2_core::NoValidControl("APF: geofence transform unavailable (fail-closed)");
     }
     // Add chord-sagitta bound (0.06 m) + transform-age uncertainty allowance when configured.
@@ -644,8 +671,10 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
                                       obs_robot, reverse_allowed, geofence_pred);
   if (!arc.valid) {
     if (gf_active && arc.geofence_blocked > 0) {
+      emit_reject_diag("geofence_blocks_all_arcs", arc.geofence_blocked, gf_active, gf_cur_sd, gf_ver);
       throw nav2_core::NoValidControl("APF: geofence boundary blocks all candidate arcs");
     }
+    emit_reject_diag("no_clear_arc", arc.geofence_blocked, gf_active, gf_cur_sd, gf_ver);
     throw nav2_core::NoValidControl("APF: no clear forward or permitted reverse arc");
   }
   if (arc.reverse && !reversing_) reverse_started_ = now;
