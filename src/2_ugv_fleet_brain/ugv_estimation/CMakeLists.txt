@@ -112,6 +112,8 @@ if(BUILD_TESTING)
   ament_add_gtest(test_fuser_stats test/test_fuser_stats.cpp)
   target_include_directories(test_fuser_stats PRIVATE include)
   target_link_libraries(test_fuser_stats gtsam Eigen3::Eigen)
+  ament_add_gtest(test_stall_gate test/test_stall_gate.cpp)
+  target_include_directories(test_stall_gate PRIVATE include)
 endif()
 
 ament_package()

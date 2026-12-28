@@ -7,6 +7,7 @@
 
 #include "ugv_estimation/fuser_node.hpp"
 #include "ugv_estimation/frame_geometry.hpp"
+#include "ugv_estimation/stall_gate.hpp"
 
 #include <tf2/LinearMath/Quaternion.h>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
@@ -444,37 +445,28 @@ void FuserNode::wheel_callback(const nav_msgs::msg::Odometry::ConstSharedPtr msg
     }
 
     const double dt = wr.dt_s;
-    // Task 52 P3: Physics-based wheel-vs-IMU yaw-rate stall gate (ZERO ground truth).
-    // When wheels spin hard while steering (|vx|>=0.05 m/s, |omega_kin|>=0.015 rad/s)
-    // yet IMU gyroscope reads <25% of predicted kinematic yaw rate for >=1.5 s, the
-    // vehicle is physically jammed (wheel spin); suppress phantom ds translation.
-    double eff_vx = vx;
-    if (enable_wheel_spin_stall_gate_ && imu_fresh) {
-        const double abs_wk = std::abs(omega_z);
-        const double abs_wi = std::abs(last_imu_omega_z_);
-        if (std::abs(vx) >= 0.05 && abs_wk >= 0.015 && abs_wi < 0.12 * abs_wk) {
-            wheel_spin_stall_accum_s_ = std::min(10.0, wheel_spin_stall_accum_s_ + dt);
-        } else if (std::abs(vx) < 0.03 || abs_wi >= 0.25 * abs_wk) {
-            wheel_spin_stall_accum_s_ = std::max(0.0, wheel_spin_stall_accum_s_ - 2.0 * dt);
+    // Task 52 P3 / Task 53 P4.1: Physics-based wheel-vs-IMU yaw-rate stall gate (ZERO ground truth).
+    // Uses shared ugv_estimation::WheelImuStallGate so comments, thresholds, and unit tests
+    // stay 100% synchronized:
+    //   trigger: |vx| >= 0.05 m/s, |omega_kin| >= 0.015 rad/s, |omega_imu| < 0.12 * |omega_kin| for >= 3.0 s
+    //   clear:   decay at 2x when |vx| < 0.03 m/s or |omega_imu| >= 0.25 * |omega_kin| (1x when IMU stale)
+    static thread_local WheelImuStallGate stall_gate_inst;
+    const auto sg_res = stall_gate_inst.update(
+        vx, omega_z, last_imu_omega_z_, dt, imu_fresh, enable_wheel_spin_stall_gate_);
+    const double eff_vx = sg_res.effective_vx;
+    wheel_spin_stall_accum_s_ = sg_res.accum_s;
+    wheel_spin_stall_active_ = sg_res.active;
+    if (sg_res.active) {
+        ++wheel_spin_stall_count_;
+        if (sg_res.transitioned_active) {
+            RCLCPP_WARN(get_logger(),
+                "FuserNode [wheel_callback]: Wheel-vs-IMU yaw stall gate ACTIVE (vx=%.3f omega_kin=%.4f omega_imu=%.4f accum=%.2fs); suppressing phantom translation.",
+                vx, omega_z, last_imu_omega_z_, wheel_spin_stall_accum_s_);
         }
-        const bool was_stalled = wheel_spin_stall_active_;
-        wheel_spin_stall_active_ = (wheel_spin_stall_accum_s_ >= 3.0);
-        if (wheel_spin_stall_active_) {
-            eff_vx = 0.0;
-            ++wheel_spin_stall_count_;
-            if (!was_stalled) {
-                RCLCPP_WARN(get_logger(),
-                    "FuserNode [wheel_callback]: Wheel-vs-IMU yaw stall gate ACTIVE (vx=%.3f omega_kin=%.4f omega_imu=%.4f accum=%.2fs); suppressing phantom translation.",
-                    vx, omega_z, last_imu_omega_z_, wheel_spin_stall_accum_s_);
-            }
-        } else if (was_stalled) {
-            RCLCPP_INFO(get_logger(),
-                "FuserNode [wheel_callback]: Wheel-vs-IMU yaw stall gate CLEARED (omega_kin=%.4f omega_imu=%.4f).",
-                omega_z, last_imu_omega_z_);
-        }
-    } else if (!imu_fresh) {
-        wheel_spin_stall_accum_s_ = std::max(0.0, wheel_spin_stall_accum_s_ - dt);
-        if (wheel_spin_stall_accum_s_ < 0.5) wheel_spin_stall_active_ = false;
+    } else if (sg_res.transitioned_cleared) {
+        RCLCPP_INFO(get_logger(),
+            "FuserNode [wheel_callback]: Wheel-vs-IMU yaw stall gate CLEARED (omega_kin=%.4f omega_imu=%.4f).",
+            omega_z, last_imu_omega_z_);
     }
 
     const double ds = eff_vx * dt;

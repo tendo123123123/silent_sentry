@@ -178,6 +178,44 @@ hardware_interface::return_type EmconSystemInterface::read(
     }
   }
 
+  if (gz_state_msg_count_ == 0) {
+    // Allow brief startup before warning once inbound state never arrives
+    ++nonzero_cmd_while_zero_state_ticks_;
+    if (nonzero_cmd_while_zero_state_ticks_ >= 500 && !warned_zero_joint_state_) {
+      warned_zero_joint_state_ = true;
+      RCLCPP_ERROR(
+        get_logger(),
+        "[EMCON] ZERO inbound gz-transport joint_state messages received on '/world/%s/model/%s/joint_state' after %lu read ticks!",
+        world_name_.c_str(), bot_name_.c_str(),
+        static_cast<unsigned long>(nonzero_cmd_while_zero_state_ticks_));
+    }
+  } else {
+    bool any_cmd_nonzero = false;
+    bool any_vel_nonzero = false;
+    for (const auto & j : joints_) {
+      if (j.command_interface_type == hardware_interface::HW_IF_VELOCITY && std::abs(j.command) > 0.5) {
+        any_cmd_nonzero = true;
+      }
+      if (std::abs(j.velocity) > 0.01) {
+        any_vel_nonzero = true;
+      }
+    }
+    if (any_cmd_nonzero && !any_vel_nonzero) {
+      ++nonzero_cmd_while_zero_state_ticks_;
+      if (nonzero_cmd_while_zero_state_ticks_ >= 500 && !warned_zero_joint_state_) {
+        warned_zero_joint_state_ = true;
+        RCLCPP_ERROR(
+          get_logger(),
+          "[EMCON] Potential silent inbound joint_state drop for model='%s': outbound cmd_vel > 0.5 rad/s while all joint velocities remain 0.0 for %lu ticks!",
+          bot_name_.c_str(),
+          static_cast<unsigned long>(nonzero_cmd_while_zero_state_ticks_));
+      }
+    } else {
+      nonzero_cmd_while_zero_state_ticks_ = 0;
+      warned_zero_joint_state_ = false;
+    }
+  }
+
   return hardware_interface::return_type::OK;
 }
 
@@ -219,6 +257,7 @@ hardware_interface::return_type EmconSystemInterface::write(
 void EmconSystemInterface::on_gz_joint_state(const gz::msgs::Model & msg)
 {
   std::lock_guard<std::mutex> lock(state_mutex_);
+  ++gz_state_msg_count_;
 
   for (int j = 0; j < msg.joint_size(); ++j) {
     const auto & gz_joint = msg.joint(j);

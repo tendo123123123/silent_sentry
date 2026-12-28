@@ -162,6 +162,10 @@ class SBLPGoalGenerator(Node):
         self._geofence_hold_reason = None
         self._polygon_version = 0
         self._last_no_wp_log_s = -1e9
+        # Task 53 P3.3: Bounded recent traversed free-corridor buffer (production estimated poses ONLY)
+        self._recent_corridor = []
+        self._corridor_max_len = 80
+        self._corridor_min_spacing_m = 0.5
 
         # ── TF for current map-frame pose ─────────────────────────────────
         self.tf_buffer = tf2_ros.Buffer()
@@ -294,9 +298,38 @@ class SBLPGoalGenerator(Node):
             })
         self._last_emitted_recovery_idx = idx
 
+    def _record_corridor_pose(self, x: float, y: float, yaw: float):
+        if not hasattr(self, '_recent_corridor'):
+            self._recent_corridor = []
+        if not (math.isfinite(x) and math.isfinite(y) and math.isfinite(yaw)):
+            return
+        if self._recent_corridor:
+            px, py, _ = self._recent_corridor[-1]
+            if math.hypot(x - px, y - py) < getattr(self, '_corridor_min_spacing_m', 0.5):
+                return
+        self._recent_corridor.append((float(x), float(y), float(yaw)))
+        cap = getattr(self, '_corridor_max_len', 80)
+        if len(self._recent_corridor) > cap:
+            self._recent_corridor = self._recent_corridor[-cap:]
+
     def _select_recovery_waypoint(self, x: float, y: float, yaw: float) -> Waypoint | None:
-        """Select a collision-checked, geofence-contained recovery waypoint away from the failure cluster."""
-        # Prefer escaping opposite the last failed goal heading, then sweep 8 radial angles.
+        """Select a collision-checked, geofence-contained recovery waypoint.
+
+        Task 53 P3.3: First attempts retracing along the recently traversed free corridor
+        (3-10 m back), strictly revalidated against current terrain costmap AND geofence.
+        Falls back to radial escape sweep only if no corridor retrace waypoint passes checks.
+        """
+        corridor = getattr(self, '_recent_corridor', [])
+        if corridor:
+            # Prefer recent poses 3.0-10.0 m behind current position (most recent valid first)
+            for cx, cy, _cyaw in reversed(corridor):
+                dist = math.hypot(cx - x, cy - y)
+                if 3.0 <= dist <= 10.0:
+                    h = math.atan2(cy - y, cx - x)
+                    ok, _ = self.core._route_check_detail(x, y, cx, cy, target_yaw=h)
+                    if ok:
+                        return Waypoint(cx, cy, h, 'recovery_corridor_retrace', 1, dist, 0.0, {}, 'PASS')
+        # Fallback: escape opposite the last failed goal heading, then sweep 8 radial angles.
         if self.session.last_failed_goal_xy is not None:
             fx, fy = self.session.last_failed_goal_xy
             base_h = math.atan2(y - fy, x - fx)
@@ -329,6 +362,8 @@ class SBLPGoalGenerator(Node):
         if self.busy and self._goal_start is not None:
             age = (self.get_clock().now() - self._goal_start).nanoseconds / 1e9
             pose_now = self._current_pose() if hasattr(self, '_current_pose') else None
+            if pose_now is not None:
+                self._record_corridor_pose(pose_now[0], pose_now[1], pose_now[2])
             distance = (
                 round(math.hypot(self._active_goal_xy[0] - pose_now[0], self._active_goal_xy[1] - pose_now[1]), 2)
                 if (pose_now is not None and self._active_goal_xy is not None)

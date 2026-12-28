@@ -137,6 +137,9 @@ void APFController::configure(
   nav2_util::declare_parameter_if_not_declared(node, name + ".enable_geofence_protection",
     rclcpp::ParameterValue(false));
   node->get_parameter(name + ".enable_geofence_protection", enable_geofence_protection_);
+  nav2_util::declare_parameter_if_not_declared(node, name + ".enable_geofence_supervisor",
+    rclcpp::ParameterValue(false));
+  node->get_parameter(name + ".enable_geofence_supervisor", enable_geofence_supervisor_);
   nav2_util::declare_parameter_if_not_declared(node, name + ".enable_curved_reverse",
     rclcpp::ParameterValue(false));
   node->get_parameter(name + ".enable_curved_reverse", enable_curved_reverse_);
@@ -146,6 +149,19 @@ void APFController::configure(
   read_double("geofence_margin_m", geofence_margin_m_);
   read_double("geofence_uncertainty_gain", geofence_uncertainty_gain_);
   read_double("geofence_max_margin_m", geofence_max_margin_m_);
+  read_double("geofence_drift_rate_mps", geofence_drift_rate_mps_);
+  read_double("geofence_max_trn_age_s", geofence_max_trn_age_s_);
+  nav2_util::declare_parameter_if_not_declared(node, name + ".corr_diag_topic",
+    rclcpp::ParameterValue(std::string("fuser/correction_diag")));
+  node->get_parameter(name + ".corr_diag_topic", corr_diag_topic_);
+  {
+    GeofenceSupervisor::Config gcfg;
+    gcfg.base_margin_m = geofence_margin_m_;
+    gcfg.max_margin_m = std::max(geofence_max_margin_m_, geofence_margin_m_);
+    gcfg.drift_rate_mps = geofence_drift_rate_mps_;
+    gcfg.max_trn_age_s = geofence_max_trn_age_s_;
+    gf_supervisor_ = GeofenceSupervisor(gcfg);
+  }
   nav2_util::declare_parameter_if_not_declared(node, name + ".geofence_frame",
     rclcpp::ParameterValue(std::string("map")));
   node->get_parameter(name + ".geofence_frame", geofence_frame_);
@@ -217,6 +233,11 @@ void APFController::activate() {
     state_sub_ = node->create_subscription<std_msgs::msg::String>(
       geofence_state_topic_, rclcpp::QoS(10),
       std::bind(&APFController::sessionStateCallback, this, std::placeholders::_1));
+    if (enable_geofence_supervisor_) {
+      corr_diag_sub_ = node->create_subscription<std_msgs::msg::String>(
+        corr_diag_topic_, rclcpp::QoS(20),
+        std::bind(&APFController::corrDiagCallback, this, std::placeholders::_1));
+    }
   }
 
   // Read-only throttled controller diagnostics (no behavioral effect)
@@ -234,6 +255,7 @@ void APFController::deactivate() {
   scan_sub_.reset();
   imu_sub_.reset();
   state_sub_.reset();
+  corr_diag_sub_.reset();
   diag_pub_.reset();
 }
 
@@ -241,6 +263,7 @@ void APFController::cleanup() {
   scan_sub_.reset();
   imu_sub_.reset();
   state_sub_.reset();
+  corr_diag_sub_.reset();
   diag_pub_.reset();
 }
 
@@ -287,6 +310,34 @@ void APFController::imuCallback(const sensor_msgs::msg::Imu::SharedPtr msg) {
   latest_pitch_ = pitch;
   latest_imu_stamp_ = rclcpp::Time(msg->header.stamp);
   imu_received_ = true;
+}
+
+void APFController::corrDiagCallback(const std_msgs::msg::String::SharedPtr msg) {
+  const std::string & s = msg->data;
+  if (s.find("\"trn_fac\":true") == std::string::npos ||
+      s.find("\"gated\":true") != std::string::npos) {
+    return;
+  }
+  double corr_jump = 0.0;
+  // Estimate correction jump from pred_map vs corr_xyzy when both are present
+  const auto p_corr = s.find("\"corr_xyzy\"");
+  const auto p_pred = s.find("\"pred_map\"");
+  static const std::regex pair2_re(R"(\[\s*([-+]?\d+(?:\.\d+)?)\s*,\s*([-+]?\d+(?:\.\d+)?))");
+  std::smatch m1, m2;
+  if (p_corr != std::string::npos && p_pred != std::string::npos) {
+    const std::string s1 = s.substr(p_corr);
+    const std::string s2 = s.substr(p_pred);
+    if (std::regex_search(s1, m1, pair2_re) && std::regex_search(s2, m2, pair2_re)) {
+      const double cx = std::stod(m1[1].str()), cy = std::stod(m1[2].str());
+      const double px = std::stod(m2[1].str()), py = std::stod(m2[2].str());
+      const double d = std::hypot(cx - px, cy - py);
+      if (std::isfinite(d)) corr_jump = d;
+    }
+  }
+  const double now_s = node_.lock() ? node_.lock()->now().seconds() : 0.0;
+  std::lock_guard<std::mutex> lock(geofence_mutex_);
+  last_trn_corr_s_ = now_s;
+  last_trn_jump_m_ = corr_jump;
 }
 
 void APFController::sessionStateCallback(const std_msgs::msg::String::SharedPtr msg) {
@@ -636,10 +687,6 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
     }
     // Add chord-sagitta bound (0.06 m) + transform-age uncertainty allowance when configured.
     const double tf_age_s = std::max(0.0, (now - rclcpp::Time(tf_mp.header.stamp)).seconds());
-    eff_margin = std::clamp(
-      geofence_margin_m_ + 0.06 + geofence_uncertainty_gain_ * tf_age_s,
-      geofence_margin_m_,
-      geofence_max_margin_m_);
     const double tx = tf_mp.transform.translation.x;
     const double ty = tf_mp.transform.translation.y;
     const double tyaw = tf2::getYaw(tf_mp.transform.rotation);
@@ -647,24 +694,72 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
     const double cur_mx = tx + ct * rx - st * ry;
     const double cur_my = ty + st * rx + ct * ry;
     const double cur_myaw = ryaw + tyaw;
-    gf_cur_sd = footprintSignedDistance(cur_mx, cur_my, cur_myaw, gf_poly_copy, eff_margin);
-    gf_active = true;
-    // STRICT by-value captures ONLY (zero references to stack/block locals!).
-    geofence_pred = [this, rx, ry, ryaw, c_yaw, s_yaw, tx, ty, ct, st, tyaw,
-                     eff_margin, gf_cur_sd, poly = std::move(gf_poly_copy)](
-                        double bx, double by, double btheta) -> bool {
-      const double ox = rx + c_yaw * bx - s_yaw * by;
-      const double oy = ry + s_yaw * bx + c_yaw * by;
-      const double mx = tx + ct * ox - st * oy;
-      const double my = ty + st * ox + ct * oy;
-      const double myaw = ryaw + btheta + tyaw;
-      const double sd = footprintSignedDistance(mx, my, myaw, poly, eff_margin);
-      if (gf_cur_sd >= 0.0) {
-        return sd >= 0.0;
+    if (enable_geofence_supervisor_) {
+      double last_trn_s = -1.0, last_jump = 0.0;
+      {
+        std::lock_guard<std::mutex> lock(geofence_mutex_);
+        last_trn_s = last_trn_corr_s_;
+        last_jump = last_trn_jump_m_;
       }
-      // Already inside margin or outside: allow ONLY arcs that strictly move inward.
-      return sd > gf_cur_sd;
-    };
+      GeofenceSupervisor::Inputs gin;
+      gin.now_s = now.seconds();
+      gin.tf_available = true;
+      gin.tf_age_s = tf_age_s;
+      gin.pose_finite = std::isfinite(cur_mx) && std::isfinite(cur_my) && std::isfinite(cur_myaw);
+      gin.est_x = cur_mx;
+      gin.est_y = cur_my;
+      gin.est_yaw = cur_myaw;
+      gin.speed_mps = max_linear_vel_;
+      gin.trn_age_s = (last_trn_s >= 0.0) ? std::max(0.0, now.seconds() - last_trn_s) : 0.0;
+      gin.last_trn_jump_m = last_jump;
+      gin.obs_fresh = true;
+      gin.poly_version = gf_ver;
+      gin.poly = gf_poly_copy;
+      const auto gdec = gf_supervisor_.update(gin);
+      last_gf_state_ = gdec.state;
+      eff_margin = gdec.margin.total_m;
+      gf_cur_sd = gdec.conservative_clearance_m;
+      gf_active = true;
+      if (!gdec.motion_allowed) {
+        emit_reject_diag(GeofenceSupervisor::stateName(gdec.state), 0, true, gf_cur_sd, gf_ver);
+        throw nav2_core::NoValidControl(
+            std::string("APF geofence supervisor HOLD: ") + gdec.reason);
+      }
+      const auto gmargin = gdec.margin;
+      geofence_pred = [this, rx, ry, ryaw, c_yaw, s_yaw, tx, ty, ct, st, tyaw,
+                       gmargin, gf_cur_sd, poly = std::move(gf_poly_copy)](
+                          double bx, double by, double btheta) -> bool {
+        const double ox = rx + c_yaw * bx - s_yaw * by;
+        const double oy = ry + s_yaw * bx + c_yaw * by;
+        const double mx = tx + ct * ox - st * oy;
+        const double my = ty + st * ox + ct * oy;
+        const double myaw = ryaw + btheta + tyaw;
+        return gf_supervisor_.poseAllowedInMap(mx, my, myaw, poly, gmargin, gf_cur_sd);
+      };
+    } else {
+      eff_margin = std::clamp(
+        geofence_margin_m_ + 0.06 + geofence_uncertainty_gain_ * tf_age_s,
+        geofence_margin_m_,
+        geofence_max_margin_m_);
+      gf_cur_sd = footprintSignedDistance(cur_mx, cur_my, cur_myaw, gf_poly_copy, eff_margin);
+      gf_active = true;
+      // STRICT by-value captures ONLY (zero references to stack/block locals!).
+      geofence_pred = [this, rx, ry, ryaw, c_yaw, s_yaw, tx, ty, ct, st, tyaw,
+                       eff_margin, gf_cur_sd, poly = std::move(gf_poly_copy)](
+                          double bx, double by, double btheta) -> bool {
+        const double ox = rx + c_yaw * bx - s_yaw * by;
+        const double oy = ry + s_yaw * bx + c_yaw * by;
+        const double mx = tx + ct * ox - st * oy;
+        const double my = ty + st * ox + ct * oy;
+        const double myaw = ryaw + btheta + tyaw;
+        const double sd = footprintSignedDistance(mx, my, myaw, poly, eff_margin);
+        if (gf_cur_sd >= 0.0) {
+          return sd >= 0.0;
+        }
+        // Already inside margin or outside: allow ONLY arcs that strictly move inward.
+        return sd > gf_cur_sd;
+      };
+    }
   }
 
   const auto arc = avoidance_.select(goal_rx, goal_ry, desired_heading,
@@ -754,7 +849,8 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
       "\"arc_k\":%.4f,\"arc_clearance_m\":%.3f,\"reverse_allowed\":%s,"
       "\"steer_deg\":%.2f,\"v_cmd\":%.4f,\"w_cmd\":%.4f,\"mode\":\"%s\","
       "\"clear_turn_active\":%s,\"geofence_active\":%s,\"geofence_blocked_arcs\":%d,"
-      "\"geofence_min_sd_m\":%.3f,\"geofence_poly_ver\":%d}",
+      "\"geofence_min_sd_m\":%.3f,\"geofence_poly_ver\":%d,"
+      "\"gf_supervisor_active\":%s,\"gf_state\":\"%s\",\"gf_margin_m\":%.3f}",
       now.seconds(), pose.header.frame_id.c_str(), goal_distance,
       goal_bearing_deg, ryaw * 180.0 / M_PI, desired_heading * 180.0 / M_PI,
       heading_factor, f_att.x, f_att.y, f_rep.x, f_rep.y,
@@ -767,7 +863,10 @@ geometry_msgs::msg::TwistStamped APFController::computeVelocityCommands(
       arc.reverse ? "reverse" : arc.avoiding ? "avoid" : clear_turn_active ? "clear_turn" : "approach",
       clear_turn_active ? "true" : "false",
       gf_active ? "true" : "false", arc.geofence_blocked,
-      gf_active ? gf_cur_sd : 0.0, gf_ver);
+      gf_active ? gf_cur_sd : 0.0, gf_ver,
+      enable_geofence_supervisor_ ? "true" : "false",
+      GeofenceSupervisor::stateName(last_gf_state_),
+      eff_margin);
     std_msgs::msg::String dmsg;
     dmsg.data = buf;
     diag_pub_->publish(dmsg);
