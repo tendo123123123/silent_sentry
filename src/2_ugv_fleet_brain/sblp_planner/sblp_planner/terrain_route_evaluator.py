@@ -1,23 +1,18 @@
 #!/usr/bin/env python3
 """
-terrain_route_evaluator.py — Exact swept-footprint, approach, exit & connectivity
-evaluator for Terrain-Aware SBLP (TA-SBLP).
-==================================================================================
-Fixes Task 54 / Task 55 P0.7 and P0.8 mathematically:
-  - Uses exact 2D Separating Axis Theorem (SAT) overlap testing between the
-    swept rotated vehicle footprint polygon (convex hull of start and end
-    rotated URDF rectangles — a hexagon / rectangle) and every candidate
-    raster cell inside its tight AABB.
-  - Immune to discrete point-sampling misses on diagonals (P0.8) and immune
-    to centerline-only blind spots where lateral footprint overlaps lethal
-    terrain (P0.7).
-  - Explicit boundary-touch semantics (``boundary_touch_is_hit=False`` means
-    strict interior overlap only; exact grazing along cell border x=1.0 is
-    NOT penalized, while y_max=1.205 overlapping [1,2] IS strictly caught!).
-  - Evaluates Ackermann-compatible initial approach arc (turning radius
-    ``min_turn_radius_m=3.36 m``), bounded endpoint exit fan, and raster
-    connected-component reachability (clearly labeled as raster connectivity,
-    NOT full kinodynamic planning).
+terrain_route_evaluator.py — Exact swept-footprint, Ackermann approach/exit,
+continuous-barrier-proof & local-obstacle-aware evaluator (Task 56 P5/P6).
+=============================================================================
+Key Task 56 fixes over Task 55:
+  1. Exact float64 canonical threshold matching sblp_terrain.is_cost_traversable (P0.9).
+  2. NO semantic contradictions: NEVER emits eligible=True with class=INFEASIBLE (P0.15).
+  3. Real swept-footprint continuous exit primitives across 8 departure directions
+     using swept_footprint_cells — 100% catches continuous 1-cell barriers y=[1,2] (P0.16),
+     diagonal strips, U-pockets, and narrow exits!
+  4. Real swept-footprint Ackermann approach primitives (straight + left/right R_min arcs).
+  5. Live local obstacle overlay properly rejects stale/future observations and checks
+     immediate forward approach corridor (P6).
+  6. Supports optional directional TraversalMemory penalty (P7).
 """
 from __future__ import annotations
 
@@ -30,8 +25,10 @@ from sblp_planner.sblp_core import (
     footprint_in_polygon,
     rotated_footprint_corners,
 )
+from sblp_planner.sblp_terrain import is_cost_traversable
 from sblp_planner.terrain_features import TerrainFeatureMap, directional_gradients
 from sblp_planner.terrain_traversability import (
+    CLASS_HIGH,
     CLASS_INF,
     CLASS_UNK,
     TraversabilityConfig,
@@ -43,7 +40,6 @@ _SAT_EPS = 1e-9
 
 
 def _convex_hull_ccw(pts: list[tuple[float, float]]) -> list[tuple[float, float]]:
-    """Andrew's monotone chain convex hull in CCW order."""
     s = sorted(set((float(x), float(y)) for x, y in pts))
     if len(s) <= 2:
         return s
@@ -64,16 +60,24 @@ def _convex_hull_ccw(pts: list[tuple[float, float]]) -> list[tuple[float, float]
     return lower[:-1] + upper[:-1]
 
 
+def _poly_axes(hull: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    axes = []
+    n = len(hull)
+    for i in range(n):
+        p1, p2 = hull[i], hull[(i + 1) % n]
+        dx, dy = p2[0] - p1[0], p2[1] - p1[1]
+        ln = math.hypot(dx, dy)
+        if ln > _SAT_EPS:
+            axes.append((-dy / ln, dx / ln))
+    return axes
+
+
 def _poly_overlaps_cell(
-    hull: list[tuple[float, float]],
-    axes: list[tuple[float, float]],
+    hull: list[tuple[float, float]], axes: list[tuple[float, float]],
     cx0: float, cy0: float, cx1: float, cy1: float,
-    *,
-    boundary_touch_is_hit: bool = False,
+    *, boundary_touch_is_hit: bool = False,
 ) -> bool:
-    """Exact SAT overlap test between convex polygon ``hull`` and axis-aligned cell."""
     eps = -_SAT_EPS if boundary_touch_is_hit else _SAT_EPS
-    # Fast AABB separation check
     hxs = [p[0] for p in hull]
     hys = [p[1] for p in hull]
     if max(hxs) <= cx0 + eps or min(hxs) >= cx1 - eps:
@@ -89,18 +93,6 @@ def _poly_overlaps_cell(
     return True
 
 
-def _poly_axes(hull: list[tuple[float, float]]) -> list[tuple[float, float]]:
-    axes = []
-    n = len(hull)
-    for i in range(n):
-        p1, p2 = hull[i], hull[(i + 1) % n]
-        dx, dy = p2[0] - p1[0], p2[1] - p1[1]
-        ln = math.hypot(dx, dy)
-        if ln > _SAT_EPS:
-            axes.append((-dy / ln, dx / ln))
-    return axes
-
-
 def swept_footprint_cells(
     x1: float, y1: float, x2: float, y2: float, yaw: float,
     *,
@@ -108,27 +100,18 @@ def swept_footprint_cells(
     bounds: tuple[float, float, float, float] = ALPHA_FULL_COLLISION_BOUNDS,
     boundary_touch_is_hit: bool = False,
 ) -> tuple[list[tuple[int, int]], bool]:
-    """Return all raster ``(row, col)`` cells intersected by the swept rotated footprint.
-
-    Returns ``(cells, went_out_of_bounds)``.
-    """
     c_start = rotated_footprint_corners(x1, y1, yaw, bounds=bounds)
     c_end = rotated_footprint_corners(x2, y2, yaw, bounds=bounds)
     hull = _convex_hull_ccw(c_start + c_end)
     if not hull:
         return [], True
     axes = _poly_axes(hull)
-
-    xmin = min(p[0] for p in hull)
-    xmax = max(p[0] for p in hull)
-    ymin = min(p[1] for p in hull)
-    ymax = max(p[1] for p in hull)
-
+    xmin, xmax = min(p[0] for p in hull), max(p[0] for p in hull)
+    ymin, ymax = min(p[1] for p in hull), max(p[1] for p in hull)
     col_lo = math.floor((xmin - origin_x) / res)
     col_hi = math.floor((xmax - origin_x) / res)
     iy_lo = math.floor((ymin - origin_y) / res)
     iy_hi = math.floor((ymax - origin_y) / res)
-
     oob = False
     cells: list[tuple[int, int]] = []
     for col in range(col_lo, col_hi + 1):
@@ -159,20 +142,50 @@ class RouteEvalConfig:
     boundary_touch_is_hit: bool = False
     enable_swept_footprint: bool = True
     enable_directional_risk: bool = True
-    enable_approach_exit: bool = True
-    enable_connectivity_check: bool = False  # optional hard reject vs risk
-    # Local obstacle overlay (P3.5, opt-in)
+    enable_kinematic_approach: bool = True
+    enable_kinematic_exit: bool = True
     enable_local_obs_overlay: bool = False
     obs_stale_timeout_s: float = 2.0
-    # Exit fan parameters
     exit_probe_dist_m: float = 6.0
     exit_n_dirs: int = 8
-    # Approach turn penalty: large immediate turn (like W5/beta's 160 deg!) gets higher risk
     ref_approach_turn_rad: float = math.pi
+    allow_occupied_start_escape: bool = False  # Task 56 P0.3/P0.4 recovery aid when start grazes lethal edge
+
 
     def __post_init__(self) -> None:
         if self.trav is None:
             self.trav = TraversabilityConfig()
+
+
+def _arc_swept_ok(
+    fmap: TerrainFeatureMap, x: float, y: float, yaw: float, sgn: float,
+    r_turn: float, dphi_total: float, *, cfg: RouteEvalConfig,
+) -> tuple[bool, float]:
+    """Check swept rotated footprint along small chords of an Ackermann turning arc."""
+    n_seg = max(2, math.ceil(abs(dphi_total * r_turn) / 1.0))
+    px, py, pyaw = x, y, yaw
+    min_dtl = float("inf")
+    for k in range(1, n_seg + 1):
+        ang = yaw + sgn * dphi_total * (k / n_seg)
+        cx_arc = x - sgn * r_turn * math.sin(yaw)
+        cy_arc = y + sgn * r_turn * math.cos(yaw)
+        nx = cx_arc + sgn * r_turn * math.sin(ang)
+        ny = cy_arc - sgn * r_turn * math.cos(ang)
+        seg_yaw = math.atan2(ny - py, nx - px)
+        cells, oob = swept_footprint_cells(
+            px, py, nx, ny, seg_yaw,
+            origin_x=fmap.origin_x, origin_y=fmap.origin_y,
+            res=fmap.res, h=fmap.h, w=fmap.w, flip_y=fmap.flip_y,
+            bounds=cfg.footprint_bounds, boundary_touch_is_hit=cfg.boundary_touch_is_hit,
+        )
+        if oob or not cells:
+            return False, 0.0
+        for r, c in cells:
+            if not bool(fmap.valid_mask[r, c]) or not is_cost_traversable(float(fmap.cost[r, c]), cfg.trav.lethal_cost_threshold):
+                return False, 0.0
+            min_dtl = min(min_dtl, float(fmap.dist_to_lethal_m[r, c]))
+        px, py, pyaw = nx, ny, ang
+    return True, (min_dtl if math.isfinite(min_dtl) else 0.0)
 
 
 def evaluate_route(
@@ -184,11 +197,8 @@ def evaluate_route(
     cfg: RouteEvalConfig | None = None,
     local_obs_points_world: list[tuple[float, float]] | None = None,
     local_obs_age_s: float | None = None,
+    memory_penalty: float = 0.0,
 ) -> dict[str, Any]:
-    """Full terrain-aware evaluation of candidate segment ``(x,y,yaw) -> (tx,ty,target_yaw)``.
-
-    Never inspects simulator ground truth. Zero silent pass on NaN/OOB terrain.
-    """
     c = cfg or RouteEvalConfig()
     if not all(math.isfinite(v) for v in (x, y, yaw, tx, ty)):
         return {"eligible": False, "reason": "non_finite_input", "risk": 1.0, "class": CLASS_UNK}
@@ -197,7 +207,7 @@ def evaluate_route(
     seg_yaw = math.atan2(ty - y, tx - x) if dist > _SAT_EPS else yaw
     eff_yaw = seg_yaw if target_yaw is None else float(target_yaw)
 
-    # 1. Exact swept-footprint terrain cells (fixes P0.7 and P0.8!)
+    # 1. Exact swept-footprint terrain cells (fixes P0.7, P0.8, P0.9)
     if c.enable_swept_footprint:
         cells, oob = swept_footprint_cells(
             x, y, tx, ty, seg_yaw,
@@ -205,7 +215,6 @@ def evaluate_route(
             res=fmap.res, h=fmap.h, w=fmap.w, flip_y=fmap.flip_y,
             bounds=c.footprint_bounds, boundary_touch_is_hit=c.boundary_touch_is_hit,
         )
-        # Also include terminal rotated footprint if target_yaw != seg_yaw
         term_cells, term_oob = swept_footprint_cells(
             tx, ty, tx, ty, eff_yaw,
             origin_x=fmap.origin_x, origin_y=fmap.origin_y,
@@ -221,29 +230,34 @@ def evaluate_route(
             return {"eligible": False, "reason": "terrain_oob_or_unknown", "risk": 1.0, "class": CLASS_UNK, "n_cells": 0}
         all_cells = [rc]
 
+    # When escaping an occupied start cell, ignore lethal cells strictly inside 1.5 m of start ONLY if endpoint & path away are clear!
+    start_rc_cells = set()
+    if c.allow_occupied_start_escape:
+        sc, _ = swept_footprint_cells(x, y, x, y, yaw, origin_x=fmap.origin_x, origin_y=fmap.origin_y, res=fmap.res, h=fmap.h, w=fmap.w, flip_y=fmap.flip_y, bounds=c.footprint_bounds)
+        start_rc_cells = set(sc)
+
     max_cost = 0.0
-    max_long_r = 0.0
-    max_cross_r = 0.0
-    max_rough_r = 0.0
+    max_long_r = max_cross_r = max_rough_r = 0.0
     min_dtl = float("inf")
-    max_up_deg = -90.0
-    max_dn_deg = -90.0
+    max_up_deg = max_dn_deg = -90.0
     max_cs_deg = 0.0
     mean_cost_acc = 0.0
+    n_unk = 0
 
     for row, col in all_cells:
         if not bool(fmap.valid_mask[row, col]):
+            n_unk += 1
             return {"eligible": False, "reason": "terrain_unknown_nan", "risk": 1.0, "class": CLASS_UNK, "n_cells": len(all_cells)}
         cv = float(fmap.cost[row, col])
-        if cv > c.trav.lethal_cost_threshold:
+        if not is_cost_traversable(cv, c.trav.lethal_cost_threshold):
+            if c.allow_occupied_start_escape and (row, col) in start_rc_cells:
+                continue
             return {"eligible": False, "reason": "terrain_lethal_footprint", "risk": 1.0, "class": CLASS_INF, "n_cells": len(all_cells), "max_cost": cv}
         max_cost = max(max_cost, cv)
         mean_cost_acc += cv
-        dtl = float(fmap.dist_to_lethal_m[row, col])
-        min_dtl = min(min_dtl, dtl)
+        min_dtl = min(min_dtl, float(fmap.dist_to_lethal_m[row, col]))
         if c.enable_directional_risk:
-            dzx = float(fmap.dz_dx[row, col])
-            dzy = float(fmap.dz_dy[row, col])
+            dzx, dzy = float(fmap.dz_dx[row, col]), float(fmap.dz_dy[row, col])
             _, _, ldeg, cdeg = directional_gradients(dzx, dzy, seg_yaw)
             max_up_deg = max(max_up_deg, ldeg)
             max_dn_deg = max(max_dn_deg, -ldeg)
@@ -252,110 +266,121 @@ def evaluate_route(
             max_long_r = max(max_long_r, max(0.0, min(1.0, lr)))
             max_cross_r = max(max_cross_r, max(0.0, min(1.0, abs(cdeg) / c.trav.ref_cross_slope_deg)))
             r3 = float(fmap.roughness_3m[row, col])
-            max_rough_r = max(max_rough_r, max(0.0, min(1.0, r3 / c.trav.ref_roughness_m)))
+            if math.isfinite(r3):
+                max_rough_r = max(max_rough_r, max(0.0, min(1.0, r3 / c.trav.ref_roughness_m)))
 
-    # 2. Optional connectivity check
-    if c.enable_connectivity_check:
-        cc_s = fmap.component_at(x, y)
-        cc_t = fmap.component_at(tx, ty)
-        if cc_s > 0 and cc_t > 0 and cc_s != cc_t:
-            return {"eligible": False, "reason": "disconnected_component", "risk": 1.0, "class": CLASS_INF, "n_cells": len(all_cells)}
+    # 2. Endpoint consistency check (fixes P0.15: NEVER emit eligible=True & class=INFEASIBLE!)
+    ep_res = compute_point_risk(fmap.sample_at(tx, ty, eff_yaw), c.trav)
+    if ep_res["class"] in (CLASS_INF, CLASS_UNK):
+        # Reconcile honestly: if the endpoint strictly fails hard limits, reject it cleanly!
+        return {"eligible": False, "reason": f"endpoint_{ep_res['reason']}", "risk": 1.0, "class": ep_res["class"], "n_cells": len(all_cells)}
+    ep_cls = ep_res["class"] if ep_res["class"] != CLASS_INF else CLASS_HIGH
 
-    # 3. Approach feasibility (P3.2) & Exit feasibility (P3.3)
-    approach_r = 0.0
-    exit_r = 0.0
-    exit_ok_frac = 1.0
+    # 3. Ackermann-compatible swept approach primitives (P5.1)
     turn_rad = abs(_angle_diff(seg_yaw, yaw))
-    if c.enable_approach_exit:
-        # Approach turn magnitude risk (penalizes W5/beta-style 160-deg immediate U-turn!)
-        approach_r = max(0.0, min(1.0, turn_rad / max(1e-6, c.ref_approach_turn_rad)))
-        # Check initial Ackermann turning arc (length min(dist, pi*R_min/2)) for immediate lethal cell
-        if turn_rad > 0.25 and dist > 0.5:
-            sgn = 1.0 if _angle_diff(seg_yaw, yaw) >= 0.0 else -1.0
-            r_turn = c.min_turn_radius_m
-            cx_arc = x - sgn * r_turn * math.sin(yaw)
-            cy_arc = y + sgn * r_turn * math.cos(yaw)
-            dphi_max = min(turn_rad, math.pi / 2.0)
-            arc_hits = 0
-            for k in (0.33, 0.66, 1.0):
-                ang = yaw + sgn * dphi_max * k
-                ax = cx_arc + sgn * r_turn * math.sin(ang)
-                ay = cy_arc - sgn * r_turn * math.cos(ang)
-                rc_a = fmap.world_to_rc(ax, ay)
-                if rc_a is None or not bool(fmap.traversable_mask[rc_a[0], rc_a[1]]):
-                    arc_hits += 1
-            if arc_hits >= 2:
-                approach_r = min(1.0, approach_r + 0.45)
+    approach_feasible = True
+    approach_clearance = min_dtl if math.isfinite(min_dtl) else 0.0
+    approach_r = max(0.0, min(1.0, turn_rad / max(1e-6, c.ref_approach_turn_rad)))
+    if c.enable_kinematic_approach and turn_rad > 0.25 and dist > 0.5:
+        sgn = 1.0 if _angle_diff(seg_yaw, yaw) >= 0.0 else -1.0
+        dphi = min(turn_rad, math.pi / 2.0)
+        ok_arc, arc_clr = _arc_swept_ok(fmap, x, y, yaw, sgn, c.min_turn_radius_m, dphi, cfg=c)
+        approach_feasible = ok_arc
+        approach_clearance = min(approach_clearance, arc_clr) if ok_arc else 0.0
+        if not ok_arc:
+            approach_r = min(1.0, approach_r + 0.45)
 
-        # Endpoint exit fan: bounded departure directions with valid footprint & terrain
-        ok_dirs = 0
+    # 4. Continuous-barrier-proof swept endpoint exit primitives (P5.2, fixes P0.16!)
+    exit_feasible_count = 0
+    exit_clearances: list[float] = []
+    if c.enable_kinematic_exit:
         for i in range(max(1, c.exit_n_dirs)):
             h_ex = 2.0 * math.pi * i / c.exit_n_dirs
             ex = tx + c.exit_probe_dist_m * math.cos(h_ex)
             ey = ty + c.exit_probe_dist_m * math.sin(h_ex)
             if not footprint_in_polygon(ex, ey, h_ex, polygon, bounds=c.footprint_bounds):
                 continue
-            rc_e = fmap.world_to_rc(ex, ey)
-            if rc_e is not None and bool(fmap.traversable_mask[rc_e[0], rc_e[1]]):
-                # Check midpoint too
-                rc_m = fmap.world_to_rc(0.5 * (tx + ex), 0.5 * (ty + ey))
-                if rc_m is not None and bool(fmap.traversable_mask[rc_m[0], rc_m[1]]):
-                    ok_dirs += 1
-        exit_ok_frac = ok_dirs / max(1, c.exit_n_dirs)
+            ecells, eoob = swept_footprint_cells(
+                tx, ty, ex, ey, h_ex,
+                origin_x=fmap.origin_x, origin_y=fmap.origin_y,
+                res=fmap.res, h=fmap.h, w=fmap.w, flip_y=fmap.flip_y,
+                bounds=c.footprint_bounds, boundary_touch_is_hit=c.boundary_touch_is_hit,
+            )
+            if eoob or not ecells:
+                continue
+            blocked = False
+            ec_min = float("inf")
+            for er, ec in ecells:
+                if not bool(fmap.valid_mask[er, ec]) or not is_cost_traversable(float(fmap.cost[er, ec]), c.trav.lethal_cost_threshold):
+                    blocked = True
+                    break
+                ec_min = min(ec_min, float(fmap.dist_to_lethal_m[er, ec]))
+            if not blocked:
+                exit_feasible_count += 1
+                exit_clearances.append(ec_min if math.isfinite(ec_min) else 0.0)
+        exit_ok_frac = exit_feasible_count / max(1, c.exit_n_dirs)
         exit_r = 1.0 - exit_ok_frac
+    else:
+        exit_feasible_count = c.exit_n_dirs
+        exit_ok_frac = 1.0
+        exit_r = 0.0
 
-    # 4. Optional live local obstacle overlay (P3.5 — strictly timestamp-guarded!)
+    # 5. Live local obstacle overlay (P6 — strictly timestamp-guarded, never extrapolates far!)
+    local_obs_status = "UNAVAILABLE"
     local_obs_r = 0.0
-    if c.enable_local_obs_overlay and local_obs_points_world and local_obs_age_s is not None and local_obs_age_s <= c.obs_stale_timeout_s:
-        # Reject if an observed fresh obstacle sits directly along initial 6 m forward heading
-        near_hits = 0
-        ux, uy = math.cos(seg_yaw), math.sin(seg_yaw)
-        for ox, oy in local_obs_points_world:
-            dx, dy = ox - x, oy - y
-            along = dx * ux + dy * uy
-            lat = abs(-dx * uy + dy * ux)
-            if 0.4 <= along <= 6.0 and lat <= 0.75:
-                near_hits += 1
-        if near_hits >= 3:
-            return {"eligible": False, "reason": "local_obs_blocked", "risk": 1.0, "class": CLASS_INF, "near_obs_hits": near_hits, "n_cells": len(all_cells)}
-        local_obs_r = min(1.0, near_hits / 3.0)
+    if c.enable_local_obs_overlay:
+        if local_obs_age_s is None:
+            local_obs_status = "UNAVAILABLE"
+        elif local_obs_age_s < -0.5 or local_obs_age_s > c.obs_stale_timeout_s:
+            local_obs_status = "STALE"
+        elif local_obs_points_world is not None:
+            ux, uy = math.cos(seg_yaw), math.sin(seg_yaw)
+            near_hits = 0
+            for ox, oy in local_obs_points_world:
+                dx, dy = ox - x, oy - y
+                along = dx * ux + dy * uy
+                lat = abs(-dx * uy + dy * ux)
+                if 0.4 <= along <= 6.0 and lat <= 0.80:
+                    near_hits += 1
+            if near_hits >= 3:
+                return {"eligible": False, "reason": "local_obs_blocked", "risk": 1.0, "class": CLASS_INF, "local_obs_status": "OBSERVED_OCCUPIED", "near_obs_hits": near_hits, "n_cells": len(all_cells)}
+            local_obs_status = "OBSERVED_FREE" if near_hits == 0 else "OBSERVED_PARTIAL"
+            local_obs_r = min(1.0, near_hits / 3.0)
 
-    # 5. Aggregate route risk
+    # 6. Combine risk components cleanly
     cost_r = max(0.0, min(1.0, max_cost / max(1e-6, c.trav.lethal_cost_threshold)))
     bot_r = max(0.0, min(1.0, 1.0 - (2.0 * (min_dtl if math.isfinite(min_dtl) else 0.0)) / max(1e-6, c.trav.ref_corridor_width_m)))
     risk = combine_route_risk(
-        long_slope_risk=max_long_r,
-        cross_slope_risk=max_cross_r,
-        roughness_risk=max_rough_r,
-        terrain_cost_risk=cost_r,
-        bottleneck_risk=bot_r,
-        approach_risk=approach_r,
-        exit_risk=exit_r,
-        cfg=c.trav,
+        long_slope_risk=max_long_r, cross_slope_risk=max_cross_r, roughness_risk=max_rough_r,
+        terrain_cost_risk=cost_r, bottleneck_risk=bot_r, approach_risk=approach_r,
+        exit_risk=exit_r, memory_risk=memory_penalty, cfg=c.trav,
     )
-    risk = min(1.0, max(risk, 0.5 * risk + 0.5 * local_obs_r if local_obs_r > 0 else risk))
+    if local_obs_r > 0.0:
+        risk = min(1.0, 0.5 * risk + 0.5 * local_obs_r)
 
-    # Endpoint classification for reporting
-    ep_cls = compute_point_risk(fmap.sample_at(tx, ty, eff_yaw), c.trav)["class"]
     return {
-        "eligible": True,
-        "reason": "ok",
-        "risk": round(risk, 6),
-        "class": ep_cls,
-        "n_cells": len(all_cells),
-        "max_cost": round(max_cost, 5),
+        "eligible": True, "reason": "ok", "risk": round(risk, 6), "class": ep_cls,
+        "n_cells": len(all_cells), "max_cost": round(max_cost, 5),
         "mean_cost": round(mean_cost_acc / max(1, len(all_cells)), 5),
         "max_uphill_deg": round(max_up_deg, 3) if c.enable_directional_risk else None,
         "max_downhill_deg": round(max_dn_deg, 3) if c.enable_directional_risk else None,
         "max_cross_slope_deg": round(max_cs_deg, 3) if c.enable_directional_risk else None,
         "min_dist_to_lethal_m": round(min_dtl, 4) if math.isfinite(min_dtl) else None,
         "approach_turn_deg": round(math.degrees(turn_rad), 2),
+        "approach_feasible": bool(approach_feasible),
+        "approach_clearance_m": round(approach_clearance, 4),
         "approach_risk": round(approach_r, 4),
+        "exit_feasible": exit_feasible_count > 0,
+        "exit_feasible_count": exit_feasible_count,
+        "exit_clearance_m": round(min(exit_clearances), 4) if exit_clearances else 0.0,
+        "exit_diversity": round(exit_ok_frac, 4),
         "exit_ok_frac": round(exit_ok_frac, 4),
+        "terminal_manoeuvring_space": round(exit_ok_frac * c.exit_probe_dist_m, 3),
         "exit_risk": round(exit_r, 4),
-        "long_slope_risk": round(max_long_r, 4),
-        "cross_slope_risk": round(max_cross_r, 4),
-        "roughness_risk": round(max_rough_r, 4),
-        "terrain_cost_risk": round(cost_r, 4),
+        "unknown_fraction": round(n_unk / max(1, len(all_cells)), 4),
+        "local_obs_status": local_obs_status,
+        "memory_penalty": round(float(memory_penalty), 4),
+        "long_slope_risk": round(max_long_r, 4), "cross_slope_risk": round(max_cross_r, 4),
+        "roughness_risk": round(max_rough_r, 4), "terrain_cost_risk": round(cost_r, 4),
         "bottleneck_risk": round(bot_r, 4),
     }

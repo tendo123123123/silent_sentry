@@ -26,6 +26,8 @@ from rclpy.node import Node
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
 from geometry_msgs.msg import PoseStamped
+from sensor_msgs.msg import PointCloud2
+import struct
 
 import tf2_ros
 from nav2_msgs.action import NavigateToPose
@@ -103,6 +105,13 @@ class SBLPGoalGenerator(Node):
         self.declare_parameter('terrain_roughness_weight', 0.12)
         self.declare_parameter('terrain_clearance_weight', 0.10)
         self.declare_parameter('terrain_exit_weight', 0.08)
+        # Task 56 P6–P8 flags (opt-in; False preserves Task 54/55 behavior identically!)
+        self.declare_parameter('enable_detrended_roughness', True)
+        self.declare_parameter('enable_local_obstacle_evidence', False)
+        self.declare_parameter('enable_traversal_memory', False)
+        self.declare_parameter('enable_length_conditioned_selection', False)
+        self.declare_parameter('obstacle_cloud_topic', 'scan/obstacles')
+        self.declare_parameter('candidate_log_path', '')
 
         gp = self.get_parameter
         seed = gp('seed').value
@@ -140,6 +149,9 @@ class SBLPGoalGenerator(Node):
             terrain_roughness_weight=max(0.0, float(gp('terrain_roughness_weight').value)),
             terrain_clearance_weight=max(0.0, float(gp('terrain_clearance_weight').value)),
             terrain_exit_weight=max(0.0, float(gp('terrain_exit_weight').value)),
+            terrain_enable_local_obs_overlay=bool(gp('enable_local_obstacle_evidence').value),
+            terrain_enable_traversal_memory=bool(gp('enable_traversal_memory').value),
+            terrain_enable_length_conditioned_selection=bool(gp('enable_length_conditioned_selection').value),
         )
 
         terrain_fn = None
@@ -163,6 +175,7 @@ class SBLPGoalGenerator(Node):
                     costmap, raw_dem,
                     lethal_threshold=float(config.terrain_cost_threshold),
                     footprint_radius_m=0.81,
+                    detrended_roughness=bool(gp('enable_detrended_roughness').value),
                 )
                 self.get_logger().info(
                     f'SBLP: TA-SBLP ON (pool={config.terrain_candidate_pool_size}, '
@@ -173,10 +186,17 @@ class SBLPGoalGenerator(Node):
                     f'flip_y={gp("terrain_flip_y").value}, '
                     f'threshold={gp("terrain_cost_threshold").value})')
 
+        from sblp_planner.traversal_memory import TraversalMemory
+        self.traversal_memory = TraversalMemory()
+        self._obs_points_world: list[tuple[float, float]] | None = None
+        self._obs_stamp_s: float | None = None
+        self._consec_no_wp = 0
+        self._candidate_log_path = str(gp('candidate_log_path').value or '').strip()
         sel_rng = random.Random(int(seed) ^ 0x55AA55AA) if (seed is not None and seed >= 0) else random.Random()
         self.core = SBLPCore(
             config, rng=rng, terrain_cost_fn=terrain_fn,
             terrain_feature_map=terrain_fmap, select_rng=sel_rng,
+            traversal_memory=self.traversal_memory,
         )
         self.session = SBLPSessionManager(
             session_id=self.session_id,
@@ -218,6 +238,8 @@ class SBLPGoalGenerator(Node):
 
         # ── I/O (relative names resolve identically at root and isolate under namespace) ──
         self.create_subscription(String, 'sblp/micro_burst', self._micro_burst_cb, 10)
+        if bool(gp('enable_local_obstacle_evidence').value):
+            self.create_subscription(PointCloud2, str(gp('obstacle_cloud_topic').value), self._obs_cb, 5)
         self._wp_pub = self.create_publisher(PoseStamped, 'sblp/current_waypoint', 10)
         self._status_pub = self.create_publisher(String, 'sblp/status', 10)
         self._state_pub = self.create_publisher(String, 'sblp/session_state', 10)
@@ -231,6 +253,48 @@ class SBLPGoalGenerator(Node):
         self._publish_session_state('initialized')
         self.get_logger().info(
             f'SBLP Nav2 goal generator ready (session={self.session_id}, seed={self.seed})')
+
+    def _obs_cb(self, msg: PointCloud2):
+        """Parse namespaced PointCloud2 obstacle cloud into map-frame (x, y) list with timestamp provenance."""
+        try:
+            stamp_s = float(msg.header.stamp.sec) + float(msg.header.stamp.nanosec) * 1e-9
+            now_s = self._sim_now_s()
+            if (now_s - stamp_s) > 2.0 or (stamp_s - now_s) > 0.5:
+                return
+            frame_id = str(msg.header.frame_id or '').strip('/')
+            tx = ty = yaw = 0.0
+            if frame_id and frame_id != self.goal_frame:
+                tf = self.tf_buffer.lookup_transform(self.goal_frame, frame_id, rclpy.time.Time())
+                tx = float(tf.transform.translation.x)
+                ty = float(tf.transform.translation.y)
+                q = tf.transform.rotation
+                yaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+            cy, sy = math.cos(yaw), math.sin(yaw)
+            f_off = {f.name: int(f.offset) for f in msg.fields}
+            if not all(k in f_off for k in ('x', 'y')):
+                return
+            ox_b, oy_b = f_off['x'], f_off['y']
+            step = int(msg.point_step)
+            data = bytes(msg.data)
+            pts: list[tuple[float, float]] = []
+            # Cap stride to keep CPU lightweight while preserving spatial coverage
+            n_pts = int(msg.width) * int(msg.height)
+            stride = max(1, n_pts // 120)
+            for i in range(0, n_pts, stride):
+                off = i * step
+                if off + max(ox_b, oy_b) + 4 > len(data):
+                    break
+                px = struct.unpack_from('<f', data, off + ox_b)[0]
+                py = struct.unpack_from('<f', data, off + oy_b)[0]
+                if not (math.isfinite(px) and math.isfinite(py)):
+                    continue
+                if px * px + py * py > 100.0:
+                    continue
+                pts.append((tx + px * cy - py * sy, ty + px * sy + py * cy))
+            self._obs_points_world = pts
+            self._obs_stamp_s = stamp_s
+        except Exception:  # noqa: BLE001
+            pass
 
     def _sim_now_s(self) -> float:
         return self.get_clock().now().nanoseconds * 1e-9
@@ -557,15 +621,36 @@ class SBLPGoalGenerator(Node):
             return
 
         x, y, yaw = pose
+        now_s = self._sim_now_s()
+        obs_pts = getattr(self, '_obs_points_world', None)
+        obs_age = (now_s - self._obs_stamp_s) if getattr(self, '_obs_stamp_s', None) is not None else None
         try:
-            wp = self.core.generate_waypoint(x, y, yaw)
+            wp = self.core.generate_waypoint(
+                x, y, yaw,
+                local_obs_points_world=obs_pts,
+                local_obs_age_s=obs_age,
+                sim_t_s=now_s,
+            )
+            self._consec_no_wp = 0
         except NoValidWaypoint as exc:
-            self.get_logger().warn(f'SBLP: holding: {exc}', throttle_duration_sec=10.0)
-            now_s = self._sim_now_s()
+            self._consec_no_wp = getattr(self, '_consec_no_wp', 0) + 1
+            self.get_logger().warn(f'SBLP: holding (n={self._consec_no_wp}): {exc}', throttle_duration_sec=10.0)
             if now_s - getattr(self, '_last_no_wp_log_s', -1e9) >= 2.0:
                 self._last_no_wp_log_s = now_s
-                self._publish_event(None, 'NO_VALID_WAYPOINT', extra={'detail': str(exc)})
+                self._publish_event(None, 'NO_VALID_WAYPOINT', extra={'detail': str(exc), 'consec_no_wp': self._consec_no_wp})
                 self._publish_session_state('no_valid_waypoint')
+            # Task 56 P0.3/P0.4 fix: break silent infinite NO_VALID_WAYPOINT loops via bounded escape!
+            if self._consec_no_wp >= 3:
+                rec_wp = self._select_recovery_waypoint(x, y, yaw)
+                if rec_wp is not None:
+                    self._consec_no_wp = 0
+                    self._send_goal(rec_wp, origin_pose=(x, y, yaw), goal_kind='recovery')
+                    return
+                if self._consec_no_wp >= 15 and sess is not None:
+                    sess.enter_safe_hold('candidate_exhaustion_no_escape', now_s)
+                    self._flush_recovery_events()
+                    self._publish_session_state('safe_hold_entered')
+                    self.get_logger().error('SBLP: prolonged candidate exhaustion with no escape; entering SAFE_HOLD.')
             return
         self._send_goal(wp, origin_pose=(x, y, yaw))
 
@@ -628,6 +713,17 @@ class SBLPGoalGenerator(Node):
         ta_aud = getattr(wp, 'ta_audit', None)
         if ta_aud:
             extra_ev['ta_audit'] = ta_aud
+            cand_log = getattr(self, '_candidate_log_path', '')
+            if cand_log:
+                try:
+                    with open(cand_log, 'a') as cf:
+                        cf.write(json.dumps({
+                            'wp_id': rec.wp_id, 'sim_t_s': round(self._sim_now_s(), 4),
+                            'origin_xy': extra_ev.get('origin_xy'), 'origin_yaw_rad': extra_ev.get('origin_yaw_rad'),
+                            'goal_xy': extra_ev.get('candidate_xy'), 'ta_audit': ta_aud,
+                        }) + '\n')
+                except Exception:  # noqa: BLE001
+                    pass
         self._publish_event(rec, 'DISPATCHED', extra=extra_ev)
         self._publish_session_state('dispatched')
         self.get_logger().info(
@@ -706,6 +802,17 @@ class SBLPGoalGenerator(Node):
         if rec is not None and rec.goal_kind == 'recovery' and label != 'SUCCEEDED':
             ax, ay = (rec.origin_xy if rec.origin_xy is not None else (est_xy if est_xy is not None else (rec.x, rec.y)))
             self._record_failed_recovery_target(rec.x, rec.y, ax, ay, self._sim_now_s())
+        # Task 56 P7: Update per-robot directional TraversalMemory (never penalize CANCELED!)
+        tmem = getattr(self, 'traversal_memory', None)
+        if tmem is not None and rec is not None and rec.origin_xy is not None:
+            ox, oy = rec.origin_xy
+            h_est = math.atan2(rec.y - oy, rec.x - ox)
+            if label == 'SUCCEEDED':
+                tmem.record_success(ox, oy, h_est, self._sim_now_s(), action_uuid=str(rec.action_uuid or ''))
+            elif label == 'ABORTED':
+                tmem.record_failure(ox, oy, h_est, self._sim_now_s(), 'NO_FEASIBLE_ARC', action_uuid=str(rec.action_uuid or ''))
+            elif label == 'CANCELED':
+                tmem.record_failure(ox, oy, h_est, self._sim_now_s(), 'ACTION_CANCELED', action_uuid=str(rec.action_uuid or ''))
         self._publish_event(rec, label)
         self._flush_recovery_events()
         suffix = ('session TERMINATED; no further waypoints.'

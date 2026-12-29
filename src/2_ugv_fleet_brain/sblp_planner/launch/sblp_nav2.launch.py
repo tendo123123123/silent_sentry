@@ -70,6 +70,11 @@ def generate_launch_description():
     terrain_candidate_pool_size = LaunchConfiguration('terrain_candidate_pool_size')
     terrain_risk_lambda = LaunchConfiguration('terrain_risk_lambda')
     terrain_uniform_mix = LaunchConfiguration('terrain_uniform_mix')
+    enable_detrended_roughness = LaunchConfiguration('enable_detrended_roughness')
+    enable_local_obstacle_evidence = LaunchConfiguration('enable_local_obstacle_evidence')
+    enable_traversal_memory = LaunchConfiguration('enable_traversal_memory')
+    enable_length_conditioned_selection = LaunchConfiguration('enable_length_conditioned_selection')
+    candidate_log_path = LaunchConfiguration('candidate_log_path')
 
     def _setup_sblp(context):
         ns = str(context.launch_configurations.get('namespace', '')).strip('/')
@@ -108,6 +113,11 @@ def generate_launch_description():
                     'terrain_candidate_pool_size': ParameterValue(terrain_candidate_pool_size, value_type=int),
                     'terrain_risk_lambda': ParameterValue(terrain_risk_lambda, value_type=float),
                     'terrain_uniform_mix': ParameterValue(terrain_uniform_mix, value_type=float),
+                    'enable_detrended_roughness': ParameterValue(enable_detrended_roughness, value_type=bool),
+                    'enable_local_obstacle_evidence': ParameterValue(enable_local_obstacle_evidence, value_type=bool),
+                    'enable_traversal_memory': ParameterValue(enable_traversal_memory, value_type=bool),
+                    'enable_length_conditioned_selection': ParameterValue(enable_length_conditioned_selection, value_type=bool),
+                    'candidate_log_path': ParameterValue(candidate_log_path, value_type=str),
                 }],
             )
         ]
@@ -140,5 +150,10 @@ def generate_launch_description():
         DeclareLaunchArgument('terrain_candidate_pool_size', default_value='8'),
         DeclareLaunchArgument('terrain_risk_lambda', default_value='4.0'),
         DeclareLaunchArgument('terrain_uniform_mix', default_value='0.10'),
+        DeclareLaunchArgument('enable_detrended_roughness', default_value='true'),
+        DeclareLaunchArgument('enable_local_obstacle_evidence', default_value='false'),
+        DeclareLaunchArgument('enable_traversal_memory', default_value='false'),
+        DeclareLaunchArgument('enable_length_conditioned_selection', default_value='false'),
+        DeclareLaunchArgument('candidate_log_path', default_value=''),
         OpaqueFunction(function=_setup_sblp),
     ])

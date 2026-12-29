@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import math
 import random
+from sblp_planner.sblp_terrain import is_cost_traversable
 from dataclasses import dataclass, field
 
 
@@ -447,7 +448,7 @@ class SBLPConfig:
                                  (100.0, 75.0), (-100.0, 75.0)])
     # Rotated vehicle FULL collision bounds in base_footprint frame (includes rgb_camera x_max=+0.700)
     footprint_bounds: tuple[float, float, float, float] = ALPHA_FULL_COLLISION_BOUNDS
-    # Task 55 TA-SBLP (opt-in; False preserves exact original Task 54 behavior & RNG stream!)
+    # Task 55/56 TA-SBLP (opt-in; False preserves exact original Task 54 behavior & RNG stream!)
     enable_terrain_aware_sblp: bool = False
     terrain_candidate_pool_size: int = 8
     terrain_risk_lambda: float = 4.0
@@ -457,11 +458,13 @@ class SBLPConfig:
     terrain_enable_directional_risk: bool = True
     terrain_enable_approach_exit: bool = True
     terrain_enable_local_obs_overlay: bool = False
-    terrain_risk_weight: float = 0.25
-    terrain_heading_weight: float = 0.20
-    terrain_roughness_weight: float = 0.12
+    terrain_enable_traversal_memory: bool = False
+    terrain_enable_length_conditioned_selection: bool = False
+    terrain_risk_weight: float = 0.24
+    terrain_heading_weight: float = 0.18
+    terrain_roughness_weight: float = 0.10
     terrain_clearance_weight: float = 0.10
-    terrain_exit_weight: float = 0.08
+    terrain_exit_weight: float = 0.12
 
 
 @dataclass
@@ -488,21 +491,15 @@ class SBLPCore:
                  rng: random.Random | None = None,
                  terrain_cost_fn=None,
                  terrain_feature_map=None,
-                 select_rng: random.Random | None = None):
-        """``terrain_cost_fn(x, y) -> float in [0, 1]`` (1 = lethal), optional.
-
-        When provided, waypoint candidates whose terrain cost exceeds
-        ``config.terrain_cost_threshold`` are rejected. When ``enable_terrain_aware_sblp``
-        is True and ``terrain_feature_map`` is supplied, TA-SBLP generates a bounded
-        stochastic pool using ``self.rng``, evaluates swept-footprint + directional
-        slope + approach/exit risk, and draws a risk-weighted candidate via
-        ``self.select_rng`` (keeping proposal RNG cleanly decoupled).
-        """
+                 select_rng: random.Random | None = None,
+                 traversal_memory=None):
+        """``terrain_cost_fn(x, y) -> float in [0, 1]`` (1 = lethal), optional."""
         self.cfg = config or SBLPConfig()
         self.rng = rng or random.Random()
         self.select_rng = select_rng or random.Random(135792468)
         self.terrain_cost_fn = terrain_cost_fn
         self.terrain_feature_map = terrain_feature_map
+        self.traversal_memory = traversal_memory
         # Runtime-mutable fields (stretched by Base Station micro-bursts).
         self.beta = float(self.cfg.levy_beta)
         self.l_max = float(self.cfg.l_max)
@@ -513,10 +510,8 @@ class SBLPCore:
         if self.terrain_cost_fn is None:
             return True
         try:
-            return self.terrain_cost_fn(x, y) <= self.cfg.terrain_cost_threshold
+            return is_cost_traversable(float(self.terrain_cost_fn(x, y)), float(self.cfg.terrain_cost_threshold))
         except Exception:
-            # A costmap lookup failure should not crash patrol; treat as lethal
-            # so we conservatively reject the candidate.
             return False
 
     def _route_check_detail(self, x, y, tx, ty, target_yaw: float | None = None) -> tuple[bool, str]:
@@ -610,8 +605,15 @@ class SBLPCore:
         d = self.rng.gauss(0.0, self.cfg.turn_sigma_rad)
         return math.atan2(math.sin(d), math.cos(d))  # wrap to [-pi, pi]
 
-    def _generate_waypoint_ta(self, x: float, y: float, yaw: float) -> Waypoint:
-        """Task 55 P4: Risk-weighted stochastic candidate-pool selection (TA-SBLP)."""
+    def _generate_waypoint_ta(
+        self, x: float, y: float, yaw: float,
+        *,
+        local_obs_points_world=None,
+        local_obs_age_s=None,
+        sim_t_s: float | None = None,
+    ) -> Waypoint:
+        """Task 56 P5–P9: Full-provenance TA-SBLP with live local obstacles, memory,
+        length-conditioned exploration preservation, and ZERO proposal truncation!"""
         from sblp_planner.terrain_route_evaluator import RouteEvalConfig, evaluate_route
         from sblp_planner.terrain_traversability import TraversabilityConfig
 
@@ -623,13 +625,17 @@ class SBLPCore:
             w_bottleneck=max(0.0, float(self.cfg.terrain_clearance_weight)),
             w_exit=max(0.0, float(self.cfg.terrain_exit_weight)),
         )
+        # Detect if robot currently sits inside/grazing a lethal raster pixel (Task 56 P0.3/P0.4!)
+        cur_occupied = not self._terrain_ok(x, y)
         rcfg = RouteEvalConfig(
             trav=tcfg,
             footprint_bounds=self.cfg.footprint_bounds,
             enable_swept_footprint=bool(self.cfg.terrain_enable_swept_footprint),
             enable_directional_risk=bool(self.cfg.terrain_enable_directional_risk),
-            enable_approach_exit=bool(self.cfg.terrain_enable_approach_exit),
+            enable_kinematic_approach=bool(self.cfg.terrain_enable_approach_exit),
+            enable_kinematic_exit=bool(self.cfg.terrain_enable_approach_exit),
             enable_local_obs_overlay=bool(self.cfg.terrain_enable_local_obs_overlay),
+            allow_occupied_start_escape=cur_occupied,
         )
         pool_target = max(1, int(self.cfg.terrain_candidate_pool_size))
         max_draws = max(pool_target, int(self.cfg.terrain_max_candidate_draws))
@@ -647,14 +653,22 @@ class SBLPCore:
             cx = x + step * math.cos(heading)
             cy = y + step * math.sin(heading)
             ok_geo, r_geo = self._route_check_detail(x, y, cx, cy, target_yaw=heading)
-            if not ok_geo:
+            # If escaping an occupied start cell, allow only if geometry is ok and endpoint is strictly traversable!
+            if (not ok_geo) and not (cur_occupied and r_geo == 'terrain_lethal' and self._terrain_ok(cx, cy)):
                 reasons[r_geo] = reasons.get(r_geo, 0) + 1
                 proposals.append({
                     'i': draw_idx, 'l': round(step, 3), 'turn': round(turn, 4),
                     'xy': [round(cx, 3), round(cy, 3)], 'eligible': False, 'reason': r_geo, 'risk': 1.0,
                 })
                 continue
-            ev = evaluate_route(self.terrain_feature_map, self.polygon, x, y, yaw, cx, cy, heading, cfg=rcfg)
+            mem_pen = 0.0
+            if self.cfg.terrain_enable_traversal_memory and self.traversal_memory is not None and sim_t_s is not None:
+                mem_pen = self.traversal_memory.directional_penalty(x, y, heading, sim_t_s)
+            ev = evaluate_route(
+                self.terrain_feature_map, self.polygon, x, y, yaw, cx, cy, heading,
+                cfg=rcfg, local_obs_points_world=local_obs_points_world,
+                local_obs_age_s=local_obs_age_s, memory_penalty=mem_pen,
+            )
             if not ev['eligible']:
                 r_ta = str(ev['reason'])
                 reasons[r_ta] = reasons.get(r_ta, 0) + 1
@@ -663,30 +677,31 @@ class SBLPCore:
                     'xy': [round(cx, 3), round(cy, 3)], 'eligible': False, 'reason': r_ta, 'risk': 1.0,
                 })
                 continue
-            rec = {
-                'i': draw_idx, 'step': step, 'turn': turn, 'heading': heading,
-                'x': cx, 'y': cy, 'ev': ev, 'risk': float(ev['risk']),
-            }
+            rec = {'i': draw_idx, 'step': step, 'turn': turn, 'heading': heading, 'x': cx, 'y': cy, 'ev': ev, 'risk': float(ev['risk'])}
             eligible.append(rec)
             proposals.append({
                 'i': draw_idx, 'l': round(step, 3), 'turn': round(turn, 4),
                 'xy': [round(cx, 3), round(cy, 3)], 'eligible': True, 'reason': 'ok',
-                'risk': round(float(ev['risk']), 4),
-                'turn_deg': ev.get('approach_turn_deg'),
-                'exit_ok': ev.get('exit_ok_frac'),
+                'risk': round(float(ev['risk']), 4), 'cls': ev.get('class'),
+                'turn_deg': ev.get('approach_turn_deg'), 'exit_ok': ev.get('exit_ok_frac'),
+                'mem_pen': ev.get('memory_penalty'), 'obs_st': ev.get('local_obs_status'),
             })
             if len(eligible) >= pool_target:
                 break
 
         if not eligible:
-            # P4.3: No unchecked centroid fallback — explicit bounded hold!
-            raise NoValidWaypoint(f'TA-SBLP candidate exhaustion after {max_draws} draws ({reasons})')
+            raise NoValidWaypoint(f'TA-SBLP candidate exhaustion after {max_draws} draws (start_occ={cur_occupied}, {reasons})')
 
-        # Numerically stable softmax + small uniform mixture to preserve exploration diversity
-        min_r = min(c['risk'] for c in eligible)
-        exps = [math.exp(-lam * (c['risk'] - min_r)) for c in eligible]
-        z_sum = sum(exps) or 1.0
+        # Optional length-conditioned weighting (P8): prevent short steps from dominating solely via shorter exposure!
         n_el = len(eligible)
+        if self.cfg.terrain_enable_length_conditioned_selection and n_el >= 2:
+            # Mildly offset risk by relative step-length bin to preserve long Lévy steps (>=20 m / >=40 m)
+            min_r = min(c['risk'] for c in eligible)
+            exps = [math.exp(-lam * (c['risk'] - min_r)) * (1.0 + 0.015 * min(c['step'], 40.0)) for c in eligible]
+        else:
+            min_r = min(c['risk'] for c in eligible)
+            exps = [math.exp(-lam * (c['risk'] - min_r)) for c in eligible]
+        z_sum = sum(exps) or 1.0
         probs = [(1.0 - umix) * (e / z_sum) + umix * (1.0 / n_el) for e in exps]
 
         u_sel = self.select_rng.random()
@@ -699,36 +714,39 @@ class SBLPCore:
                 break
         ch = eligible[chosen_idx]
         audit = {
-            'pool_target': pool_target,
-            'pool_eligible': n_el,
-            'draws_used': len(proposals),
-            'risk_lambda': lam,
-            'uniform_mix': umix,
-            'selected_draw_i': ch['i'],
-            'selected_risk': round(ch['risk'], 5),
-            'selected_prob': round(probs[chosen_idx], 5),
-            'selected_class': ch['ev'].get('class'),
+            'pool_target': pool_target, 'pool_eligible': n_el, 'draws_used': len(proposals),
+            'risk_lambda': lam, 'uniform_mix': umix, 'u_sel': round(u_sel, 6),
+            'start_occupied_escape': cur_occupied,
+            'selected_draw_i': ch['i'], 'selected_risk': round(ch['risk'], 5),
+            'selected_prob': round(probs[chosen_idx], 5), 'selected_class': ch['ev'].get('class'),
             'selected_approach_turn_deg': ch['ev'].get('approach_turn_deg'),
             'selected_exit_ok_frac': ch['ev'].get('exit_ok_frac'),
-            'probs': [round(p, 4) for p in probs],
-            'proposals': proposals[:24],  # bounded compact trace for Replay v14
+            'selected_local_obs_status': ch['ev'].get('local_obs_status'),
+            'selected_memory_penalty': ch['ev'].get('memory_penalty'),
+            'probs': [round(p, 5) for p in probs],
+            'proposals': proposals,  # Task 56 P9: ZERO truncation — ALL draws preserved!
         }
         return Waypoint(
             ch['x'], ch['y'], ch['heading'], 'ta_levy_flight',
             len(proposals), ch['step'], ch['turn'],
-            rejection_reasons=reasons,
-            terrain_gate_result='TA_PASS',
-            ta_audit=audit,
+            rejection_reasons=reasons, terrain_gate_result='TA_PASS', ta_audit=audit,
         )
 
-    def generate_waypoint(self, x: float, y: float, yaw: float) -> Waypoint:
-        """Rejection-sample the next geo-fenced, footprint-aware Lévy waypoint.
-
-        When ``cfg.enable_terrain_aware_sblp`` is False (default), executes the
-        exact original Task 54 algorithm and RNG stream unchanged.
-        """
+    def generate_waypoint(
+        self, x: float, y: float, yaw: float,
+        *,
+        local_obs_points_world=None,
+        local_obs_age_s=None,
+        sim_t_s: float | None = None,
+    ) -> Waypoint:
+        """Rejection-sample the next geo-fenced, footprint-aware Lévy waypoint."""
         if self.cfg.enable_terrain_aware_sblp and self.terrain_feature_map is not None:
-            return self._generate_waypoint_ta(x, y, yaw)
+            return self._generate_waypoint_ta(
+                x, y, yaw,
+                local_obs_points_world=local_obs_points_world,
+                local_obs_age_s=local_obs_age_s,
+                sim_t_s=sim_t_s,
+            )
         attempts = 0
         reasons: dict[str, int] = {}
         t_gate = 'PASS' if self.terrain_cost_fn is not None else 'NOT_CONFIGURED'

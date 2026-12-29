@@ -1,0 +1,3 @@
+fixture,exit_feasible_count,exit_ok_frac,exit_clearance_m,caught_barrier
+continuous_barrier_y12,2,0.25,0.5,True
+u_pocket,1,0.125,0.5,True

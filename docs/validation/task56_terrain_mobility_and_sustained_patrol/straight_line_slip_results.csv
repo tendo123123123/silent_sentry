@@ -1,0 +1,10 @@
+scenario,expected_state,actual_state,pass
+stationary,NORMAL,NORMAL,True
+normal_straight,NORMAL,NORMAL,True
+constant_velocity,NORMAL,NORMAL,True
+gentle_uphill,NORMAL,NORMAL,True
+steep_uphill_slow,NORMAL,NORMAL,True
+wheel_spin_immob,CONFIRMED_IMMOBILIZATION,CONFIRMED_IMMOBILIZATION,True
+partial_traction_loss,CONFIRMED_IMMOBILIZATION,CONFIRMED_IMMOBILIZATION,True
+sensor_interrupted,INSUFFICIENT_EVIDENCE,INSUFFICIENT_EVIDENCE,True
+stale_indep_est,INSUFFICIENT_EVIDENCE,INSUFFICIENT_EVIDENCE,True

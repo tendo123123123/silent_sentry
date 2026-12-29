@@ -1,0 +1,37 @@
+{
+  "source_commit": "5e943513b099f84343884e7b3b47d5c214753ad4",
+  "h1_h3_matched": {
+    "baseline": {
+      "stoch_n": 59,
+      "stoch_suc": 37,
+      "stoch_ab": 16,
+      "stoch_s2": 24,
+      "dur3_s": 828.48,
+      "path_m": 1035.34,
+      "moving_s": 2779.08,
+      "sh_s": 1334.39,
+      "proj_m2": 15528.0,
+      "gt_ref_m2": 14860.0
+    },
+    "tasblp": {
+      "stoch_n": 50,
+      "stoch_suc": 32,
+      "stoch_ab": 14,
+      "stoch_s2": 25,
+      "dur3_s": 863.22,
+      "path_m": 815.87,
+      "moving_s": 2308.12,
+      "sh_s": 974.09,
+      "proj_m2": 12600.0,
+      "gt_ref_m2": 11880.0
+    }
+  },
+  "risk_auc_ab_vs_suc": 0.5719,
+  "risk_means": {
+    "SUCCEEDED": 0.3857,
+    "ABORTED": 0.4251,
+    "CANCELED": 0.4894
+  },
+  "proposals_missing": 241,
+  "proposals_total_draws": 2337
+}
