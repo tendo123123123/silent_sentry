@@ -13,6 +13,7 @@ max_apf_speed_mps,0.50,controller_enforced,nav2_params.yaml APF linear cap
 wheel_mu_friction,0.40/0.30,configured_mechanical,ODE mu/mu2 in bot.urdf.xacro
 costmap_lethal_slope_deg,26.83,controller_enforced,terrain_costmap quadratic ramp occ=0.80 -> 30*sqrt(0.80)
 costmap_hard_lethal_slope_deg,29.85,controller_enforced,occ=0.99 -> 30*sqrt(0.99)
-empirical_uphill_limit_deg,PENDING_P1,empirical_observed,populated by task55_p1_capability.py
-empirical_cross_slope_limit_deg,PENDING_P1,empirical_observed,populated by task55_p1_capability.py
+empirical_uphill_limit_deg,max_ok=22.50; min_fail=22.00,empirical_observed,populated by task55_p1_capability.py
+empirical_cross_slope_limit_deg,max_ok=18.00,empirical_observed,populated by task55_p1_capability.py
 dynamic_rollover_limit,UNMEASURED,unmeasured,requires tilted ramp beyond safe patrol envelope
+empirical_downhill_max_ok_deg,22.50,empirical_observed,from 24 controlled natural-terrain traversals

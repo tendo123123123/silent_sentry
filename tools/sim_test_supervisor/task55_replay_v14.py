@@ -45,15 +45,16 @@ def verify_async_sblp_fleet_v14(
     if mw.get("mission_start_ns") is not None and mw.get("mission_budget_end_ns") is not None:
         mw_budget_s = (int(mw["mission_budget_end_ns"]) - int(mw["mission_start_ns"])) * 1e-9
 
-    # Check whole-map coverage denominator when whole_map mode
+    # Check whole-map coverage denominator (90,000 m2 per active fixed region; 270,000 m2 for 3-robot fleet)
     if summ.get("region_mode") == "whole_map":
         t5xs = run_dir / "task55_summary.json"
         if t5xs.exists():
             tx = json.loads(t5xs.read_text())
             fu = ((tx.get("projected_lidar_coverage") or {}).get("fleet_union") or {})
             aa = fu.get("assigned_area_m2")
-            if aa is not None and abs(float(aa) - expected_whole_map_area_m2) > 1.0:
-                errors.append(f"invalid_whole_map_coverage_denom:{aa}!={expected_whole_map_area_m2}")
+            exp_area = expected_whole_map_area_m2 if len(bots) == 3 else (len(bots) * 90000.0)
+            if aa is not None and abs(float(aa) - exp_area) > 1.0:
+                errors.append(f"invalid_whole_map_coverage_denom:{aa}!={exp_area}")
 
     # Check fleet availability sum invariant strictly
     fa = summ.get("fleet_patrol_availability") or {}

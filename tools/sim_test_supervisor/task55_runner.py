@@ -219,10 +219,10 @@ def _enrich_session_t55(sdir: Path, *, target_sim_s: float, variant: str, group_
                     a["along_track_m"] = pe_rec.get("along_track_m")
                     a["cross_track_m"] = pe_rec.get("cross_track_m")
 
-        # Clipped operational durations (STRICTLY inside [m_ws, m_we]!)
+        # Clipped operational durations (STRICTLY inside [m_ws, m_we]!) — leave tr["patrol_duration_s"]
+        # untouched for strict Replay v12/v13 unclipped backward compatibility!
         od = compute_exact_operational_durations(timelines[b], m_ws, m_we, watchdog_stop_s=wd_by_bot[b], termination_s=term_by_bot[b])
         tr["task55_operational_durations"] = {k: v for k, v in od.items() if k != "intervals"}
-        tr["patrol_duration_s"] = od["patrol_duration_s"]
         (sdir / f"{b}_trace.json").write_text(json.dumps(tr) + "\n")
 
         # Separate stochastic vs recovery actions cleanly (fixes P0.2!)
@@ -335,18 +335,34 @@ def _run_pair(out_dir: Path, label: str, seeds: dict[str, int], dur: float, dem:
     tag = f"{label}_{variant}"
     use_bots = bots or ["alpha", "beta", "gamma"]
     use_seeds = {b: seeds[b] for b in use_bots}
-    t51.run_async_session(
-        out_dir, tag, use_bots, use_seeds, dem,
-        target_sim_s=dur, curved_reverse=True, short_escape_arcs=False,
-        spawn_overrides=spawn_overrides,
-    )
+    for attempt in range(2):
+        try:
+            t51.run_async_session(
+                out_dir, tag, use_bots, use_seeds, dem,
+                target_sim_s=dur, curved_reverse=True, short_escape_arcs=False,
+                spawn_overrides=spawn_overrides,
+            )
+            break
+        except RuntimeError as exc:
+            if attempt == 0 and "Fleet readiness timeout" in str(exc):
+                print(f"  [RETRY] {tag} transient readiness timeout: {exc}; retrying once after cleanup...", flush=True)
+                for b in use_bots:
+                    subprocess.run([
+                        "gz", "service", "-s", "/world/thar_desert/remove",
+                        "--reqtype", "gz.msgs.Entity", "--reptype", "gz.msgs.Boolean",
+                        "--timeout", "3000", "--req", f'name: "{b}" type: MODEL',
+                    ], capture_output=True)
+                time.sleep(4.0)
+                continue
+            raise
     return _enrich_session_t55(out_dir / tag, target_sim_s=dur, variant=variant, group_label=label)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["ta_smoke", "f1_w5beta", "group_b_matched", "group_c_heldout", "group_d_endurance"], required=True)
+    ap.add_argument("--mode", choices=["ta_smoke", "f1_w5beta", "group_b_matched", "group_c_heldout", "group_d_endurance", "custom"], required=True)
     ap.add_argument("--sim-s", type=float, default=None)
+    ap.add_argument("--only", type=str, default="", help="Comma-separated key:variant[:dur] specs, e.g. W3:baseline,W4:baseline,W4:tasblp,W5:tasblp:1200")
     args = ap.parse_args()
 
     _apply_whole_map_regions()
@@ -387,6 +403,13 @@ def main() -> int:
         elif args.mode == "group_d_endurance":
             dur = args.sim_s or 1200.0
             payload["sessions"].append(_run_pair(out_dir, "W5", MATCHED_SEEDS["W5"], dur, dem, variant="tasblp", ta_on=True))
+        elif args.mode == "custom":
+            all_seeds = {**MATCHED_SEEDS, **HELDOUT_SEEDS}
+            for item in [x.strip() for x in args.only.split(",") if x.strip()]:
+                parts = item.split(":")
+                key, var = parts[0], parts[1]
+                dur = float(parts[2]) if len(parts) >= 3 else (args.sim_s or (1200.0 if key == "W5" else 600.0))
+                payload["sessions"].append(_run_pair(out_dir, key, all_seeds[key], dur, dem, variant=var, ta_on=(var == "tasblp")))
     finally:
         if clk is not None:
             cleanup_owned_group(clk.pid, clk)

@@ -1,0 +1,17 @@
+grp,variant,tag,n_robots,window_s,dur_3_s,dur_2_s,dur_1_s,dur_0_s,pct_3_robot,invariants_ok
+W3,baseline,W3_baseline,3,125.29,35.25,90.04,0.0,0.0,28.13,True
+W4,baseline,W4_baseline,3,600.0,81.19,1.39,517.42,0.0,13.53,True
+W4,tasblp,W4_tasblp,3,600.0,303.32,296.68,0.0,0.0,50.55,True
+W5,tasblp,W5_tasblp,3,1200.0,169.5,936.92,93.58,0.0,14.12,True
+F1_w5beta,baseline,F1_w5beta_baseline,1,180.0,0.0,0.0,180.0,0.0,0.0,True
+F1_w5beta,tasblp,F1_w5beta_tasblp,1,180.0,0.0,0.0,180.0,0.0,0.0,True
+W2,baseline,W2_baseline,3,600.0,131.3,99.84,368.86,0.0,21.88,True
+W2,tasblp,W2_tasblp,3,600.0,195.25,344.85,59.9,0.0,32.54,True
+W3,tasblp,W3_tasblp,3,600.0,435.26,164.74,0.0,0.0,72.54,True
+H1,baseline,H1_baseline,3,600.0,600.0,0.0,0.0,0.0,100.0,True
+H1,tasblp,H1_tasblp,3,600.0,422.77,54.04,123.19,0.0,70.46,True
+H2,baseline,H2_baseline,3,600.0,44.04,90.99,292.97,172.0,7.34,True
+H2,tasblp,H2_tasblp,3,600.0,240.56,48.0,311.44,0.0,40.09,True
+H3,baseline,H3_baseline,3,600.0,184.44,239.95,175.61,0.0,30.74,True
+H3,tasblp,H3_tasblp,3,600.0,199.89,400.11,0.0,0.0,33.31,True
+S0,tasblp,S0_tasblp,3,90.0,90.0,0.0,0.0,0.0,100.0,True

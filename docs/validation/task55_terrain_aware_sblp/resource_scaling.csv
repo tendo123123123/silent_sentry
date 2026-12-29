@@ -1,0 +1,17 @@
+grp,variant,tag,n_robots,sim_s,wall_s,rtf,peak_py_mem_mb
+W3,baseline,W3_baseline,3,600.04,914.29,0.6563,118.28
+W4,baseline,W4_baseline,3,600.02,914.23,0.6563,112.39
+W4,tasblp,W4_tasblp,3,600.03,921.89,0.6509,125.46
+W5,tasblp,W5_tasblp,3,1200.0,1827.28,0.6567,218.85
+F1_w5beta,baseline,F1_w5beta_baseline,1,180.05,180.05,1.0,17.75
+F1_w5beta,tasblp,F1_w5beta_tasblp,1,180.0,180.01,0.9999,17.6
+W2,baseline,W2_baseline,3,600.01,895.48,0.67,112.7
+W2,tasblp,W2_tasblp,3,600.05,986.09,0.6085,119.74
+W3,tasblp,W3_tasblp,3,600.03,911.59,0.6582,111.33
+H1,baseline,H1_baseline,3,600.0,916.62,0.6546,115.0
+H1,tasblp,H1_tasblp,3,600.03,908.63,0.6604,120.89
+H2,baseline,H2_baseline,3,600.02,909.37,0.6598,110.69
+H2,tasblp,H2_tasblp,3,600.02,913.12,0.6571,112.44
+H3,baseline,H3_baseline,3,600.04,914.52,0.6561,113.32
+H3,tasblp,H3_tasblp,3,600.0,913.32,0.6569,117.1
+S0,tasblp,S0_tasblp,3,90.07,137.36,0.6557,22.85
