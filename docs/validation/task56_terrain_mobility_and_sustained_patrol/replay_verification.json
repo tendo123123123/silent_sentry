@@ -1,0 +1,64 @@
+{
+  "N1_baseline": {
+    "ok": true,
+    "verifier": "task56_replay_v15.py (v15)",
+    "errors": [],
+    "error_count": 0
+  },
+  "N1_t56_a6": {
+    "ok": true,
+    "verifier": "task56_replay_v15.py (v15)",
+    "errors": [],
+    "error_count": 0
+  },
+  "N2_baseline": {
+    "ok": false,
+    "verifier": "task56_replay_v15.py (v15)",
+    "errors": [
+      "beta:final_stop_not_verified"
+    ],
+    "error_count": 1
+  },
+  "N2_t56_a6": {
+    "ok": true,
+    "verifier": "task56_replay_v15.py (v15)",
+    "errors": [],
+    "error_count": 0
+  },
+  "N3_baseline": {
+    "ok": true,
+    "verifier": "task56_replay_v15.py (v15)",
+    "errors": [],
+    "error_count": 0
+  },
+  "N3_t56_a6": {
+    "ok": true,
+    "verifier": "task56_replay_v15.py (v15)",
+    "errors": [],
+    "error_count": 0
+  },
+  "W3_baseline": {
+    "ok": true,
+    "verifier": "task56_replay_v15.py (v15)",
+    "errors": [],
+    "error_count": 0
+  },
+  "W3_t56_a6": {
+    "ok": true,
+    "verifier": "task56_replay_v15.py (v15)",
+    "errors": [],
+    "error_count": 0
+  },
+  "W5_baseline": {
+    "ok": true,
+    "verifier": "task56_replay_v15.py (v15)",
+    "errors": [],
+    "error_count": 0
+  },
+  "W5_t56_a6": {
+    "ok": true,
+    "verifier": "task56_replay_v15.py (v15)",
+    "errors": [],
+    "error_count": 0
+  }
+}

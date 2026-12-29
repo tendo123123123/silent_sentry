@@ -1,0 +1,204 @@
+{
+  "sessions": [
+    {
+      "tag": "N1_baseline",
+      "group": "N1",
+      "variant": "baseline",
+      "is_unseen": true,
+      "target_sim_s": 600.0,
+      "common_mission_window_s": 600.0,
+      "replay_v15_ok": true,
+      "enable_terrain_aware_sblp": false,
+      "t56_cfg": {
+        "variant": "baseline",
+        "ta": false,
+        "obs": false,
+        "mem": false,
+        "len_cond": false,
+        "pool_size": 8,
+        "risk_lambda": 4.0,
+        "uniform_mix": 0.1
+      }
+    },
+    {
+      "tag": "N1_t56_a6",
+      "group": "N1",
+      "variant": "t56_a6",
+      "is_unseen": true,
+      "target_sim_s": 600.0,
+      "common_mission_window_s": 600.0,
+      "replay_v15_ok": true,
+      "enable_terrain_aware_sblp": true,
+      "t56_cfg": {
+        "variant": "t56_a6",
+        "ta": true,
+        "obs": true,
+        "mem": true,
+        "len_cond": true,
+        "pool_size": 8,
+        "risk_lambda": 4.0,
+        "uniform_mix": 0.1
+      }
+    },
+    {
+      "tag": "N2_baseline",
+      "group": "N2",
+      "variant": "baseline",
+      "is_unseen": true,
+      "target_sim_s": 600.0,
+      "common_mission_window_s": 600.0,
+      "replay_v15_ok": false,
+      "enable_terrain_aware_sblp": false,
+      "t56_cfg": {
+        "variant": "baseline",
+        "ta": false,
+        "obs": false,
+        "mem": false,
+        "len_cond": false,
+        "pool_size": 8,
+        "risk_lambda": 4.0,
+        "uniform_mix": 0.1
+      }
+    },
+    {
+      "tag": "N2_t56_a6",
+      "group": "N2",
+      "variant": "t56_a6",
+      "is_unseen": true,
+      "target_sim_s": 600.0,
+      "common_mission_window_s": 600.0,
+      "replay_v15_ok": true,
+      "enable_terrain_aware_sblp": true,
+      "t56_cfg": {
+        "variant": "t56_a6",
+        "ta": true,
+        "obs": true,
+        "mem": true,
+        "len_cond": true,
+        "pool_size": 8,
+        "risk_lambda": 4.0,
+        "uniform_mix": 0.1
+      }
+    },
+    {
+      "tag": "N3_baseline",
+      "group": "N3",
+      "variant": "baseline",
+      "is_unseen": true,
+      "target_sim_s": 600.0,
+      "common_mission_window_s": 600.0,
+      "replay_v15_ok": true,
+      "enable_terrain_aware_sblp": false,
+      "t56_cfg": {
+        "variant": "baseline",
+        "ta": false,
+        "obs": false,
+        "mem": false,
+        "len_cond": false,
+        "pool_size": 8,
+        "risk_lambda": 4.0,
+        "uniform_mix": 0.1
+      }
+    },
+    {
+      "tag": "N3_t56_a6",
+      "group": "N3",
+      "variant": "t56_a6",
+      "is_unseen": true,
+      "target_sim_s": 600.0,
+      "common_mission_window_s": 600.0,
+      "replay_v15_ok": true,
+      "enable_terrain_aware_sblp": true,
+      "t56_cfg": {
+        "variant": "t56_a6",
+        "ta": true,
+        "obs": true,
+        "mem": true,
+        "len_cond": true,
+        "pool_size": 8,
+        "risk_lambda": 4.0,
+        "uniform_mix": 0.1
+      }
+    },
+    {
+      "tag": "W3_baseline",
+      "group": "W3",
+      "variant": "baseline",
+      "is_unseen": false,
+      "target_sim_s": 600.0,
+      "common_mission_window_s": 600.0,
+      "replay_v15_ok": true,
+      "enable_terrain_aware_sblp": false,
+      "t56_cfg": {
+        "variant": "baseline",
+        "ta": false,
+        "obs": false,
+        "mem": false,
+        "len_cond": false,
+        "pool_size": 8,
+        "risk_lambda": 4.0,
+        "uniform_mix": 0.1
+      }
+    },
+    {
+      "tag": "W3_t56_a6",
+      "group": "W3",
+      "variant": "t56_a6",
+      "is_unseen": false,
+      "target_sim_s": 600.0,
+      "common_mission_window_s": 600.0,
+      "replay_v15_ok": true,
+      "enable_terrain_aware_sblp": true,
+      "t56_cfg": {
+        "variant": "t56_a6",
+        "ta": true,
+        "obs": true,
+        "mem": true,
+        "len_cond": true,
+        "pool_size": 8,
+        "risk_lambda": 4.0,
+        "uniform_mix": 0.1
+      }
+    },
+    {
+      "tag": "W5_baseline",
+      "group": "W5",
+      "variant": "baseline",
+      "is_unseen": false,
+      "target_sim_s": 1200.0,
+      "common_mission_window_s": 1200.0,
+      "replay_v15_ok": true,
+      "enable_terrain_aware_sblp": false,
+      "t56_cfg": {
+        "variant": "baseline",
+        "ta": false,
+        "obs": false,
+        "mem": false,
+        "len_cond": false,
+        "pool_size": 8,
+        "risk_lambda": 4.0,
+        "uniform_mix": 0.1
+      }
+    },
+    {
+      "tag": "W5_t56_a6",
+      "group": "W5",
+      "variant": "t56_a6",
+      "is_unseen": false,
+      "target_sim_s": 1200.0,
+      "common_mission_window_s": 1200.0,
+      "replay_v15_ok": true,
+      "enable_terrain_aware_sblp": true,
+      "t56_cfg": {
+        "variant": "t56_a6",
+        "ta": true,
+        "obs": true,
+        "mem": true,
+        "len_cond": true,
+        "pool_size": 8,
+        "risk_lambda": 4.0,
+        "uniform_mix": 0.1
+      }
+    }
+  ]
+}

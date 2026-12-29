@@ -1,0 +1,42 @@
+{
+  "N1_baseline": {
+    "ok": true,
+    "errors": []
+  },
+  "N1_t56_a6": {
+    "ok": true,
+    "errors": []
+  },
+  "N2_baseline": {
+    "ok": true,
+    "errors": []
+  },
+  "N2_t56_a6": {
+    "ok": true,
+    "errors": []
+  },
+  "N3_baseline": {
+    "ok": true,
+    "errors": []
+  },
+  "N3_t56_a6": {
+    "ok": true,
+    "errors": []
+  },
+  "W3_baseline": {
+    "ok": true,
+    "errors": []
+  },
+  "W3_t56_a6": {
+    "ok": true,
+    "errors": []
+  },
+  "W5_baseline": {
+    "ok": true,
+    "errors": []
+  },
+  "W5_t56_a6": {
+    "ok": true,
+    "errors": []
+  }
+}
