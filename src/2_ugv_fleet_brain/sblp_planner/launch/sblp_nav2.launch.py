@@ -46,6 +46,9 @@ def generate_launch_description():
     terrain_map = os.path.join(
         get_package_share_directory('bot_navigation'),
         'maps', 'continuous_planner_map.pgm')
+    terrain_dem = os.path.join(
+        get_package_share_directory('bot_navigation'),
+        'maps', 'synthetic_dem.bin')
     params_file = LaunchConfiguration('params_file')
     use_sim_time = LaunchConfiguration('use_sim_time')
     use_terrain_gating = LaunchConfiguration('use_terrain_gating')
@@ -63,6 +66,10 @@ def generate_launch_description():
     max_consecutive_aborts = LaunchConfiguration('max_consecutive_aborts')
     max_recovery_attempts = LaunchConfiguration('max_recovery_attempts')
     geofence_runtime_margin_m = LaunchConfiguration('geofence_runtime_margin_m')
+    enable_terrain_aware_sblp = LaunchConfiguration('enable_terrain_aware_sblp')
+    terrain_candidate_pool_size = LaunchConfiguration('terrain_candidate_pool_size')
+    terrain_risk_lambda = LaunchConfiguration('terrain_risk_lambda')
+    terrain_uniform_mix = LaunchConfiguration('terrain_uniform_mix')
 
     def _setup_sblp(context):
         ns = str(context.launch_configurations.get('namespace', '')).strip('/')
@@ -96,6 +103,11 @@ def generate_launch_description():
                     'max_consecutive_aborts': ParameterValue(max_consecutive_aborts, value_type=int),
                     'max_recovery_attempts': ParameterValue(max_recovery_attempts, value_type=int),
                     'geofence_runtime_margin_m': ParameterValue(geofence_runtime_margin_m, value_type=float),
+                    'enable_terrain_aware_sblp': ParameterValue(enable_terrain_aware_sblp, value_type=bool),
+                    'terrain_dem_path': terrain_dem,
+                    'terrain_candidate_pool_size': ParameterValue(terrain_candidate_pool_size, value_type=int),
+                    'terrain_risk_lambda': ParameterValue(terrain_risk_lambda, value_type=float),
+                    'terrain_uniform_mix': ParameterValue(terrain_uniform_mix, value_type=float),
                 }],
             )
         ]
@@ -124,5 +136,9 @@ def generate_launch_description():
         DeclareLaunchArgument('max_consecutive_aborts', default_value='3'),
         DeclareLaunchArgument('max_recovery_attempts', default_value='2'),
         DeclareLaunchArgument('geofence_runtime_margin_m', default_value='0.25'),
+        DeclareLaunchArgument('enable_terrain_aware_sblp', default_value='false'),
+        DeclareLaunchArgument('terrain_candidate_pool_size', default_value='8'),
+        DeclareLaunchArgument('terrain_risk_lambda', default_value='4.0'),
+        DeclareLaunchArgument('terrain_uniform_mix', default_value='0.10'),
         OpaqueFunction(function=_setup_sblp),
     ])

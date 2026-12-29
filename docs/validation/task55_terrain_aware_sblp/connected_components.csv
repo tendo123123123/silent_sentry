@@ -1,0 +1,16 @@
+region,rank,area_m2,pct_of_region,is_largest
+alpha,1,54435.0,60.483,True
+alpha,2,656.0,0.729,False
+alpha,3,587.0,0.652,False
+alpha,4,532.0,0.591,False
+alpha,5,42.0,0.047,False
+beta,1,66395.0,73.772,True
+beta,2,214.0,0.238,False
+beta,3,31.0,0.034,False
+beta,4,4.0,0.004,False
+beta,5,4.0,0.004,False
+gamma,1,53064.0,58.96,True
+gamma,2,3796.0,4.218,False
+gamma,3,427.0,0.474,False
+gamma,4,372.0,0.413,False
+gamma,5,334.0,0.371,False

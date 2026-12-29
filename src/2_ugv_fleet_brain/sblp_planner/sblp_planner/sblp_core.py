@@ -447,6 +447,21 @@ class SBLPConfig:
                                  (100.0, 75.0), (-100.0, 75.0)])
     # Rotated vehicle FULL collision bounds in base_footprint frame (includes rgb_camera x_max=+0.700)
     footprint_bounds: tuple[float, float, float, float] = ALPHA_FULL_COLLISION_BOUNDS
+    # Task 55 TA-SBLP (opt-in; False preserves exact original Task 54 behavior & RNG stream!)
+    enable_terrain_aware_sblp: bool = False
+    terrain_candidate_pool_size: int = 8
+    terrain_risk_lambda: float = 4.0
+    terrain_uniform_mix: float = 0.10
+    terrain_max_candidate_draws: int = 64
+    terrain_enable_swept_footprint: bool = True
+    terrain_enable_directional_risk: bool = True
+    terrain_enable_approach_exit: bool = True
+    terrain_enable_local_obs_overlay: bool = False
+    terrain_risk_weight: float = 0.25
+    terrain_heading_weight: float = 0.20
+    terrain_roughness_weight: float = 0.12
+    terrain_clearance_weight: float = 0.10
+    terrain_exit_weight: float = 0.08
 
 
 @dataclass
@@ -454,12 +469,13 @@ class Waypoint:
     x: float
     y: float
     yaw: float
-    source: str          # "levy_flight" | "recovery"
+    source: str          # "levy_flight" | "ta_levy_flight" | "recovery"
     attempts: int        # rejection-sampler iterations used
     step_len: float      # drawn Lévy step length (m)
     turn_angle: float    # heading change from current yaw (rad)
     rejection_reasons: dict = field(default_factory=dict)
     terrain_gate_result: str = 'NOT_CONFIGURED'
+    ta_audit: dict = field(default_factory=dict)
 
 
 # ── SBLP core ───────────────────────────────────────────────────────────────
@@ -470,17 +486,23 @@ class NoValidWaypoint(RuntimeError):
 class SBLPCore:
     def __init__(self, config: SBLPConfig | None = None,
                  rng: random.Random | None = None,
-                 terrain_cost_fn=None):
+                 terrain_cost_fn=None,
+                 terrain_feature_map=None,
+                 select_rng: random.Random | None = None):
         """``terrain_cost_fn(x, y) -> float in [0, 1]`` (1 = lethal), optional.
 
         When provided, waypoint candidates whose terrain cost exceeds
-        ``config.terrain_cost_threshold`` are rejected, so the Lévy patrol never
-        selects a goal on impassable slopes. When ``None``, terrain gating is
-        skipped (geo-fence only).
+        ``config.terrain_cost_threshold`` are rejected. When ``enable_terrain_aware_sblp``
+        is True and ``terrain_feature_map`` is supplied, TA-SBLP generates a bounded
+        stochastic pool using ``self.rng``, evaluates swept-footprint + directional
+        slope + approach/exit risk, and draws a risk-weighted candidate via
+        ``self.select_rng`` (keeping proposal RNG cleanly decoupled).
         """
         self.cfg = config or SBLPConfig()
         self.rng = rng or random.Random()
+        self.select_rng = select_rng or random.Random(135792468)
         self.terrain_cost_fn = terrain_cost_fn
+        self.terrain_feature_map = terrain_feature_map
         # Runtime-mutable fields (stretched by Base Station micro-bursts).
         self.beta = float(self.cfg.levy_beta)
         self.l_max = float(self.cfg.l_max)
@@ -588,12 +610,125 @@ class SBLPCore:
         d = self.rng.gauss(0.0, self.cfg.turn_sigma_rad)
         return math.atan2(math.sin(d), math.cos(d))  # wrap to [-pi, pi]
 
+    def _generate_waypoint_ta(self, x: float, y: float, yaw: float) -> Waypoint:
+        """Task 55 P4: Risk-weighted stochastic candidate-pool selection (TA-SBLP)."""
+        from sblp_planner.terrain_route_evaluator import RouteEvalConfig, evaluate_route
+        from sblp_planner.terrain_traversability import TraversabilityConfig
+
+        tcfg = TraversabilityConfig(
+            lethal_cost_threshold=float(self.cfg.terrain_cost_threshold),
+            w_long_slope=max(0.0, float(self.cfg.terrain_risk_weight)),
+            w_cross_slope=max(0.0, float(self.cfg.terrain_heading_weight)),
+            w_roughness=max(0.0, float(self.cfg.terrain_roughness_weight)),
+            w_bottleneck=max(0.0, float(self.cfg.terrain_clearance_weight)),
+            w_exit=max(0.0, float(self.cfg.terrain_exit_weight)),
+        )
+        rcfg = RouteEvalConfig(
+            trav=tcfg,
+            footprint_bounds=self.cfg.footprint_bounds,
+            enable_swept_footprint=bool(self.cfg.terrain_enable_swept_footprint),
+            enable_directional_risk=bool(self.cfg.terrain_enable_directional_risk),
+            enable_approach_exit=bool(self.cfg.terrain_enable_approach_exit),
+            enable_local_obs_overlay=bool(self.cfg.terrain_enable_local_obs_overlay),
+        )
+        pool_target = max(1, int(self.cfg.terrain_candidate_pool_size))
+        max_draws = max(pool_target, int(self.cfg.terrain_max_candidate_draws))
+        lam = max(0.0, float(self.cfg.terrain_risk_lambda))
+        umix = max(0.0, min(1.0, float(self.cfg.terrain_uniform_mix)))
+
+        reasons: dict[str, int] = {}
+        eligible: list[dict] = []
+        proposals: list[dict] = []
+
+        for draw_idx in range(1, max_draws + 1):
+            step = self.sample_levy_step()
+            turn = self.sample_turn_angle()
+            heading = yaw + turn
+            cx = x + step * math.cos(heading)
+            cy = y + step * math.sin(heading)
+            ok_geo, r_geo = self._route_check_detail(x, y, cx, cy, target_yaw=heading)
+            if not ok_geo:
+                reasons[r_geo] = reasons.get(r_geo, 0) + 1
+                proposals.append({
+                    'i': draw_idx, 'l': round(step, 3), 'turn': round(turn, 4),
+                    'xy': [round(cx, 3), round(cy, 3)], 'eligible': False, 'reason': r_geo, 'risk': 1.0,
+                })
+                continue
+            ev = evaluate_route(self.terrain_feature_map, self.polygon, x, y, yaw, cx, cy, heading, cfg=rcfg)
+            if not ev['eligible']:
+                r_ta = str(ev['reason'])
+                reasons[r_ta] = reasons.get(r_ta, 0) + 1
+                proposals.append({
+                    'i': draw_idx, 'l': round(step, 3), 'turn': round(turn, 4),
+                    'xy': [round(cx, 3), round(cy, 3)], 'eligible': False, 'reason': r_ta, 'risk': 1.0,
+                })
+                continue
+            rec = {
+                'i': draw_idx, 'step': step, 'turn': turn, 'heading': heading,
+                'x': cx, 'y': cy, 'ev': ev, 'risk': float(ev['risk']),
+            }
+            eligible.append(rec)
+            proposals.append({
+                'i': draw_idx, 'l': round(step, 3), 'turn': round(turn, 4),
+                'xy': [round(cx, 3), round(cy, 3)], 'eligible': True, 'reason': 'ok',
+                'risk': round(float(ev['risk']), 4),
+                'turn_deg': ev.get('approach_turn_deg'),
+                'exit_ok': ev.get('exit_ok_frac'),
+            })
+            if len(eligible) >= pool_target:
+                break
+
+        if not eligible:
+            # P4.3: No unchecked centroid fallback — explicit bounded hold!
+            raise NoValidWaypoint(f'TA-SBLP candidate exhaustion after {max_draws} draws ({reasons})')
+
+        # Numerically stable softmax + small uniform mixture to preserve exploration diversity
+        min_r = min(c['risk'] for c in eligible)
+        exps = [math.exp(-lam * (c['risk'] - min_r)) for c in eligible]
+        z_sum = sum(exps) or 1.0
+        n_el = len(eligible)
+        probs = [(1.0 - umix) * (e / z_sum) + umix * (1.0 / n_el) for e in exps]
+
+        u_sel = self.select_rng.random()
+        acc = 0.0
+        chosen_idx = n_el - 1
+        for k, pr in enumerate(probs):
+            acc += pr
+            if u_sel <= acc:
+                chosen_idx = k
+                break
+        ch = eligible[chosen_idx]
+        audit = {
+            'pool_target': pool_target,
+            'pool_eligible': n_el,
+            'draws_used': len(proposals),
+            'risk_lambda': lam,
+            'uniform_mix': umix,
+            'selected_draw_i': ch['i'],
+            'selected_risk': round(ch['risk'], 5),
+            'selected_prob': round(probs[chosen_idx], 5),
+            'selected_class': ch['ev'].get('class'),
+            'selected_approach_turn_deg': ch['ev'].get('approach_turn_deg'),
+            'selected_exit_ok_frac': ch['ev'].get('exit_ok_frac'),
+            'probs': [round(p, 4) for p in probs],
+            'proposals': proposals[:24],  # bounded compact trace for Replay v14
+        }
+        return Waypoint(
+            ch['x'], ch['y'], ch['heading'], 'ta_levy_flight',
+            len(proposals), ch['step'], ch['turn'],
+            rejection_reasons=reasons,
+            terrain_gate_result='TA_PASS',
+            ta_audit=audit,
+        )
+
     def generate_waypoint(self, x: float, y: float, yaw: float) -> Waypoint:
         """Rejection-sample the next geo-fenced, footprint-aware Lévy waypoint.
 
-        Candidates and centroid recovery use the same rotated-footprint,
-        direct-segment, and terrain checks. Raise NoValidWaypoint if both fail.
+        When ``cfg.enable_terrain_aware_sblp`` is False (default), executes the
+        exact original Task 54 algorithm and RNG stream unchanged.
         """
+        if self.cfg.enable_terrain_aware_sblp and self.terrain_feature_map is not None:
+            return self._generate_waypoint_ta(x, y, yaw)
         attempts = 0
         reasons: dict[str, int] = {}
         t_gate = 'PASS' if self.terrain_cost_fn is not None else 'NOT_CONFIGURED'

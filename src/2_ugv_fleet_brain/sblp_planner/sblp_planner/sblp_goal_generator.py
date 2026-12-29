@@ -91,6 +91,18 @@ class SBLPGoalGenerator(Node):
         self.declare_parameter('local_cluster_radius_m', 2.0)
         self.declare_parameter('recovery_progress_m', 2.0)
         self.declare_parameter('geofence_runtime_margin_m', 0.25)
+        # Task 55 TA-SBLP (opt-in; False preserves exact Task 54 baseline behavior!)
+        self.declare_parameter('enable_terrain_aware_sblp', False)
+        self.declare_parameter('terrain_dem_path', '')
+        self.declare_parameter('terrain_candidate_pool_size', 8)
+        self.declare_parameter('terrain_risk_lambda', 4.0)
+        self.declare_parameter('terrain_uniform_mix', 0.10)
+        self.declare_parameter('terrain_max_candidate_draws', 64)
+        self.declare_parameter('terrain_risk_weight', 0.25)
+        self.declare_parameter('terrain_heading_weight', 0.20)
+        self.declare_parameter('terrain_roughness_weight', 0.12)
+        self.declare_parameter('terrain_clearance_weight', 0.10)
+        self.declare_parameter('terrain_exit_weight', 0.08)
 
         gp = self.get_parameter
         seed = gp('seed').value
@@ -118,9 +130,20 @@ class SBLPGoalGenerator(Node):
             terrain_cost_threshold=gp('terrain_cost_threshold').value,
             terrain_path_resolution_m=gp('terrain_path_resolution_m').value,
             geofence_polygon=reshape_flat_polygon(list(gp('geofence_polygon').value)),
+            enable_terrain_aware_sblp=bool(gp('enable_terrain_aware_sblp').value),
+            terrain_candidate_pool_size=max(1, int(gp('terrain_candidate_pool_size').value)),
+            terrain_risk_lambda=max(0.0, float(gp('terrain_risk_lambda').value)),
+            terrain_uniform_mix=max(0.0, min(1.0, float(gp('terrain_uniform_mix').value))),
+            terrain_max_candidate_draws=max(1, int(gp('terrain_max_candidate_draws').value)),
+            terrain_risk_weight=max(0.0, float(gp('terrain_risk_weight').value)),
+            terrain_heading_weight=max(0.0, float(gp('terrain_heading_weight').value)),
+            terrain_roughness_weight=max(0.0, float(gp('terrain_roughness_weight').value)),
+            terrain_clearance_weight=max(0.0, float(gp('terrain_clearance_weight').value)),
+            terrain_exit_weight=max(0.0, float(gp('terrain_exit_weight').value)),
         )
 
         terrain_fn = None
+        terrain_fmap = None
         if gp('use_terrain_gating').value:
             path = gp('terrain_costmap_path').value
             costmap = load_terrain_costmap(
@@ -130,12 +153,31 @@ class SBLPGoalGenerator(Node):
                 resolution=gp('terrain_resolution').value,
                 flip_y=gp('terrain_flip_y').value)
             terrain_fn = costmap.cost_at
-            self.get_logger().info(
-                f'SBLP: terrain gating ON (costmap: {path}, '
-                f'flip_y={gp("terrain_flip_y").value}, '
-                f'threshold={gp("terrain_cost_threshold").value})')
+            if config.enable_terrain_aware_sblp:
+                from sblp_planner.terrain_features import build_terrain_feature_map, load_dem_bin
+                dem_path = str(gp('terrain_dem_path').value or '').strip()
+                if not dem_path:
+                    raise ValueError('enable_terrain_aware_sblp=True requires terrain_dem_path')
+                raw_dem = load_dem_bin(dem_path)
+                terrain_fmap = build_terrain_feature_map(
+                    costmap, raw_dem,
+                    lethal_threshold=float(config.terrain_cost_threshold),
+                    footprint_radius_m=0.81,
+                )
+                self.get_logger().info(
+                    f'SBLP: TA-SBLP ON (pool={config.terrain_candidate_pool_size}, '
+                    f'lambda={config.terrain_risk_lambda}, umix={config.terrain_uniform_mix}, dem={dem_path})')
+            else:
+                self.get_logger().info(
+                    f'SBLP: terrain gating ON (costmap: {path}, '
+                    f'flip_y={gp("terrain_flip_y").value}, '
+                    f'threshold={gp("terrain_cost_threshold").value})')
 
-        self.core = SBLPCore(config, rng=rng, terrain_cost_fn=terrain_fn)
+        sel_rng = random.Random(int(seed) ^ 0x55AA55AA) if (seed is not None and seed >= 0) else random.Random()
+        self.core = SBLPCore(
+            config, rng=rng, terrain_cost_fn=terrain_fn,
+            terrain_feature_map=terrain_fmap, select_rng=sel_rng,
+        )
         self.session = SBLPSessionManager(
             session_id=self.session_id,
             seed=self.seed,
@@ -583,6 +625,9 @@ class SBLPGoalGenerator(Node):
         if origin_pose is not None:
             extra_ev['origin_xy'] = [round(origin_pose[0], 4), round(origin_pose[1], 4)]
             extra_ev['origin_yaw_rad'] = round(origin_pose[2], 5)
+        ta_aud = getattr(wp, 'ta_audit', None)
+        if ta_aud:
+            extra_ev['ta_audit'] = ta_aud
         self._publish_event(rec, 'DISPATCHED', extra=extra_ev)
         self._publish_session_state('dispatched')
         self.get_logger().info(

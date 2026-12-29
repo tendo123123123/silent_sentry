@@ -1,0 +1,4 @@
+config,suc_total,suc_kept,suc_rejected,suc_retention_pct,ab_total,ab_kept,ab_rejected,ab_rejection_pct,mean_suc_risk,mean_ab_risk
+T1_swept_only,54,50,4,92.6,25,20,5,20.0,0.075,0.1153
+T2_swept_dir,54,50,4,92.6,25,20,5,20.0,0.4034,0.4823
+T3_full,54,50,4,92.6,25,20,5,20.0,0.4452,0.5392
