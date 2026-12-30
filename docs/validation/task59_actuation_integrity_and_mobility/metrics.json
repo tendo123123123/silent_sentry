@@ -1,0 +1,72 @@
+{
+  "task": "task59_actuation_integrity_and_mobility",
+  "code_commit": "f75838cfb0817514d2f9c430ad0235ea89738f56",
+  "j4_j5_preserved_unused": true,
+  "t58_a5_promoted_to_default": false,
+  "n_sessions": 6,
+  "n_robot_runs": 18,
+  "comparison": [
+    {
+      "label": "T58 baseline",
+      "n_robot_runs": 9,
+      "stoch_suc_le2m": 21,
+      "stoch_suc_le1m": 4,
+      "phys_path_m": 880.42,
+      "phys_moving_s": 2582.1,
+      "safe_hold_s": 1182.12,
+      "zero_motion_runs": 0
+    },
+    {
+      "label": "T58 t58_a5",
+      "n_robot_runs": 9,
+      "stoch_suc_le2m": 26,
+      "stoch_suc_le1m": 12,
+      "phys_path_m": 784.01,
+      "phys_moving_s": 2087.08,
+      "safe_hold_s": 1895.36,
+      "zero_motion_runs": 2
+    },
+    {
+      "label": "T59 baseline",
+      "n_robot_runs": 9,
+      "stoch_suc_le2m": 31,
+      "stoch_suc_le1m": 9,
+      "phys_path_m": 1082.59,
+      "phys_moving_s": 3046.57,
+      "safe_hold_s": 820.65,
+      "zero_motion_runs": 0
+    },
+    {
+      "label": "T59 t59_a3",
+      "n_robot_runs": 9,
+      "stoch_suc_le2m": 41,
+      "stoch_suc_le1m": 15,
+      "phys_path_m": 1224.66,
+      "phys_moving_s": 3268.27,
+      "safe_hold_s": 986.55,
+      "zero_motion_runs": 0
+    }
+  ],
+  "total_preflight_restarts": 1,
+  "total_zero_motion_runs": 0,
+  "total_crossings": 0,
+  "total_speed_cap_violations": 0,
+  "all_final_stops_verified": true,
+  "post_gz_pubs": {
+    "alpha_imu": 0,
+    "alpha_navsat": 342,
+    "beta_imu": 0,
+    "beta_navsat": 81,
+    "gamma_imu": 0,
+    "gamma_navsat": 153
+  },
+  "replay_v18_all_ok": true,
+  "figures": [
+    "01_actuation_probe_root_cause.png",
+    "02_task58_recovery_classification.png",
+    "03_paired_j1_j3_productivity.png",
+    "04_fleet_simultaneous_activity.png",
+    "05_sensor_coverage_and_safe_hold.png",
+    "06_emcon_diagnostics_summary.png"
+  ]
+}

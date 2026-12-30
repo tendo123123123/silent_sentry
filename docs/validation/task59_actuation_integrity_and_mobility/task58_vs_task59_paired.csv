@@ -1,0 +1,5 @@
+label,n_robot_runs,stoch_suc_le2m,stoch_suc_le1m,phys_path_m,phys_moving_s,safe_hold_s,zero_motion_runs
+T58 baseline,9,21,4,880.42,2582.1,1182.12,0
+T58 t58_a5,9,26,12,784.01,2087.08,1895.36,2
+T59 baseline,9,31,9,1082.59,3046.57,820.65,0
+T59 t59_a3,9,41,15,1224.66,3268.27,986.55,0

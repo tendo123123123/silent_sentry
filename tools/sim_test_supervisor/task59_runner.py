@@ -278,7 +278,19 @@ def _enrich_t59(sdir: Path, *, target_sim_s: float, variant: str, grp: str) -> d
         wd_by_bot[b] = next((float(e["sim_s"]) for e in wd_evs if e.get("state") == "WATCHDOG_TRIGGERED" and e.get("sim_s") is not None), None)
         term_by_bot[b] = sr
 
-    first_acts = [min((t for t, s in timelines[b] if s == "ACTIVE" and t >= ws_list[i] - 10.0), default=ws_list[i]) for i, b in enumerate(bots)]
+    first_acts = []
+    for i, b in enumerate(bots):
+        ws_i = ws_list[i]
+        cur_state = None
+        for t, s in timelines[b]:
+            if t <= ws_i:
+                cur_state = s
+            else:
+                break
+        if cur_state == "ACTIVE":
+            first_acts.append(ws_i)
+        else:
+            first_acts.append(min((t for t, s in timelines[b] if s == "ACTIVE" and t >= ws_i), default=ws_i))
     m_ws = max(first_acts) if first_acts else (max(ws_list) if ws_list else 0.0)
     m_we = min(max(sr_list) if sr_list else (max(we_list) if we_list else 0.0), m_ws + float(target_sim_s))
     m_ws_ns, m_we_ns = int(round(m_ws * 1e9)), int(round(m_we * 1e9))
@@ -403,7 +415,7 @@ def _enrich_t59(sdir: Path, *, target_sim_s: float, variant: str, grp: str) -> d
     out["replay_v18"] = rv18
     (sdir / "task59_summary.json").write_text(json.dumps(out, indent=2) + "\n")
     print(
-        f"  [T59 {sdir.name}] v18={rv18.get('ok')}(aud={rv18.get('ta_audited',0)}) "
+        f"  [T59 {sdir.name}] v18={rv18.get('ok')}(aud={rv18.get('audited_from_events',0)}/{rv18.get('expected_from_trace',0)}) "
         f"cons={out['consistency_v3']['ok']} mov3={mov_v3['MOV_3_VERIFIED_s']:.1f}s "
         f"mov0={mov_v3['MOV_0_VERIFIED_s']:.1f}s unk={mov_v3['UNKNOWN_FLEET_STATE_s']:.1f}s "
         f"path={sum(per_bot[b]['phys_path_m'] for b in bots):.1f}m "

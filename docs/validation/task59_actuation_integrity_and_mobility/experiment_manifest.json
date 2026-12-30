@@ -1,0 +1,30 @@
+{
+  "task": "task59",
+  "code_commit": "f75838cfb0817514d2f9c430ad0235ea89738f56",
+  "campaign_id": "T59_campaign_20261230T165229Z",
+  "specs": "J1:baseline:600,J1:t59_a3:600,J2:t59_a3:600,J2:baseline:600,J3:baseline:600,J3:t59_a3:600",
+  "reserved_unused_seeds": {
+    "J4": [
+      4931,
+      5003,
+      5101
+    ],
+    "J5": [
+      5209,
+      5303,
+      5413
+    ]
+  },
+  "localization_profile": "task24",
+  "zero_delta_debounce_s": 0.1,
+  "short_escape_arcs": false,
+  "max_speed_mps": 0.5,
+  "figures": [
+    "01_actuation_probe_root_cause.png",
+    "02_task58_recovery_classification.png",
+    "03_paired_j1_j3_productivity.png",
+    "04_fleet_simultaneous_activity.png",
+    "05_sensor_coverage_and_safe_hold.png",
+    "06_emcon_diagnostics_summary.png"
+  ]
+}
