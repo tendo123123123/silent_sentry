@@ -22,12 +22,15 @@ sys.path.insert(0, str(REPO / "tools/sim_test_supervisor"))
 from task57_replay_v16 import reconstruct_selected_index, verify_async_sblp_fleet_v16  # noqa: E402
 
 
-def recompute_ta_probs(risks: list[float], risk_lambda: float, uniform_mix: float) -> list[float]:
+def recompute_ta_probs(risks: list[float], risk_lambda: float, uniform_mix: float, steps: list[float] | None = None) -> list[float]:
     n = len(risks)
     if n == 0:
         return []
     r_min = min(risks)
-    raw = [math.exp(-risk_lambda * (r - r_min)) for r in risks]
+    if steps is not None and len(steps) == n and n >= 2:
+        raw = [math.exp(-risk_lambda * (r - r_min)) * (1.0 + 0.015 * min(float(st), 40.0)) for r, st in zip(risks, steps)]
+    else:
+        raw = [math.exp(-risk_lambda * (r - r_min)) for r in risks]
     s = sum(raw) or 1.0
     return [(1.0 - uniform_mix) * (w / s) + uniform_mix / n for w in raw]
 
@@ -86,14 +89,19 @@ def verify_ta_audit_v17(
         return errs + [f"prob_sum_invalid:{wp_id}"]
 
     # Recompute probabilities directly from archived risks + risk_lambda + uniform_mix!
+    # Allow matching either plain softmax or sblp_core's exact length-conditioned weighting.
     lam = aud.get("risk_lambda")
     umix = aud.get("uniform_mix")
     if lam is not None and umix is not None:
-        exp_probs = recompute_ta_probs([float(p["risk"]) for p in elig_ps], float(lam), float(umix))
-        for k, (got, exp) in enumerate(zip(probs, exp_probs)):
-            if abs(float(got) - exp) > 2e-3:
-                errs.append(f"prob_recompute_mismatch:{wp_id}:k={k}:got={got}:exp={exp:.6f}")
-                break
+        rks = [float(p["risk"]) for p in elig_ps]
+        exp_plain = recompute_ta_probs(rks, float(lam), float(umix))
+        steps = [float(p["l"]) for p in elig_ps] if all(p.get("l") is not None for p in elig_ps) else None
+        exp_lc = recompute_ta_probs(rks, float(lam), float(umix), steps=steps) if steps is not None else exp_plain
+        ok_plain = all(abs(float(g) - e) <= 2e-3 for g, e in zip(probs, exp_plain))
+        ok_lc = all(abs(float(g) - e) <= 2e-3 for g, e in zip(probs, exp_lc))
+        if not (ok_plain or ok_lc):
+            k0 = next((k for k, (g, e) in enumerate(zip(probs, exp_lc)) if abs(float(g) - e) > 2e-3), 0)
+            errs.append(f"prob_recompute_mismatch:{wp_id}:k={k0}:got={probs[k0]}:exp_lc={exp_lc[k0]:.6f}:exp_plain={exp_plain[k0]:.6f}")
 
     sel_i = aud.get("selected_draw_i")
     elig_ids = [p.get("i") for p in elig_ps]

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "code_commit": "516f3714350e95de3f24ef09cd5204bcb7d74200",
+  "session_count": 6,
+  "replay_v17_pass_count": 6,
+  "consistency_v3_pass_count": 6,
+  "blank_revisit_rows": 0,
+  "risk_discrimination": [
+    {
+      "bucket": "dev_status",
+      "n_pos": 0,
+      "n_neg": 0,
+      "roc_auc": ""
+    },
+    {
+      "bucket": "heldout_status",
+      "n_pos": 17,
+      "n_neg": 34,
+      "roc_auc": 0.7734
+    },
+    {
+      "bucket": "heldout_phys",
+      "n_pos": 25,
+      "n_neg": 26,
+      "roc_auc": 0.74
+    },
+    {
+      "bucket": "all_status",
+      "n_pos": 17,
+      "n_neg": 34,
+      "roc_auc": 0.7734
+    },
+    {
+      "bucket": "all_phys",
+      "n_pos": 25,
+      "n_neg": 26,
+      "roc_auc": 0.74
+    }
+  ],
+  "aggregates": [
+    {
+      "split": "heldout",
+      "variant": "baseline",
+      "sessions": 3,
+      "window_s": 1800.0,
+      "MOV_3_VERIFIED_s": 400.21,
+      "MOV_0_VERIFIED_s": 190.23,
+      "UNKNOWN_FLEET_STATE_s": 0.0,
+      "stoch_suc": 30,
+      "stoch_total": 51,
+      "le2m": 21,
+      "le1m": 4,
+      "gt10m": 0,
+      "path_m": 880.42,
+      "mov_s": 2582.1,
+      "ref_cov_m2": 13068.0,
+      "zero_motion_robot_runs": 0,
+      "nw_events": 8,
+      "crossings": 0,
+      "emcon_clamps": 0
+    },
+    {
+      "split": "heldout",
+      "variant": "t58_a5",
+      "sessions": 3,
+      "window_s": 1800.0,
+      "MOV_3_VERIFIED_s": 27.62,
+      "MOV_0_VERIFIED_s": 585.33,
+      "UNKNOWN_FLEET_STATE_s": 3.15,
+      "stoch_suc": 34,
+      "stoch_total": 54,
+      "le2m": 26,
+      "le1m": 12,
+      "gt10m": 0,
+      "path_m": 784.01,
+      "mov_s": 2087.08,
+      "ref_cov_m2": 10400.0,
+      "zero_motion_robot_runs": 2,
+      "nw_events": 10,
+      "crossings": 0,
+      "emcon_clamps": 0
+    }
+  ]
+}

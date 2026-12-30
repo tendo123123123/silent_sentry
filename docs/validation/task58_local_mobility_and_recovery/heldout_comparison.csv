@@ -1,0 +1,3 @@
+split,variant,sessions,window_s,MOV_3_VERIFIED_s,MOV_0_VERIFIED_s,UNKNOWN_FLEET_STATE_s,stoch_suc,stoch_total,le2m,le1m,gt10m,path_m,mov_s,ref_cov_m2,zero_motion_robot_runs,nw_events,crossings,emcon_clamps
+heldout,baseline,3,1800.0,400.21,190.23,0.0,30,51,21,4,0,880.42,2582.1,13068.0,0,8,0,0
+heldout,t58_a5,3,1800.0,27.62,585.33,3.15,34,54,26,12,0,784.01,2087.08,10400.0,2,10,0,0
