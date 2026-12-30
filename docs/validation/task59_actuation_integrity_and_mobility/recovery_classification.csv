@@ -1,0 +1,17 @@
+session,bot,wp_id,source,status,step_len_m,goal_x,goal_y,start_gt_x,start_gt_y,duration_s,cmd_nz_in_win,max_wheel_in_win_rad_s,max_wheel_session_rad_s,gt_path_in_win_m,gt_disp_in_win_m,loc_err_at_start_m,min_phys_err_m,end_phys_err_m,classification
+J1_baseline,gamma,J1_baseline_gamma_seed4211_w005,recovery_corridor_retrace,ABORTED,3.042,279.637,3.811,276.044,6.143,4.1,38,0.00012,3.69774,0.0,0.0,1.254,4.2829,4.28299,ZERO_WHEEL_RESPONSE_IN_WINDOW
+J1_baseline,gamma,J1_baseline_gamma_seed4211_w006,recovery_corridor_retrace,ABORTED,5.675,281.868,2.412,276.044,6.143,4.15,0,0.0,3.69774,0.0,0.0,1.254,6.9167,6.91666,PHYSICALLY_STUCK_LOW_MOTION
+J1_t58_a5,beta,J1_t58_a5_beta_seed4111_w004,recovery_diverse_radial,ABORTED,4.0,1.311,1.361,5.019,0.057,43.2,2138,1e-05,9e-05,0.0,0.0,0.156,3.9297,3.92966,ACTUATION_UNAVAILABLE
+J1_t58_a5,beta,J1_t58_a5_beta_seed4111_w005,recovery_diverse_radial,ABORTED,4.0,8.76,-1.557,5.019,0.057,43.15,2140,1e-05,9e-05,0.0,0.0,0.156,4.0752,4.07526,ACTUATION_UNAVAILABLE
+J2_t58_a5,alpha,J2_t58_a5_alpha_seed4327_w004,recovery_diverse_radial,ABORTED,4.0,-338.823,-1.399,-334.783,-0.007,43.1,3118,1e-05,4e-05,0.0001,0.0001,0.291,4.2733,4.27335,ACTUATION_UNAVAILABLE
+J2_t58_a5,alpha,J2_t58_a5_alpha_seed4327_w005,recovery_diverse_radial,ABORTED,4.0,-331.197,1.02,-334.783,-0.007,43.1,3162,1e-05,4e-05,0.0001,0.0001,0.291,3.7293,3.7293,ACTUATION_UNAVAILABLE
+J3_baseline,beta,J3_baseline_beta_seed4721_w006,recovery_corridor_retrace,ABORTED,3.445,9.353,-16.315,5.196,-14.384,4.16,0,0.22776,3.5767,0.0,0.0,1.224,4.5836,4.58361,PHYSICALLY_STUCK_LOW_MOTION
+J3_baseline,beta,J3_baseline_beta_seed4721_w007,recovery_corridor_retrace,ABORTED,6.287,12.344,-15.805,5.196,-14.384,4.13,0,0.57003,3.5767,0.0005,0.0004,1.224,7.2883,7.28836,PHYSICALLY_STUCK_LOW_MOTION
+J3_baseline,gamma,J3_baseline_gamma_seed4813_w007,recovery_diverse_radial,ABORTED,4.0,348.06,-2.853,339.886,-20.651,43.16,2200,1.06937,5.76205,0.0256,0.0163,15.592,19.5845,19.59113,LOCALIZATION_DRIFT_CONTAMINATED
+J3_baseline,gamma,J3_baseline_gamma_seed4813_w008,recovery_diverse_radial,ABORTED,4.0,342.865,-5.091,339.869,-20.65,43.16,2265,1.55786,5.76205,0.1104,0.0022,15.599,15.8442,15.84612,LOCALIZATION_DRIFT_CONTAMINATED
+J3_t58_a5,alpha,J3_t58_a5_alpha_seed4621_w013,recovery_corridor_retrace,ABORTED,3.37,-320.599,-6.196,-315.342,-6.295,4.1,0,0.62564,3.63116,0.0002,0.0001,2.004,5.2574,5.25751,PHYSICALLY_STUCK_LOW_MOTION
+J3_t58_a5,alpha,J3_t58_a5_alpha_seed4621_w014,recovery_corridor_retrace,ABORTED,6.001,-323.226,-5.963,-315.342,-6.294,4.16,0,0.40989,3.63116,0.0002,0.0001,2.004,7.8905,7.89052,PHYSICALLY_STUCK_LOW_MOTION
+J3_t58_a5,beta,J3_t58_a5_beta_seed4721_w004,recovery_diverse_radial,ABORTED,4.0,6.264,-3.418,7.614,1.079,4.14,0,0.0,1.51376,0.0,0.0,0.751,4.696,4.696,PHYSICALLY_STUCK_LOW_MOTION
+J3_t58_a5,beta,J3_t58_a5_beta_seed4721_w005,recovery_diverse_radial,ABORTED,4.0,9.057,4.078,7.614,1.079,4.1,0,0.0,1.51376,0.0,0.0,0.751,3.3279,3.3279,PHYSICALLY_STUCK_LOW_MOTION
+J3_t58_a5,gamma,J3_t58_a5_gamma_seed4813_w009,recovery_diverse_radial,ABORTED,4.0,389.906,-7.938,388.783,-16.443,47.06,2748,1.55786,4.83591,0.6364,0.0776,7.13,8.5795,8.61557,LOCALIZATION_DRIFT_CONTAMINATED
+J3_t58_a5,gamma,J3_t58_a5_gamma_seed4813_w010,recovery_diverse_radial,ABORTED,4.0,382.589,-10.439,388.71,-16.47,43.2,2739,1.56652,4.83591,0.1966,0.039,7.689,8.5563,8.55627,LOCALIZATION_DRIFT_CONTAMINATED

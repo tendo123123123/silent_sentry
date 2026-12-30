@@ -110,6 +110,7 @@ class SBLPGoalGenerator(Node):
         self.declare_parameter('enable_local_obstacle_evidence', False)
         self.declare_parameter('enable_traversal_memory', False)
         self.declare_parameter('enable_length_conditioned_selection', False)
+        self.declare_parameter('reject_infeasible_initial_arc', False)
         self.declare_parameter('obstacle_cloud_topic', 'scan/obstacles')
         self.declare_parameter('candidate_log_path', '')
 
@@ -152,6 +153,7 @@ class SBLPGoalGenerator(Node):
             terrain_enable_local_obs_overlay=bool(gp('enable_local_obstacle_evidence').value),
             terrain_enable_traversal_memory=bool(gp('enable_traversal_memory').value),
             terrain_enable_length_conditioned_selection=bool(gp('enable_length_conditioned_selection').value),
+            terrain_reject_infeasible_initial_arc=bool(gp('reject_infeasible_initial_arc').value),
         )
 
         terrain_fn = None

@@ -150,6 +150,7 @@ class RouteEvalConfig:
     exit_n_dirs: int = 8
     ref_approach_turn_rad: float = math.pi
     allow_occupied_start_escape: bool = False  # Task 56 P0.3/P0.4 recovery aid when start grazes lethal edge
+    reject_infeasible_initial_arc: bool = False  # Task 59 P5: opt-in hard gate on initial departure feasibility
 
 
     def __post_init__(self) -> None:
@@ -293,6 +294,7 @@ def evaluate_route(
     approach_feasible = True
     approach_clearance = min_dtl if math.isfinite(min_dtl) else 0.0
     approach_r = max(0.0, min(1.0, turn_rad / max(1e-6, c.ref_approach_turn_rad)))
+    departure_primitives: list[dict[str, Any]] = []
     if c.enable_kinematic_approach and turn_rad > 0.25 and dist > 0.5:
         sgn = 1.0 if _angle_diff(seg_yaw, yaw) >= 0.0 else -1.0
         dphi = min(turn_rad, math.pi / 2.0)
@@ -301,6 +303,61 @@ def evaluate_route(
         approach_clearance = min(approach_clearance, arc_clr) if ok_arc else 0.0
         if not ok_arc:
             approach_r = min(1.0, approach_r + 0.45)
+        if c.reject_infeasible_initial_arc:
+            departure_primitives.append({"name": "target_arc", "ok": bool(ok_arc), "clearance_m": round(arc_clr, 4)})
+    if c.reject_infeasible_initial_arc and not approach_feasible:
+        # Test bounded fallback Ackermann-compatible forward departure primitives before rejecting.
+        sgn = 1.0 if _angle_diff(seg_yaw, yaw) >= 0.0 else -1.0
+        dphi = min(turn_rad, math.pi / 2.0)
+        alt_specs = [
+            ("wide_target_arc", sgn, dphi, 1.5 * c.min_turn_radius_m),
+            ("left_055", 1.0, 0.55, c.min_turn_radius_m),
+            ("right_055", -1.0, 0.55, c.min_turn_radius_m),
+        ]
+        # Short 2.0 m straight departure check
+        ex2 = x + 2.0 * math.cos(yaw)
+        ey2 = y + 2.0 * math.sin(yaw)
+        ok_st = (
+            footprint_in_polygon(x, y, yaw, polygon, bounds=c.footprint_bounds)
+            and footprint_in_polygon(ex2, ey2, yaw, polygon, bounds=c.footprint_bounds)
+        )
+        clr_st = 0.0
+        if ok_st:
+            scells, soob = swept_footprint_cells(
+                x, y, ex2, ey2, yaw,
+                origin_x=fmap.origin_x, origin_y=fmap.origin_y,
+                res=fmap.res, h=fmap.h, w=fmap.w, flip_y=fmap.flip_y,
+                bounds=c.footprint_bounds, boundary_touch_is_hit=c.boundary_touch_is_hit,
+            )
+            if soob or not scells:
+                ok_st = False
+            else:
+                min_s = float("inf")
+                for sr, sc in scells:
+                    if not bool(fmap.valid_mask[sr, sc]) or not is_cost_traversable(float(fmap.cost[sr, sc]), c.trav.lethal_cost_threshold):
+                        ok_st = False
+                        break
+                    min_s = min(min_s, float(fmap.dist_to_lethal_m[sr, sc]))
+                clr_st = min_s if (ok_st and math.isfinite(min_s)) else 0.0
+        departure_primitives.append({"name": "straight_2m", "ok": bool(ok_st), "clearance_m": round(clr_st, 4)})
+        for pname, psgn, pdphi, prad in alt_specs:
+            ok_p, clr_p = _arc_swept_ok(fmap, x, y, yaw, psgn, prad, pdphi, cfg=c, polygon=polygon)
+            departure_primitives.append({"name": pname, "ok": bool(ok_p), "clearance_m": round(clr_p, 4)})
+        if not any(p["ok"] for p in departure_primitives):
+            return {
+                "eligible": False,
+                "reason": "NO_FEASIBLE_TESTED_DEPARTURE",
+                "risk": 1.0,
+                "class": CLASS_INF,
+                "n_cells": len(all_cells),
+                "approach_feasible": False,
+                "approach_clearance_m": 0.0,
+                "start_feasibility": "NO_FEASIBLE_TESTED_DEPARTURE",
+                "departure_primitives": departure_primitives,
+            }
+        # Note: target arc failed, fallback feasible departure exists — keep penalized & explicit.
+        best_fb = max((p["clearance_m"] for p in departure_primitives if p["ok"]), default=0.0)
+        approach_clearance = min(approach_clearance if approach_clearance > 0.0 else best_fb, best_fb)
 
     # 4. Curvature-continuous Ackermann departure primitives from actual terminal yaw (Task 57 P6)
     exit_feasible_count = 0
@@ -384,7 +441,14 @@ def evaluate_route(
             near_obs_cells = len(occ_cells)
             if near_obs_cells >= 3:
                 return {"eligible": False, "reason": "local_obs_blocked", "risk": 1.0, "class": CLASS_INF, "local_obs_status": "OBSERVED_OCCUPIED", "near_obs_cells": near_obs_cells, "n_cells": len(all_cells)}
-            local_obs_status = "OBSERVED_FREE" if near_obs_cells == 0 else "OBSERVED_PARTIAL"
+            if near_obs_cells == 0:
+                local_obs_status = (
+                    "NO_RETURNS_OBSERVED"
+                    if (c.reject_infeasible_initial_arc and len(local_obs_points_world) == 0)
+                    else "OBSERVED_FREE"
+                )
+            else:
+                local_obs_status = "OBSERVED_PARTIAL"
             # Monotonic cell-based obstacle risk (duplicate returns NEVER double-count!)
             local_obs_r = min(1.0, near_obs_cells / 3.0)
 
@@ -426,9 +490,10 @@ def evaluate_route(
         "bottleneck_risk": round(bot_r, 4),
         "start_feasibility": (
             "NO_FEASIBLE_INITIAL_ARC" if not approach_feasible else
-            ("INSUFFICIENT_SENSOR_EVIDENCE" if local_obs_status in ("UNAVAILABLE", "STALE") else
+            ("INSUFFICIENT_SENSOR_EVIDENCE" if local_obs_status in ("UNAVAILABLE", "STALE", "NO_RETURNS_OBSERVED") else
              ("POSSIBLE_WITH_UNCERTAINTY" if local_obs_status == "OBSERVED_PARTIAL" else "VERIFIED_INITIAL_ARC"))
         ),
+        "departure_primitives": departure_primitives,
         "route_feasibility": ep_cls,
         "terminal_exit_feasibility": "EXIT_AVAILABLE" if exit_feasible_count > 0 else "EXIT_BLOCKED",
     }

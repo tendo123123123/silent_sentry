@@ -164,3 +164,64 @@ def test_22_zero_motion_cause_classification():
     assert classify_zero_motion_cause(max_wheel_rad_s=0.0001, n_cmd_vel=16000, path_m=0.002, emcon_clamp_count=0) == "ACTUATION_DROP_SUSPECTED"
     assert classify_zero_motion_cause(max_wheel_rad_s=2.5, n_cmd_vel=100, path_m=0.01) == "WHEEL_SPIN_OR_BLOCKED"
     assert classify_zero_motion_cause(max_wheel_rad_s=0.0, n_cmd_vel=100, path_m=0.0, emcon_clamp_count=5) == "EMCON_CLAMP_ACTIVE"
+
+
+def test_23_actuation_monitor_state_machine():
+    from task59_actuation_health import ActuationMonitor, ActuationMonitorConfig
+    m = ActuationMonitor(ActuationMonitorConfig(no_response_suspect_s=2.0, no_response_fault_s=6.0, disconnect_fault_s=8.0))
+    s1 = m.update(sim_t_s=1.0, feedback_healthy=True, pubs_connected=False, cmd_linear_m_s=0.3, bl_vel_rad_s=0.0, br_vel_rad_s=0.0)
+    assert s1["state"] == "INITIALIZING" and not s1["allow_dispatch"] and not s1["record_adverse_terrain"]
+    s2 = m.update(sim_t_s=10.0, feedback_healthy=True, pubs_connected=False, cmd_linear_m_s=0.3, bl_vel_rad_s=0.0, br_vel_rad_s=0.0)
+    assert s2["state"] == "ACTUATION_FAULT" and not s2["allow_dispatch"] and not s2["record_adverse_terrain"]
+    s3 = m.update(sim_t_s=11.0, feedback_healthy=True, pubs_connected=True, cmd_linear_m_s=0.0, bl_vel_rad_s=0.0, br_vel_rad_s=0.0)
+    assert s3["state"] == "READY" and s3["allow_dispatch"]
+    s4 = m.update(sim_t_s=12.0, feedback_healthy=True, pubs_connected=True, cmd_linear_m_s=0.35, bl_vel_rad_s=2.0, br_vel_rad_s=0.0)
+    assert s4["state"] == "COMMAND_PENDING"
+    s5 = m.update(sim_t_s=14.5, feedback_healthy=True, pubs_connected=True, cmd_linear_m_s=0.35, bl_vel_rad_s=2.0, br_vel_rad_s=0.0)
+    assert s5["state"] == "ACTUATION_SUSPECT" and s5["reason"] == "br_wheel_no_response_yet" and not s5["record_adverse_terrain"]
+    s6 = m.update(sim_t_s=18.5, feedback_healthy=True, pubs_connected=True, cmd_linear_m_s=0.35, bl_vel_rad_s=2.0, br_vel_rad_s=0.0)
+    assert s6["state"] == "ACTUATION_FAULT" and s6["reason"] == "br_wheel_zero_response" and not s6["allow_dispatch"]
+    s7 = m.update(sim_t_s=19.0, feedback_healthy=True, pubs_connected=True, cmd_linear_m_s=0.35, bl_vel_rad_s=None, br_vel_rad_s=None)
+    assert s7["state"] == "ACTUATION_SUSPECT" and s7["reason"] == "missing_wheel_telemetry"
+    m.latch_safe_hold("actuation_fault_latched")
+    s8 = m.update(sim_t_s=20.0, feedback_healthy=True, pubs_connected=True, cmd_linear_m_s=0.0, bl_vel_rad_s=1.0, br_vel_rad_s=1.0)
+    assert s8["state"] == "SAFE_HOLD" and not s8["allow_dispatch"]
+
+
+def test_24_p5_strict_initial_departure_rejects_p016_counterexample():
+    import math
+    import numpy as np
+    from sblp_planner.sblp_terrain import TerrainCostmap
+    from sblp_planner.terrain_features import build_terrain_feature_map
+    from sblp_planner.terrain_route_evaluator import RouteEvalConfig, evaluate_route
+
+    cm = TerrainCostmap(np.full((100, 100), 255.0, dtype=np.float32), -50.0, -50.0, 1.0)
+    dem = np.zeros((100, 100), dtype=np.float32)
+    fmap = build_terrain_feature_map(cm, dem, lethal_threshold=0.80)
+    poly = [(-30.0, -30.0), (30.0, -30.0), (30.0, 0.0), (-30.0, 0.0)]
+
+    cfg_legacy = RouteEvalConfig(enable_kinematic_approach=True, enable_kinematic_exit=True, enable_local_obs_overlay=True, reject_infeasible_initial_arc=False)
+    r_old = evaluate_route(fmap, poly, 0.0, -1.0, math.pi / 2, 10.0, -1.0, 0.0, cfg=cfg_legacy, local_obs_points_world=[(-4.0, -5.0)], local_obs_age_s=0.1)
+    assert r_old["eligible"] and r_old["class"] == "LOW_RISK" and r_old["start_feasibility"] == "NO_FEASIBLE_INITIAL_ARC"
+
+    cfg_strict = RouteEvalConfig(enable_kinematic_approach=True, enable_kinematic_exit=True, enable_local_obs_overlay=True, reject_infeasible_initial_arc=True)
+    for L in range(10, 18):
+        r_new = evaluate_route(fmap, poly, 0.0, -1.0, math.pi / 2, float(L), -1.0, 0.0, cfg=cfg_strict, local_obs_points_world=[(-4.0, -5.0)], local_obs_age_s=0.1)
+        assert not r_new["eligible"]
+        assert r_new["reason"] == "NO_FEASIBLE_TESTED_DEPARTURE"
+        assert r_new["class"] == "INFEASIBLE"
+        assert r_new["risk"] == 1.0
+        assert len(r_new["departure_primitives"]) == 5
+    r_emp = evaluate_route(fmap, poly, 0.0, -10.0, 0.0, 10.0, -10.0, 0.0, cfg=cfg_strict, local_obs_points_world=[], local_obs_age_s=0.1)
+    assert r_emp["local_obs_status"] == "NO_RETURNS_OBSERVED"
+    assert r_emp["start_feasibility"] == "INSUFFICIENT_SENSOR_EVIDENCE"
+
+
+def test_25_preflight_response_evaluator():
+    from task59_actuation_health import evaluate_preflight_response
+    ok = evaluate_preflight_response(bl_max_rad_s=1.1, br_max_rad_s=1.0, fl_steer_delta_rad=0.12, fr_steer_delta_rad=0.11)
+    assert ok["ok"] and ok["failed_joints"] == []
+    bad_br = evaluate_preflight_response(bl_max_rad_s=1.1, br_max_rad_s=0.0, fl_steer_delta_rad=0.12, fr_steer_delta_rad=0.01)
+    assert not bad_br["ok"] and bad_br["failed_joints"] == ["br_wheel", "fr_steer"]
+    bad_all = evaluate_preflight_response(bl_max_rad_s=0.0, br_max_rad_s=0.0, fl_steer_delta_rad=0.002, fr_steer_delta_rad=0.002)
+    assert not bad_all["ok"] and len(bad_all["failed_joints"]) == 4

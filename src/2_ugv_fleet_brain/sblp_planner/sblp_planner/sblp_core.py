@@ -460,6 +460,7 @@ class SBLPConfig:
     terrain_enable_local_obs_overlay: bool = False
     terrain_enable_traversal_memory: bool = False
     terrain_enable_length_conditioned_selection: bool = False
+    terrain_reject_infeasible_initial_arc: bool = False
     terrain_risk_weight: float = 0.24
     terrain_heading_weight: float = 0.18
     terrain_roughness_weight: float = 0.10
@@ -636,6 +637,7 @@ class SBLPCore:
             enable_kinematic_exit=bool(self.cfg.terrain_enable_approach_exit),
             enable_local_obs_overlay=bool(self.cfg.terrain_enable_local_obs_overlay),
             allow_occupied_start_escape=cur_occupied,
+            reject_infeasible_initial_arc=bool(self.cfg.terrain_reject_infeasible_initial_arc),
         )
         pool_target = max(1, int(self.cfg.terrain_candidate_pool_size))
         max_draws = max(pool_target, int(self.cfg.terrain_max_candidate_draws))

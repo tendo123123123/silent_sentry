@@ -74,6 +74,7 @@ def generate_launch_description():
     enable_local_obstacle_evidence = LaunchConfiguration('enable_local_obstacle_evidence')
     enable_traversal_memory = LaunchConfiguration('enable_traversal_memory')
     enable_length_conditioned_selection = LaunchConfiguration('enable_length_conditioned_selection')
+    reject_infeasible_initial_arc = LaunchConfiguration('reject_infeasible_initial_arc')
     candidate_log_path = LaunchConfiguration('candidate_log_path')
 
     def _setup_sblp(context):
@@ -117,6 +118,7 @@ def generate_launch_description():
                     'enable_local_obstacle_evidence': ParameterValue(enable_local_obstacle_evidence, value_type=bool),
                     'enable_traversal_memory': ParameterValue(enable_traversal_memory, value_type=bool),
                     'enable_length_conditioned_selection': ParameterValue(enable_length_conditioned_selection, value_type=bool),
+                    'reject_infeasible_initial_arc': ParameterValue(reject_infeasible_initial_arc, value_type=bool),
                     'candidate_log_path': ParameterValue(candidate_log_path, value_type=str),
                 }],
             )
@@ -154,6 +156,7 @@ def generate_launch_description():
         DeclareLaunchArgument('enable_local_obstacle_evidence', default_value='false'),
         DeclareLaunchArgument('enable_traversal_memory', default_value='false'),
         DeclareLaunchArgument('enable_length_conditioned_selection', default_value='false'),
+        DeclareLaunchArgument('reject_infeasible_initial_arc', default_value='false'),
         DeclareLaunchArgument('candidate_log_path', default_value=''),
         OpaqueFunction(function=_setup_sblp),
     ])
