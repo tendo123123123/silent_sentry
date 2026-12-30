@@ -1,0 +1,4 @@
+split,variant,sessions,window_s,plan_3_s,plan_3_pct,mov_3_s,mov_3_pct,mov_0_s,stoch_total,stoch_suc,stoch_ab,le2m,le1m,gt10m,path_m,mov_s,ref_cov_m2,nw_events,crossings,emcon_faults
+dev,t57_a5,1,600.0,64.84,10.81,40.76,6.79,234.42,15,8,6,7,1,0,194.75,534.64,2888.0,0,0,0
+heldout,baseline,3,1800.0,557.56,30.98,200.34,11.13,910.8,48,24,22,16,4,0,520.01,1668.93,9208.0,8,0,0
+heldout,t57_a5,3,1800.0,475.64,26.42,230.48,12.8,542.36,56,33,21,21,7,0,734.44,2133.52,11276.0,0,0,0

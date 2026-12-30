@@ -1,0 +1,44 @@
+{
+  "H1_baseline": {
+    "ok": true,
+    "verifier": "task57_replay_v16.py (v16)",
+    "error_count": 0,
+    "errors": []
+  },
+  "H1_t57_a5": {
+    "ok": true,
+    "verifier": "task57_replay_v16.py (v16)",
+    "error_count": 0,
+    "errors": []
+  },
+  "H2_baseline": {
+    "ok": true,
+    "verifier": "task57_replay_v16.py (v16)",
+    "error_count": 0,
+    "errors": []
+  },
+  "H2_t57_a5": {
+    "ok": true,
+    "verifier": "task57_replay_v16.py (v16)",
+    "error_count": 0,
+    "errors": []
+  },
+  "H3_baseline": {
+    "ok": true,
+    "verifier": "task57_replay_v16.py (v16)",
+    "error_count": 0,
+    "errors": []
+  },
+  "H3_t57_a5": {
+    "ok": true,
+    "verifier": "task57_replay_v16.py (v16)",
+    "error_count": 0,
+    "errors": []
+  },
+  "N3_t57_a5": {
+    "ok": true,
+    "verifier": "task57_replay_v16.py (v16)",
+    "error_count": 0,
+    "errors": []
+  }
+}

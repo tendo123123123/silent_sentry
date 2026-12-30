@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "code_commit": "916a08a65efdc45d972176aea1071bb4b81adb18",
+  "session_count": 7,
+  "replay_v16_pass_count": 7,
+  "consistency_v2_pass_count": 7,
+  "risk_discrimination": [
+    {
+      "bucket": "dev_status",
+      "n_pos": 6,
+      "n_neg": 8,
+      "roc_auc": 0.75
+    },
+    {
+      "bucket": "dev_phys",
+      "n_pos": 7,
+      "n_neg": 7,
+      "roc_auc": 0.6939
+    },
+    {
+      "bucket": "heldout_status",
+      "n_pos": 21,
+      "n_neg": 33,
+      "roc_auc": 0.7547
+    },
+    {
+      "bucket": "heldout_phys",
+      "n_pos": 33,
+      "n_neg": 21,
+      "roc_auc": 0.798
+    },
+    {
+      "bucket": "all_status",
+      "n_pos": 27,
+      "n_neg": 41,
+      "roc_auc": 0.7534
+    },
+    {
+      "bucket": "all_phys",
+      "n_pos": 40,
+      "n_neg": 28,
+      "roc_auc": 0.7848
+    }
+  ],
+  "aggregates": [
+    {
+      "split": "dev",
+      "variant": "t57_a5",
+      "sessions": 1,
+      "window_s": 600.0,
+      "plan_3_s": 64.84,
+      "plan_3_pct": 10.81,
+      "mov_3_s": 40.76,
+      "mov_3_pct": 6.79,
+      "mov_0_s": 234.42,
+      "stoch_total": 15,
+      "stoch_suc": 8,
+      "stoch_ab": 6,
+      "le2m": 7,
+      "le1m": 1,
+      "gt10m": 0,
+      "path_m": 194.75,
+      "mov_s": 534.64,
+      "ref_cov_m2": 2888.0,
+      "nw_events": 0,
+      "crossings": 0,
+      "emcon_faults": 0
+    },
+    {
+      "split": "heldout",
+      "variant": "baseline",
+      "sessions": 3,
+      "window_s": 1800.0,
+      "plan_3_s": 557.56,
+      "plan_3_pct": 30.98,
+      "mov_3_s": 200.34,
+      "mov_3_pct": 11.13,
+      "mov_0_s": 910.8,
+      "stoch_total": 48,
+      "stoch_suc": 24,
+      "stoch_ab": 22,
+      "le2m": 16,
+      "le1m": 4,
+      "gt10m": 0,
+      "path_m": 520.01,
+      "mov_s": 1668.93,
+      "ref_cov_m2": 9208.0,
+      "nw_events": 8,
+      "crossings": 0,
+      "emcon_faults": 0
+    },
+    {
+      "split": "heldout",
+      "variant": "t57_a5",
+      "sessions": 3,
+      "window_s": 1800.0,
+      "plan_3_s": 475.64,
+      "plan_3_pct": 26.42,
+      "mov_3_s": 230.48,
+      "mov_3_pct": 12.8,
+      "mov_0_s": 542.36,
+      "stoch_total": 56,
+      "stoch_suc": 33,
+      "stoch_ab": 21,
+      "le2m": 21,
+      "le1m": 7,
+      "gt10m": 0,
+      "path_m": 734.44,
+      "mov_s": 2133.52,
+      "ref_cov_m2": 11276.0,
+      "nw_events": 0,
+      "crossings": 0,
+      "emcon_faults": 0
+    }
+  ],
+  "blank_coverage_rows": 0
+}
