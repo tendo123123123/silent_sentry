@@ -209,6 +209,14 @@ hardware_interface::return_type EmconSystemInterface::read(
           static_cast<unsigned long>(hsnap.nonfinite_msgs));
       }
     } else {
+      if (warned_fault_active_ || warned_zero_joint_state_) {
+        RCLCPP_INFO(
+          get_logger(),
+          "[EMCON] Wheel-feedback healthy again for '%s' (valid_msgs=%lu, rejected=%lu).",
+          bot_name_.c_str(),
+          static_cast<unsigned long>(hsnap.valid_complete_msgs),
+          static_cast<unsigned long>(hsnap.rejected_msgs));
+      }
       nonzero_cmd_while_zero_state_ticks_ = 0;
       warned_zero_joint_state_ = false;
       warned_fault_active_ = false;
@@ -263,6 +271,15 @@ hardware_interface::return_type EmconSystemInterface::write(
         const auto hsnap = feedback_health_.evaluate(now_wall_s, false);
         if (!hsnap.healthy &&
             joint.command_interface_type == hardware_interface::HW_IF_VELOCITY) {
+          if (std::abs(joint.command) > 1e-3) {
+            RCLCPP_WARN_THROTTLE(
+              get_logger(), *get_clock(), 5000,
+              "[EMCON] Clamping nonzero cmd=%.3f to 0 on '%s/%s' (reason=%s, ever_valid=%s, valid_msgs=%lu, rejected=%lu)",
+              joint.command, bot_name_.c_str(), joint.name.c_str(),
+              hsnap.fault_reason.c_str(), hsnap.ever_valid ? "true" : "false",
+              static_cast<unsigned long>(hsnap.valid_complete_msgs),
+              static_cast<unsigned long>(hsnap.rejected_msgs));
+          }
           out_cmd = 0.0;
         }
       }

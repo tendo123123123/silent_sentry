@@ -150,20 +150,34 @@ class SBLPSessionManager:
             and not self.goal_pending_response
         )
 
-    def request_exhaustion_recovery(self, reason: str, sim_t_s: float) -> bool:
+    def request_exhaustion_recovery(
+        self,
+        reason: str,
+        sim_t_s: float,
+        *,
+        anchor_xy: tuple[float, float] | None = None,
+    ) -> bool:
         """Explicit ACTIVE -> FAILURE_DETECTED -> RECOVERY_PENDING transition for candidate exhaustion.
 
-        Fixes Task 56 P0.11 where recovery was silently rejected while state remained ACTIVE.
-        Returns True iff state legitimately entered RECOVERY_PENDING.
+        Task 58 P4 (fixes Task 57 P0.9): stores an explicit finite, timestamped production-estimated
+        failure anchor when starting a fresh exhaustion-recovery episode so recovery progress verification
+        does NOT fail with `missing_or_nonfinite_progress_evidence`.
         """
         if not self.enable_failure_recovery or not self.can_dispatch():
             return False
         if self.recovery_attempts >= self.max_recovery_attempts:
             return False
+        if self.local_failure_anchor_xy is None:
+            if anchor_xy is None or not all(math.isfinite(float(v)) for v in anchor_xy):
+                return False
+            self.local_failure_anchor_xy = (float(anchor_xy[0]), float(anchor_xy[1]))
         self.last_failure_sim_s = sim_t_s
         self.last_failure_reason = reason
         self.state = SessionState.FAILURE_DETECTED
-        self._record_transition('FAILURE_DETECTED', sim_t_s, f'exhaustion:{reason}')
+        self._record_transition(
+            'FAILURE_DETECTED', sim_t_s,
+            f'exhaustion:{reason} anchor=({self.local_failure_anchor_xy[0]:.2f},{self.local_failure_anchor_xy[1]:.2f})',
+        )
         self.state = SessionState.RECOVERY_PENDING
         self._record_transition('RECOVERY_PENDING', sim_t_s, f'exhaustion:{reason}')
         return True

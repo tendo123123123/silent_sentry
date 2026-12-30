@@ -690,7 +690,10 @@ class SBLPCore:
                 break
 
         if not eligible:
-            raise NoValidWaypoint(f'TA-SBLP candidate exhaustion after {max_draws} draws (start_occ={cur_occupied}, {reasons})')
+            err = NoValidWaypoint(f'TA-SBLP candidate exhaustion after {max_draws} draws (start_occ={cur_occupied}, {reasons})')
+            err.proposals = proposals  # Task 58 P0.17: preserve full exhausted pool!
+            err.reasons = dict(reasons)
+            raise err
 
         # Optional length-conditioned weighting (P8): prevent short steps from dominating solely via shorter exposure!
         n_el = len(eligible)

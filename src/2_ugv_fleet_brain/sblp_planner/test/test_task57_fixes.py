@@ -59,8 +59,8 @@ def test_p2_exhaustion_recovery_state_machine_bounded():
     assert sess.state == SessionState.ACTIVE
     # Previously begin_goal('recovery') returned None while ACTIVE!
     assert sess.begin_goal(1.0, 1.0, 4.0, "rec", 10.0, goal_kind="recovery") is None
-    # Exhaustion attempt 1
-    assert sess.request_exhaustion_recovery("candidate_exhaustion", 12.0) is True
+    # Exhaustion attempt 1 (requires finite failure anchor!)
+    assert sess.request_exhaustion_recovery("candidate_exhaustion", 12.0, anchor_xy=(0.0, 0.0)) is True
     assert sess.state == SessionState.RECOVERY_PENDING
     rec1 = sess.begin_goal(1.0, 1.0, 4.0, "recovery_diverse_radial", 12.1, goal_kind="recovery")
     assert rec1 is not None and sess.state == SessionState.RECOVERING

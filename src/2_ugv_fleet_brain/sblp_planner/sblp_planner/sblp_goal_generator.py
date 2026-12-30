@@ -689,6 +689,8 @@ class SBLPGoalGenerator(Node):
                                 'event': 'EXHAUSTED_POOL', 'sim_t_s': round(now_s, 4),
                                 'origin_xy': [round(x, 4), round(y, 4)], 'origin_yaw_rad': round(yaw, 5),
                                 'consec_no_wp': self._consec_no_wp, 'detail': str(exc),
+                                'proposals': getattr(exc, 'proposals', None),
+                                'reasons': getattr(exc, 'reasons', None),
                             }) + '\n')
                     except Exception:  # noqa: BLE001
                         pass
@@ -711,7 +713,7 @@ class SBLPGoalGenerator(Node):
                         self.get_logger().error('SBLP: prolonged candidate exhaustion with no escape; entering SAFE_HOLD.')
                     return
                 self._publish_event(None, 'RECOVERY_PROPOSED', extra={'candidate_xy': [round(rec_wp.x, 4), round(rec_wp.y, 4)], 'source': rec_wp.source})
-                entered = sess.request_exhaustion_recovery('candidate_exhaustion', now_s) if sess is not None else False
+                entered = sess.request_exhaustion_recovery('candidate_exhaustion', now_s, anchor_xy=(x, y)) if sess is not None else False
                 if not entered:
                     self._publish_event(None, 'RECOVERY_DISPATCH_REJECTED', extra={'state': sess.state.value if sess else 'NO_SESSION', 'recovery_attempts': sess.recovery_attempts if sess else -1})
                     if self._consec_no_wp >= 6 and sess is not None:

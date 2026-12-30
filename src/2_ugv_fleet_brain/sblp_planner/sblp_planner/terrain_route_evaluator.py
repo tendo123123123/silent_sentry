@@ -160,10 +160,17 @@ class RouteEvalConfig:
 def _arc_swept_ok(
     fmap: TerrainFeatureMap, x: float, y: float, yaw: float, sgn: float,
     r_turn: float, dphi_total: float, *, cfg: RouteEvalConfig,
+    polygon: list[tuple[float, float]] | None = None,
 ) -> tuple[bool, float]:
-    """Check swept rotated footprint along small chords of an Ackermann turning arc."""
-    n_seg = max(2, math.ceil(abs(dphi_total * r_turn) / 1.0))
+    """Check swept rotated footprint along fine chords of an Ackermann turning arc.
+
+    Task 58 P3 (fixes Task 57 P0.12): enforces FULL rotated footprint polygon containment
+    at EVERY intermediate pose and chord midpoint (step angle <= ~0.08 rad)!
+    """
+    n_seg = max(4, math.ceil(abs(dphi_total) / 0.08), math.ceil(abs(dphi_total * r_turn) / 0.35))
     px, py, pyaw = x, y, yaw
+    if polygon is not None and not footprint_in_polygon(px, py, pyaw, polygon, bounds=cfg.footprint_bounds):
+        return False, 0.0
     min_dtl = float("inf")
     for k in range(1, n_seg + 1):
         ang = yaw + sgn * dphi_total * (k / n_seg)
@@ -172,6 +179,11 @@ def _arc_swept_ok(
         nx = cx_arc + sgn * r_turn * math.sin(ang)
         ny = cy_arc - sgn * r_turn * math.cos(ang)
         seg_yaw = math.atan2(ny - py, nx - px)
+        if polygon is not None:
+            if not footprint_in_polygon(nx, ny, ang, polygon, bounds=cfg.footprint_bounds):
+                return False, 0.0
+            if not footprint_in_polygon(0.5 * (px + nx), 0.5 * (py + ny), seg_yaw, polygon, bounds=cfg.footprint_bounds):
+                return False, 0.0
         cells, oob = swept_footprint_cells(
             px, py, nx, ny, seg_yaw,
             origin_x=fmap.origin_x, origin_y=fmap.origin_y,
@@ -284,7 +296,7 @@ def evaluate_route(
     if c.enable_kinematic_approach and turn_rad > 0.25 and dist > 0.5:
         sgn = 1.0 if _angle_diff(seg_yaw, yaw) >= 0.0 else -1.0
         dphi = min(turn_rad, math.pi / 2.0)
-        ok_arc, arc_clr = _arc_swept_ok(fmap, x, y, yaw, sgn, c.min_turn_radius_m, dphi, cfg=c)
+        ok_arc, arc_clr = _arc_swept_ok(fmap, x, y, yaw, sgn, c.min_turn_radius_m, dphi, cfg=c, polygon=polygon)
         approach_feasible = ok_arc
         approach_clearance = min(approach_clearance, arc_clr) if ok_arc else 0.0
         if not ok_arc:
@@ -336,7 +348,7 @@ def evaluate_route(
                 ey = cy_a - sgn * r * math.cos(h_end)
                 if not footprint_in_polygon(ex, ey, h_end, polygon, bounds=c.footprint_bounds):
                     continue
-                ok_arc, arc_clr = _arc_swept_ok(fmap, tx, ty, eff_yaw, sgn, r, dphi, cfg=c)
+                ok_arc, arc_clr = _arc_swept_ok(fmap, tx, ty, eff_yaw, sgn, r, dphi, cfg=c, polygon=polygon)
                 if ok_arc:
                     exit_feasible_count += 1
                     exit_clearances.append(arc_clr if math.isfinite(arc_clr) else 0.0)
@@ -412,4 +424,11 @@ def evaluate_route(
         "long_slope_risk": round(max_long_r, 4), "cross_slope_risk": round(max_cross_r, 4),
         "roughness_risk": round(max_rough_r, 4), "terrain_cost_risk": round(cost_r, 4),
         "bottleneck_risk": round(bot_r, 4),
+        "start_feasibility": (
+            "NO_FEASIBLE_INITIAL_ARC" if not approach_feasible else
+            ("INSUFFICIENT_SENSOR_EVIDENCE" if local_obs_status in ("UNAVAILABLE", "STALE") else
+             ("POSSIBLE_WITH_UNCERTAINTY" if local_obs_status == "OBSERVED_PARTIAL" else "VERIFIED_INITIAL_ARC"))
+        ),
+        "route_feasibility": ep_cls,
+        "terminal_exit_feasibility": "EXIT_AVAILABLE" if exit_feasible_count > 0 else "EXIT_BLOCKED",
     }
