@@ -1,0 +1,6 @@
+# Task 58 Canonical Measurement Contract (v3 & Replay v17)
+
+1. **Fleet movement state partition:** Strictly partitions `[mission_start_ns, mission_end_ns]` into `MOV_0_VERIFIED_s`, `MOV_1_VERIFIED_s`, `MOV_2_VERIFIED_s`, `MOV_3_VERIFIED_s`, and `UNKNOWN_FLEET_STATE_s`. If ANY robot has unknown telemetry during an interval, that interval belongs strictly to `UNKNOWN_FLEET_STATE_s` (NEVER counted as `MOV_0_VERIFIED_s`). Exact movement lower/upper bounds are also reported.
+2. **Coverage & revisit producer keys:** Reads `task53_measurement.py` producer keys directly, including `revisit_count` (closing Task 57 `P0.13`'s 21/21 blank revisit rows).
+3. **Cross-file consistency v3:** Enforces exact per-robot action status counts (`SUCCEEDED`, `ABORTED`, `CANCELED`, `UNRESOLVED`), unique `wp_id`s, and exact movement-partition residual `< 1e-3 s` (closing Task 57 `P0.15`).
+4. **Replay v17:** Enforces a single canonical 1-based draw-ID convention `[1..draws_used]` matching `sblp_core.py`, requires finite dispatched `candidate_xy`, recomputes softmax + `uniform_mix` probabilities directly from archived eligible risks, verifies `u_sel` inverse-CDF selection, and rejects `0` audited TA records when TA is enabled.
