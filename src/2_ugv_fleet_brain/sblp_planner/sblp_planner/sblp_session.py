@@ -150,6 +150,24 @@ class SBLPSessionManager:
             and not self.goal_pending_response
         )
 
+    def request_exhaustion_recovery(self, reason: str, sim_t_s: float) -> bool:
+        """Explicit ACTIVE -> FAILURE_DETECTED -> RECOVERY_PENDING transition for candidate exhaustion.
+
+        Fixes Task 56 P0.11 where recovery was silently rejected while state remained ACTIVE.
+        Returns True iff state legitimately entered RECOVERY_PENDING.
+        """
+        if not self.enable_failure_recovery or not self.can_dispatch():
+            return False
+        if self.recovery_attempts >= self.max_recovery_attempts:
+            return False
+        self.last_failure_sim_s = sim_t_s
+        self.last_failure_reason = reason
+        self.state = SessionState.FAILURE_DETECTED
+        self._record_transition('FAILURE_DETECTED', sim_t_s, f'exhaustion:{reason}')
+        self.state = SessionState.RECOVERY_PENDING
+        self._record_transition('RECOVERY_PENDING', sim_t_s, f'exhaustion:{reason}')
+        return True
+
     def begin_goal(
         self,
         x: float,

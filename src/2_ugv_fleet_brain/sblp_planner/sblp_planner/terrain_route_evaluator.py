@@ -290,73 +290,102 @@ def evaluate_route(
         if not ok_arc:
             approach_r = min(1.0, approach_r + 0.45)
 
-    # 4. Continuous-barrier-proof swept endpoint exit primitives (P5.2, fixes P0.16!)
+    # 4. Curvature-continuous Ackermann departure primitives from actual terminal yaw (Task 57 P6)
     exit_feasible_count = 0
     exit_clearances: list[float] = []
     if c.enable_kinematic_exit:
-        for i in range(max(1, c.exit_n_dirs)):
-            h_ex = 2.0 * math.pi * i / c.exit_n_dirs
-            ex = tx + c.exit_probe_dist_m * math.cos(h_ex)
-            ey = ty + c.exit_probe_dist_m * math.sin(h_ex)
-            if not footprint_in_polygon(ex, ey, h_ex, polygon, bounds=c.footprint_bounds):
-                continue
-            ecells, eoob = swept_footprint_cells(
-                tx, ty, ex, ey, h_ex,
-                origin_x=fmap.origin_x, origin_y=fmap.origin_y,
-                res=fmap.res, h=fmap.h, w=fmap.w, flip_y=fmap.flip_y,
-                bounds=c.footprint_bounds, boundary_touch_is_hit=c.boundary_touch_is_hit,
-            )
-            if eoob or not ecells:
-                continue
-            blocked = False
-            ec_min = float("inf")
-            for er, ec in ecells:
-                if not bool(fmap.valid_mask[er, ec]) or not is_cost_traversable(float(fmap.cost[er, ec]), c.trav.lethal_cost_threshold):
-                    blocked = True
-                    break
-                ec_min = min(ec_min, float(fmap.dist_to_lethal_m[er, ec]))
-            if not blocked:
-                exit_feasible_count += 1
-                exit_clearances.append(ec_min if math.isfinite(ec_min) else 0.0)
-        exit_ok_frac = exit_feasible_count / max(1, c.exit_n_dirs)
+        # 5 bounded departure arcs starting from eff_yaw: straight, gentle ±0.55 rad, sharp ±1.15 rad
+        depart_specs = [
+            (0.0, 0.0),
+            (1.0, 0.55), (-1.0, 0.55),
+            (1.0, 1.15), (-1.0, 1.15),
+        ]
+        # Plus short straight exit fallback when checking non-kinematic local clearance pocket
+        n_probes = len(depart_specs)
+        for sgn, dphi in depart_specs:
+            if sgn == 0.0:
+                ex = tx + c.exit_probe_dist_m * math.cos(eff_yaw)
+                ey = ty + c.exit_probe_dist_m * math.sin(eff_yaw)
+                if not footprint_in_polygon(ex, ey, eff_yaw, polygon, bounds=c.footprint_bounds):
+                    continue
+                ecells, eoob = swept_footprint_cells(
+                    tx, ty, ex, ey, eff_yaw,
+                    origin_x=fmap.origin_x, origin_y=fmap.origin_y,
+                    res=fmap.res, h=fmap.h, w=fmap.w, flip_y=fmap.flip_y,
+                    bounds=c.footprint_bounds, boundary_touch_is_hit=c.boundary_touch_is_hit,
+                )
+                if eoob or not ecells:
+                    continue
+                blocked = False
+                ec_min = float("inf")
+                for er, ec in ecells:
+                    if not bool(fmap.valid_mask[er, ec]) or not is_cost_traversable(float(fmap.cost[er, ec]), c.trav.lethal_cost_threshold):
+                        blocked = True
+                        break
+                    ec_min = min(ec_min, float(fmap.dist_to_lethal_m[er, ec]))
+                if not blocked:
+                    exit_feasible_count += 1
+                    exit_clearances.append(ec_min if math.isfinite(ec_min) else 0.0)
+            else:
+                # Check arc endpoint inside polygon before sweeping
+                r = c.min_turn_radius_m
+                cx_a = tx - sgn * r * math.sin(eff_yaw)
+                cy_a = ty + sgn * r * math.cos(eff_yaw)
+                h_end = eff_yaw + sgn * dphi
+                ex = cx_a + sgn * r * math.sin(h_end)
+                ey = cy_a - sgn * r * math.cos(h_end)
+                if not footprint_in_polygon(ex, ey, h_end, polygon, bounds=c.footprint_bounds):
+                    continue
+                ok_arc, arc_clr = _arc_swept_ok(fmap, tx, ty, eff_yaw, sgn, r, dphi, cfg=c)
+                if ok_arc:
+                    exit_feasible_count += 1
+                    exit_clearances.append(arc_clr if math.isfinite(arc_clr) else 0.0)
+        exit_ok_frac = exit_feasible_count / max(1, n_probes)
         exit_r = 1.0 - exit_ok_frac
     else:
         exit_feasible_count = c.exit_n_dirs
         exit_ok_frac = 1.0
         exit_r = 0.0
 
-    # 5. Live local obstacle overlay (P6 — strictly timestamp-guarded, never extrapolates far!)
+    # 5. Live local obstacle overlay (Task 57 P3: spatially deduplicated 1 m cells, monotonic!)
     local_obs_status = "UNAVAILABLE"
     local_obs_r = 0.0
+    near_obs_cells = 0
     if c.enable_local_obs_overlay:
         if local_obs_age_s is None:
             local_obs_status = "UNAVAILABLE"
         elif local_obs_age_s < -0.5 or local_obs_age_s > c.obs_stale_timeout_s:
             local_obs_status = "STALE"
-        elif local_obs_points_world is not None:
+        elif local_obs_points_world is None:
+            local_obs_status = "UNAVAILABLE"
+        else:
             ux, uy = math.cos(seg_yaw), math.sin(seg_yaw)
-            near_hits = 0
+            occ_cells: set[tuple[int, int]] = set()
             for ox, oy in local_obs_points_world:
+                if not (math.isfinite(ox) and math.isfinite(oy)):
+                    continue
                 dx, dy = ox - x, oy - y
                 along = dx * ux + dy * uy
                 lat = abs(-dx * uy + dy * ux)
                 if 0.4 <= along <= 6.0 and lat <= 0.80:
-                    near_hits += 1
-            if near_hits >= 3:
-                return {"eligible": False, "reason": "local_obs_blocked", "risk": 1.0, "class": CLASS_INF, "local_obs_status": "OBSERVED_OCCUPIED", "near_obs_hits": near_hits, "n_cells": len(all_cells)}
-            local_obs_status = "OBSERVED_FREE" if near_hits == 0 else "OBSERVED_PARTIAL"
-            local_obs_r = min(1.0, near_hits / 3.0)
+                    occ_cells.add((int(math.floor(ox)), int(math.floor(oy))))
+            near_obs_cells = len(occ_cells)
+            if near_obs_cells >= 3:
+                return {"eligible": False, "reason": "local_obs_blocked", "risk": 1.0, "class": CLASS_INF, "local_obs_status": "OBSERVED_OCCUPIED", "near_obs_cells": near_obs_cells, "n_cells": len(all_cells)}
+            local_obs_status = "OBSERVED_FREE" if near_obs_cells == 0 else "OBSERVED_PARTIAL"
+            # Monotonic cell-based obstacle risk (duplicate returns NEVER double-count!)
+            local_obs_r = min(1.0, near_obs_cells / 3.0)
 
-    # 6. Combine risk components cleanly
+    # 6. Combine risk components with STRICTLY MONOTONIC noisy-OR (fixes Task 56 P0.8!)
     cost_r = max(0.0, min(1.0, max_cost / max(1e-6, c.trav.lethal_cost_threshold)))
     bot_r = max(0.0, min(1.0, 1.0 - (2.0 * (min_dtl if math.isfinite(min_dtl) else 0.0)) / max(1e-6, c.trav.ref_corridor_width_m)))
-    risk = combine_route_risk(
+    terrain_risk = combine_route_risk(
         long_slope_risk=max_long_r, cross_slope_risk=max_cross_r, roughness_risk=max_rough_r,
         terrain_cost_risk=cost_r, bottleneck_risk=bot_r, approach_risk=approach_r,
         exit_risk=exit_r, memory_risk=memory_penalty, cfg=c.trav,
     )
-    if local_obs_r > 0.0:
-        risk = min(1.0, 0.5 * risk + 0.5 * local_obs_r)
+    risk = 1.0 - (1.0 - terrain_risk) * (1.0 - local_obs_r)
+    risk = max(0.0, min(1.0, risk))
 
     return {
         "eligible": True, "reason": "ok", "risk": round(risk, 6), "class": ep_cls,

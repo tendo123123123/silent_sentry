@@ -715,16 +715,16 @@ class SBLPCore:
         ch = eligible[chosen_idx]
         audit = {
             'pool_target': pool_target, 'pool_eligible': n_el, 'draws_used': len(proposals),
-            'risk_lambda': lam, 'uniform_mix': umix, 'u_sel': round(u_sel, 6),
+            'risk_lambda': lam, 'uniform_mix': umix, 'u_sel': round(u_sel, 8),
             'start_occupied_escape': cur_occupied,
-            'selected_draw_i': ch['i'], 'selected_risk': round(ch['risk'], 5),
-            'selected_prob': round(probs[chosen_idx], 5), 'selected_class': ch['ev'].get('class'),
+            'selected_draw_i': ch['i'], 'selected_risk': round(ch['risk'], 6),
+            'selected_prob': round(probs[chosen_idx], 8), 'selected_class': ch['ev'].get('class'),
             'selected_approach_turn_deg': ch['ev'].get('approach_turn_deg'),
             'selected_exit_ok_frac': ch['ev'].get('exit_ok_frac'),
             'selected_local_obs_status': ch['ev'].get('local_obs_status'),
             'selected_memory_penalty': ch['ev'].get('memory_penalty'),
-            'probs': [round(p, 5) for p in probs],
-            'proposals': proposals,  # Task 56 P9: ZERO truncation — ALL draws preserved!
+            'probs': [round(p, 8) for p in probs],
+            'proposals': proposals,  # Task 56/57: ZERO truncation — ALL draws preserved!
         }
         return Waypoint(
             ch['x'], ch['y'], ch['heading'], 'ta_levy_flight',
