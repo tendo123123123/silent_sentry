@@ -1,0 +1,40 @@
+{
+  "verifier": "task46_replay_verify.py (v5)",
+  "live_replay": {
+    "ok": true,
+    "run_dir": "T46_all_20261227T080553Z",
+    "errors": [],
+    "robots": {
+      "alpha": {
+        "ok": true,
+        "errors": [],
+        "pose_samples": 8422,
+        "tf_exact": 65,
+        "tf_fallback": 440,
+        "tf_unavailable": 1
+      },
+      "beta": {
+        "ok": true,
+        "errors": [],
+        "pose_samples": 7709,
+        "tf_exact": 74,
+        "tf_fallback": 439,
+        "tf_unavailable": 1
+      },
+      "gamma": {
+        "ok": true,
+        "errors": [],
+        "pose_samples": 7440,
+        "tf_exact": 44,
+        "tf_fallback": 416,
+        "tf_unavailable": 1
+      }
+    }
+  },
+  "synthetic_corruptions": {
+    "check": "test_task46_integrity.py",
+    "rc": 0,
+    "ok": true,
+    "cases_tested": 7
+  }
+}

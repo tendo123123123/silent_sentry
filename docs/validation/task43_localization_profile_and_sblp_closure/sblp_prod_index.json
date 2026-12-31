@@ -1,0 +1,1739 @@
+[
+  {
+    "exp_id": "T43_s42_r1_20261226T163456Z",
+    "fixture": "T43_s42_r1",
+    "profile": "task24",
+    "session_id": "T43_s42_r1_20261226T163456Z",
+    "seed": 42,
+    "code_commit": "ec6d640d7d512f9b56586c24323a37422bc29762",
+    "preflight": {
+      "status": "PASS_WITH_WARNING",
+      "permitted": true,
+      "blockers": [],
+      "inconclusive": [],
+      "warnings": [
+        "unused_active_navsat_publishers_24"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_emission_state": "SILENT",
+      "imu_emitted_n": 0,
+      "navsat_pubs": 24,
+      "navsat_emission_state": "ACTIVE",
+      "navsat_emitted_n": 1
+    },
+    "param_dumps": {
+      "/factor_graph_fuser": "ok",
+      "/local_dem_builder": "ok",
+      "/trn_slam_node": "ok",
+      "/sblp_goal_generator": "ok"
+    },
+    "production_sblp": true,
+    "target_wps": 3,
+    "sim_budget_s": 808.9,
+    "term_reason_cls": "target_waypoints_reached",
+    "obs_start_xy": [
+      0.0034,
+      0.0127
+    ],
+    "path_length_gt_m": 170.8975,
+    "map_rmse_m": 8.4429,
+    "fuser_applied_trn": 110,
+    "fuser_gated_trn": 0,
+    "fuser_no_trn_fac": 151,
+    "trn_eval_cnt": 913,
+    "cmd_vel_max_pubs_continuous": 1,
+    "cmd_auth_max_gap_s": 8.07,
+    "cmd_auth_median_gap_s": 1.0,
+    "imu_raw_cnt": 23657,
+    "imu_dup_cnt": 0,
+    "wd_reason": null,
+    "terminate_response": {
+      "ok": true,
+      "message": "session=T43_s42_r1_20261226T163456Z state=TERMINATED"
+    },
+    "term_stop_verified": true,
+    "term_stop_reason": "verified_stopped",
+    "wheel_verified": true,
+    "chassis_verified": true,
+    "fallback_stop_invoked": false,
+    "containment": {
+      "sample_count": 23595,
+      "min_signed_clearance_m": 2.68368,
+      "max_excursion_m": 0.0,
+      "duration_outside_s": 0.0,
+      "boundary_intersection_events": 0,
+      "update_induced_exclusions": 0,
+      "movement_induced_crossings": 0,
+      "all_samples_contained": true,
+      "outside_samples": 0
+    },
+    "wp_results": [
+      {
+        "wp_idx": 0,
+        "wp_id": "T43_s42_r1_20261226T163456Z_w001",
+        "action_uuid": "022b859afdb34889a4337e8931322fa7",
+        "req_goal_xy": [
+          75.7838,
+          -25.7786
+        ],
+        "req_yaw": -0.32649,
+        "step_len_m": 80.0,
+        "source": "levy_flight",
+        "attempts": 4,
+        "rejection_reasons": {
+          "terrain_lethal": 3
+        },
+        "turn_angle_rad": -0.32451,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 6813.0,
+        "accept_src_sim_s": 6813.0,
+        "result_src_sim_s": 7006.34,
+        "phys_err_m": 3.8944,
+        "est_err_m": 1.8652,
+        "loc_disc_m": 5.3327,
+        "signed_long_disc_m": -4.9349,
+        "signed_trans_disc_m": -2.0212,
+        "phys_closest_m": 0.2971,
+        "phys_closest_lifecycle_m": 0.2971,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": false,
+        "gt_end_xy": [
+          79.4779,
+          -24.5455
+        ],
+        "est_end_xy": [
+          74.155,
+          -24.8698
+        ]
+      },
+      {
+        "wp_idx": 1,
+        "wp_id": "T43_s42_r1_20261226T163456Z_w002",
+        "action_uuid": "772cd53d631944ffa5ec86ae497de6a2",
+        "req_goal_xy": [
+          132.247,
+          -9.7635
+        ],
+        "req_yaw": 0.25441,
+        "step_len_m": 60.024,
+        "source": "levy_flight",
+        "attempts": 1,
+        "rejection_reasons": {},
+        "turn_angle_rad": -0.01092,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 7007.0,
+        "accept_src_sim_s": 7007.0,
+        "result_src_sim_s": 7150.93,
+        "phys_err_m": 11.7484,
+        "est_err_m": 1.7657,
+        "loc_disc_m": 13.4116,
+        "signed_long_disc_m": -12.6909,
+        "signed_trans_disc_m": -4.3373,
+        "phys_closest_m": 2.4321,
+        "phys_closest_lifecycle_m": 2.4321,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": false,
+        "gt_end_xy": [
+          143.4607,
+          -6.2596
+        ],
+        "est_end_xy": [
+          130.4849,
+          -9.6507
+        ]
+      },
+      {
+        "wp_idx": 2,
+        "wp_id": "T43_s42_r1_20261226T163456Z_w003",
+        "action_uuid": "d92d540dea624a02ba0fff0230230d3c",
+        "req_goal_xy": [
+          120.3959,
+          -23.5786
+        ],
+        "req_yaw": -2.18705,
+        "step_len_m": 17.09,
+        "source": "levy_flight",
+        "attempts": 1,
+        "rejection_reasons": {},
+        "turn_angle_rad": -2.15863,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "ABORTED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 7151.0,
+        "accept_src_sim_s": 7151.0,
+        "result_src_sim_s": 7264.17,
+        "phys_err_m": 16.831,
+        "est_err_m": 5.9413,
+        "loc_disc_m": 11.4878,
+        "signed_long_disc_m": -10.8722,
+        "signed_trans_disc_m": -3.7102,
+        "phys_closest_m": 16.831,
+        "phys_closest_lifecycle_m": 11.8438,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": false,
+        "gt_end_xy": [
+          136.3588,
+          -18.2431
+        ],
+        "est_end_xy": [
+          124.9763,
+          -19.7946
+        ]
+      }
+    ],
+    "waypoints_generated": 3,
+    "waypoints_succeeded": 2,
+    "waypoints_canceled": 0,
+    "waypoints_aborted": 1,
+    "waypoints_phys_1m": 0,
+    "waypoints_phys_2m": 0,
+    "session_complete_all_suc": false,
+    "session_complete_all_2m": false,
+    "cleanup_report": {
+      "sblp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "nav": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "T43_s101_r1_20261226T164319Z",
+    "fixture": "T43_s101_r1",
+    "profile": "task24",
+    "session_id": "T43_s101_r1_20261226T164319Z",
+    "seed": 101,
+    "code_commit": "ec6d640d7d512f9b56586c24323a37422bc29762",
+    "preflight": {
+      "status": "PASS_WITH_WARNING",
+      "permitted": true,
+      "blockers": [],
+      "inconclusive": [],
+      "warnings": [
+        "unused_active_navsat_publishers_25"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_emission_state": "SILENT",
+      "imu_emitted_n": 0,
+      "navsat_pubs": 25,
+      "navsat_emission_state": "ACTIVE",
+      "navsat_emitted_n": 1
+    },
+    "param_dumps": {
+      "/factor_graph_fuser": "ok",
+      "/local_dem_builder": "ok",
+      "/trn_slam_node": "ok",
+      "/sblp_goal_generator": "ok"
+    },
+    "production_sblp": true,
+    "target_wps": 3,
+    "sim_budget_s": 544.3,
+    "term_reason_cls": "target_waypoints_reached",
+    "obs_start_xy": [
+      0.0034,
+      0.0127
+    ],
+    "path_length_gt_m": 78.8687,
+    "map_rmse_m": 1.7912,
+    "fuser_applied_trn": 87,
+    "fuser_gated_trn": 0,
+    "fuser_no_trn_fac": 78,
+    "trn_eval_cnt": 547,
+    "cmd_vel_max_pubs_continuous": 1,
+    "cmd_auth_max_gap_s": 8.17,
+    "cmd_auth_median_gap_s": 1.0,
+    "imu_raw_cnt": 17531,
+    "imu_dup_cnt": 0,
+    "wd_reason": null,
+    "terminate_response": {
+      "ok": true,
+      "message": "session=T43_s101_r1_20261226T164319Z state=TERMINATED"
+    },
+    "term_stop_verified": true,
+    "term_stop_reason": "verified_stopped",
+    "wheel_verified": true,
+    "chassis_verified": true,
+    "fallback_stop_invoked": false,
+    "containment": {
+      "sample_count": 14415,
+      "min_signed_clearance_m": 99.20004,
+      "max_excursion_m": 0.0,
+      "duration_outside_s": 0.0,
+      "boundary_intersection_events": 0,
+      "update_induced_exclusions": 0,
+      "movement_induced_crossings": 0,
+      "all_samples_contained": true,
+      "outside_samples": 0
+    },
+    "wp_results": [
+      {
+        "wp_idx": 0,
+        "wp_id": "T43_s101_r1_20261226T164319Z_w001",
+        "action_uuid": "280eeb6153b34181875a02524c01960a",
+        "req_goal_xy": [
+          -15.7444,
+          0.5564
+        ],
+        "req_yaw": 3.09877,
+        "step_len_m": 15.772,
+        "source": "levy_flight",
+        "attempts": 1,
+        "rejection_reasons": {},
+        "turn_angle_rad": 3.10271,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 7314.0,
+        "accept_src_sim_s": 7314.0,
+        "result_src_sim_s": 7455.74,
+        "phys_err_m": 0.365,
+        "est_err_m": 1.9344,
+        "loc_disc_m": 1.8197,
+        "signed_long_disc_m": -1.6749,
+        "signed_trans_disc_m": -0.7112,
+        "phys_closest_m": 0.365,
+        "phys_closest_lifecycle_m": 0.3358,
+        "phys_arrived_1m": true,
+        "phys_arrived_2m": true,
+        "gt_end_xy": [
+          -15.7954,
+          0.9178
+        ],
+        "est_end_xy": [
+          -14.0964,
+          1.5694
+        ]
+      },
+      {
+        "wp_idx": 1,
+        "wp_id": "T43_s101_r1_20261226T164319Z_w002",
+        "action_uuid": "ef746c9f2d7443b990440a6010751477",
+        "req_goal_xy": [
+          -34.7043,
+          3.4531
+        ],
+        "req_yaw": -3.23206,
+        "step_len_m": 20.711,
+        "source": "levy_flight",
+        "attempts": 1,
+        "rejection_reasons": {},
+        "turn_angle_rad": -0.6884,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 7456.0,
+        "accept_src_sim_s": 7456.01,
+        "result_src_sim_s": 7510.54,
+        "phys_err_m": 2.0883,
+        "est_err_m": 1.7579,
+        "loc_disc_m": 2.9371,
+        "signed_long_disc_m": -2.8853,
+        "signed_trans_disc_m": -0.5496,
+        "phys_closest_m": 1.7247,
+        "phys_closest_lifecycle_m": 1.7247,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": false,
+        "gt_end_xy": [
+          -36.2728,
+          2.0743
+        ],
+        "est_end_xy": [
+          -33.3473,
+          2.3356
+        ]
+      },
+      {
+        "wp_idx": 2,
+        "wp_id": "T43_s101_r1_20261226T164319Z_w003",
+        "action_uuid": "c66748909de4455f9ce45570969b6a17",
+        "req_goal_xy": [
+          -49.1667,
+          -20.8003
+        ],
+        "req_yaw": 4.11265,
+        "step_len_m": 28.027,
+        "source": "levy_flight",
+        "attempts": 4,
+        "rejection_reasons": {
+          "terrain_lethal": 3
+        },
+        "turn_angle_rad": 1.2714,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 7511.0,
+        "accept_src_sim_s": 7511.01,
+        "result_src_sim_s": 7582.64,
+        "phys_err_m": 1.4998,
+        "est_err_m": 1.954,
+        "loc_disc_m": 3.3653,
+        "signed_long_disc_m": -2.6378,
+        "signed_trans_disc_m": -2.0897,
+        "phys_closest_m": 0.6582,
+        "phys_closest_lifecycle_m": 0.6582,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": true,
+        "gt_end_xy": [
+          -50.2,
+          -21.8873
+        ],
+        "est_end_xy": [
+          -48.5848,
+          -18.935
+        ]
+      }
+    ],
+    "waypoints_generated": 3,
+    "waypoints_succeeded": 3,
+    "waypoints_canceled": 0,
+    "waypoints_aborted": 0,
+    "waypoints_phys_1m": 1,
+    "waypoints_phys_2m": 2,
+    "session_complete_all_suc": true,
+    "session_complete_all_2m": false,
+    "cleanup_report": {
+      "sblp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "nav": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "T43_s2026_r1_20261226T164831Z",
+    "fixture": "T43_s2026_r1",
+    "profile": "task24",
+    "session_id": "T43_s2026_r1_20261226T164831Z",
+    "seed": 2026,
+    "code_commit": "ec6d640d7d512f9b56586c24323a37422bc29762",
+    "preflight": {
+      "status": "PASS_WITH_WARNING",
+      "permitted": true,
+      "blockers": [],
+      "inconclusive": [],
+      "warnings": [
+        "unused_silent_navsat_advertisements_26"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_emission_state": "SILENT",
+      "imu_emitted_n": 0,
+      "navsat_pubs": 26,
+      "navsat_emission_state": "SILENT",
+      "navsat_emitted_n": 0
+    },
+    "param_dumps": {
+      "/factor_graph_fuser": "ok",
+      "/local_dem_builder": "ok",
+      "/trn_slam_node": "ok",
+      "/sblp_goal_generator": "ok"
+    },
+    "production_sblp": true,
+    "target_wps": 3,
+    "sim_budget_s": 655.2,
+    "term_reason_cls": "target_waypoints_reached",
+    "obs_start_xy": [
+      0.0034,
+      0.0127
+    ],
+    "path_length_gt_m": 125.1907,
+    "map_rmse_m": 6.9075,
+    "fuser_applied_trn": 23,
+    "fuser_gated_trn": 0,
+    "fuser_no_trn_fac": 176,
+    "trn_eval_cnt": 757,
+    "cmd_vel_max_pubs_continuous": 1,
+    "cmd_auth_max_gap_s": 8.13,
+    "cmd_auth_median_gap_s": 1.0,
+    "imu_raw_cnt": 21049,
+    "imu_dup_cnt": 0,
+    "wd_reason": null,
+    "terminate_response": {
+      "ok": true,
+      "message": "session=T43_s2026_r1_20261226T164831Z state=TERMINATED"
+    },
+    "term_stop_verified": true,
+    "term_stop_reason": "verified_stopped",
+    "wheel_verified": true,
+    "chassis_verified": true,
+    "fallback_stop_invoked": false,
+    "containment": {
+      "sample_count": 19660,
+      "min_signed_clearance_m": 62.1627,
+      "max_excursion_m": 0.0,
+      "duration_outside_s": 0.0,
+      "boundary_intersection_events": 0,
+      "update_induced_exclusions": 0,
+      "movement_induced_crossings": 0,
+      "all_samples_contained": true,
+      "outside_samples": 0
+    },
+    "wp_results": [
+      {
+        "wp_idx": 0,
+        "wp_id": "T43_s2026_r1_20261226T164831Z_w001",
+        "action_uuid": "8a9de10e89ff48dc933589d689cf614d",
+        "req_goal_xy": [
+          -74.5404,
+          -29.1496
+        ],
+        "req_yaw": -2.77024,
+        "step_len_m": 80.0,
+        "source": "levy_flight",
+        "attempts": 1,
+        "rejection_reasons": {},
+        "turn_angle_rad": -2.76852,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 7626.0,
+        "accept_src_sim_s": 7626.0,
+        "result_src_sim_s": 7908.63,
+        "phys_err_m": 9.3917,
+        "est_err_m": 1.9431,
+        "loc_disc_m": 11.3255,
+        "signed_long_disc_m": -11.2744,
+        "signed_trans_disc_m": 1.0748,
+        "phys_closest_m": 0.6598,
+        "phys_closest_lifecycle_m": 0.6598,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": false,
+        "gt_end_xy": [
+          -83.5231,
+          -31.891
+        ],
+        "est_end_xy": [
+          -72.6316,
+          -28.7859
+        ]
+      },
+      {
+        "wp_idx": 1,
+        "wp_id": "T43_s2026_r1_20261226T164831Z_w002",
+        "action_uuid": "c778c9ee56364c08a731b3cd5412f641",
+        "req_goal_xy": [
+          -72.8931,
+          -16.9341
+        ],
+        "req_yaw": -4.69011,
+        "step_len_m": 11.854,
+        "source": "levy_flight",
+        "attempts": 3,
+        "rejection_reasons": {
+          "center_outside": 1,
+          "terrain_lethal": 1
+        },
+        "turn_angle_rad": -1.7252,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 7909.0,
+        "accept_src_sim_s": 7909.0,
+        "result_src_sim_s": 7971.53,
+        "phys_err_m": 12.2499,
+        "est_err_m": 1.9618,
+        "loc_disc_m": 10.6908,
+        "signed_long_disc_m": -10.6402,
+        "signed_trans_disc_m": 1.0391,
+        "phys_closest_m": 12.2538,
+        "phys_closest_lifecycle_m": 9.0756,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": false,
+        "gt_end_xy": [
+          -84.8063,
+          -19.7865
+        ],
+        "est_end_xy": [
+          -74.207,
+          -18.3909
+        ]
+      },
+      {
+        "wp_idx": 2,
+        "wp_id": "T43_s2026_r1_20261226T164831Z_w003",
+        "action_uuid": "79f712466a3e4ddf95b64a0ee680c828",
+        "req_goal_xy": [
+          -68.2002,
+          -8.6406
+        ],
+        "req_yaw": 1.01864,
+        "step_len_m": 11.452,
+        "source": "levy_flight",
+        "attempts": 1,
+        "rejection_reasons": {},
+        "turn_angle_rad": 0.12213,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 7972.0,
+        "accept_src_sim_s": 7972.0,
+        "result_src_sim_s": 7999.13,
+        "phys_err_m": 11.2704,
+        "est_err_m": 2.1944,
+        "loc_disc_m": 9.8877,
+        "signed_long_disc_m": -9.7427,
+        "signed_trans_disc_m": 1.6868,
+        "phys_closest_m": 11.2704,
+        "phys_closest_lifecycle_m": 11.2592,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": false,
+        "gt_end_xy": [
+          -79.3947,
+          -9.9469
+        ],
+        "est_end_xy": [
+          -69.5172,
+          -10.3958
+        ]
+      }
+    ],
+    "waypoints_generated": 3,
+    "waypoints_succeeded": 3,
+    "waypoints_canceled": 0,
+    "waypoints_aborted": 0,
+    "waypoints_phys_1m": 0,
+    "waypoints_phys_2m": 0,
+    "session_complete_all_suc": true,
+    "session_complete_all_2m": false,
+    "cleanup_report": {
+      "sblp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "nav": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "T43_s7_r1_20261226T165532Z",
+    "fixture": "T43_s7_r1",
+    "profile": "task24",
+    "session_id": "T43_s7_r1_20261226T165532Z",
+    "seed": 7,
+    "code_commit": "ec6d640d7d512f9b56586c24323a37422bc29762",
+    "preflight": {
+      "status": "PASS_WITH_WARNING",
+      "permitted": true,
+      "blockers": [],
+      "inconclusive": [],
+      "warnings": [
+        "unused_silent_navsat_advertisements_27"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_emission_state": "SILENT",
+      "imu_emitted_n": 0,
+      "navsat_pubs": 27,
+      "navsat_emission_state": "SILENT",
+      "navsat_emitted_n": 0
+    },
+    "param_dumps": {
+      "/factor_graph_fuser": "ok",
+      "/local_dem_builder": "ok",
+      "/trn_slam_node": "ok",
+      "/sblp_goal_generator": "ok"
+    },
+    "production_sblp": true,
+    "target_wps": 3,
+    "sim_budget_s": 570.0,
+    "term_reason_cls": "target_waypoints_reached",
+    "obs_start_xy": [
+      0.0034,
+      0.0127
+    ],
+    "path_length_gt_m": 73.083,
+    "map_rmse_m": 2.3235,
+    "fuser_applied_trn": 98,
+    "fuser_gated_trn": 0,
+    "fuser_no_trn_fac": 6,
+    "trn_eval_cnt": 323,
+    "cmd_vel_max_pubs_continuous": 1,
+    "cmd_auth_max_gap_s": 8.19,
+    "cmd_auth_median_gap_s": 1.0,
+    "imu_raw_cnt": 12636,
+    "imu_dup_cnt": 0,
+    "wd_reason": null,
+    "terminate_response": {
+      "ok": true,
+      "message": "session=T43_s7_r1_20261226T165532Z state=TERMINATED"
+    },
+    "term_stop_verified": true,
+    "term_stop_reason": "verified_stopped",
+    "wheel_verified": true,
+    "chassis_verified": true,
+    "fallback_stop_invoked": false,
+    "containment": {
+      "sample_count": 8808,
+      "min_signed_clearance_m": 83.40487,
+      "max_excursion_m": 0.0,
+      "duration_outside_s": 0.0,
+      "boundary_intersection_events": 0,
+      "update_induced_exclusions": 0,
+      "movement_induced_crossings": 0,
+      "all_samples_contained": true,
+      "outside_samples": 0
+    },
+    "wp_results": [
+      {
+        "wp_idx": 0,
+        "wp_id": "T43_s7_r1_20261226T165532Z_w001",
+        "action_uuid": "027d90835fdb4ef6ae4805a66b7054eb",
+        "req_goal_xy": [
+          31.0326,
+          -10.43
+        ],
+        "req_yaw": -0.32062,
+        "step_len_m": 32.704,
+        "source": "levy_flight",
+        "attempts": 1,
+        "rejection_reasons": {},
+        "turn_angle_rad": -0.31653,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 8046.0,
+        "accept_src_sim_s": 8046.0,
+        "result_src_sim_s": 8114.83,
+        "phys_err_m": 0.1322,
+        "est_err_m": 1.8979,
+        "loc_disc_m": 2.0277,
+        "signed_long_disc_m": -2.0252,
+        "signed_trans_disc_m": -0.1004,
+        "phys_closest_m": 0.019,
+        "phys_closest_lifecycle_m": 0.019,
+        "phys_arrived_1m": true,
+        "phys_arrived_2m": true,
+        "gt_end_xy": [
+          31.1512,
+          -10.4883
+        ],
+        "est_end_xy": [
+          29.1995,
+          -9.9383
+        ]
+      },
+      {
+        "wp_idx": 1,
+        "wp_id": "T43_s7_r1_20261226T165532Z_w002",
+        "action_uuid": "3078a0dea58e464dad6d065b5bb91f36",
+        "req_goal_xy": [
+          41.9248,
+          -21.8074
+        ],
+        "req_yaw": -0.74926,
+        "step_len_m": 17.451,
+        "source": "levy_flight",
+        "attempts": 1,
+        "rejection_reasons": {},
+        "turn_angle_rad": -0.4411,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 8115.0,
+        "accept_src_sim_s": 8115.0,
+        "result_src_sim_s": 8149.73,
+        "phys_err_m": 0.5952,
+        "est_err_m": 2.1918,
+        "loc_disc_m": 2.6012,
+        "signed_long_disc_m": -2.5797,
+        "signed_trans_disc_m": 0.3336,
+        "phys_closest_m": 0.4428,
+        "phys_closest_lifecycle_m": 0.4428,
+        "phys_arrived_1m": true,
+        "phys_arrived_2m": true,
+        "gt_end_xy": [
+          42.5159,
+          -21.7377
+        ],
+        "est_end_xy": [
+          40.3812,
+          -20.2513
+        ]
+      },
+      {
+        "wp_idx": 2,
+        "wp_id": "T43_s7_r1_20261226T165532Z_w003",
+        "action_uuid": "1d456c029ece4c6792d6da8d5aa36765",
+        "req_goal_xy": [
+          63.8842,
+          -20.9789
+        ],
+        "req_yaw": -0.02432,
+        "step_len_m": 23.336,
+        "source": "levy_flight",
+        "attempts": 3,
+        "rejection_reasons": {
+          "terrain_lethal": 2
+        },
+        "turn_angle_rad": 0.70894,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 8150.0,
+        "accept_src_sim_s": 8150.0,
+        "result_src_sim_s": 8202.13,
+        "phys_err_m": 1.9278,
+        "est_err_m": 1.9621,
+        "loc_disc_m": 3.8792,
+        "signed_long_disc_m": -3.339,
+        "signed_trans_disc_m": -1.9747,
+        "phys_closest_m": 0.2377,
+        "phys_closest_lifecycle_m": 0.2377,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": true,
+        "gt_end_xy": [
+          65.7925,
+          -20.7057
+        ],
+        "est_end_xy": [
+          62.0041,
+          -21.5401
+        ]
+      }
+    ],
+    "waypoints_generated": 3,
+    "waypoints_succeeded": 3,
+    "waypoints_canceled": 0,
+    "waypoints_aborted": 0,
+    "waypoints_phys_1m": 2,
+    "waypoints_phys_2m": 3,
+    "session_complete_all_suc": true,
+    "session_complete_all_2m": true,
+    "cleanup_report": {
+      "sblp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "nav": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "T43_s777_r1_20261226T165848Z",
+    "fixture": "T43_s777_r1",
+    "profile": "task24",
+    "session_id": "T43_s777_r1_20261226T165848Z",
+    "seed": 777,
+    "code_commit": "ec6d640d7d512f9b56586c24323a37422bc29762",
+    "preflight": {
+      "status": "PASS_WITH_WARNING",
+      "permitted": true,
+      "blockers": [],
+      "inconclusive": [],
+      "warnings": [
+        "unused_silent_navsat_advertisements_28"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_emission_state": "SILENT",
+      "imu_emitted_n": 0,
+      "navsat_pubs": 28,
+      "navsat_emission_state": "SILENT",
+      "navsat_emitted_n": 0
+    },
+    "param_dumps": {
+      "/factor_graph_fuser": "ok",
+      "/local_dem_builder": "ok",
+      "/trn_slam_node": "ok",
+      "/sblp_goal_generator": "ok"
+    },
+    "production_sblp": true,
+    "target_wps": 3,
+    "sim_budget_s": 582.2,
+    "term_reason_cls": "target_waypoints_reached",
+    "obs_start_xy": [
+      0.0034,
+      0.0127
+    ],
+    "path_length_gt_m": 52.2662,
+    "map_rmse_m": 3.9058,
+    "fuser_applied_trn": 26,
+    "fuser_gated_trn": 0,
+    "fuser_no_trn_fac": 69,
+    "trn_eval_cnt": 349,
+    "cmd_vel_max_pubs_continuous": 1,
+    "cmd_auth_max_gap_s": 8.16,
+    "cmd_auth_median_gap_s": 1.0,
+    "imu_raw_cnt": 13604,
+    "imu_dup_cnt": 0,
+    "wd_reason": null,
+    "terminate_response": {
+      "ok": true,
+      "message": "session=T43_s777_r1_20261226T165848Z state=TERMINATED"
+    },
+    "term_stop_verified": true,
+    "term_stop_reason": "verified_stopped",
+    "wheel_verified": true,
+    "chassis_verified": true,
+    "fallback_stop_invoked": false,
+    "containment": {
+      "sample_count": 9441,
+      "min_signed_clearance_m": 113.21831,
+      "max_excursion_m": 0.0,
+      "duration_outside_s": 0.0,
+      "boundary_intersection_events": 0,
+      "update_induced_exclusions": 0,
+      "movement_induced_crossings": 0,
+      "all_samples_contained": true,
+      "outside_samples": 0
+    },
+    "wp_results": [
+      {
+        "wp_idx": 0,
+        "wp_id": "T43_s777_r1_20261226T165848Z_w001",
+        "action_uuid": "af4a6c6a1e1e498dac2e01e96c5149c1",
+        "req_goal_xy": [
+          21.4038,
+          22.6209
+        ],
+        "req_yaw": 0.81593,
+        "step_len_m": 31.218,
+        "source": "levy_flight",
+        "attempts": 2,
+        "rejection_reasons": {
+          "terrain_lethal": 1
+        },
+        "turn_angle_rad": 0.81604,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 8242.0,
+        "accept_src_sim_s": 8242.0,
+        "result_src_sim_s": 8317.33,
+        "phys_err_m": 2.4977,
+        "est_err_m": 1.9598,
+        "loc_disc_m": 4.2954,
+        "signed_long_disc_m": -4.2462,
+        "signed_trans_disc_m": 0.6483,
+        "phys_closest_m": 0.6776,
+        "phys_closest_lifecycle_m": 0.6776,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": false,
+        "gt_end_xy": [
+          23.6818,
+          23.6453
+        ],
+        "est_end_xy": [
+          20.2925,
+          21.0066
+        ]
+      },
+      {
+        "wp_idx": 1,
+        "wp_id": "T43_s777_r1_20261226T165848Z_w002",
+        "action_uuid": "2c3ac11a080c403dbfa300534e6763ba",
+        "req_goal_xy": [
+          28.415,
+          17.4762
+        ],
+        "req_yaw": -0.41001,
+        "step_len_m": 8.857,
+        "source": "levy_flight",
+        "attempts": 1,
+        "rejection_reasons": {},
+        "turn_angle_rad": -1.00051,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 8318.0,
+        "accept_src_sim_s": 8318.01,
+        "result_src_sim_s": 8352.24,
+        "phys_err_m": 4.701,
+        "est_err_m": 2.1783,
+        "loc_disc_m": 4.8574,
+        "signed_long_disc_m": -4.8013,
+        "signed_trans_disc_m": 0.7363,
+        "phys_closest_m": 4.701,
+        "phys_closest_lifecycle_m": 4.5691,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": false,
+        "gt_end_xy": [
+          31.4895,
+          21.0324
+        ],
+        "est_end_xy": [
+          27.0141,
+          19.1443
+        ]
+      },
+      {
+        "wp_idx": 2,
+        "wp_id": "T43_s777_r1_20261226T165848Z_w003",
+        "action_uuid": "d539d4e28c03483f925808f91a764522",
+        "req_goal_xy": [
+          19.2846,
+          -17.8681
+        ],
+        "req_yaw": -1.78161,
+        "step_len_m": 37.691,
+        "source": "levy_flight",
+        "attempts": 1,
+        "rejection_reasons": {},
+        "turn_angle_rad": -0.96644,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "ABORTED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 8353.0,
+        "accept_src_sim_s": 8353.0,
+        "result_src_sim_s": 8410.77,
+        "phys_err_m": 34.9517,
+        "est_err_m": 31.9481,
+        "loc_disc_m": 4.8183,
+        "signed_long_disc_m": -2.7151,
+        "signed_trans_disc_m": -3.9805,
+        "phys_closest_m": 34.9516,
+        "phys_closest_lifecycle_m": 25.0637,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": false,
+        "gt_end_xy": [
+          36.1419,
+          12.7497
+        ],
+        "est_end_xy": [
+          31.4449,
+          11.6752
+        ]
+      }
+    ],
+    "waypoints_generated": 3,
+    "waypoints_succeeded": 2,
+    "waypoints_canceled": 0,
+    "waypoints_aborted": 1,
+    "waypoints_phys_1m": 0,
+    "waypoints_phys_2m": 0,
+    "session_complete_all_suc": false,
+    "session_complete_all_2m": false,
+    "cleanup_report": {
+      "sblp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "nav": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "T43_s42_r2_20261226T170217Z",
+    "fixture": "T43_s42_r2",
+    "profile": "task24",
+    "session_id": "T43_s42_r2_20261226T170217Z",
+    "seed": 42,
+    "code_commit": "ec6d640d7d512f9b56586c24323a37422bc29762",
+    "preflight": {
+      "status": "PASS_WITH_WARNING",
+      "permitted": true,
+      "blockers": [],
+      "inconclusive": [],
+      "warnings": [
+        "unused_active_navsat_publishers_29"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_emission_state": "SILENT",
+      "imu_emitted_n": 0,
+      "navsat_pubs": 29,
+      "navsat_emission_state": "ACTIVE",
+      "navsat_emitted_n": 1
+    },
+    "param_dumps": {
+      "/factor_graph_fuser": "ok",
+      "/local_dem_builder": "ok",
+      "/trn_slam_node": "ok",
+      "/sblp_goal_generator": "ok"
+    },
+    "production_sblp": true,
+    "target_wps": 3,
+    "sim_budget_s": 866.0,
+    "term_reason_cls": "watchdog_oscillating_no_progress",
+    "obs_start_xy": [
+      0.0034,
+      0.0127
+    ],
+    "path_length_gt_m": 191.6209,
+    "map_rmse_m": 4.1834,
+    "fuser_applied_trn": 129,
+    "fuser_gated_trn": 0,
+    "fuser_no_trn_fac": 246,
+    "trn_eval_cnt": 1358,
+    "cmd_vel_max_pubs_continuous": 1,
+    "cmd_auth_max_gap_s": 8.24,
+    "cmd_auth_median_gap_s": 1.0,
+    "imu_raw_cnt": 33988,
+    "imu_dup_cnt": 0,
+    "wd_reason": "oscillating_no_progress",
+    "terminate_response": {
+      "ok": true,
+      "message": "session=T43_s42_r2_20261226T170217Z state=TERMINATING"
+    },
+    "term_stop_verified": true,
+    "term_stop_reason": "verified_stopped",
+    "wheel_verified": true,
+    "chassis_verified": true,
+    "fallback_stop_invoked": false,
+    "containment": {
+      "sample_count": 34671,
+      "min_signed_clearance_m": 67.23002,
+      "max_excursion_m": 0.0,
+      "duration_outside_s": 0.0,
+      "boundary_intersection_events": 0,
+      "update_induced_exclusions": 0,
+      "movement_induced_crossings": 0,
+      "all_samples_contained": true,
+      "outside_samples": 0
+    },
+    "wp_results": [
+      {
+        "wp_idx": 0,
+        "wp_id": "T43_s42_r2_20261226T170217Z_w001",
+        "action_uuid": "e6389f01f46c4075a7a594227d15c392",
+        "req_goal_xy": [
+          75.7949,
+          -25.705
+        ],
+        "req_yaw": -0.32553,
+        "step_len_m": 80.0,
+        "source": "levy_flight",
+        "attempts": 4,
+        "rejection_reasons": {
+          "terrain_lethal": 3
+        },
+        "turn_angle_rad": -0.32451,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 8450.0,
+        "accept_src_sim_s": 8450.01,
+        "result_src_sim_s": 8636.84,
+        "phys_err_m": 4.1528,
+        "est_err_m": 1.9756,
+        "loc_disc_m": 5.5849,
+        "signed_long_disc_m": -5.3579,
+        "signed_trans_disc_m": -1.576,
+        "phys_closest_m": 0.2282,
+        "phys_closest_lifecycle_m": 0.2282,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": false,
+        "gt_end_xy": [
+          79.7311,
+          -27.0288
+        ],
+        "est_end_xy": [
+          74.1509,
+          -26.8005
+        ]
+      },
+      {
+        "wp_idx": 1,
+        "wp_id": "T43_s42_r2_20261226T170217Z_w002",
+        "action_uuid": "da629926ba264d66b7bd57b7d56556ed",
+        "req_goal_xy": [
+          61.5979,
+          -38.4084
+        ],
+        "req_yaw": -2.39463,
+        "step_len_m": 17.09,
+        "source": "levy_flight",
+        "attempts": 2,
+        "rejection_reasons": {
+          "terrain_lethal": 1
+        },
+        "turn_angle_rad": -2.15863,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 8637.0,
+        "accept_src_sim_s": 8637.0,
+        "result_src_sim_s": 8843.83,
+        "phys_err_m": 2.9059,
+        "est_err_m": 1.9952,
+        "loc_disc_m": 4.7777,
+        "signed_long_disc_m": -4.7059,
+        "signed_trans_disc_m": -0.8249,
+        "phys_closest_m": 2.0917,
+        "phys_closest_lifecycle_m": 2.0917,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": false,
+        "gt_end_xy": [
+          64.0449,
+          -39.9758
+        ],
+        "est_end_xy": [
+          59.6152,
+          -38.1858
+        ]
+      },
+      {
+        "wp_idx": 2,
+        "wp_id": "T43_s42_r2_20261226T170217Z_w003",
+        "action_uuid": "16afcfefbc914cd29f67cbb251f17cbc",
+        "req_goal_xy": [
+          -9.3096,
+          -78.796
+        ],
+        "req_yaw": -2.60908,
+        "step_len_m": 80.0,
+        "source": "levy_flight",
+        "attempts": 1,
+        "rejection_reasons": {},
+        "turn_angle_rad": -1.35598,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "CANCELED",
+        "cancel_reason": "service_request",
+        "cancel_return_code": 0,
+        "dispatch_src_sim_s": 8844.0,
+        "accept_src_sim_s": 8844.0,
+        "result_src_sim_s": 9123.75,
+        "phys_err_m": 27.2783,
+        "est_err_m": 18.369,
+        "loc_disc_m": 8.9204,
+        "signed_long_disc_m": 5.8729,
+        "signed_trans_disc_m": -6.7143,
+        "phys_closest_m": 27.2764,
+        "phys_closest_lifecycle_m": 27.2764,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": false,
+        "gt_end_xy": [
+          12.5401,
+          -62.4651
+        ],
+        "est_end_xy": [
+          5.1831,
+          -67.5097
+        ]
+      }
+    ],
+    "waypoints_generated": 3,
+    "waypoints_succeeded": 2,
+    "waypoints_canceled": 1,
+    "waypoints_aborted": 0,
+    "waypoints_phys_1m": 0,
+    "waypoints_phys_2m": 0,
+    "session_complete_all_suc": false,
+    "session_complete_all_2m": false,
+    "cleanup_report": {
+      "sblp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "nav": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "T43_s101_r2_20261226T171438Z",
+    "fixture": "T43_s101_r2",
+    "profile": "task24",
+    "session_id": "T43_s101_r2_20261226T171438Z",
+    "seed": 101,
+    "code_commit": "ec6d640d7d512f9b56586c24323a37422bc29762",
+    "preflight": {
+      "status": "PASS_WITH_WARNING",
+      "permitted": true,
+      "blockers": [],
+      "inconclusive": [],
+      "warnings": [
+        "unused_active_navsat_publishers_30"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_emission_state": "SILENT",
+      "imu_emitted_n": 0,
+      "navsat_pubs": 30,
+      "navsat_emission_state": "ACTIVE",
+      "navsat_emitted_n": 1
+    },
+    "param_dumps": {
+      "/factor_graph_fuser": "ok",
+      "/local_dem_builder": "ok",
+      "/trn_slam_node": "ok",
+      "/sblp_goal_generator": "ok"
+    },
+    "production_sblp": true,
+    "target_wps": 3,
+    "sim_budget_s": 620.3,
+    "term_reason_cls": "target_waypoints_reached",
+    "obs_start_xy": [
+      0.0034,
+      0.0127
+    ],
+    "path_length_gt_m": 118.6405,
+    "map_rmse_m": 2.6015,
+    "fuser_applied_trn": 133,
+    "fuser_gated_trn": 0,
+    "fuser_no_trn_fac": 137,
+    "trn_eval_cnt": 907,
+    "cmd_vel_max_pubs_continuous": 1,
+    "cmd_auth_max_gap_s": 8.18,
+    "cmd_auth_median_gap_s": 1.0,
+    "imu_raw_cnt": 24621,
+    "imu_dup_cnt": 0,
+    "wd_reason": null,
+    "terminate_response": {
+      "ok": true,
+      "message": "session=T43_s101_r2_20261226T171438Z state=TERMINATED"
+    },
+    "term_stop_verified": true,
+    "term_stop_reason": "verified_stopped",
+    "wheel_verified": true,
+    "chassis_verified": true,
+    "fallback_stop_invoked": false,
+    "containment": {
+      "sample_count": 23425,
+      "min_signed_clearance_m": 64.6046,
+      "max_excursion_m": 0.0,
+      "duration_outside_s": 0.0,
+      "boundary_intersection_events": 0,
+      "update_induced_exclusions": 0,
+      "movement_induced_crossings": 0,
+      "all_samples_contained": true,
+      "outside_samples": 0
+    },
+    "wp_results": [
+      {
+        "wp_idx": 0,
+        "wp_id": "T43_s101_r2_20261226T171438Z_w001",
+        "action_uuid": "a07dfe018085416d972a3dde0f108463",
+        "req_goal_xy": [
+          -15.7557,
+          0.5192
+        ],
+        "req_yaw": 3.10116,
+        "step_len_m": 15.772,
+        "source": "levy_flight",
+        "attempts": 1,
+        "rejection_reasons": {},
+        "turn_angle_rad": 3.10271,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 9190.0,
+        "accept_src_sim_s": 9190.0,
+        "result_src_sim_s": 9331.73,
+        "phys_err_m": 0.455,
+        "est_err_m": 1.9442,
+        "loc_disc_m": 1.6385,
+        "signed_long_disc_m": -1.5188,
+        "signed_trans_disc_m": -0.6148,
+        "phys_closest_m": 0.4589,
+        "phys_closest_lifecycle_m": 0.3171,
+        "phys_arrived_1m": true,
+        "phys_arrived_2m": true,
+        "gt_end_xy": [
+          -15.6272,
+          0.9557
+        ],
+        "est_end_xy": [
+          -14.089,
+          1.5202
+        ]
+      },
+      {
+        "wp_idx": 1,
+        "wp_id": "T43_s101_r2_20261226T171438Z_w002",
+        "action_uuid": "381457def9534335980c7e3419f28dd4",
+        "req_goal_xy": [
+          -34.7052,
+          3.4366
+        ],
+        "req_yaw": -3.23404,
+        "step_len_m": 20.711,
+        "source": "levy_flight",
+        "attempts": 1,
+        "rejection_reasons": {},
+        "turn_angle_rad": -0.6884,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 9332.0,
+        "accept_src_sim_s": 9332.0,
+        "result_src_sim_s": 9385.33,
+        "phys_err_m": 1.7202,
+        "est_err_m": 1.8785,
+        "loc_disc_m": 2.3968,
+        "signed_long_disc_m": -2.2879,
+        "signed_trans_disc_m": -0.7144,
+        "phys_closest_m": 1.5774,
+        "phys_closest_lifecycle_m": 1.5774,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": true,
+        "gt_end_xy": [
+          -35.4911,
+          1.9064
+        ],
+        "est_end_xy": [
+          -33.144,
+          2.3919
+        ]
+      },
+      {
+        "wp_idx": 2,
+        "wp_id": "T43_s101_r2_20261226T171438Z_w003",
+        "action_uuid": "bae4cec7b32b49548d81d2cfa8084214",
+        "req_goal_xy": [
+          -77.1304,
+          34.7632
+        ],
+        "req_yaw": 2.50715,
+        "step_len_m": 54.614,
+        "source": "levy_flight",
+        "attempts": 1,
+        "rejection_reasons": {},
+        "turn_angle_rad": -0.51529,
+        "terrain_gate": "PASS",
+        "polygon_version": 0,
+        "footprint_contained_at_goal": true,
+        "status": "SUCCEEDED",
+        "cancel_reason": null,
+        "cancel_return_code": null,
+        "dispatch_src_sim_s": 9386.0,
+        "accept_src_sim_s": 9386.0,
+        "result_src_sim_s": 9638.73,
+        "phys_err_m": 5.5338,
+        "est_err_m": 1.9635,
+        "loc_disc_m": 3.5707,
+        "signed_long_disc_m": -3.4337,
+        "signed_trans_disc_m": 0.9795,
+        "phys_closest_m": 4.5485,
+        "phys_closest_lifecycle_m": 4.5485,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": false,
+        "gt_end_xy": [
+          -81.328,
+          38.3692
+        ],
+        "est_end_xy": [
+          -78.6001,
+          36.0653
+        ]
+      }
+    ],
+    "waypoints_generated": 3,
+    "waypoints_succeeded": 3,
+    "waypoints_canceled": 0,
+    "waypoints_aborted": 0,
+    "waypoints_phys_1m": 1,
+    "waypoints_phys_2m": 2,
+    "session_complete_all_suc": true,
+    "session_complete_all_2m": false,
+    "cleanup_report": {
+      "sblp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "nav": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  }
+]

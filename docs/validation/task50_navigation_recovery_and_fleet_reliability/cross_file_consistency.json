@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "checks": {
+    "wp_eq_actions": true,
+    "no_duplicate_wp_ids": true,
+    "no_duplicate_uuids": true,
+    "terminal_sum_eq_actions": true,
+    "zero_unresolved_actions": true,
+    "zero_home_paths": true
+  },
+  "counts": {
+    "waypoints": 198,
+    "actions": 198,
+    "succeeded": 108,
+    "aborted": 48,
+    "canceled": 42,
+    "rejected": 0,
+    "unresolved": 0,
+    "distinct_uuids": 198,
+    "home_path_files": []
+  }
+}

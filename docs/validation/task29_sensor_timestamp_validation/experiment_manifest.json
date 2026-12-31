@@ -1,0 +1,23 @@
+{
+  "task": "task29_sensor_timestamp_validation",
+  "generated_utc": "2026-12-22T16:08:03.565039+00:00",
+  "git_head": "01040009f5f0c94282c435fd8f6e256b0ee19017",
+  "git_branch": "main",
+  "git_dirty_count": 109,
+  "python_version": "3.12.3",
+  "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+  "file_sha256": {
+    "src/2_ugv_fleet_brain/ugv_terramechanics/ugv_terramechanics/terramechanic_core.py": "cf62cb8cb79b3d5ab0db247c2ab149cf61b04c7fb68b7eb89fcbef0560fe4df2",
+    "src/2_ugv_fleet_brain/ugv_terramechanics/ugv_terramechanics/terramechanic_odometry.py": "dc5a2dc98d9c5f0e35bf95b6a5a70096218dbacba0cd1b6d26d00fd61461650a",
+    "src/2_ugv_fleet_brain/ugv_localization/launch/terramechanic_localization.launch.py": "e3c6d8bc5e4b515312c42cbee0e1b83fdf571180af1869a436bad04f31743137",
+    "src/2_ugv_fleet_brain/ugv_localization/config/terramechanic_odometry.yaml": "b0477c45fab22598c3afa80bd0a05def984e313d6912220b9419a7edf80ebe1a"
+  },
+  "figures_generated": 20,
+  "runs_completed": [
+    "clean_0rviz_header",
+    "clean_0rviz_legacy",
+    "clean_0rviz_nodiag",
+    "rviz_1_sub",
+    "rviz_2_sub"
+  ]
+}

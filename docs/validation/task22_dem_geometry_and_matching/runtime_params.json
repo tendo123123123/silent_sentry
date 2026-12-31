@@ -1,0 +1,56 @@
+{
+  "task": "task22_dem_geometry_and_matching",
+  "frozen_candidate": {
+    "ugv_local_dem": {
+      "use_local_elevation_tracking": true,
+      "height_gate_after_gravity": true,
+      "ground_height_min": -3.0,
+      "ground_height_max": 3.0,
+      "rolling_submap_distance": 10.0,
+      "max_submap_chunks": 200,
+      "grid_resolution": 1.0,
+      "grid_size_x": 20.0,
+      "grid_size_y": 20.0,
+      "obstacle_height_threshold": 0.5,
+      "spawn_elevation": 7.2,
+      "enable_provenance_diagnostics": true
+    },
+    "ugv_trn": {
+      "num_particles": 800,
+      "robust_trim_fraction": 0.80,
+      "terrain_residual_sigma_m": 0.08,
+      "max_match_residual_m": 0.12,
+      "min_peak_quality": 0.60,
+      "entropy_threshold": 0.80,
+      "flatness_std_threshold": 0.05,
+      "mode_radius_m": 3.0,
+      "min_mode_mass": 0.55,
+      "max_posterior_lambda_major": 2.0,
+      "max_posterior_anisotropy": 5.0,
+      "ess_threshold": 0.40,
+      "min_observation_translation_m": 0.50,
+      "min_observation_yaw_rad": 0.10,
+      "global_dem_flip_y": true
+    },
+    "ugv_estimation": {
+      "gravity_compensate_slip": true,
+      "accumulate_mahal_dist_across_local_kfs": true,
+      "max_trn_innovation_mahal": 5.0,
+      "trn_cov_scale": 1.0,
+      "max_imu_preint_dt_s": 5.0,
+      "local_keyframe_period_s": 2.0,
+      "wheel_stale_timeout_s": 0.5,
+      "slip_accel_threshold": 1.5,
+      "slip_cov_multiplier": 25.0,
+      "ahrs_yaw_sigma": 1000000.0,
+      "nonholonomic_sigma_y": 0.50,
+      "continuity_sigma_yaw": 0.25,
+      "continuity_sigma_z": 0.50
+    }
+  },
+  "gates_modified": false,
+  "robot_physics_modified": false,
+  "ground_truth_in_runtime_loop": false,
+  "ros_domain_live_sim": 0,
+  "ros_domain_tests": 99
+}

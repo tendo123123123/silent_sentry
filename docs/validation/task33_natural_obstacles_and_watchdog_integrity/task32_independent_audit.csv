@@ -1,0 +1,16 @@
+item,verdict,evidence
+A_vis_equals_col_glb,CONFIRMED,baked_world/model.sdf lines 11 & 19 both reference terrain_with_vegetation.glb
+B_world_to_mesh_roll_1p57,CONFIRMED,"Live /world/thar_desert/pose/info qx=0.70682518, qw=0.70738827 == Rx(1.57 rad)"
+C_scanner_transform,CONFIRMED,GLB nodes=1 Identity; applied Rx(1.57) rotation directly
+D_material_tri_counts,CONFIRMED,"Reproduced dynamically: 56,123,490 tris across 37 materials"
+E_fig31_used_zero_yaw,CONFIRMED,task32_report.py:765 hardcoded yaw=0.0 for all 3 footprints
+F_historical_rp_yaw_recovered,CONFIRMED,"Task13_14: r=-10.57,p=-2.76,y=-0.37 deg; B1 y=+92.22 deg; C1 y=+88.16 deg (B1/C1 rp unavailable)"
+G_task32_proximity_type,CONFIRMED,Task 32 measured 2D XY nearest sampled vertex only (NOT 3D triangle intersection)
+H_B1_C1_elev_diff,CONFIRMED,"yacca_leaf_01 vertices span rel_z=[+0.42,+4.99] m (above 0.3825 m chassis roof!)"
+I_only_A1_watchdog_enabled,CONFIRMED,watchdog_enabled=True in ['A1_stationary']
+J_4_of_12_stop_records,CONFIRMED,4/12 runs had stop_verification_results rows
+K_hardcoded_post_term_0,CONFIRMED,"task32_report.py contains literal '""post_term_dispatches"": 0': True"
+L_inferred_cancel_uuid,CONFIRMED,task32_report.py inferred uuid via canceled_count>0: True
+M_fig29_missing_dracaena,CONFIRMED,Skipped non-trunk/branch_01 & capped map_points[:6000] before Dracaena; fixed in task33_glb_audit.py
+N_fig30_hardcoded_vals,CONFIRMED,"task32_report.py contains hardcoded '32.71, 14.57': True"
+O_scanner_not_committed,CONFIRMED,No GLB scanner script committed in Task 32; replaced by committed task33_glb_audit.py

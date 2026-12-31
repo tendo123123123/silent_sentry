@@ -1,0 +1,52 @@
+{
+  "live_runs": 12,
+  "fuser_live_fault_all_pass": true,
+  "fuser_live_fault_cases_passed": 9,
+  "fuser_live_fault_cases_total": 9,
+  "normal_stops_verified": 2,
+  "total_stop_sessions": 4,
+  "auth_violations_total": 12,
+  "tf_conflicts_total": 0,
+  "post_term_dispatches_total": 0,
+  "recovered_task31_seeds": {
+    "B1_patrol3_s42": [
+      42
+    ],
+    "B2_patrol3_s101": [
+      101
+    ],
+    "B3_patrol3_s2026": [
+      2026
+    ],
+    "B4_patrol3_s7": [
+      7
+    ],
+    "B5_patrol3_s777": [
+      777
+    ],
+    "C1_endure5_s42": [
+      42
+    ],
+    "C2_endure5_s7": [
+      7
+    ],
+    "F1_unseen3_s314": [
+      314
+    ],
+    "F2_unseen3_s9001": [
+      9001
+    ],
+    "F3_unseen3_s1337": [
+      1337
+    ]
+  },
+  "glb_total_triangles": 56123490,
+  "glb_visual_equals_collision": true,
+  "natural_contact_sensor_present": false,
+  "regression_totals": {
+    "passed": 312,
+    "failed": 0,
+    "skipped": 0,
+    "total": 312
+  }
+}

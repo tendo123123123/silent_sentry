@@ -1,0 +1,11 @@
+poi,material,category,nearest_xy_m,nearest_xyz_m,vertical_relation,chassis_3d_tris,wheel_3d_tris,any_3d_intersection,roll_pitch_available
+Spawn_0_0,DesertSand,desert_sand,0.0624,0.2108,,,{},,
+Task13_14_immob,DesertSand,desert_sand,0.4124,0.4645,,,{},,
+Task13_14_immob,cheiridopsis_succulent,succulents,0.6853,0.6856,overlaps_robot_vertical_band,2,{},True,True
+Task13_14_immob,cheiridopsis_succulent_flower,succulents,0.9472,0.9791,overlaps_robot_vertical_band,0,{},False,True
+Task31_B1_end,yacca_leaf_01_3Mat,yucca,0.1335,1.0439,overlaps_robot_vertical_band,0,{},False,False
+Task31_B1_end,yacca_leaf_02_4Mat,yucca,0.2875,0.6649,overlaps_robot_vertical_band,0,{},False,False
+Task31_B1_end,DesertSand,desert_sand,0.4142,0.4587,,,{},,
+Task31_C1_end,yacca_leaf_01_3Mat,yucca,0.223,0.9316,overlaps_robot_vertical_band,0,{},False,False
+Task31_C1_end,DesertSand,desert_sand,0.5308,0.5747,,,{},,
+Task31_C1_end,yacca_leaf_02_4Mat,yucca,0.7589,0.8257,overlaps_robot_vertical_band,0,{},False,False

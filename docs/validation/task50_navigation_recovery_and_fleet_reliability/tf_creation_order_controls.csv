@@ -1,0 +1,10 @@
+session,creation_order,robot_id,exact_cnt,interpolated_cnt,fallback_cnt,unavail_cnt,total_cnt,exact_pct,stop_verified
+T1_alpha_solo,alpha,alpha,103,0,0,0,103,100.0,True
+T2_beta_solo,beta,beta,103,0,0,0,103,100.0,True
+T3_gamma_solo,gamma,gamma,103,0,0,0,103,100.0,True
+T4_order_abg,alpha->beta->gamma,alpha,107,0,0,0,107,100.0,True
+T4_order_abg,alpha->beta->gamma,beta,98,0,6,0,104,94.23,True
+T4_order_abg,alpha->beta->gamma,gamma,94,0,8,0,102,92.16,True
+T5_order_gba,gamma->beta->alpha,alpha,96,0,5,0,101,95.05,True
+T5_order_gba,gamma->beta->alpha,beta,97,0,7,0,104,93.27,True
+T5_order_gba,gamma->beta->alpha,gamma,107,0,0,0,107,100.0,True

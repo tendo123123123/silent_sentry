@@ -1,0 +1,3 @@
+probe,positions_evaluated,closer_to_sand,closer_to_succulent,sand_median_dist_m,sand_max_dist_m,succ_min_dist_m,succ_median_dist_m,succ_max_dist_m,contact_z_min_m,contact_z_max_m
+t33_contact_succulent,2083,2083,0,0.0,0.0,0.270314,0.394039,0.396924,8.026544,8.091238
+t33_contact_pos,1616,1616,0,3e-06,5.4e-05,,,,7.125946,7.164801

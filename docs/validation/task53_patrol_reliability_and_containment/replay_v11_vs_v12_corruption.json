@@ -1,0 +1,217 @@
+{
+  "total_cases": 17,
+  "corruption_cases": 16,
+  "v11_accepted_corruptions": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C07",
+    "C08",
+    "C09",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15"
+  ],
+  "v12_accepted_corruptions": [],
+  "v12_positive_control_ok": true,
+  "cases": [
+    {
+      "case_id": "POS_CTRL",
+      "description": "Valid positive-control 3-robot fixture",
+      "expect_ok": true,
+      "v11_ok": true,
+      "v11_errors": [],
+      "v12_ok": true,
+      "v12_errors": []
+    },
+    {
+      "case_id": "OOR_END",
+      "description": "Known rejected out-of-range endpoint timestamp",
+      "expect_ok": false,
+      "v11_ok": false,
+      "v11_errors": [
+        "alpha:invalid_endpoint_reference:alpha_w001:after_reference_end_extrapolation"
+      ],
+      "v12_ok": false,
+      "v12_errors": [
+        "alpha:invalid_endpoint_reference:alpha_w001:after_reference_end_extrapolation"
+      ]
+    },
+    {
+      "case_id": "C01",
+      "description": "True physical error 1.0 m (6.0 m goal) recorded as 0.1 m",
+      "expect_ok": false,
+      "v11_ok": true,
+      "v11_errors": [],
+      "v12_ok": false,
+      "v12_errors": [
+        "alpha:endpoint_error_mismatch:alpha_w001:rep=0.1,calc=6.0"
+      ]
+    },
+    {
+      "case_id": "C02",
+      "description": "SUCCEEDED event with ABORTED trace",
+      "expect_ok": false,
+      "v11_ok": true,
+      "v11_errors": [],
+      "v12_ok": false,
+      "v12_errors": [
+        "alpha:status_mismatch:alpha_w001:ev=SUCCEEDED!=tr=ABORTED"
+      ]
+    },
+    {
+      "case_id": "C03",
+      "description": "Missing action UUID",
+      "expect_ok": false,
+      "v11_ok": true,
+      "v11_errors": [],
+      "v12_ok": false,
+      "v12_errors": [
+        "alpha:missing_action_uuid:alpha_w001"
+      ]
+    },
+    {
+      "case_id": "C04",
+      "description": "Missing SBLP event file",
+      "expect_ok": false,
+      "v11_ok": true,
+      "v11_errors": [],
+      "v12_ok": false,
+      "v12_errors": [
+        "alpha:missing_sblp_events_file",
+        "missing_pair_sync_evidence:alpha_beta",
+        "missing_pair_sync_evidence:alpha_gamma"
+      ]
+    },
+    {
+      "case_id": "C05",
+      "description": "final_stop_verified=True with no post-stop wheel samples",
+      "expect_ok": false,
+      "v11_ok": true,
+      "v11_errors": [],
+      "v12_ok": false,
+      "v12_errors": [
+        "alpha:stop_verified_missing_post_stop_wheel_samples"
+      ]
+    },
+    {
+      "case_id": "C06",
+      "description": "Missing post-stop chassis samples",
+      "expect_ok": false,
+      "v11_ok": false,
+      "v11_errors": [
+        "alpha:per_robot_pose_incomplete:gt_end=1010.00<sr=1015.00"
+      ],
+      "v12_ok": false,
+      "v12_errors": [
+        "alpha:non_causal_verified_stop:1007.0<1015.0",
+        "alpha:stop_verified_missing_post_stop_wheel_samples",
+        "alpha:stop_verified_missing_post_stop_chassis_samples"
+      ]
+    },
+    {
+      "case_id": "C07",
+      "description": "Missing result timestamp",
+      "expect_ok": false,
+      "v11_ok": true,
+      "v11_errors": [],
+      "v12_ok": false,
+      "v12_errors": [
+        "alpha:missing_result_timestamp:alpha_w001"
+      ]
+    },
+    {
+      "case_id": "C08",
+      "description": "Missing goal coordinates",
+      "expect_ok": false,
+      "v11_ok": true,
+      "v11_errors": [],
+      "v12_ok": false,
+      "v12_errors": [
+        "alpha:missing_goal_coordinates:alpha_w001"
+      ]
+    },
+    {
+      "case_id": "C09",
+      "description": "Fabricated positive recovery progress (3.5 m when GT stayed at 0.0 m)",
+      "expect_ok": false,
+      "v11_ok": true,
+      "v11_errors": [],
+      "v12_ok": false,
+      "v12_errors": [
+        "alpha:fabricated_recovery_progress:rep=3.5,gt=0.0"
+      ]
+    },
+    {
+      "case_id": "C10",
+      "description": "Missing physical_error field",
+      "expect_ok": false,
+      "v11_ok": true,
+      "v11_errors": [],
+      "v12_ok": false,
+      "v12_errors": [
+        "alpha:missing_physical_error:alpha_w001"
+      ]
+    },
+    {
+      "case_id": "C11",
+      "description": "Duplicate pose timestamps",
+      "expect_ok": false,
+      "v11_ok": true,
+      "v11_errors": [],
+      "v12_ok": false,
+      "v12_errors": [
+        "alpha:duplicate_pose_timestamps:1"
+      ]
+    },
+    {
+      "case_id": "C12",
+      "description": "Incorrect numerical fleet availability",
+      "expect_ok": false,
+      "v11_ok": true,
+      "v11_errors": [],
+      "v12_ok": false,
+      "v12_errors": [
+        "fleet_availability_mismatch:k=3,rep=999.0,calc=6.0"
+      ]
+    },
+    {
+      "case_id": "C13",
+      "description": "Fabricated geofence clearance",
+      "expect_ok": false,
+      "v11_ok": true,
+      "v11_errors": [],
+      "v12_ok": false,
+      "v12_errors": [
+        "alpha:fabricated_geofence_clearance:rep=99.0,calc=24.315"
+      ]
+    },
+    {
+      "case_id": "C14",
+      "description": "Incorrect coverage union (> sum of parts)",
+      "expect_ok": false,
+      "v11_ok": true,
+      "v11_errors": [],
+      "v12_ok": false,
+      "v12_errors": [
+        "coverage_union_exceeds_sum:999.0>300.00"
+      ]
+    },
+    {
+      "case_id": "C15",
+      "description": "Missing expected robot region from 3-robot summary",
+      "expect_ok": false,
+      "v11_ok": true,
+      "v11_errors": [],
+      "v12_ok": false,
+      "v12_errors": [
+        "missing_expected_robot_region:gamma"
+      ]
+    }
+  ]
+}

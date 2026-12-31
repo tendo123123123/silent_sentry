@@ -1,0 +1,66 @@
+{
+  "source_urdf": "src/2_ugv_fleet_brain/bot_description/urdf/bot.urdf.xacro",
+  "source_ros2_control": "src/2_ugv_fleet_brain/bot_description/urdf/bot_ros2_control.xacro",
+  "source_controller_yaml": "src/2_ugv_fleet_brain/bot_controller/config/bot_controller.yaml",
+  "source_controller": "src/2_ugv_fleet_brain/ugv_ackermann_controller/ugv_ackermann_controller/ackermann_twist_controller.py",
+  "dimensions_m_and_limits": {
+    "wheelbase_m": {
+      "urdf": 0.9,
+      "baseline_ctrl": 0.9,
+      "corrected_ctrl": 0.9,
+      "match": true
+    },
+    "front_wheel_center_track_m": {
+      "urdf": 0.68,
+      "baseline_ctrl": 0.67,
+      "corrected_ctrl": 0.68,
+      "match_after_fix": true
+    },
+    "front_steering_pivot_track_m": {
+      "urdf": 0.53,
+      "note": "kingpin/pivot track before +/-0.075 m wheel offset"
+    },
+    "rear_wheel_center_track_m": {
+      "urdf": 0.67,
+      "baseline_ctrl": 0.67,
+      "corrected_ctrl": 0.67,
+      "match": true
+    },
+    "wheel_radius_m": {
+      "urdf": 0.175,
+      "baseline_ctrl": 0.175,
+      "corrected_ctrl": 0.175,
+      "match": true
+    },
+    "steering_joint_limit_rad": {
+      "urdf": 0.2616,
+      "deg": 14.989,
+      "baseline_individual_max_rad": 0.28904,
+      "corrected_individual_max_rad": 0.2616
+    },
+    "max_center_steering_angle_rad": {
+      "baseline_ctrl": 0.2616,
+      "corrected_ctrl": 0.238515,
+      "corrected_deg": 13.666
+    },
+    "wheel_velocity_limit_rads": {
+      "ros2_control": 10.0,
+      "baseline_ctrl": "unclamped",
+      "corrected_ctrl": 10.0
+    }
+  },
+  "joint_ordering_and_physical_side_mapping": {
+    "steering_controller_joints": [
+      "base_front_left_steering_joint",
+      "base_front_right_steering_joint"
+    ],
+    "velocity_controller_joints": [
+      "base_back_left_wheel_joint",
+      "base_back_right_wheel_joint"
+    ],
+    "joint_0_physical_side_in_ros": "RIGHT (y < 0: steering y=-0.265 m, rear wheel y=-0.335 m)",
+    "joint_1_physical_side_in_ros": "LEFT (y > 0: steering y=+0.265 m, rear wheel y=+0.335 m)",
+    "steering_axis_in_world": "rpy=(-pi/2,0,0), axis=(0,1,0) -> world -Z (positive joint angle = RIGHT / -yaw turn)",
+    "double_inversion_finding": "Task 14 noted |j0| < |j1| on a LEFT turn and flagged it as inverted under the assumption that j0=LEFT. URDF inspection proved j0 (*_left_*) is actually at y<0 (physical RIGHT/OUTER) and j1 (*_right_*) is at y>0 (physical LEFT/INNER), so inner/outer physical sides and rear-wheel differential were ALREADY correct. The real defects were: (1) individual inner steering exceeded +/-0.2616 rad (commanding +/-16.56 deg), (2) front track width used 0.67 m instead of 0.68 m, (3) non-finite /cmd_vel propagated NaN/Inf, and (4) rear wheel velocity commands were not clamped to ros2_control +/-10 rad/s."
+  }
+}

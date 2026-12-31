@@ -1,0 +1,2 @@
+ok,sensor_only,n_scans,n_live_dems,matched_scan_idx,live_valid_cells,replay_valid_cells,mask_iou,mean_abs_diff_m,max_abs_diff_m
+True,True,180,36,179,400,400,1.0,0.00055,0.00132

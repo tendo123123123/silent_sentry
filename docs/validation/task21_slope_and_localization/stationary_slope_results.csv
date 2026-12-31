@@ -1,0 +1,6 @@
+run,stat_samples,pitch_mean_deg,roll_mean_deg,map_stat_rmse_m,map_stat_max_m,stat_kfs,stat_slip_kfs
+T20:on_E,478,-2.388,-5.609,0.293,0.6188,125,0
+T21:stat_slope,356,-1.954,-5.519,0.0793,0.0794,90,0
+T21:on_E,479,-2.587,-5.46,0.2567,0.5843,121,0
+T21:off_E,478,-2.647,-5.418,0.413,0.6289,119,0
+T21:ho_ne,90,-5.23,7.938,1.4045,1.7245,22,0

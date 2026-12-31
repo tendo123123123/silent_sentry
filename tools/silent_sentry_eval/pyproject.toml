@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "silent-sentry-eval"
+version = "0.1.0"
+description = "Reusable offline trajectory evaluation and evidence inventory framework for Silent Sentry (evaluation only; zero ROS runtime dependencies)."
+requires-python = ">=3.10"
+
+[project.scripts]
+silent-sentry-eval = "silent_sentry_eval.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["silent_sentry_eval*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"

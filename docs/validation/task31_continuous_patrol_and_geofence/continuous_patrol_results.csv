@@ -1,0 +1,11 @@
+run,group,mode,sim_s,end_reason,gt_2d_path_m,terra_path_m,path_ratio,global_xy_rmse_m,final_loc_disc_m,rpe_5s_trans_m,rpe_5s_rot_deg,trn_matched,normal_stop_ok,fallback_invoked,auth_violations,post_term_dispatches
+B1_patrol3_s42,B,sblp_observe,567.49,max_completed_waypoints,153.5664,159.3453,1.0376,6.1641,14.62,0.268,0.3185,160,False,True,6,0
+B2_patrol3_s101,B,sblp_observe,323.88,max_completed_waypoints,105.6013,99.8303,0.9454,1.2137,2.3013,0.1402,0.7623,134,True,False,0,0
+B3_patrol3_s2026,B,sblp_observe,372.27,max_completed_waypoints,118.399,111.4808,0.9416,1.4301,1.3649,0.3256,1.2882,74,True,False,0,0
+B4_patrol3_s7,B,sblp_observe,155.8,max_completed_waypoints,70.5702,66.627,0.9441,1.2021,2.0876,0.1264,0.3868,98,True,False,0,0
+B5_patrol3_s777,B,sblp_observe,208.59,max_completed_waypoints,79.023,75.2698,0.9525,2.7167,4.3943,0.1711,0.8438,25,True,False,0,0
+C1_endure5_s42,C,sblp_observe,985.19,max_completed_waypoints,146.7897,186.2747,1.269,20.4542,45.8696,0.3454,0.372,143,False,True,6,0
+C2_endure5_s7,C,sblp_observe,220.29,max_completed_waypoints,98.5637,92.6916,0.9404,1.5546,1.8948,0.139,0.6278,128,True,False,0,0
+F1_unseen3_s314,F,sblp_observe,189.13,max_completed_waypoints,81.6792,76.4095,0.9355,2.1288,2.8751,0.145,0.6482,70,True,False,0,0
+F2_unseen3_s9001,F,sblp_observe,158.82,max_completed_waypoints,62.4443,58.9831,0.9446,1.3352,1.5142,0.1725,1.4129,58,True,False,0,0
+F3_unseen3_s1337,F,sblp_observe,172.88,max_completed_waypoints,50.8361,48.4166,0.9524,2.0167,1.7634,0.1629,0.9573,23,True,False,0,0

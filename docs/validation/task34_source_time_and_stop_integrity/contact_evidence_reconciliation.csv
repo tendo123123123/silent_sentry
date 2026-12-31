@@ -1,0 +1,2 @@
+probe,total_contacts,evaluated,closer_to_sand,closer_to_succulent,median_dist_sand_m,median_dist_succulent_m,contact_z_min,contact_z_max,task13_14_sat_tested,task13_14_sat_total,task13_14_chassis_hits
+natural_succulent_drop_t33,2083,40,40,0,0.0,0.3942,8.0265,8.0912,16045,16045,2

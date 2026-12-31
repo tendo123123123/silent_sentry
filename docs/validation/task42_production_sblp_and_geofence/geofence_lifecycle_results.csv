@@ -1,0 +1,9 @@
+id,pass,last_event,version,events,hold_reason,term_resp
+G1_valid_unchanged,True,geofence_updated_valid,1,,,
+G2_valid_expansion,True,geofence_updated_valid,2,,,
+G6_invalid_atomic_rollback,True,geofence_update_rejected,2,,,
+G3_shrink_retain_goal,True,geofence_updated_valid,3,,,
+G4_shrink_invalidate_goal,True,,,"['CANCEL_REQUESTED', 'CANCEL_RESPONSE', 'CANCELED', 'NO_VALID_WAYPOINT']",,
+G10_no_feasible_waypoint,True,,,['NO_VALID_WAYPOINT'],,
+G5_exclude_current_footprint,True,footprint_outside_geofence,,,footprint_outside_geofence,
+G9_update_during_after_terminate,False,,,[],,"{'ok': True, 'message': 'session=GEOFENCE_G1_G10_20261226T144535Z state=TERMINATED'}"

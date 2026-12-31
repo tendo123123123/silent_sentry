@@ -1,0 +1,30 @@
+{
+  "task": "task42_production_sblp_and_geofence",
+  "code_commit": "dd091a8f10c2434da853be5c95eb930ab482cd07",
+  "production_sessions": 7,
+  "sessions_complete_3wp": 2,
+  "waypoints_generated": 20,
+  "waypoints_succeeded": 15,
+  "waypoints_phys_1m": 5,
+  "waypoints_phys_2m": 9,
+  "sessions_all_contained": 7,
+  "sessions_term_stop_verified": 7,
+  "sessions_clean": 7,
+  "total_imu_dups": 0,
+  "geofence_live_fixtures_passed": 7,
+  "geofence_live_fixtures_total": 8,
+  "b5_diag_status": "ABORTED",
+  "b5_diag_fwd_pts": 0,
+  "b5_diag_nearest": null,
+  "regression_totals": {
+    "passed": 442,
+    "failed": 0,
+    "skipped": 0,
+    "total": 442
+  },
+  "replay_verification": {
+    "passed": 9,
+    "total": 9,
+    "all_ok": true
+  }
+}

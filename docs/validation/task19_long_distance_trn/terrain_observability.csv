@@ -1,0 +1,8 @@
+fixture,raw_grad_strong,raw_grad_weak,trim80_dx3,trim80_dy3,trim80_dx8,trim80_dy8
+flat,0.0,0.0,0.0,0.0,0.0,0.0
+tilted_plane,0.025,0.0,0.0,0.0,0.0,0.0
+single_ridge,0.01398,0.0,0.0,0.2711,0.0,0.5079
+repeated_ridge,0.25,0.0,0.0,1.0,0.0,0.0
+intersecting,0.06148,0.0561,0.5567,0.5993,1.0897,1.1869
+partial_missing,0.06148,0.0561,0.5567,0.5559,1.0897,0.8993
+outlier_contaminated,0.06148,0.0561,0.5754,0.6562,1.1451,1.2405

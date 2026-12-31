@@ -1,0 +1,11 @@
+fixture,profile,seed,status,step_len_m,phys_err_m,est_err_m,loc_disc_m,signed_long_disc_m,signed_trans_disc_m,map_rmse_m,fuser_applied_trn,fuser_gated_trn,term_stop_verified,all_cleanup_clean
+P_s42_custom_r1,custom,42,SUCCEEDED,80.0,7.9218,1.941,9.6019,-9.3787,-2.0583,5.0825,49,0,True,True
+P_s42_task24_r1,task24,42,SUCCEEDED,80.0,3.6973,1.9677,5.4049,-5.1921,-1.5016,2.4102,98,0,True,True
+P_s42_custom_r2,custom,42,SUCCEEDED,80.0,11.569,1.9483,13.3638,-12.7008,-4.1571,6.7109,61,0,True,True
+P_s42_task24_r2,task24,42,SUCCEEDED,80.0,3.869,1.9824,5.6679,-5.2549,-2.1238,2.7831,111,0,True,True
+P_s42_custom_r3,custom,42,SUCCEEDED,80.0,10.2008,1.9495,11.9388,-11.7388,-2.1763,6.1931,56,0,True,True
+P_s42_task24_r3,task24,42,SUCCEEDED,80.0,3.6344,1.9732,5.3099,-4.8593,-2.1408,2.3768,102,0,True,True
+P_s101_custom,custom,101,SUCCEEDED,15.772,0.9101,1.9599,2.4411,-2.3458,-0.6752,0.8736,49,0,True,True
+P_s101_task24,task24,101,SUCCEEDED,15.772,0.4513,1.9523,1.698,-1.575,-0.6345,0.8596,49,0,True,True
+P_s2026_custom,custom,2026,SUCCEEDED,80.0,7.795,1.9688,9.7468,-9.6714,1.2101,4.0023,21,0,True,True
+P_s2026_task24,task24,2026,SUCCEEDED,80.0,8.0247,1.9676,9.9771,-9.9076,1.1761,4.0923,26,0,True,True

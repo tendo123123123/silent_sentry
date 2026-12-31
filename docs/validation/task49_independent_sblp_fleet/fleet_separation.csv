@@ -1,0 +1,15 @@
+group,session,pair,min_sat_clearance_m
+B,B1_ab_42_101,alpha_beta,36.5573
+B,B2_ab_2026_777,alpha_beta,86.5181
+C,C1_42_101_2026,alpha_beta,37.1585
+C,C1_42_101_2026,alpha_gamma,61.1882
+C,C1_42_101_2026,beta_gamma,91.336
+C,C2_101_2026_42,alpha_beta,94.8133
+C,C2_101_2026_42,alpha_gamma,58.4824
+C,C2_101_2026_42,beta_gamma,123.0977
+C,C3_2026_42_101,alpha_beta,49.259
+C,C3_2026_42_101,alpha_gamma,79.3933
+C,C3_2026_42_101,beta_gamma,115.8919
+D,D1_ext_7_777_31415,alpha_beta,50.6306
+D,D1_ext_7_777_31415,alpha_gamma,63.9379
+D,D1_ext_7_777_31415,beta_gamma,110.0104

@@ -1,0 +1,10 @@
+viewpoint,total_cells,t35_unknown_neg1,t36_unknown_neg1,t36_unknown_pct,t36_supported_free_0,t36_occupied_100,partition_sum_eq_total,unique_values
+N0_bare_sand,25600,0,24054,93.96,1484,62,True,-1|0|100
+N1_boulders,25600,0,24453,95.52,915,232,True,-1|0|100
+N2_bushes,25600,0,24449,95.5,802,349,True,-1|0|100
+N3_trees,25600,0,24211,94.57,1055,334,True,-1|0|100
+N4_succulents,25600,0,23846,93.15,1257,497,True,-1|0|100
+N5_yucca_agave,25600,0,24447,95.5,962,191,True,-1|0|100
+N6_mixed_veg,25600,0,24444,95.48,851,305,True,-1|0|100
+N7_sloped_sand,25600,0,24436,95.45,673,491,True,-1|0|100
+N7_sloped_sand_full_loc,25600,,23785,92.91,1150,665,True,-1|0|100

@@ -1,0 +1,36 @@
+{
+  "before_fix_test_ackermann_geometry": {
+    "passed": 4,
+    "failed": 4,
+    "skipped": 0,
+    "failed_tests": [
+      "test_left_and_right_steering_geometry_matches_urdf_front_track",
+      "test_individual_steering_limits_respected_under_saturation (j1=-16.56deg > 14.99deg)",
+      "test_nonfinite_cmd_vel_rejected_and_zeroed (nan propagated)",
+      "test_wheel_velocity_limits_clamped (28.57 rad/s > 10.0 rad/s)"
+    ]
+  },
+  "after_fix": {
+    "test_ackermann_geometry": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "test_shutdown": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "watchdog_v1_v2": {
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    "total": {
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "installed_source_matches_edited_source": true
+}

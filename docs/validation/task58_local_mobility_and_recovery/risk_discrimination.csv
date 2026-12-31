@@ -1,0 +1,6 @@
+bucket,n_pos,n_neg,roc_auc
+dev_status,0,0,
+heldout_status,17,34,0.7734
+heldout_phys,25,26,0.74
+all_status,17,34,0.7734
+all_phys,25,26,0.74

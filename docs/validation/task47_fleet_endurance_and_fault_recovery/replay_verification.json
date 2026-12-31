@@ -1,0 +1,160 @@
+{
+  "verifier": "task47_replay_verify.py (v6)",
+  "attempt1_all": {
+    "run_id": "T47_all_20261227T085621Z",
+    "ok": false,
+    "error_count": 27,
+    "robots": {
+      "alpha": {
+        "ok": true,
+        "errors": [],
+        "pose_samples": 22229,
+        "tf_exact": 72,
+        "tf_fallback": 1390,
+        "tf_unavailable": 1
+      },
+      "beta": {
+        "ok": true,
+        "errors": [],
+        "pose_samples": 19435,
+        "tf_exact": 67,
+        "tf_fallback": 1145,
+        "tf_unavailable": 1
+      },
+      "gamma": {
+        "ok": true,
+        "errors": [],
+        "pose_samples": 16690,
+        "tf_exact": 56,
+        "tf_fallback": 906,
+        "tf_unavailable": 1
+      }
+    },
+    "stages": {
+      "E1_L1_all_three": {
+        "replay_ok": true,
+        "stage_pass": true,
+        "errors": []
+      },
+      "E1_L2_all_three": {
+        "replay_ok": true,
+        "stage_pass": true,
+        "errors": []
+      },
+      "E1_L3_all_three": {
+        "replay_ok": false,
+        "stage_pass": false,
+        "errors": [
+          "alpha:bad_status:ACTIVE",
+          "alpha:removed_stop_evidence",
+          "alpha:wrong_settled_error:sum=6.3906,re=2.1195",
+          "beta:bad_status:ACTIVE",
+          "beta:removed_stop_evidence",
+          "beta:wrong_settled_error:sum=6.3476,re=2.0993",
+          "gamma:bad_status:ACTIVE",
+          "gamma:removed_stop_evidence",
+          "gamma:wrong_settled_error:sum=6.7585,re=1.6048"
+        ]
+      },
+      "E2_L1_all_three": {
+        "replay_ok": false,
+        "stage_pass": false,
+        "errors": [
+          "alpha:bad_status:ACTIVE",
+          "alpha:removed_stop_evidence",
+          "alpha:wrong_settled_error:sum=8.957,re=5.2748",
+          "beta:bad_status:ACTIVE",
+          "beta:removed_stop_evidence",
+          "beta:wrong_settled_error:sum=9.0535,re=5.5131",
+          "gamma:bad_status:ACTIVE",
+          "gamma:removed_stop_evidence",
+          "gamma:wrong_settled_error:sum=9.3832,re=5.0309"
+        ]
+      },
+      "E2_L2_all_three": {
+        "replay_ok": false,
+        "stage_pass": false,
+        "errors": [
+          "alpha:bad_status:ACTIVE",
+          "alpha:removed_stop_evidence",
+          "alpha:wrong_settled_error:sum=8.0423,re=8.5078",
+          "beta:bad_status:ACTIVE",
+          "beta:removed_stop_evidence",
+          "beta:wrong_settled_error:sum=8.5177,re=8.0758",
+          "gamma:bad_status:ACTIVE",
+          "gamma:removed_stop_evidence",
+          "gamma:wrong_settled_error:sum=8.5742,re=7.6546"
+        ]
+      },
+      "E2_L3_all_three": {
+        "replay_ok": true,
+        "stage_pass": true,
+        "errors": []
+      }
+    }
+  },
+  "attempt2_endurance": {
+    "run_id": "T47_endurance_20261227T090924Z",
+    "ok": true,
+    "error_count": 0,
+    "robots": {
+      "alpha": {
+        "ok": true,
+        "errors": [],
+        "pose_samples": 26601,
+        "tf_exact": 40,
+        "tf_fallback": 1406,
+        "tf_unavailable": 1
+      },
+      "beta": {
+        "ok": true,
+        "errors": [],
+        "pose_samples": 27096,
+        "tf_exact": 40,
+        "tf_fallback": 1400,
+        "tf_unavailable": 1
+      },
+      "gamma": {
+        "ok": true,
+        "errors": [],
+        "pose_samples": 27485,
+        "tf_exact": 37,
+        "tf_fallback": 1401,
+        "tf_unavailable": 1
+      }
+    },
+    "stages": {
+      "E1_L1_all_three": {
+        "replay_ok": true,
+        "stage_pass": true,
+        "errors": []
+      },
+      "E1_L2_all_three": {
+        "replay_ok": true,
+        "stage_pass": true,
+        "errors": []
+      },
+      "E1_L3_all_three": {
+        "replay_ok": true,
+        "stage_pass": false,
+        "errors": []
+      },
+      "E2_L1_all_three": {
+        "replay_ok": true,
+        "stage_pass": true,
+        "errors": []
+      },
+      "E2_L2_all_three": {
+        "replay_ok": true,
+        "stage_pass": true,
+        "errors": []
+      },
+      "E2_L3_all_three": {
+        "replay_ok": true,
+        "stage_pass": false,
+        "errors": []
+      }
+    }
+  },
+  "synthetic_probe_suite": "test_task47_integrity.py (14/14 passed, 12/12 external probe mutations rejected with exact tags)"
+}

@@ -1,0 +1,3 @@
+group,n_accepted,inaccurate_ge_1_5m,harmful_gt_2cm,beneficial_lt_m2cm,neutral,mean_res_gt_0_12,mr_gt_0_12_harmful,mr_gt_0_12_beneficial
+Task21_all_669,669,165,202,344,123,23,7,15
+Task22_all,1263,122,457,539,267,5,2,3

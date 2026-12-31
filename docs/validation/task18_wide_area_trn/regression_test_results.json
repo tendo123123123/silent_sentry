@@ -1,0 +1,12 @@
+{
+  "commit_tested": "fd31b99",
+  "suites": {
+    "ugv_trn_estimation_local_dem_ctest": {"total": 101, "errors": 0, "failures": 0, "skipped": 0},
+    "silent_sentry_eval_pytest": {"passed": 24, "failed": 0, "skipped": 0, "duration_s": 0.23},
+    "silent_sentry_recorder_pytest": {"passed": 13, "failed": 0, "skipped": 0, "duration_s": 28.24},
+    "sim_test_supervisor_pytest": {"passed": 40, "failed": 0, "skipped": 0, "duration_s": 0.76}
+  },
+  "grand_total_passed": 178,
+  "grand_total_failed": 0,
+  "grand_total_skipped": 0
+}

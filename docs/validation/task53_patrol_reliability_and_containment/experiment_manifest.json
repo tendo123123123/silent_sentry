@@ -1,0 +1,55 @@
+{
+  "task": 53,
+  "code_commit": "f3d53ca6e5468da857582befd02cc7ee6ecc7ae1",
+  "sessions": [
+    "F2:F2_A0B0C0_r1",
+    "F2:F2_A0B0C0_r2",
+    "F2:F2_A0B0C0_r3",
+    "F2:F2_A0B0C1_r1",
+    "F2:F2_A0B0C1_r2",
+    "F2:F2_A0B0C1_r3",
+    "F2:F2_A0B1C0_r1",
+    "F2:F2_A0B1C0_r2",
+    "F2:F2_A0B1C0_r3",
+    "F2:F2_A0B1C1_r1",
+    "F2:F2_A0B1C1_r2",
+    "F2:F2_A0B1C1_r3",
+    "F2:F2_A1B0C0_r1",
+    "F2:F2_A1B0C0_r2",
+    "F2:F2_A1B0C0_r3",
+    "F2:F2_A1B0C1_r1",
+    "F2:F2_A1B0C1_r2",
+    "F2:F2_A1B0C1_r3",
+    "F2:F2_A1B1C0_r1",
+    "F2:F2_A1B1C0_r2",
+    "F2:F2_A1B1C0_r3",
+    "F2:F2_A1B1C1_r1",
+    "F2:F2_A1B1C1_r2",
+    "F2:F2_A1B1C1_r3",
+    "B:B1_ab_42_101",
+    "B:B2_ab_2026_777",
+    "U:U1_hist_17_23_37",
+    "U:U2_hist_53_89_149",
+    "V:V1_heldout_131_197_257",
+    "V:V2_heldout_311_409_521",
+    "V:V3_heldout_613_733_887"
+  ],
+  "heldout_v_seeds": {
+    "V1": [
+      131,
+      197,
+      257
+    ],
+    "V2": [
+      311,
+      409,
+      521
+    ],
+    "V3": [
+      613,
+      733,
+      887
+    ]
+  },
+  "regression_total_passed": 623
+}

@@ -1,0 +1,9 @@
+stage,robot_id,exact_cnt,fallback_cnt,unavail_cnt,exact_pct,rmse_exact_only_m,rmse_fallback_incl_m,exact_max_age_s,fallback_max_age_s
+R10_simultaneous_nav_2,alpha,0,0,189,0.0,,,,
+R10_simultaneous_nav_2,beta,0,0,181,0.0,,,,
+R2_alpha_move_beta_stat,alpha,0,0,120,0.0,,,,
+R3_beta_move_alpha_stat,beta,0,0,199,0.0,,,,
+R4_alpha_cancel,alpha,0,0,243,0.0,,,,
+R5_beta_cancel,beta,0,0,272,0.0,,,,
+R9_simultaneous_nav_1,alpha,0,0,120,0.0,,,,
+R9_simultaneous_nav_1,beta,0,0,111,0.0,,,,

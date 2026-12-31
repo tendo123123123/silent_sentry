@@ -1,0 +1,117 @@
+{
+  "total_runs": 16,
+  "group_d_header_stamp_count": 7,
+  "group_d_header_stamp_within_2m": 7,
+  "group_d_header_stamp_mean_phys_err_m": 1.1118,
+  "group_d_header_stamp_max_phys_err_m": 1.5925,
+  "all_runs_final_stop_verified": 16,
+  "all_runs_normal_stop_verified": 14,
+  "all_runs_zero_tf_conflicts": 16,
+  "total_trn_published": 692,
+  "total_trn_canonical_matched": 692,
+  "total_trn_unmatched": 0,
+  "p2_replay_A1": {
+    "run": "A1_goal_6_6",
+    "total_events": 6397,
+    "odom_out_count": 1278,
+    "live_path_m": 7.366547,
+    "prod_replay_path_m": 7.366541,
+    "external_src_replay_path_m": 7.366541,
+    "legacy_recv_replay_path_m": 7.366541,
+    "prod_max_err_vs_live_m": 7e-06,
+    "prod_mean_err_vs_live_m": 4e-06,
+    "external_src_max_err_vs_live_m": 7e-06,
+    "legacy_recv_max_err_vs_live_m": 7e-06,
+    "determinism_max_diff_m": 0.0,
+    "final_live_xy": [
+      5.77768,
+      4.03346
+    ],
+    "final_prod_replay_xy": [
+      5.777678,
+      4.033456
+    ],
+    "final_legacy_replay_xy": [
+      5.777678,
+      4.033456
+    ]
+  },
+  "p2_replay_A1_legacy": {
+    "run": "A1_goal_6_6_legacy",
+    "total_events": 6585,
+    "odom_out_count": 1315,
+    "live_path_m": 7.368237,
+    "prod_replay_path_m": 7.368238,
+    "external_src_replay_path_m": 7.368238,
+    "legacy_recv_replay_path_m": 7.368238,
+    "prod_max_err_vs_live_m": 7e-06,
+    "prod_mean_err_vs_live_m": 3e-06,
+    "external_src_max_err_vs_live_m": 7e-06,
+    "legacy_recv_max_err_vs_live_m": 7e-06,
+    "determinism_max_diff_m": 0.0,
+    "final_live_xy": [
+      5.84147,
+      3.99289
+    ],
+    "final_prod_replay_xy": [
+      5.841469,
+      3.992893
+    ],
+    "final_legacy_replay_xy": [
+      5.841469,
+      3.992893
+    ]
+  },
+  "defect_a_synth": {
+    "x_before": 2.46833,
+    "x_after_2s_blackout": 2.71833,
+    "bounded_drift_m": 0.25,
+    "pre_fix_drift_m": 1.0
+  },
+  "b1_individual_goals": [
+    {
+      "wp_id": "T30_B1_seq_3goal_g01",
+      "goal_x": 6.0,
+      "goal_y": 6.0,
+      "status": "SUCCEEDED",
+      "action_dur_s": 19.53,
+      "path_dist_m": 7.8908,
+      "phys_err_m": 0.8597,
+      "est_err_m": 1.9793,
+      "loc_disc_m": 1.2342,
+      "settled_phys_err_m": null
+    },
+    {
+      "wp_id": "T30_B1_seq_3goal_g02",
+      "goal_x": 0.0,
+      "goal_y": 12.0,
+      "status": "SUCCEEDED",
+      "action_dur_s": 21.74,
+      "path_dist_m": 8.273,
+      "phys_err_m": 1.8022,
+      "est_err_m": 1.9743,
+      "loc_disc_m": 0.8711,
+      "settled_phys_err_m": null
+    },
+    {
+      "wp_id": "T30_B1_seq_3goal_g03",
+      "goal_x": -6.0,
+      "goal_y": 4.0,
+      "status": "SUCCEEDED",
+      "action_dur_s": 33.43,
+      "path_dist_m": 11.5046,
+      "phys_err_m": 1.6804,
+      "est_err_m": 1.9792,
+      "loc_disc_m": 0.3061,
+      "settled_phys_err_m": 1.6599
+    }
+  ],
+  "regression_totals": {
+    "tests": 278,
+    "passed": 278,
+    "failed": 0,
+    "skipped": 0,
+    "gtest_subtotal": 65,
+    "pytest_subtotal": 213
+  }
+}

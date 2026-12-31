@@ -32,11 +32,118 @@ struct Particle {
     double weight; ///< Normalized likelihood weight [0.0, 1.0]
 };
 
+enum class TRNMatchOutcome {
+    NOT_EVALUATED,
+    ACCEPTED,
+    REJECTED_NO_DATA,
+    REJECTED_MOTION_GATE,
+    REJECTED_LOW_ENTROPY,
+    REJECTED_FLAT_TERRAIN,
+    REJECTED_LOW_COVERAGE,
+    REJECTED_QUALITY_OR_RESIDUAL,
+    REJECTED_AMBIGUOUS_MODE
+};
+
+inline const char* trn_outcome_label(TRNMatchOutcome outcome) {
+    switch (outcome) {
+        case TRNMatchOutcome::NOT_EVALUATED:                return "not_evaluated";
+        case TRNMatchOutcome::ACCEPTED:                     return "accepted";
+        case TRNMatchOutcome::REJECTED_NO_DATA:             return "rejected_no_data";
+        case TRNMatchOutcome::REJECTED_MOTION_GATE:         return "rejected_motion_gate";
+        case TRNMatchOutcome::REJECTED_LOW_ENTROPY:         return "rejected_low_entropy";
+        case TRNMatchOutcome::REJECTED_FLAT_TERRAIN:        return "rejected_flat_terrain";
+        case TRNMatchOutcome::REJECTED_LOW_COVERAGE:        return "rejected_low_coverage";
+        case TRNMatchOutcome::REJECTED_QUALITY_OR_RESIDUAL: return "rejected_quality_or_residual";
+        case TRNMatchOutcome::REJECTED_AMBIGUOUS_MODE:      return "rejected_ambiguous_mode";
+    }
+    return "unknown";
+}
+
 struct TRNMatchDiagnostics {
+    TRNMatchOutcome outcome = TRNMatchOutcome::NOT_EVALUATED;
+    bool residual_evaluated = false;
+    bool mode_mass_evaluated = false;
+    bool ess_evaluated = false;
     double best_residual_m = std::numeric_limits<double>::quiet_NaN();
     double mode_mass = std::numeric_limits<double>::quiet_NaN();
     double ess_ratio = std::numeric_limits<double>::quiet_NaN();
+
+    // Extended Task 17 structured diagnostics (read-only; no estimator behavior change)
+    uint64_t eval_id = 0;
+    int num_finite_cells = 0;
+    double elevation_std_m = std::numeric_limits<double>::quiet_NaN();
+    double entropy = std::numeric_limits<double>::quiet_NaN();
+    double odom_delta_dist_m = std::numeric_limits<double>::quiet_NaN();
+    double odom_delta_yaw_rad = std::numeric_limits<double>::quiet_NaN();
+    int particle_count = 0;
+    int valid_particle_count = 0;
+    double max_ncc = std::numeric_limits<double>::quiet_NaN();
+    int max_ncc_idx = -1;
+    int min_residual_idx = -1;
+    int map_idx = -1;
+    double selected_residual_m = std::numeric_limits<double>::quiet_NaN();
+    double selected_ncc = std::numeric_limits<double>::quiet_NaN();
+    double log_weight_min = std::numeric_limits<double>::quiet_NaN();
+    double log_weight_max = std::numeric_limits<double>::quiet_NaN();
+    double mean_x = std::numeric_limits<double>::quiet_NaN();
+    double mean_y = std::numeric_limits<double>::quiet_NaN();
+    double mean_yaw = std::numeric_limits<double>::quiet_NaN();
+    double mean_z_offset = std::numeric_limits<double>::quiet_NaN();
+    double map_x = std::numeric_limits<double>::quiet_NaN();
+    double map_y = std::numeric_limits<double>::quiet_NaN();
+    double map_yaw = std::numeric_limits<double>::quiet_NaN();
+    double mode_x = std::numeric_limits<double>::quiet_NaN();
+    double mode_y = std::numeric_limits<double>::quiet_NaN();
+    double mode_yaw = std::numeric_limits<double>::quiet_NaN();
+    double mode_mass_at_map = std::numeric_limits<double>::quiet_NaN();
+    double second_mode_mass = std::numeric_limits<double>::quiet_NaN();
+    double mode_separation_m = std::numeric_limits<double>::quiet_NaN();
+    // Task 19 mutually exclusive mode mass partition (sums to 1.0) & published-pose score
+    double dom_mode_mass_excl = std::numeric_limits<double>::quiet_NaN();
+    double sec_mode_mass_excl = std::numeric_limits<double>::quiet_NaN();
+    double unassigned_mode_mass = std::numeric_limits<double>::quiet_NaN();
+    double mean_pose_residual_m = std::numeric_limits<double>::quiet_NaN();
+    double mean_pose_ncc = std::numeric_limits<double>::quiet_NaN();
+    double lam_major_pub = std::numeric_limits<double>::quiet_NaN();
+    double lam_minor_pub = std::numeric_limits<double>::quiet_NaN();
+    double anisotropy_pub = std::numeric_limits<double>::quiet_NaN();
+    double cov_xx = std::numeric_limits<double>::quiet_NaN();
+    double cov_yy = std::numeric_limits<double>::quiet_NaN();
+    double cov_xy = std::numeric_limits<double>::quiet_NaN();
+    double cov_yaw = std::numeric_limits<double>::quiet_NaN();
+    double lam_major = std::numeric_limits<double>::quiet_NaN();
+    double lam_minor = std::numeric_limits<double>::quiet_NaN();
+    double anisotropy = std::numeric_limits<double>::quiet_NaN();
+    double major_axis_deg = std::numeric_limits<double>::quiet_NaN();
+    bool resampled = false;
+    bool recovery_triggered = false;
+    bool correction_published = false;
+    double update_duration_ms = std::numeric_limits<double>::quiet_NaN();
+
+    // Task 22 P4: explicit multi-label failure reasons (read-only; preserves primary outcome)
+    uint32_t reason_flags = 0u;
+    std::vector<std::string> reason_labels;
 };
+
+// Bitmask constants for TRNMatchDiagnostics::reason_flags (Task 22 P4)
+namespace trn_reason {
+static constexpr uint32_t NONE                        = 0u;
+static constexpr uint32_t NO_DATA                     = 1u << 0;
+static constexpr uint32_t INSUFFICIENT_MOTION         = 1u << 1;
+static constexpr uint32_t LOW_TERRAIN_ENTROPY         = 1u << 2;
+static constexpr uint32_t FLAT_TERRAIN                = 1u << 3;
+static constexpr uint32_t INSUFFICIENT_COVERAGE       = 1u << 4;
+static constexpr uint32_t BEST_RESIDUAL_FAILURE       = 1u << 5;
+static constexpr uint32_t PEAK_QUALITY_FAILURE        = 1u << 6;
+static constexpr uint32_t SELECTED_PARTICLE_RES_FAIL  = 1u << 7;
+static constexpr uint32_t SELECTED_PARTICLE_NCC_FAIL  = 1u << 8;
+static constexpr uint32_t PUBLISHED_POSE_RES_FAIL     = 1u << 9;
+static constexpr uint32_t PUBLISHED_POSE_NCC_FAIL     = 1u << 10;
+static constexpr uint32_t MODE_MASS_FAILURE           = 1u << 11;
+static constexpr uint32_t MAJOR_EIGENVALUE_FAILURE    = 1u << 12;
+static constexpr uint32_t ANISOTROPY_FAILURE          = 1u << 13;
+static constexpr uint32_t MULTIPLE_SIMULTANEOUS_FAIL  = 1u << 14;
+}  // namespace trn_reason
 
 /**
  * @struct TRNConfig
@@ -54,10 +161,13 @@ struct TRNConfig {
     double motion_noise_yaw_frac;  ///< Yaw stddev per sqrt(radian)
     double terrain_residual_sigma_m = 0.6; ///< Scale of offset-adjusted height residuals
     double max_match_residual_m = 0.9;     ///< Reject matches with no plausible terrain fit
+    double robust_trim_fraction = 1.0;     ///< Fraction of lowest height residuals retained (<1.0 uses median-shifted trimmed RMS)
     double min_observation_translation_m = 0.5; ///< Independent horizontal motion between updates
     double min_observation_yaw_rad = 0.1;  ///< Independent heading change between updates
     double mode_radius_m = 3.0;           ///< Radius for posterior mode agreement
     double min_mode_mass = 0.55;          ///< Required weight near the best particle
+    double max_posterior_lambda_major = 0.0; ///< Max allowed planar covariance major eigenvalue (m^2); 0 disables
+    double max_posterior_anisotropy = 0.0;   ///< Max allowed lambda_major/lambda_minor ratio; 0 disables
 
     double base_search_radius;     ///< Nominal search boundary radius (meters)
     double max_search_radius;      ///< Maximum expanded search boundary (meters)

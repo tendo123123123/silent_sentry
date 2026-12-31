@@ -1,0 +1,14 @@
+fixture,group,acq_tf_enabled,req_start_xy,req_goal_xy,gt_end_xy,path_length_gt_m,phys_arrival_err_m,est_arrival_err_m,loc_discrepancy_end_m,phys_arrived_2m,action_status,watchdog_reason,normal_stop_verified,fallback_stop_invoked,obs_pub_count_measured,diag_tf_modes,tf_exact_unavailable_drops,obs_pts_median,obs_min_range_m,imu_raw_cnt,imu_dup_cnt,all_cleanup_clean
+A1_clear_short_latest,A,False,"[0.0, 0.0]","[6.0, 0.0]","[4.1575, -0.0663]",4.1709,1.8437,1.9558,0.1908,True,SUCCEEDED,,True,False,1,"[""latest_tf_baseline""]",0,187.0,1.003,1173,0,True
+A1_clear_short_acq_tf,A,True,"[0.0, 0.0]","[6.0, 0.0]","[4.0995, -0.069]",4.1134,1.9018,1.951,0.1803,True,SUCCEEDED,,True,False,1,"[""acquisition_time_tf""]",2,170.0,1.003,1164,0,True
+A2_clear_curved_latest,A,False,"[0.0, 0.0]","[5.0, 3.5]","[4.0223, 2.4995]",4.8939,1.3989,1.9759,0.7306,True,SUCCEEDED,,True,False,1,"[""latest_tf_baseline""]",0,237.5,0.965,1413,0,True
+A2_clear_curved_acq_tf,A,True,"[0.0, 0.0]","[5.0, 3.5]","[4.0034, 2.4711]",4.8617,1.4324,1.9712,0.7014,True,SUCCEEDED,,True,False,1,"[""acquisition_time_tf""]",3,245.0,0.962,1403,0,True
+A3_sloped_sand,A,False,"[-2.0, 58.0]","[4.0, 58.0]","[2.4566, 58.6374]",4.5503,1.6699,1.9513,0.7583,True,SUCCEEDED,,True,False,1,"[""latest_tf_baseline""]",0,2329.0,0.739,1214,0,True
+B1_boulders,B,False,"[74.0, 86.0]","[82.0, 86.0]","[80.549, 86.1705]",6.5636,1.4609,1.953,0.4929,True,SUCCEEDED,,True,False,1,"[""latest_tf_baseline""]",0,1197.5,0.996,1653,0,True
+B2_bushes,B,False,"[70.0, -78.0]","[78.0, -78.0]","[76.4905, -77.8432]",6.5011,1.5177,1.965,0.4735,True,SUCCEEDED,,True,False,1,"[""latest_tf_baseline""]",0,1609.0,5.362,1633,0,True
+B3_succulents,B,False,"[38.0, -82.0]","[46.0, -82.0]","[44.5596, -82.3129]",6.5897,1.474,1.9633,0.5608,True,SUCCEEDED,,True,False,1,"[""latest_tf_baseline""]",0,1534.0,5.865,1643,0,True
+B4_yucca_agave,B,False,"[-62.0, 30.0]","[-54.0, 30.0]","[-55.5265, 30.1486]",6.4828,1.5338,1.965,0.4347,True,SUCCEEDED,,True,False,1,"[""latest_tf_baseline""]",0,1828.0,1.241,1654,0,True
+B5_dracaena,B,False,"[86.0, 58.0]","[94.0, 58.0]","[85.9977, 57.9977]",0.0104,8.0023,8.0001,0.003,False,ABORTED,,False,True,1,"[""latest_tf_baseline""]",0,1728.0,0.975,578,0,True
+B6_mixed_veg,B,False,"[86.0, 46.0]","[94.0, 46.0]","[92.4878, 45.7985]",6.4947,1.5255,1.9659,0.4898,True,SUCCEEDED,,True,False,1,"[""latest_tf_baseline""]",0,982.0,0.987,1634,0,True
+C1_task13_region,C,False,"[11.0, 0.9]","[18.0, 0.9]","[15.2366, 1.5181]",4.3355,2.8317,1.9433,0.8892,False,SUCCEEDED,,True,False,1,"[""latest_tf_baseline""]",0,1041.0,0.909,1293,0,True
+C2_clear_short_repeat,C,False,"[0.0, 0.0]","[6.0, 0.0]","[4.1859, -0.07]",4.1997,1.8154,1.9571,0.2222,True,SUCCEEDED,,True,False,1,"[""latest_tf_baseline""]",0,190.0,1.001,1183,0,True

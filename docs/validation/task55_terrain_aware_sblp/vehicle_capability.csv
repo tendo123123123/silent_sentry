@@ -1,0 +1,19 @@
+parameter,value,category,source_or_note
+chassis_length_m,1.37,configured_mechanical,bot.urdf.xacro base_collision box X
+chassis_width_m,0.37,configured_mechanical,bot.urdf.xacro base_collision box Y
+chassis_height_m,0.415,configured_mechanical,bot.urdf.xacro base_collision box Z
+full_collision_bounds_m,"[-0.685,0.700]x[-0.405,0.405]",configured_mechanical,ALPHA_FULL_COLLISION_BOUNDS incl. rgb_camera
+wheelbase_m,0.90,configured_mechanical,"front x=+0.39, rear x=-0.51"
+front_track_m,0.68,configured_mechanical,front wheel centers y=+-0.34 (width=0.13)
+wheel_radius_m,0.175,configured_mechanical,bot.urdf.xacro wheel cylinder radius
+steering_limit_rad,0.2616,configured_mechanical,15.0 deg max front steering joint limit
+min_turn_radius_m,3.36,geometrically_predicted,L/tan(0.2616)=0.90/0.2677
+ground_clearance_m,0.1425,geometrically_predicted,base_link z=0.175 minus half chassis height? Note collision bottom
+max_apf_speed_mps,0.50,controller_enforced,nav2_params.yaml APF linear cap
+wheel_mu_friction,0.40/0.30,configured_mechanical,ODE mu/mu2 in bot.urdf.xacro
+costmap_lethal_slope_deg,26.83,controller_enforced,terrain_costmap quadratic ramp occ=0.80 -> 30*sqrt(0.80)
+costmap_hard_lethal_slope_deg,29.85,controller_enforced,occ=0.99 -> 30*sqrt(0.99)
+empirical_uphill_limit_deg,max_ok=22.50; min_fail=22.00,empirical_observed,populated by task55_p1_capability.py
+empirical_cross_slope_limit_deg,max_ok=18.00,empirical_observed,populated by task55_p1_capability.py
+dynamic_rollover_limit,UNMEASURED,unmeasured,requires tilted ramp beyond safe patrol envelope
+empirical_downhill_max_ok_deg,22.50,empirical_observed,from 24 controlled natural-terrain traversals

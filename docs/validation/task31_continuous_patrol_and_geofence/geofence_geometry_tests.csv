@@ -1,0 +1,8 @@
+case,result,expected
+G1_notch_cross,False,False
+G1_below_notch,True,True
+G1_notch_cross_cw,False,False
+boundary_left,True,True
+boundary_right,True,True
+footprint_x0p3_yaw0,False,False
+footprint_x0p5_yaw90,True,True

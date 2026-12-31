@@ -1,0 +1,9 @@
+viewpoint_id,full_loc_stack,settled_x_m,settled_y_m,settled_z_m,roll_deg,pitch_deg,yaw_deg,nearest_non_sand_cat,nearest_non_sand_m,scan_total_pts,scan_finite_pts,scan_invalid_exact,scan_nan_count,scan_inf_count,scan_nan_inf_overlap,obs_pts,obs_pct_of_finite,grid_elev_nan_cells,grid_elev_finite_cells,grid_obs_100_cells,grid_trav_max,costmap_unknown_neg1,costmap_free_0,costmap_lethal_100,gz_source_samples,gz_dup_src_ns,gz_rev_src_ns,trn_quality_count
+N0_bare_sand,True,0.003,0.014,7.358,-4.98,-2.37,0.7,bushes_shrubs,6.43,14400,11807,2593,4,2593,4,212,1.8,23913,1687,0,0.0,0,25600,0,1047,0,0,0
+N1_boulders,False,78.015,85.974,3.029,3.06,-0.93,-2.46,bushes_shrubs,5.32,14400,11547,2853,4,2853,4,1016,8.8,24385,1215,0,0.0,0,25600,0,425,0,0,0
+N2_bushes,False,74.004,-77.986,9.613,-4.29,-1.86,0.32,bushes_shrubs,6.06,14400,12880,1520,4,1520,4,1549,12.03,23427,2173,0,0.0,0,25600,0,429,0,0,0
+N3_trees,False,90.006,58.022,1.354,-2.68,0.09,1.18,unknown,3.84,14400,12011,2389,4,2389,4,870,7.24,24128,1472,103,0.0,0,25497,103,429,0,0,0
+N4_succulents,False,42.006,-81.984,8.768,-4.21,-1.55,0.69,boulders_rocks,8.78,14400,13370,1030,4,1030,4,1263,9.45,23346,2254,0,0.0,0,25600,0,428,0,0,0
+N5_yucca_agave,False,-58.005,29.987,8.949,2.6,-5.21,-2.8,yucca,3.94,14400,11582,2818,6,2818,6,933,8.06,24320,1280,0,0.0,0,25600,0,430,0,0,0
+N6_mixed_veg,False,90.005,46.006,2.208,-1.71,0.6,-0.41,cholla,6.28,14400,12136,2264,3,2264,3,567,4.67,23997,1603,123,0.0,0,25477,123,424,0,0,0
+N7_sloped_sand,False,-1.917,58.111,4.164,-15.44,6.03,6.62,bushes_shrubs,17.23,14400,11460,2940,4,2940,4,1680,14.66,23811,1789,68,0.0,0,25532,68,429,0,0,0

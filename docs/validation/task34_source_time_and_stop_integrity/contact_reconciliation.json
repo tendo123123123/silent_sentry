@@ -1,0 +1,30 @@
+{
+  "task13_14_full_sat": {
+    "nearby_triangles_total": 16045,
+    "triangles_tested": 16045,
+    "coverage_pct": 100.0,
+    "chassis_intersecting_tris": 2,
+    "wheel_intersecting_tris": {
+      "front_left_wheel": 0,
+      "front_right_wheel": 0,
+      "back_left_wheel": 0,
+      "back_right_wheel": 0
+    }
+  },
+  "succulent_probe_contact_reconciliation": {
+    "total_contact_positions": 2083,
+    "sampled_evaluated": 40,
+    "contact_z_min": 8.0265,
+    "contact_z_max": 8.0912,
+    "first_two_contact_z": [
+      8.03,
+      8.0265
+    ],
+    "closer_to_sand_count": 40,
+    "closer_to_succulent_count": 0,
+    "median_dist_sand_m": 0.0,
+    "median_dist_succulent_m": 0.3942,
+    "min_dist_sand_m": 0.0,
+    "min_dist_succulent_m": 0.274
+  }
+}

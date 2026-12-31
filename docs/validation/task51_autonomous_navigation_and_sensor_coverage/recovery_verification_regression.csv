@@ -1,0 +1,3 @@
+test,status
+test_task51_m1_missing_anchor_rejected,PASS
+test_task51_m1_recovery_geofence_no_bypass,PASS

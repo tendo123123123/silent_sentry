@@ -7,6 +7,7 @@
 
 #include "ugv_estimation/fuser_node.hpp"
 #include "ugv_estimation/frame_geometry.hpp"
+#include "ugv_estimation/stall_gate.hpp"
 
 #include <tf2/LinearMath/Quaternion.h>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
@@ -57,10 +58,10 @@ FuserNode::FuserNode(const rclcpp::NodeOptions& options)
       last_wheel_time_(0.0),
       imu_initialized_(false),
       wheel_initialized_(false),
+      ahrs_yaw_offset_(0.0),
       last_wheel_vx_(0.0),
-      accum_wheel_accel_x_(0.0),
-      accum_imu_accel_x_(0.0),
-      accum_accel_count_(0),
+      last_imu_omega_z_(0.0),
+      accel_accum_{},
       map_frame_("map"),
       odom_frame_("odom"),
       base_frame_("base_footprint")
@@ -78,12 +79,35 @@ FuserNode::FuserNode(const rclcpp::NodeOptions& options)
 
     this->declare_parameter<double>("slip_accel_threshold", 1.5);
     this->declare_parameter<double>("slip_cov_multiplier", 100.0);
+    this->declare_parameter<bool>("gravity_compensate_slip", true);
+    this->declare_parameter<double>("gravity_mps2", 9.81);
+    this->declare_parameter<bool>("accumulate_mahal_dist_across_local_kfs", true);
+    this->declare_parameter<double>("max_imu_preint_dt_s", 5.0);
+    this->declare_parameter<double>("ahrs_yaw_sigma", 1e6);
+    this->declare_parameter<double>("nonholonomic_sigma_y", 0.50);
+    this->declare_parameter<double>("continuity_sigma_yaw", 0.25);
+    this->declare_parameter<double>("continuity_sigma_z", 0.50);
+    this->declare_parameter<double>("local_keyframe_period_s", 2.0);
+    this->declare_parameter<double>("wheel_stale_timeout_s", 0.5);
+    this->declare_parameter<double>("imu_stale_timeout_s", 0.5);
+    this->declare_parameter<bool>("enable_trn_factors", true);
+    this->declare_parameter<bool>("use_trn_z_prior", true);
+    this->declare_parameter<bool>("use_trn_yaw_prior", true);
+    this->declare_parameter<bool>("align_trn_rp_to_ahrs", false);
+    this->declare_parameter<double>("trn_cov_scale", 1.0);
+    this->declare_parameter<double>("max_trn_innovation_mahal", 5.0);
 
     this->declare_parameter<std::vector<double>>("odom_sigmas", {0.05, 0.05, 0.01, 0.10, 0.25, 0.25});
 
     this->declare_parameter<std::string>("map_frame", "map");
     this->declare_parameter<std::string>("odom_frame", "odom");
     this->declare_parameter<std::string>("base_frame", "base_footprint");
+    this->declare_parameter<double>("initial_map_x", 0.0);
+    this->declare_parameter<double>("initial_map_y", 0.0);
+    this->declare_parameter<double>("initial_map_z", 0.0);
+    this->declare_parameter<double>("initial_map_yaw", 0.0);
+    this->declare_parameter<bool>("publish_diagnostics", false);
+    this->declare_parameter<bool>("enable_wheel_spin_stall_gate", true);
 }
 
 rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn
@@ -103,6 +127,30 @@ FuserNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("initial_bias_sigma", config.initial_bias_sigma);
     this->get_parameter("slip_accel_threshold", config.slip_accel_threshold);
     this->get_parameter("slip_cov_multiplier", config.slip_cov_multiplier);
+    this->get_parameter("gravity_compensate_slip", config.gravity_compensate_slip);
+    this->get_parameter("gravity_mps2", config.gravity_mps2);
+    gravity_compensate_slip_ = config.gravity_compensate_slip;
+    gravity_mps2_ = config.gravity_mps2;
+    this->get_parameter("accumulate_mahal_dist_across_local_kfs", accumulate_mahal_dist_across_local_kfs_);
+    this->get_parameter("max_imu_preint_dt_s", config.max_imu_preint_dt_s);
+    this->get_parameter("ahrs_yaw_sigma", config.ahrs_yaw_sigma);
+    this->get_parameter("nonholonomic_sigma_y", config.nonholonomic_sigma_y);
+    this->get_parameter("continuity_sigma_yaw", config.continuity_sigma_yaw);
+    this->get_parameter("continuity_sigma_z", config.continuity_sigma_z);
+    this->get_parameter("local_keyframe_period_s", local_keyframe_period_s_);
+    this->get_parameter("wheel_stale_timeout_s", wheel_stale_timeout_s_);
+    this->get_parameter("imu_stale_timeout_s", imu_stale_timeout_s_);
+    this->get_parameter("enable_trn_factors", config.enable_trn_factors);
+    enable_trn_factors_ = config.enable_trn_factors;
+    this->get_parameter("use_trn_z_prior", use_trn_z_prior_);
+    this->get_parameter("use_trn_yaw_prior", use_trn_yaw_prior_);
+    this->get_parameter("align_trn_rp_to_ahrs", config.align_trn_rp_to_ahrs);
+    this->get_parameter("trn_cov_scale", trn_cov_scale_);
+    this->get_parameter("max_trn_innovation_mahal", max_trn_innovation_mahal_);
+    this->get_parameter("enable_wheel_spin_stall_gate", enable_wheel_spin_stall_gate_);
+    wheel_spin_stall_accum_s_ = 0.0;
+    wheel_spin_stall_active_ = false;
+    wheel_spin_stall_count_ = 0;
 
     std::vector<double> sigmas;
     this->get_parameter("odom_sigmas", sigmas);
@@ -116,12 +164,21 @@ FuserNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("map_frame", map_frame_);
     this->get_parameter("odom_frame", odom_frame_);
     this->get_parameter("base_frame", base_frame_);
+    this->get_parameter("initial_map_x", initial_map_x_);
+    this->get_parameter("initial_map_y", initial_map_y_);
+    this->get_parameter("initial_map_z", initial_map_z_);
+    this->get_parameter("initial_map_yaw", initial_map_yaw_);
+    this->get_parameter("publish_diagnostics", publish_diagnostics_);
 
     // Allocate core estimation object (Layer 2) using explicit new to preserve Eigen AVX 32-byte alignment
     fuser_.reset(new SE3FuserCore(config));
 
     // Setup Publishers
     odom_pub_ = this->create_publisher<nav_msgs::msg::Odometry>("/odometry/filtered", 10);
+    if (publish_diagnostics_) {
+        corr_diag_pub_ = this->create_publisher<std_msgs::msg::String>("/fuser/correction_diag", 20);
+        imu_stats_pub_ = this->create_publisher<std_msgs::msg::String>("/fuser/imu_stats", 10);
+    }
 
     // Setup TF Broadcaster
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
@@ -140,17 +197,32 @@ FuserNode::on_activate(const rclcpp_lifecycle::State& /*state*/)
         // Initialize continuous odometry frames to identity
         pure_odom_to_base_ = gtsam::Pose3();
         odom_at_last_keyframe_ = gtsam::Pose3();
+        odom_at_last_trn_kf_ = gtsam::Pose3();
 
-        // Reset accumulators
-        accum_wheel_accel_x_ = 0.0;
-        accum_imu_accel_x_ = 0.0;
-        accum_accel_count_ = 0;
+        // Reset accumulators and scalar sensor state
+        last_imu_time_ = 0.0;
+        last_wheel_time_ = 0.0;
+        last_ahrs_rot_ = gtsam::Rot3();
+        ahrs_yaw_offset_ = 0.0;
+        last_wheel_vx_ = std::numeric_limits<double>::quiet_NaN();
+        last_imu_omega_z_ = 0.0;
+        accel_accum_.reset();
+        wheel_state_.reset();
+        imu_state_.reset();
         imu_initialized_ = false;
         wheel_initialized_ = false;
+        last_keyframe_sim_time_ = -1.0;
     }
 
     // Active lifecycle publishers
     odom_pub_->on_activate();
+    if (corr_diag_pub_) {
+        corr_diag_pub_->on_activate();
+    }
+    if (imu_stats_pub_) {
+        imu_stats_pub_->on_activate();
+    }
+    imu_stats_tick_ = 0;
 
     // Setup Topic Subscriptions
     imu_sub_ = this->create_subscription<sensor_msgs::msg::Imu>(
@@ -189,6 +261,12 @@ FuserNode::on_deactivate(const rclcpp_lifecycle::State& /*state*/)
 
     // Deactivate publishers
     odom_pub_->on_deactivate();
+    if (corr_diag_pub_) {
+        corr_diag_pub_->on_deactivate();
+    }
+    if (imu_stats_pub_) {
+        imu_stats_pub_->on_deactivate();
+    }
 
     return rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn::SUCCESS;
 }
@@ -199,6 +277,8 @@ FuserNode::on_cleanup(const rclcpp_lifecycle::State& /*state*/)
     RCLCPP_INFO(get_logger(), "FuserNode [on_cleanup]: Resetting core estimator.");
     fuser_.reset();
     odom_pub_.reset();
+    corr_diag_pub_.reset();
+    imu_stats_pub_.reset();
     tf_broadcaster_.reset();
     return rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn::SUCCESS;
 }
@@ -226,27 +306,30 @@ void FuserNode::imu_callback(const sensor_msgs::msg::Imu::ConstSharedPtr msg)
 
         last_imu_time_ = timestamp;
         imu_initialized_ = true;
+        {
+            std::lock_guard<std::mutex> lock(state_mtx_);
+            imu_state_.ingest(timestamp, msg->angular_velocity.z,
+                              std::isfinite(msg->angular_velocity.z), 0.01, 0.5);
+        }
 
-        // Warm-start core solver with the true pitch and roll of the IMU, but enforce 0.0 starting yaw
-        // so that the map frame perfectly aligns with the odom frame at startup.
+        // Warm-start core solver with configured one-time initial map prior (defaults 0,0,0,0)
+        // and IMU pitch/roll so map->odom aligns local odom (0,0,0) with the global DEM frame
+        // without double-applying spawn translation or feeding continuous ground truth.
         RCLCPP_INFO(get_logger(), "[TRACE] FuserNode: Converting msg->orientation to gtsam::Rot3.");
         gtsam::Rot3 full_rot = gtsam::Rot3::Quaternion(q.w, q.x, q.y, q.z);
-        ahrs_yaw_offset_ = full_rot.yaw();
-        
+        ahrs_yaw_offset_ = full_rot.yaw() - initial_map_yaw_;
+
         RCLCPP_INFO(get_logger(), "[TRACE] FuserNode: Computing Ypr from full_rot.");
-        gtsam::Rot3 initial_rot = gtsam::Rot3::Ypr(0.0, full_rot.pitch(), full_rot.roll());
-        
+        gtsam::Rot3 initial_rot = gtsam::Rot3::Ypr(initial_map_yaw_, full_rot.pitch(), full_rot.roll());
+        gtsam::Point3 initial_pos(initial_map_x_, initial_map_y_, initial_map_z_);
+
         RCLCPP_INFO(get_logger(), "[TRACE] FuserNode: Calling fuser_->initialize_graph().");
-        fuser_->initialize_graph(initial_rot);
-        
-        RCLCPP_INFO(get_logger(), "FuserNode [imu_callback]: Warm-started solver with IMU initial orientation (w=%f, x=%f, y=%f, z=%f)", q.w, q.x, q.y, q.z);
-        return;
-    }
+        fuser_->initialize_graph(initial_rot, initial_pos);
 
-    const double dt = timestamp - last_imu_time_;
-    last_imu_time_ = timestamp;
-
-    if (!std::isfinite(dt) || dt <= 0.0 || dt > 0.5) {
+        RCLCPP_INFO(get_logger(),
+                    "FuserNode [imu_callback]: Warm-started solver at map prior (%.3f, %.3f, %.3f, yaw=%.4f rad) with IMU orientation (w=%f, x=%f, y=%f, z=%f)",
+                    initial_map_x_, initial_map_y_, initial_map_z_, initial_map_yaw_,
+                    q.w, q.x, q.y, q.z);
         return;
     }
 
@@ -263,19 +346,61 @@ void FuserNode::imu_callback(const sensor_msgs::msg::Imu::ConstSharedPtr msg)
         msg->angular_velocity.z
     );
 
-    if (!measured_acc.allFinite() || !measured_omega.allFinite()) {
-        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000, "FuserNode [imu_callback]: Non-finite IMU accel or gyro. Dropping message.");
-        return;
+    const bool payload_valid = measured_acc.allFinite() && measured_omega.allFinite();
+    double dt = 0.0;
+    {
+        std::lock_guard<std::mutex> lock(state_mtx_);
+        const auto ir = imu_state_.ingest(timestamp, measured_omega.z(), payload_valid, 0.01, 0.5);
+        if (ir.status == SensorIngestStatus::REJECTED_CLOCK_RESET) {
+            imu_initialized_ = false;
+            last_imu_time_ = 0.0;
+            last_imu_omega_z_ = 0.0;
+            RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+                "FuserNode [imu_callback]: Simulation clock reset detected; invalidating IMU freshness state.");
+            return;
+        }
+        if (!ir.accepted) {
+            if (ir.status == SensorIngestStatus::REJECTED_INVALID_PAYLOAD) {
+                RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+                    "FuserNode [imu_callback]: Non-finite IMU accel or gyro. Dropping message without refreshing validity.");
+            }
+            return;
+        }
+        last_imu_time_ = imu_state_.last_valid_time_s;
+        if (!ir.integrate) {
+            return;
+        }
+        dt = ir.dt_s;
     }
 
     // Call mathematical core
     fuser_->add_imu_measurement(dt, measured_acc, measured_omega);
 
-    // Accumulate IMU linear acceleration statistics for slip filter
+    // Accumulate IMU linear acceleration statistics for slip filter ONLY.
+    // Raw specific force (measured_acc) was passed untouched to pim_->integrateMeasurement()
+    // above, so gravity is NEVER subtracted twice.
     {
         std::lock_guard<std::mutex> lock(state_mtx_);
-        accum_imu_accel_x_ += msg->linear_acceleration.x;
-        last_ahrs_rot_ = gtsam::Rot3::Quaternion(msg->orientation.w, msg->orientation.x, msg->orientation.y, msg->orientation.z);
+        const auto& q = msg->orientation;
+        const double q_norm_sq = q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z;
+        const bool q_valid = std::isfinite(q_norm_sq) && q_norm_sq >= 0.5;
+        if (q_valid) {
+            last_ahrs_rot_ = gtsam::Rot3::Quaternion(q.w, q.x, q.y, q.z);
+        } else {
+            RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+                "FuserNode [imu_callback]: Non-finite or degenerate quaternion (norm_sq=%f); retaining previous AHRS orientation.",
+                q_norm_sq);
+        }
+        double slip_imu_ax = msg->linear_acceleration.x;
+        if (gravity_compensate_slip_) {
+            bool grav_ok = false;
+            const Eigen::Quaterniond q_wb(q.w, q.x, q.y, q.z);
+            slip_imu_ax = gravity_removed_accel_x(measured_acc, q_wb, gravity_mps2_, &grav_ok);
+            if (!grav_ok) {
+                slip_imu_ax = std::numeric_limits<double>::quiet_NaN();
+            }
+        }
+        accel_accum_.add_imu_accel(slip_imu_ax);
         last_imu_omega_z_ = msg->angular_velocity.z;
     }
 }
@@ -283,45 +408,70 @@ void FuserNode::imu_callback(const sensor_msgs::msg::Imu::ConstSharedPtr msg)
 void FuserNode::wheel_callback(const nav_msgs::msg::Odometry::ConstSharedPtr msg)
 {
     const double timestamp = msg->header.stamp.sec + msg->header.stamp.nanosec * 1e-9;
-    
-    if (!std::isfinite(timestamp)) return;
-
-    std::lock_guard<std::mutex> lock(state_mtx_);
-    if (!wheel_initialized_) {
-        last_wheel_time_ = timestamp;
-        last_wheel_vx_ = msg->twist.twist.linear.x;
-        wheel_initialized_ = true;
-        return;
-    }
-
-    const double dt = timestamp - last_wheel_time_;
-    last_wheel_time_ = timestamp;
-
-    if (!std::isfinite(dt) || dt <= 0.0 || dt > 1.0) {
-        return;
-    }
 
     const double vx = msg->twist.twist.linear.x;
     const double omega_z = msg->twist.twist.angular.z;
+    const double vel_var = msg->twist.covariance[0];
+    const bool payload_valid =
+        std::isfinite(vx) && std::isfinite(omega_z) &&
+        std::isfinite(vel_var) && vel_var >= 0.0 && vel_var < 1e5;
 
-    if (!std::isfinite(vx) || !std::isfinite(omega_z)) {
-        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000, "FuserNode [wheel_callback]: Non-finite Odometry velocity. Dropping message.");
+    std::lock_guard<std::mutex> lock(state_mtx_);
+    const double prev_vx = wheel_state_.last_valid_value;
+    const bool imu_fresh = imu_state_.is_fresh(timestamp, imu_stale_timeout_s_);
+    const auto wr = wheel_state_.ingest(timestamp, vx, payload_valid, vel_var, 1.0);
+
+    // Sync legacy fields strictly from validated state (never from rejected samples!)
+    wheel_initialized_ = wheel_state_.has_valid_init;
+    last_wheel_time_ = std::isfinite(wheel_state_.last_valid_time_s) ? wheel_state_.last_valid_time_s : 0.0;
+    last_wheel_vx_ = wheel_state_.last_valid_value;
+
+    if (wr.status == SensorIngestStatus::REJECTED_CLOCK_RESET) {
+        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+            "FuserNode [wheel_callback]: Clock reset detected; clearing wheel validity state.");
+        return;
+    }
+    if (!wr.accepted) {
+        if (wr.status == SensorIngestStatus::REJECTED_INVALID_PAYLOAD) {
+            RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+                "FuserNode [wheel_callback]: Rejecting stale/invalid wheel sample (vx=%g, omega_z=%g, vel_var=%g) without refreshing freshness.",
+                vx, omega_z, vel_var);
+        }
+        return;
+    }
+    if (!wr.integrate) {
+        // First valid sample OR valid recovery sample after blackout/gap: anchor only, do NOT jump!
         return;
     }
 
-    // Wheel odometry natively provides zero-velocity updates when stationary.
-    // We do NOT reset pim_ here because it destroys the continuous IMU factor
-    // needed for the next iSAM2 optimization cycle!
+    const double dt = wr.dt_s;
+    // Task 52 P3 / Task 53 P4.1: Physics-based wheel-vs-IMU yaw-rate stall gate (ZERO ground truth).
+    // Uses shared ugv_estimation::WheelImuStallGate so comments, thresholds, and unit tests
+    // stay 100% synchronized:
+    //   trigger: |vx| >= 0.05 m/s, |omega_kin| >= 0.015 rad/s, |omega_imu| < 0.12 * |omega_kin| for >= 3.0 s
+    //   clear:   decay at 2x when |vx| < 0.03 m/s or |omega_imu| >= 0.25 * |omega_kin| (1x when IMU stale)
+    static thread_local WheelImuStallGate stall_gate_inst;
+    const auto sg_res = stall_gate_inst.update(
+        vx, omega_z, last_imu_omega_z_, dt, imu_fresh, enable_wheel_spin_stall_gate_);
+    const double eff_vx = sg_res.effective_vx;
+    wheel_spin_stall_accum_s_ = sg_res.accum_s;
+    wheel_spin_stall_active_ = sg_res.active;
+    if (sg_res.active) {
+        ++wheel_spin_stall_count_;
+        if (sg_res.transitioned_active) {
+            RCLCPP_WARN(get_logger(),
+                "FuserNode [wheel_callback]: Wheel-vs-IMU yaw stall gate ACTIVE (vx=%.3f omega_kin=%.4f omega_imu=%.4f accum=%.2fs); suppressing phantom translation.",
+                vx, omega_z, last_imu_omega_z_, wheel_spin_stall_accum_s_);
+        }
+    } else if (sg_res.transitioned_cleared) {
+        RCLCPP_INFO(get_logger(),
+            "FuserNode [wheel_callback]: Wheel-vs-IMU yaw stall gate CLEARED (omega_kin=%.4f omega_imu=%.4f).",
+            omega_z, last_imu_omega_z_);
+    }
 
-    // Kinematic integration of displacement and yaw rotation (tangent vector components)
-    // CRITICAL: We decouple the wheel-encoder yaw entirely. Since wheel_radius tuning 
-    // scales both v_right and v_left, the wheel's omega_z is scaled and wildly incorrect.
-    // By using the IMU's omega_z, the Factor Graph's relative wheel_delta perfectly 
-    // matches the true curved path, leaving ONLY the forward ds to be optimized!
-    const double ds = vx * dt;
-    const double dtheta = last_imu_omega_z_ * dt;
+    const double ds = eff_vx * dt;
+    const double dtheta = (imu_fresh ? last_imu_omega_z_ : 0.0) * dt;
 
-    // Track continuous dead-reckoning for the odom->base TF
     // SE(3) Expmap: propagate on the manifold so rotation and translation
     // are integrated jointly, eliminating arc-vs-chord error during curves.
     gtsam::Vector6 twist;
@@ -329,25 +479,33 @@ void FuserNode::wheel_callback(const nav_msgs::msg::Odometry::ConstSharedPtr msg
     gtsam::Pose3 delta = gtsam::Pose3::Expmap(twist);
     pure_odom_to_base_ = pure_odom_to_base_.compose(delta);
 
-    // Compute longitudinal acceleration from wheel encoders
-    const double wheel_accel = (vx - last_wheel_vx_) / dt;
-    last_wheel_vx_ = vx;
-
-    // Accumulate statistics for the slip-gating filter
-    if (std::isfinite(wheel_accel)) {
-        accum_wheel_accel_x_ += wheel_accel;
-        accum_accel_count_++;
+    // Compute longitudinal acceleration from validated consecutive wheel speeds
+    if (std::isfinite(prev_vx)) {
+        const double wheel_accel = (vx - prev_vx) / dt;
+        accel_accum_.add_wheel_accel(wheel_accel);
     }
 }
 
 void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped::ConstSharedPtr msg)
 {
+    if (!enable_trn_factors_) {
+        // Complete decoupling: when terrain factors are disabled, ignore TRN arrivals
+        // so the local-only keyframe cadence governs the graph identically to zero-publisher mode.
+        return;
+    }
     std::cerr << "[DIAG] trn_callback ENTER" << std::endl;
 
-    // Convert ROS Pose definition to GTSAM Pose3
+    // Convert ROS Pose definition to GTSAM Pose3 (validate finite inputs and quaternion norm first)
     const auto& pos = msg->pose.pose.position;
     const auto& ori = msg->pose.pose.orientation;
-    
+    const double q_norm_sq = ori.w * ori.w + ori.x * ori.x + ori.y * ori.y + ori.z * ori.z;
+    if (!std::isfinite(pos.x) || !std::isfinite(pos.y) || !std::isfinite(pos.z) ||
+        !std::isfinite(q_norm_sq) || q_norm_sq < 0.5) {
+        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+            "FuserNode [trn_callback]: Dropping invalid/non-finite TRN correction.");
+        return;
+    }
+
     std::cerr << "[DIAG] trn_callback: TRN pos=(" << pos.x << "," << pos.y << "," << pos.z
               << ") ori=(" << ori.w << "," << ori.x << "," << ori.y << "," << ori.z << ")" << std::endl;
 
@@ -358,6 +516,11 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
 
     // Convert 6x6 Row-major covariance matrix to Eigen::Matrix (ROS order: [Trans, Rot])
     Eigen::Matrix<double, 6, 6> ros_cov = Eigen::Map<const Eigen::Matrix<double, 6, 6, Eigen::RowMajor>>(msg->pose.covariance.data());
+    if (!ros_cov.allFinite()) {
+        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+            "FuserNode [trn_callback]: Dropping TRN correction with non-finite covariance.");
+        return;
+    }
     std::cerr << "[DIAG] trn_callback: ros_cov mapped" << std::endl;
 
     // Swap 3x3 blocks to map ROS [Trans, Rot] to GTSAM [Rot, Trans]
@@ -367,43 +530,65 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
     trn_covariance.block<3,3>(0,3).noalias() = ros_cov.block<3,3>(3,0);
     trn_covariance.block<3,3>(3,0).noalias() = ros_cov.block<3,3>(0,3);
 
-    // Scale TRN Covariance for Factor Graph (Fix 5 from diagnosis)
-    // The particle filter search area inflates uncertainty. 
-    // Scaling by 0.1 trusts TRN 10x more relative to wheel odometry.
-    double trn_cov_scale = 0.1;
+    // Symmetrize and verify full 6x6 positive-definiteness via Cholesky (Eigen::LLT)
+    trn_covariance = 0.5 * (trn_covariance + trn_covariance.transpose());
+    Eigen::LLT<Eigen::Matrix<double, 6, 6>> llt(trn_covariance);
+    if (llt.info() != Eigen::Success) {
+        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+            "FuserNode [trn_callback]: Dropping non-positive-definite 6x6 TRN covariance (LLT failed).");
+        return;
+    }
+
+    // Configurable TRN covariance scaling (default 1.0; avoids 10x overconfident snaps)
+    const double trn_cov_scale = std::max(0.01, trn_cov_scale_);
     trn_covariance *= trn_cov_scale;
 
-    // FIX: TRN SLAM only does 2D position and 1D yaw matching, but publishes a Pose3 with 
-    // Identity roll/pitch and 1e-5 variance. This conflicts violently with the 
-    // IMU's initialized orientation (w=-0.21, etc), causing GTSAM to crash with 
-    // a double-free during isam2 update due to the massive initial error.
-    // We inflate the Roll/Pitch rotational covariance to 1e6 so the graph ignores TRN's roll/pitch.
-    // However, we DO trust the TRN's calculated Yaw (index 2).
+    // Relax roll and pitch (TRN is planar XY + yaw only).
     trn_covariance(0,0) = 1e6; // Roll
-    trn_covariance(1,1) = 1e6; // Pitch (CRITICAL FIX: Prevents TRN from forcing robot to face East!)
-    
-    // We also trust the TRN's calculated absolute Z translation (index 5) 
-    // which is computed via zero-mean normalized elevation offsets.
+    trn_covariance(1,1) = 1e6; // Pitch
+    // Optional partial-dimension controls (Task 23 P0 vertical-datum audit):
+    // TRNNode passes odom_prior.z() = 0.0, so TRN's Z field is mean_z_offset = median(G - L)
+    // (residual datum registration offset), NOT robot map-frame elevation.
+    // Setting use_trn_z_prior:=false relaxes index 5 (Z) to 1e6 so it cannot fight IMU Z.
+    if (!use_trn_yaw_prior_) {
+        trn_covariance(2,2) = 1e6;
+    }
+    if (!use_trn_z_prior_) {
+        trn_covariance(5,5) = 1e6;
+    }
 
     std::cerr << "[DIAG] trn_callback: cov swapped and scaled, diag=(" 
               << trn_covariance(0,0) << "," << trn_covariance(1,1) << ","
               << trn_covariance(2,2) << "," << trn_covariance(3,3) << ","
               << trn_covariance(4,4) << "," << trn_covariance(5,5) << ")" << std::endl;
 
-    // Extract statistics and average them over the epoch interval
+    // Extract statistics and average each stream by its own valid sample count
     double mean_wheel_accel = 0.0;
     double mean_imu_accel = 0.0;
+    uint64_t wheel_count = 0;
+    uint64_t imu_count = 0;
+    uint64_t wheel_nonfinite = 0;
+    uint64_t imu_nonfinite = 0;
+    AccelStreamStatus wheel_status = AccelStreamStatus::MISSING;
+    AccelStreamStatus imu_status = AccelStreamStatus::MISSING;
     gtsam::Pose3 wheel_delta;
+    gtsam::Pose3 trn_gap_delta;
     gtsam::Rot3 aligned_ahrs_rot;
     
     {
         std::lock_guard<std::mutex> lock(state_mtx_);
-        if (accum_accel_count_ > 0) {
-            mean_wheel_accel = accum_wheel_accel_x_ / static_cast<double>(accum_accel_count_);
-            mean_imu_accel = accum_imu_accel_x_ / static_cast<double>(accum_accel_count_);
-        }
-        // Compute precise SE(3) relative motion since the last global correction
+        mean_wheel_accel = accel_accum_.mean_wheel_accel();
+        mean_imu_accel = accel_accum_.mean_imu_accel();
+        wheel_count = accel_accum_.wheel_accel_count;
+        imu_count = accel_accum_.imu_accel_count;
+        wheel_nonfinite = accel_accum_.wheel_nonfinite_count;
+        imu_nonfinite = accel_accum_.imu_nonfinite_count;
+        wheel_status = accel_accum_.wheel_status();
+        imu_status = accel_accum_.imu_status();
+        // Compute precise SE(3) relative motion since the last graph keyframe
         wheel_delta = odom_at_last_keyframe_.between(pure_odom_to_base_);
+        // Compute accumulated relative motion since the last ACCEPTED TRN correction
+        trn_gap_delta = odom_at_last_trn_kf_.between(pure_odom_to_base_);
         
         // Align the absolute AHRS orientation to the Factor Graph's initialized 0.0 yaw frame
         aligned_ahrs_rot = gtsam::Rot3::Ypr(
@@ -412,29 +597,141 @@ void FuserNode::trn_callback(const geometry_msgs::msg::PoseWithCovarianceStamped
             last_ahrs_rot_.roll()
         );
     }
-    std::cerr << "[DIAG] trn_callback: wheel_delta computed, accel_count=" << accum_accel_count_ << std::endl;
+    std::cerr << "[DIAG] trn_callback: wheel_accel=(" << accel_status_label(wheel_status)
+              << ", n=" << wheel_count << ", nonfinite=" << wheel_nonfinite
+              << "), imu_accel=(" << accel_status_label(imu_status)
+              << ", n=" << imu_count << ", nonfinite=" << imu_nonfinite << ")" << std::endl;
+
+    // Covariance-aware 2D Mahalanobis innovation gate against current dead-reckoned map pose
+    const gtsam::Pose3 pred_map_pose = fuser_->get_current_pose(wheel_delta);
+    const double dx_innov = pos.x - pred_map_pose.x();
+    const double dy_innov = pos.y - pred_map_pose.y();
+    const double dist_since_kf = accumulate_mahal_dist_across_local_kfs_
+        ? std::hypot(trn_gap_delta.x(), trn_gap_delta.y())
+        : std::hypot(wheel_delta.x(), wheel_delta.y());
+    const double pred_var = 0.25 + 0.04 * dist_since_kf;  // (0.5 m)^2 + (0.2*sqrt(d))^2
+    Eigen::Matrix2d S_innov = trn_covariance.block<2,2>(3,3);
+    S_innov(0,0) += pred_var;
+    S_innov(1,1) += pred_var;
+    double mahal_2d = 0.0;
+    const double det_s = S_innov.determinant();
+    if (std::isfinite(det_s) && det_s > 1e-12) {
+        const Eigen::Vector2d r_innov(dx_innov, dy_innov);
+        mahal_2d = std::sqrt(std::max(0.0, r_innov.dot(S_innov.inverse() * r_innov)));
+    } else {
+        mahal_2d = std::hypot(dx_innov, dy_innov) / std::sqrt(pred_var);
+    }
+    const bool innov_gated = (max_trn_innovation_mahal_ > 0.0 && mahal_2d > max_trn_innovation_mahal_);
+    if (innov_gated) {
+        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+            "FuserNode [trn_callback]: Rejecting TRN outlier (mahal=%.2f > %.2f, innov=(%.2f, %.2f) m).",
+            mahal_2d, max_trn_innovation_mahal_, dx_innov, dy_innov);
+        if (corr_diag_pub_) {
+            const int64_t src_ns =
+                static_cast<int64_t>(msg->header.stamp.sec) * 1000000000LL + msg->header.stamp.nanosec;
+            const int64_t recv_ns = this->get_clock()->now().nanoseconds();
+            char buf[512];
+            std::snprintf(buf, sizeof(buf),
+                "{\"seq\":%lu,\"src_ns\":%ld,\"recv_ns\":%ld,\"src\":\"trn_gated\",\"trn_fac\":false,\"gated\":true,\"gate_reason\":\"mahal_innovation\",\"mahal\":%.3f,\"dist_kf\":%.3f,\"pred_var\":%.4f,\"corr_xyzy\":[%.4f,%.4f,%.4f,%.4f],\"pred_map\":[%.4f,%.4f]}",
+                static_cast<unsigned long>(++trn_corr_seq_), static_cast<long>(src_ns), static_cast<long>(recv_ns),
+                mahal_2d, dist_since_kf, pred_var, pos.x, pos.y, pos.z, trn_rot.yaw(), pred_map_pose.x(), pred_map_pose.y());
+            std_msgs::msg::String dmsg;
+            dmsg.data = buf;
+            corr_diag_pub_->publish(dmsg);
+        }
+        return;
+    }
 
     // Call mathematical core to execute iSAM2 optimization update
+    const double now_s = this->get_clock()->now().seconds();
+    double term_vx = std::numeric_limits<double>::quiet_NaN();
+    bool wheel_fresh = false;
+    {
+        std::lock_guard<std::mutex> lock(state_mtx_);
+        wheel_fresh = wheel_state_.is_fresh(now_s, wheel_stale_timeout_s_);
+        term_vx = wheel_fresh ? wheel_state_.last_valid_value : std::numeric_limits<double>::quiet_NaN();
+    }
     std::cerr << "[DIAG] trn_callback: CALLING add_global_correction" << std::endl;
-    fuser_->add_global_correction(
+    const gtsam::Pose3 opt_pose = fuser_->add_global_correction(
         trn_pose,
         trn_covariance,
         wheel_delta,
         mean_wheel_accel,
         mean_imu_accel,
-        aligned_ahrs_rot
+        aligned_ahrs_rot,
+        term_vx,
+        wheel_fresh
     );
+    last_keyframe_sim_time_ = now_s;
     std::cerr << "[DIAG] trn_callback: add_global_correction RETURNED" << std::endl;
 
+    gtsam::Pose3 odom_snap;
     {
         std::lock_guard<std::mutex> lock(state_mtx_);
         // Snapshot the current pure odom state as the anchor for the next interval
         odom_at_last_keyframe_ = pure_odom_to_base_;
+        odom_at_last_trn_kf_ = pure_odom_to_base_;
+        odom_snap = pure_odom_to_base_;
 
-        // Reset acceleration accumulators (since ds and dtheta are no longer needed)
-        accum_wheel_accel_x_ = 0.0;
-        accum_imu_accel_x_ = 0.0;
-        accum_accel_count_ = 0;
+        // Reset acceleration accumulators
+        accel_accum_.reset();
+    }
+
+    if (corr_diag_pub_) {
+        const auto cd = fuser_->get_last_correction_diagnostics();
+        const auto frames = localization_frames(opt_pose, odom_snap);
+        const int64_t src_ns =
+            static_cast<int64_t>(msg->header.stamp.sec) * 1000000000LL + msg->header.stamp.nanosec;
+        const int64_t recv_ns = this->get_clock()->now().nanoseconds();
+        auto fn = [](double v, int p = 4) -> std::string {
+            if (!std::isfinite(v)) return "null";
+            char b[48];
+            std::snprintf(b, sizeof(b), "%.*f", p, v);
+            return std::string(b);
+        };
+        std::string js;
+        js.reserve(896);
+        js += "{\"seq\":" + std::to_string(++trn_corr_seq_);
+        js += ",\"src_ns\":" + std::to_string(src_ns);
+        js += ",\"recv_ns\":" + std::to_string(recv_ns);
+        js += ",\"kf\":" + std::to_string(cd.keyframe_idx);
+        js += ",\"n_fac\":" + std::to_string(cd.factor_count);
+        js += ",\"corr_xyzy\":[" + fn(pos.x) + "," + fn(pos.y) + "," + fn(pos.z) + "," + fn(trn_rot.yaw()) + "]";
+        js += ",\"cov_raw_d\":[" + fn(ros_cov(0,0)) + "," + fn(ros_cov(1,1)) + "," + fn(ros_cov(2,2)) + "," + fn(ros_cov(5,5)) + "]";
+        js += ",\"cov_scl_d\":[" + fn(trn_covariance(3,3)) + "," + fn(trn_covariance(4,4)) + "," + fn(trn_covariance(5,5)) + "," + fn(trn_covariance(2,2)) + "]";
+        js += ",\"prev_opt\":[" + fn(cd.prev_opt_x) + "," + fn(cd.prev_opt_y) + "," + fn(cd.prev_opt_z) + "," + fn(cd.prev_opt_yaw) + "]";
+        js += ",\"prev_v\":[" + fn(cd.prev_vx) + "," + fn(cd.prev_vy) + "," + fn(cd.prev_vz) + "]";
+        js += ",\"pred_xyzy\":[" + fn(cd.pred_x) + "," + fn(cd.pred_y) + "," + fn(cd.pred_z) + "," + fn(cd.pred_yaw) + "]";
+        js += ",\"pred_v\":[" + fn(cd.pred_vx) + "," + fn(cd.pred_vy) + "," + fn(cd.pred_vz) + "]";
+        js += ",\"whl_d\":[" + fn(wheel_delta.x()) + "," + fn(wheel_delta.y()) + "," + fn(wheel_delta.rotation().yaw()) + "]";
+        js += ",\"imu_dt\":" + fn(cd.imu_preint_dt_s, 3);
+        js += ",\"imu_n\":" + std::to_string(cd.imu_sample_count);
+        js += ",\"imu_gap\":" + std::string(cd.imu_gap_guarded ? "true" : "false");
+        js += ",\"gap_wvel\":" + std::string(cd.imu_gap_vel_from_wheel ? "true" : "false");
+        js += ",\"gap_vsrc\":\"" + cd.gap_vel_source + "\"";
+        js += ",\"src\":\"trn\"";
+        js += ",\"trn_fac\":" + std::string(cd.has_trn_prior ? "true" : "false");
+        js += ",\"use_z\":" + std::string(use_trn_z_prior_ ? "true" : "false");
+        js += ",\"use_yaw\":" + std::string(use_trn_yaw_prior_ ? "true" : "false");
+        js += ",\"gated\":false,\"mahal\":" + fn(mahal_2d, 3);
+        js += ",\"dist_kf\":" + fn(dist_since_kf, 3);
+        js += ",\"opt_xyzy\":[" + fn(cd.opt_x) + "," + fn(cd.opt_y) + "," + fn(cd.opt_z) + "," + fn(cd.opt_yaw) + "]";
+        js += ",\"opt_v\":[" + fn(cd.opt_vx) + "," + fn(cd.opt_vy) + "," + fn(cd.opt_vz) + "]";
+        js += ",\"bias_a\":[" + fn(cd.bias_ax) + "," + fn(cd.bias_ay) + "," + fn(cd.bias_az) + "]";
+        js += ",\"bias_g\":[" + fn(cd.bias_gx) + "," + fn(cd.bias_gy) + "," + fn(cd.bias_gz) + "]";
+        js += ",\"mean_wa\":" + fn(cd.mean_wheel_accel) + ",\"mean_ia\":" + fn(cd.mean_imu_accel);
+        js += ",\"whl_sig_x\":" + fn(cd.wheel_sigma_x, 3);
+        js += ",\"gcomp\":" + std::string(gravity_compensate_slip_ ? "true" : "false");
+        js += ",\"map_odom\":[" + fn(frames.map_to_odom.x()) + "," + fn(frames.map_to_odom.y()) + "," + fn(frames.map_to_odom.rotation().yaw()) + "]";
+        js += ",\"map_odom_z\":" + fn(frames.map_to_odom.z());
+        js += ",\"opt_ms\":" + fn(cd.opt_duration_ms, 2);
+        js += ",\"slip\":" + std::string(cd.slip_active ? "true" : "false");
+        js += ",\"whl_st\":\"" + std::string(accel_status_label(wheel_status)) + "\"";
+        js += ",\"imu_st\":\"" + std::string(accel_status_label(imu_status)) + "\"";
+        js += ",\"finite\":" + std::string(cd.all_finite ? "true" : "false") + "}";
+        std_msgs::msg::String dmsg;
+        dmsg.data = std::move(js);
+        corr_diag_pub_->publish(dmsg);
     }
 }
 
@@ -445,37 +742,119 @@ void FuserNode::publish_odometry()
         return;
     }
 
+    rclcpp::Time now = this->get_clock()->now();
+    const double now_s = now.seconds();
+
     gtsam::Pose3 wheel_delta;
     gtsam::Pose3 local_pure_odom;
-    double current_vx;
+    double current_vx = 0.0;
+    double current_vx_var = 1e6;
+    double current_omega_z = 0.0;
+    double current_wz_var = 1e6;
     {
         std::lock_guard<std::mutex> lock(state_mtx_);
         wheel_delta = odom_at_last_keyframe_.between(pure_odom_to_base_);
         local_pure_odom = pure_odom_to_base_;
-        current_vx = last_wheel_vx_;
+        if (wheel_state_.is_fresh(now_s, wheel_stale_timeout_s_)) {
+            current_vx = wheel_state_.last_valid_value;
+            current_vx_var = std::isfinite(wheel_state_.last_valid_var) ? wheel_state_.last_valid_var : 0.01;
+        }
+        if (imu_state_.is_fresh(now_s, imu_stale_timeout_s_)) {
+            current_omega_z = last_imu_omega_z_;
+            current_wz_var = 0.01;
+        }
     }
 
     // Get current high-frequency dead-reckoned state from math core using true wheel odometry
-    // This returns the precise map->base pose (with exact TRN updates applied)
     gtsam::Pose3 map_to_base = fuser_->get_current_pose(wheel_delta);
 
+    // Independent local-only keyframe maintenance when no TRN correction arrives
+    // for local_keyframe_period_s_ (keeps preintegration bounded with zero TRN publisher).
+    if (local_keyframe_period_s_ > 0.0) {
+        if (last_keyframe_sim_time_ < 0.0) {
+            last_keyframe_sim_time_ = now_s;
+        } else if ((now_s - last_keyframe_sim_time_) >= local_keyframe_period_s_) {
+            double mean_wa = 0.0, mean_ia = 0.0, term_vx = std::numeric_limits<double>::quiet_NaN();
+            bool wheel_fresh = false;
+            gtsam::Pose3 wd_snap;
+            gtsam::Rot3 ahrs_snap;
+            {
+                std::lock_guard<std::mutex> lock(state_mtx_);
+                mean_wa = accel_accum_.mean_wheel_accel();
+                mean_ia = accel_accum_.mean_imu_accel();
+                wd_snap = odom_at_last_keyframe_.between(pure_odom_to_base_);
+                wheel_fresh = wheel_state_.is_fresh(now_s, wheel_stale_timeout_s_);
+                term_vx = wheel_fresh ? wheel_state_.last_valid_value : std::numeric_limits<double>::quiet_NaN();
+                ahrs_snap = gtsam::Rot3::Ypr(
+                    last_ahrs_rot_.yaw() - ahrs_yaw_offset_,
+                    last_ahrs_rot_.pitch(),
+                    last_ahrs_rot_.roll());
+            }
+            const gtsam::Pose3 opt_local = fuser_->add_local_keyframe(
+                wd_snap, mean_wa, mean_ia, ahrs_snap, term_vx, wheel_fresh);
+            last_keyframe_sim_time_ = now_s;
+            gtsam::Pose3 odom_snap_l;
+            {
+                std::lock_guard<std::mutex> lock(state_mtx_);
+                odom_at_last_keyframe_ = pure_odom_to_base_;
+                odom_snap_l = pure_odom_to_base_;
+                accel_accum_.reset();
+                wheel_delta = gtsam::Pose3();
+                local_pure_odom = odom_snap_l;
+            }
+            map_to_base = opt_local;
+            if (corr_diag_pub_) {
+                const auto cd = fuser_->get_last_correction_diagnostics();
+                const auto lf = localization_frames(opt_local, odom_snap_l);
+                const int64_t rns = now.nanoseconds();
+                auto fn = [](double v, int p = 4) -> std::string {
+                    if (!std::isfinite(v)) return "null";
+                    char b[48]; std::snprintf(b, sizeof(b), "%.*f", p, v); return std::string(b);
+                };
+                std::string js;
+                js.reserve(512);
+                js += "{\"seq\":" + std::to_string(++trn_corr_seq_);
+                js += ",\"src_ns\":" + std::to_string(rns);
+                js += ",\"recv_ns\":" + std::to_string(rns);
+                js += ",\"kf\":" + std::to_string(cd.keyframe_idx);
+                js += ",\"n_fac\":" + std::to_string(cd.factor_count);
+                js += ",\"src\":\"local\",\"trn_fac\":false,\"gated\":false";
+                js += ",\"prev_opt\":[" + fn(cd.prev_opt_x) + "," + fn(cd.prev_opt_y) + "," + fn(cd.prev_opt_z) + "," + fn(cd.prev_opt_yaw) + "]";
+                js += ",\"pred_xyzy\":[" + fn(cd.pred_x) + "," + fn(cd.pred_y) + "," + fn(cd.pred_z) + "," + fn(cd.pred_yaw) + "]";
+                js += ",\"whl_d\":[" + fn(wd_snap.x()) + "," + fn(wd_snap.y()) + "," + fn(wd_snap.rotation().yaw()) + "]";
+                js += ",\"imu_dt\":" + fn(cd.imu_preint_dt_s, 3);
+                js += ",\"imu_n\":" + std::to_string(cd.imu_sample_count);
+                js += ",\"imu_gap\":" + std::string(cd.imu_gap_guarded ? "true" : "false");
+                js += ",\"gap_wvel\":" + std::string(cd.imu_gap_vel_from_wheel ? "true" : "false");
+                js += ",\"gap_vsrc\":\"" + cd.gap_vel_source + "\"";
+                js += ",\"opt_xyzy\":[" + fn(cd.opt_x) + "," + fn(cd.opt_y) + "," + fn(cd.opt_z) + "," + fn(cd.opt_yaw) + "]";
+                js += ",\"opt_v\":[" + fn(cd.opt_vx) + "," + fn(cd.opt_vy) + "," + fn(cd.opt_vz) + "]";
+                js += ",\"bias_a\":[" + fn(cd.bias_ax) + "," + fn(cd.bias_ay) + "," + fn(cd.bias_az) + "]";
+                js += ",\"bias_g\":[" + fn(cd.bias_gx) + "," + fn(cd.bias_gy) + "," + fn(cd.bias_gz) + "]";
+                js += ",\"mean_wa\":" + fn(cd.mean_wheel_accel) + ",\"mean_ia\":" + fn(cd.mean_imu_accel);
+                js += ",\"whl_sig_x\":" + fn(cd.wheel_sigma_x, 3);
+                js += ",\"gcomp\":" + std::string(gravity_compensate_slip_ ? "true" : "false");
+                js += ",\"map_odom\":[" + fn(lf.map_to_odom.x()) + "," + fn(lf.map_to_odom.y()) + "," + fn(lf.map_to_odom.rotation().yaw()) + "]";
+                js += ",\"opt_ms\":" + fn(cd.opt_duration_ms, 2);
+                js += ",\"slip\":" + std::string(cd.slip_active ? "true" : "false");
+                js += ",\"finite\":" + std::string(cd.all_finite ? "true" : "false") + "}";
+                std_msgs::msg::String dmsg;
+                dmsg.data = std::move(js);
+                corr_diag_pub_->publish(dmsg);
+            }
+        }
+    }
+
     // Dynamically compute the jump-correction TF (map -> odom)
-    // T_{map->base} = T_{map->odom} * T_{odom->base}
-    // T_{map->odom} = T_{map->base} * (T_{odom->base})^-1
     const auto frames = localization_frames(map_to_base, local_pure_odom);
     const gtsam::Pose3& map_to_odom = frames.map_to_odom;
-
-    rclcpp::Time now = this->get_clock()->now();
+    const gtsam::Rot3& odom_rot = frames.odom_to_base.rotation();
 
     // Publish high-frequency filtered Odometry using the continuous odom frame
     nav_msgs::msg::Odometry odom_msg;
     odom_msg.header.stamp = now;
     odom_msg.header.frame_id = odom_frame_;
     odom_msg.child_frame_id = base_frame_;
-
-    // Odometry is published in the pure odom frame, but to avoid the robot pitching 
-    // down through the floor in Rviz, we fuse IMU pitch/roll into the published msg.
-    const gtsam::Rot3& odom_rot = frames.odom_to_base.rotation();
 
     const auto& t = local_pure_odom.translation();
     const auto& q = odom_rot.toQuaternion();
@@ -489,8 +868,11 @@ void FuserNode::publish_odometry()
     odom_msg.pose.pose.orientation.w = q.w();
 
     // Odometry twist is expressed in child_frame_id (base), not map axes.
+    // Stale/unavailable velocity NEVER leaks a stored prior speed; covariance carries sentinel 1e6.
     odom_msg.twist.twist.linear.x = current_vx;
-    odom_msg.twist.twist.angular.z = last_imu_omega_z_;
+    odom_msg.twist.twist.angular.z = current_omega_z;
+    odom_msg.twist.covariance[0] = current_vx_var;
+    odom_msg.twist.covariance[35] = current_wz_var;
 
     odom_pub_->publish(odom_msg);
 
@@ -528,6 +910,38 @@ void FuserNode::publish_odometry()
     map_tf.transform.rotation.w = mq.w();
 
     tf_broadcaster_->sendTransform(map_tf);
+
+    if (imu_stats_pub_ && (++imu_stats_tick_ % 25 == 0)) {
+        SensorFreshnessState st;
+        {
+            std::lock_guard<std::mutex> lock(state_mtx_);
+            st = imu_state_;
+        }
+        const double elapsed_valid =
+            (std::isfinite(st.first_valid_time_s) && std::isfinite(st.last_valid_time_s))
+                ? (st.last_valid_time_s - st.first_valid_time_s)
+                : 0.0;
+        char buf[512];
+        std::snprintf(
+            buf, sizeof(buf),
+            "{\"sim_s\":%.6f,\"rx\":%lu,\"init\":%lu,\"integrate\":%lu,\"dup\":%lu,"
+            "\"rev\":%lu,\"invalid\":%lu,\"reanchor\":%lu,\"clock_reset\":%lu,"
+            "\"sum_dt_s\":%.6f,\"elapsed_valid_s\":%.6f}",
+            now_s,
+            static_cast<unsigned long>(st.rx_count),
+            static_cast<unsigned long>(st.init_count),
+            static_cast<unsigned long>(st.integrate_count),
+            static_cast<unsigned long>(st.dup_count),
+            static_cast<unsigned long>(st.rev_count),
+            static_cast<unsigned long>(st.invalid_count),
+            static_cast<unsigned long>(st.reanchor_count),
+            static_cast<unsigned long>(st.clock_reset_count),
+            st.sum_integrated_dt_s,
+            elapsed_valid);
+        std_msgs::msg::String sm;
+        sm.data = buf;
+        imu_stats_pub_->publish(sm);
+    }
 }
 
 } // namespace ugv_estimation

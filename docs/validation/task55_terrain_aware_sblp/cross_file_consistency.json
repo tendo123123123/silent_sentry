@@ -1,0 +1,225 @@
+{
+  "all_ok": true,
+  "checks": [
+    {
+      "tag": "W3_baseline",
+      "robot": "alpha",
+      "ok": true
+    },
+    {
+      "tag": "W3_baseline",
+      "robot": "beta",
+      "ok": true
+    },
+    {
+      "tag": "W3_baseline",
+      "robot": "gamma",
+      "ok": true
+    },
+    {
+      "tag": "W4_baseline",
+      "robot": "alpha",
+      "ok": true
+    },
+    {
+      "tag": "W4_baseline",
+      "robot": "beta",
+      "ok": true
+    },
+    {
+      "tag": "W4_baseline",
+      "robot": "gamma",
+      "ok": true
+    },
+    {
+      "tag": "W4_tasblp",
+      "robot": "alpha",
+      "ok": true
+    },
+    {
+      "tag": "W4_tasblp",
+      "robot": "beta",
+      "ok": true
+    },
+    {
+      "tag": "W4_tasblp",
+      "robot": "gamma",
+      "ok": true
+    },
+    {
+      "tag": "W5_tasblp",
+      "robot": "alpha",
+      "ok": true
+    },
+    {
+      "tag": "W5_tasblp",
+      "robot": "beta",
+      "ok": true
+    },
+    {
+      "tag": "W5_tasblp",
+      "robot": "gamma",
+      "ok": true
+    },
+    {
+      "tag": "F1_w5beta_baseline",
+      "robot": "beta",
+      "ok": true
+    },
+    {
+      "tag": "F1_w5beta_tasblp",
+      "robot": "beta",
+      "ok": true
+    },
+    {
+      "tag": "W2_baseline",
+      "robot": "alpha",
+      "ok": true
+    },
+    {
+      "tag": "W2_baseline",
+      "robot": "beta",
+      "ok": true
+    },
+    {
+      "tag": "W2_baseline",
+      "robot": "gamma",
+      "ok": true
+    },
+    {
+      "tag": "W2_tasblp",
+      "robot": "alpha",
+      "ok": true
+    },
+    {
+      "tag": "W2_tasblp",
+      "robot": "beta",
+      "ok": true
+    },
+    {
+      "tag": "W2_tasblp",
+      "robot": "gamma",
+      "ok": true
+    },
+    {
+      "tag": "W3_tasblp",
+      "robot": "alpha",
+      "ok": true
+    },
+    {
+      "tag": "W3_tasblp",
+      "robot": "beta",
+      "ok": true
+    },
+    {
+      "tag": "W3_tasblp",
+      "robot": "gamma",
+      "ok": true
+    },
+    {
+      "tag": "H1_baseline",
+      "robot": "alpha",
+      "ok": true
+    },
+    {
+      "tag": "H1_baseline",
+      "robot": "beta",
+      "ok": true
+    },
+    {
+      "tag": "H1_baseline",
+      "robot": "gamma",
+      "ok": true
+    },
+    {
+      "tag": "H1_tasblp",
+      "robot": "alpha",
+      "ok": true
+    },
+    {
+      "tag": "H1_tasblp",
+      "robot": "beta",
+      "ok": true
+    },
+    {
+      "tag": "H1_tasblp",
+      "robot": "gamma",
+      "ok": true
+    },
+    {
+      "tag": "H2_baseline",
+      "robot": "alpha",
+      "ok": true
+    },
+    {
+      "tag": "H2_baseline",
+      "robot": "beta",
+      "ok": true
+    },
+    {
+      "tag": "H2_baseline",
+      "robot": "gamma",
+      "ok": true
+    },
+    {
+      "tag": "H2_tasblp",
+      "robot": "alpha",
+      "ok": true
+    },
+    {
+      "tag": "H2_tasblp",
+      "robot": "beta",
+      "ok": true
+    },
+    {
+      "tag": "H2_tasblp",
+      "robot": "gamma",
+      "ok": true
+    },
+    {
+      "tag": "H3_baseline",
+      "robot": "alpha",
+      "ok": true
+    },
+    {
+      "tag": "H3_baseline",
+      "robot": "beta",
+      "ok": true
+    },
+    {
+      "tag": "H3_baseline",
+      "robot": "gamma",
+      "ok": true
+    },
+    {
+      "tag": "H3_tasblp",
+      "robot": "alpha",
+      "ok": true
+    },
+    {
+      "tag": "H3_tasblp",
+      "robot": "beta",
+      "ok": true
+    },
+    {
+      "tag": "H3_tasblp",
+      "robot": "gamma",
+      "ok": true
+    },
+    {
+      "tag": "S0_tasblp",
+      "robot": "alpha",
+      "ok": true
+    },
+    {
+      "tag": "S0_tasblp",
+      "robot": "beta",
+      "ok": true
+    },
+    {
+      "tag": "S0_tasblp",
+      "robot": "gamma",
+      "ok": true
+    }
+  ]
+}

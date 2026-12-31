@@ -1,0 +1,42 @@
+[WARN] [1797957633.657018489] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1797957633.657058109] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+/imu_filter_madgwick_node:
+  ros__parameters:
+    constant_dt: 0.0
+    declination: 0.0
+    fixed_frame: odom
+    gain: 0.1
+    mag_bias_x: 0.0
+    mag_bias_y: 0.0
+    mag_bias_z: 0.0
+    orientation_stddev: 0.0
+    publish_debug_topics: false
+    publish_tf: false
+    qos_overrides:
+      /clock:
+        subscription:
+          depth: 1
+          durability: volatile
+          history: keep_last
+          reliability: best_effort
+      /parameter_events:
+        publisher:
+          depth: 1000
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+      /tf:
+        publisher:
+          depth: 100
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+    remove_gravity_vector: false
+    reverse_tf: false
+    start_type_description_service: true
+    stateless: false
+    use_mag: false
+    use_sim_time: true
+    world_frame: enu
+    yaw_offset: 0.0
+    zeta: 0.0

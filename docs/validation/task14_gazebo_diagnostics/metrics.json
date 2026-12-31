@@ -1,0 +1,100 @@
+{
+  "experiment": "task14_gazebo_diagnostics",
+  "base_commit": "d03b09ad42a46ffccd02ea02ca5a81eaf8f5729c",
+  "collision_summary": {
+    "contact_collision1": "alpha_diag::base_footprint::base_footprint_fixed_joint_lump__base_collision_collision",
+    "contact_collision2": "terrain_with_vegetation::terrain_with_vegetation_link::terrain_with_vegetation_collision",
+    "contact_position_m": {
+      "x": 16.2881,
+      "y": 0.8604,
+      "z": 8.2621
+    },
+    "contact_normal": {
+      "x": -0.9979,
+      "y": 0.0361,
+      "z": -0.0535
+    },
+    "chassis_raised_0_5m_cleared_barrier": true
+  },
+  "terramechanic_stall_diagnostics": {
+    "stall_active_ever": true,
+    "stall_active_sample_count": 122,
+    "stall_active_first_sim_rel_s": 3.93,
+    "max_slip_ratio": 0.95,
+    "min_slip_ratio": 0.0,
+    "slip_at_end": 0.9412,
+    "zupt_active_count": 8,
+    "zupt_during_stall_window": 0
+  },
+  "steering_phases": {
+    "left_cmd_pos_w": {
+      "cmd_v": 0.25,
+      "cmd_w": 0.1,
+      "mean_fl_steer_deg": -13.308,
+      "mean_fr_steer_deg": -14.569,
+      "gt_dyaw_deg": 23.733,
+      "odom_dyaw_deg": 20.474,
+      "mean_omega_kinem_rad_s": 0.0624,
+      "mean_imu_gz_rad_s": 0.0712
+    },
+    "right_cmd_neg_w": {
+      "cmd_v": 0.25,
+      "cmd_w": -0.1,
+      "mean_fl_steer_deg": 13.587,
+      "mean_fr_steer_deg": 12.245,
+      "gt_dyaw_deg": -20.541,
+      "odom_dyaw_deg": -19.066,
+      "mean_omega_kinem_rad_s": -0.057,
+      "mean_imu_gz_rad_s": -0.0621
+    }
+  },
+  "watchdog_stall_diag": {
+    "termination_reason": "immobilized",
+    "window_start_sim_rel_s": 36.48,
+    "physical_stall_onset_sim_rel_s": 36.84,
+    "detection_sim_rel_s": 40.52,
+    "window_latency_s": 4.04,
+    "physical_stall_latency_s": 3.68,
+    "cleanup": {
+      "zero_cmd_attempts": 8,
+      "zero_cmd_successes": 8,
+      "zero_cmd_failures": 0,
+      "last_error": null
+    },
+    "wheel_stop": {
+      "verified": true,
+      "status": "verified_stopped",
+      "detail": "20 fresh samples with max |wheel_vel|=0.0005 rad/s",
+      "max_abs_wheel_vel_rad_s": 0.000539151408293693,
+      "fresh_samples": 20
+    }
+  },
+  "regression_tests": {
+    "watchdog_v1_v2": {
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    "ackermann_shutdown": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "silent_sentry_eval": {
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0
+    },
+    "silent_sentry_recorder": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "total": {
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "ackermann_standalone_sigint_clean": "3/3"
+}

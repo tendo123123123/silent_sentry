@@ -1,0 +1,90 @@
+{
+  "task": "task25_integrated_sblp_apf_validation",
+  "p0_audit_confirmed": "12/12",
+  "vertical_ablation": {
+    "xy_improved": "7/9",
+    "z_improved": "7/9"
+  },
+  "direct_seq_goals": {
+    "total": 11,
+    "succeeded": 11,
+    "phys_le_1m": 5,
+    "phys_le_2m": 11,
+    "phys_mean_m": 1.2408
+  },
+  "group_c_termination": {
+    "sessions": 3,
+    "post_term_dispatches": 0,
+    "normal_stops_verified": 2,
+    "authority_violations": 6,
+    "fallback_invoked": 1
+  },
+  "group_d_completion": {
+    "sessions": 5,
+    "waypoints_total": 5,
+    "terminal_counts": {
+      "SUCCEEDED": 4,
+      "CANCELED": 1
+    }
+  },
+  "group_e_obstacles": [
+    {
+      "case": "E0_control_clear",
+      "goal_status": "SUCCEEDED",
+      "obstacle_spawned": null,
+      "min_center_to_aabb_m": null,
+      "min_est_surface_clearance_m": null,
+      "rover_circ_radius_m": 0.806,
+      "potential_collision": false,
+      "cmd_wz_sign_flips": 0,
+      "phys_err_m": 0.9931,
+      "normal_stop_verified": true,
+      "authority_violations": 0
+    },
+    {
+      "case": "E1_box_inline",
+      "goal_status": "ABORTED",
+      "obstacle_spawned": true,
+      "min_center_to_aabb_m": 0.9367,
+      "min_est_surface_clearance_m": 0.1305,
+      "rover_circ_radius_m": 0.806,
+      "potential_collision": false,
+      "cmd_wz_sign_flips": 0,
+      "phys_err_m": 3.9785,
+      "normal_stop_verified": false,
+      "authority_violations": 6
+    },
+    {
+      "case": "E2_wall_blocked",
+      "goal_status": "SUCCEEDED",
+      "obstacle_spawned": true,
+      "min_center_to_aabb_m": 0.6056,
+      "min_est_surface_clearance_m": -0.2006,
+      "rover_circ_radius_m": 0.806,
+      "potential_collision": true,
+      "cmd_wz_sign_flips": 1,
+      "phys_err_m": 1.8961,
+      "normal_stop_verified": true,
+      "authority_violations": 0
+    }
+  ],
+  "sensor_only_dem": {
+    "ok": true,
+    "sensor_only": true,
+    "n_scans": 176,
+    "n_live_dems": 36,
+    "n_replay_grids": 176,
+    "matched_pairs": 36,
+    "unmatched_live_dems": 0,
+    "max_stamp_sep_s": 0.12,
+    "mask_iou_min": 0.995,
+    "mask_iou_mean": 0.9997,
+    "mae_mean_m": 0.00064,
+    "rmse_mean_m": 0.00075,
+    "max_abs_diff_overall_m": 0.01507,
+    "resolution_m": 1.0,
+    "grid_shape": "20x20"
+  },
+  "regression_tests": "247/247 passed",
+  "figures_generated": 25
+}

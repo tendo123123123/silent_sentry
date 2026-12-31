@@ -1,0 +1,19 @@
+id,reported,reproduced,verdict,note
+P0.A_group_d_succeeded,7/7,7/7,CONFIRMED,All 7 Group D header_stamp SBLP runs returned SUCCEEDED
+P0.A_group_d_phys_le_2m,7/7,7/7,CONFIRMED,Settled physical error 0.6941-1.5925 m
+P0.A_group_d_phys_le_2m_normal_stop,6/7,6/7,CONFIRMED,D5_seed777 required emergency fallback stop
+P0.A_group_d_gt_2d_m,376.4610,376.4610,CONFIRMED,Exact sum of Group D GT 2D travel
+P0.A_group_d_terra_m,352.7550,352.7550,CONFIRMED,Exact sum of Group D terramechanic travel
+P0.A_group_d_trn_matched,430,430,CONFIRMED,Exact sum of canonical TRN matches
+P0.A_group_d_mean_phys_err_m,1.1118,1.1118,CONFIRMED,Mean settled physical error
+P0.B_all16_trn_matched,692,692,CONFIRMED,"692/692 matched, 0 unmatched"
+P0.B_all16_prod_js_recv_dups,15,15,CONFIRMED,Production recv duplicates across 16 runs
+P0.B_all16_obs_js_recv_dups,5026,5026,CONFIRMED,External observer recv duplicates across 16 runs
+P0.B_all16_normal_vs_fallback,14 normal / 2 fallback,14 normal / 2 fallback,CONFIRMED,D5_seed777 & E1_box_inline invoked fallback
+P0.C_identical_terra_filt_paths,identical across 16 runs,16/16 identical,CONFIRMED,Fuser publishes pure_odom_to_base_ integrating same ds=vx*dt; only yaw uses IMU gyro; global TRN is in map->odom TF
+P0.D_sblp_waypoints_0_defect,uses waypoints[0] & gd[-1],confirmed in task30_replay_and_report.py,CONFIRMED,Replaced in Task 31 with reconstruct_waypoint_lifecycles()
+P0.E_fig23_3s_vs_1s_threshold,fig23 drew 3.0s vs 1.0s real,verify_sustained_stop default min_sustained_s=1.0,CONFIRMED,Fixed in Task 31 to store & plot actual min_sustained_required_s
+P0.F_yaml_warn_lines,6/6 unparseable,6/6 have [WARN],CONFIRMED,run_task31_campaign.sh saves .raw.txt locally & strictly yaml.safe_load() validated .yaml
+P0.G_fig27_presence_not_retention,presence only,count > 0 binary matrix,CONFIRMED,task31_recorder.py tracks discovered/publisher/observed/persisted/loss_status
+P0.H_emg_cmd_vel_flood,high cmd_vel during fallback,"D5=1076.4Hz (4295/3.99s), E1=1000.3Hz (3991/3.99s)",CONFIRMED,Fixed in nav_supervisor.py to bounded 20 Hz sim-time cadence
+P0.I_fig13_denominator,stall_total includes stationary,100*stall_true/stall_total,CONFIRMED,Task 31 reports synchronized moving/stationary confusion matrix (count & time weighted)

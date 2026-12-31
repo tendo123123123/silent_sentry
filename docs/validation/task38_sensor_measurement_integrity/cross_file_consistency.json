@@ -1,0 +1,12 @@
+{
+  "all_passed": true,
+  "checks": {
+    "all_validator_cases_rejected": true,
+    "all_fixtures_settled": true,
+    "all_fixtures_cleanup_clean": true,
+    "gm_vs_cm_zero_disagree": true,
+    "reg_suite_sum_eq_totals": true,
+    "reg_zero_fail_skip": true,
+    "twelve_figures_generated": true
+  }
+}

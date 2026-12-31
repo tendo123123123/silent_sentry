@@ -1,0 +1,103 @@
+{
+  "domain_id": 99,
+  "unique_gtest_passed": 72,
+  "unique_pytest_passed": 284,
+  "suites": [
+    {
+      "suite": "ugv_estimation",
+      "kind": "gtest_xml",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "total": 28,
+      "xml_files": [
+        "build/ugv_estimation/test_results/ugv_estimation/test_frame_geometry.gtest.xml",
+        "build/ugv_estimation/test_results/ugv_estimation/test_fuser_stats.gtest.xml"
+      ]
+    },
+    {
+      "suite": "ugv_local_dem",
+      "kind": "gtest_xml",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "total": 14,
+      "xml_files": [
+        "build/ugv_local_dem/test_results/ugv_local_dem/test_dem_builder_core.gtest.xml"
+      ]
+    },
+    {
+      "suite": "ugv_obstacle",
+      "kind": "gtest_xml",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "total": 6,
+      "xml_files": [
+        "build/ugv_obstacle/test_results/ugv_obstacle/test_obstacle_core.gtest.xml"
+      ]
+    },
+    {
+      "suite": "ugv_trn",
+      "kind": "gtest_xml",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "total": 13,
+      "xml_files": [
+        "build/ugv_trn/test_results/ugv_trn/test_trn_core.gtest.xml"
+      ]
+    },
+    {
+      "suite": "bot_navigation",
+      "kind": "gtest_xml",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "total": 11,
+      "xml_files": [
+        "build/bot_navigation/test_results/bot_navigation/test_ackermann_avoidance.gtest.xml",
+        "build/bot_navigation/test_results/bot_navigation/test_apf_controller.gtest.xml"
+      ]
+    },
+    {
+      "suite": "sim_test_supervisor",
+      "kind": "pytest",
+      "passed": 193,
+      "failed": 0,
+      "skipped": 0,
+      "total": 193
+    },
+    {
+      "suite": "sblp_planner",
+      "kind": "pytest",
+      "passed": 54,
+      "failed": 0,
+      "skipped": 0,
+      "total": 54
+    },
+    {
+      "suite": "silent_sentry_eval",
+      "kind": "pytest",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "total": 24
+    },
+    {
+      "suite": "silent_sentry_recorder",
+      "kind": "pytest",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "total": 13
+    }
+  ],
+  "totals": {
+    "passed": 356,
+    "failed": 0,
+    "skipped": 0,
+    "total": 356
+  },
+  "ctest_wrappers_excluded": 14
+}

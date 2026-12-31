@@ -1,0 +1,11 @@
+case,accepted_uuids,canceled_uuids,uuid_matched,cancel_req_s,cancel_resp_s,post_term_dispatches
+A1_stationary,,,,,,0
+A2_motion_wd,c8c5015409fb44849a037a040e628475,c8c5015409fb44849a037a040e628475,True,18.0,18.01,0
+A3_motion_stop_wd,989c137a778647019a1a2b5d7f50ebf5,989c137a778647019a1a2b5d7f50ebf5,True,22.0,22.02,0
+A4_mid_cancel,,,True,4.0,4.0,
+B1_obs_interrupt,b680b135a12b49bb9e22fa583d879ffe,b680b135a12b49bb9e22fa583d879ffe,True,7.05,7.07,0
+B2_obs_frozen,e152dd5357bd4112b87d1b26b155f496,e152dd5357bd4112b87d1b26b155f496,True,7.05,7.07,0
+D1_term_before_accept,7c170c6d69534270b34e2492953cebde,7c170c6d69534270b34e2492953cebde,True,0.8,0.83,0
+D2_term_active,b21019395e454e4395a3cdd0dccebe11,b21019395e454e4395a3cdd0dccebe11,True,2.0,2.02,0
+D3_repeat_term,504f02af02c04673ad2b5ef0830268ba,504f02af02c04673ad2b5ef0830268ba,True,1.01,1.03,0
+D4_post_term_monitor,2f7c11612f0f48f0b6ba8d9d3d204da6,2f7c11612f0f48f0b6ba8d9d3d204da6,True,1.29,1.31,0

@@ -1,0 +1,4 @@
+cohort,scope_note,total,succeeded,aborted,canceled,total_le_2m,succeeded_le_2m,source
+T50_pooled_all,NOT matched-duration (22 mixed sessions),198,108,48,42,71,70,task50/metrics.json
+T51_pooled_all,NOT matched-duration (22 mixed sessions),239,143,59,37,84,83,task51/metrics.json
+T52_pooled_all,NOT matched-duration (15 mixed sessions),239,127,94,18,75,71,task52/metrics.json + recomputed endpoints

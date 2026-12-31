@@ -1,0 +1,7 @@
+fixture,is_moving,settled_ok,settled_reason,detect_stamp_ns,detect_x_m,detect_y_m,travel_gt_eval_m
+M0_stationary,False,True,settled,9703960000000,0.0034,0.0122,0.0145
+M1_straight,True,True,settled,9742540000000,0.0034,0.0122,2.1645
+M2_start_stop,True,True,settled,9784830000000,0.0034,0.0122,1.7745
+M3_reverse,True,True,settled,9828380000000,0.0034,0.0122,1.593
+M4_curved,True,True,settled,9868040000000,0.0034,0.0122,2.0393
+M5_inclined_stationary,False,True,settled,9904720000000,-1.917,58.1116,0.1434

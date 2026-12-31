@@ -1,0 +1,18 @@
+{
+  "task": "task28_odometry_timing_integrity",
+  "generated_utc": "2026-12-22T13:08:43.410570+00:00",
+  "git_head": "a64ca7aeae7599416f44c819c7a927b3e9f66687",
+  "git_branch": "main",
+  "git_dirty_count": 111,
+  "python_version": "3.12.3",
+  "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+  "file_sha256": {
+    "src/2_ugv_fleet_brain/ugv_terramechanics/ugv_terramechanics/terramechanic_odometry.py": "a00dbee66e8b5589474ada8559cbcdd6ef451bf7e6ca4134841a92488433e65c",
+    "src/2_ugv_fleet_brain/ugv_terramechanics/ugv_terramechanics/terramechanic_core.py": "1eaa32d31c4652c0cd5405a04b14c68ef1badef9076ad5d1fcb5ffb9d2a2b288",
+    "src/2_ugv_fleet_brain/ugv_localization/config/terramechanic_odometry.yaml": "b0477c45fab22598c3afa80bd0a05def984e313d6912220b9419a7edf80ebe1a",
+    "src/2_ugv_fleet_brain/ugv_localization/config/factor_graph.yaml": "1384f35dfe4ff545d4a0dcb5f75b91999572468c9f8772af7f01cf0df3b0bb76",
+    "src/2_ugv_fleet_brain/ugv_localization/config/trn_slam.yaml": "625812b51172680c79e8e239a997f8528edc0ed2acd442d3e49c31a7ccd69a6e"
+  },
+  "figures_generated": 18,
+  "ros_domain_tests": 99
+}

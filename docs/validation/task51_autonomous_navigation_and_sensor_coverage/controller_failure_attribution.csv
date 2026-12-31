@@ -1,0 +1,12 @@
+grp,tag,robot,log_signature,count
+A,A5_beta_s2026,beta,apf_no_clear_arc,73
+A,A6_gamma_s42,gamma,apf_no_clear_arc,43
+C,C1_42_101_2026,alpha,apf_no_clear_arc,104
+C,C2_101_2026_42,alpha,nav2_progress_checker_timeout,2
+C,C2_101_2026_42,gamma,nav2_progress_checker_timeout,10
+D,D1_ext_7_777_31415,gamma,apf_no_clear_arc,94
+F,F1_beta_b2_baseline,beta,apf_no_clear_arc,268
+F,F1_beta_b2_candidate,beta,apf_no_clear_arc,69
+F,F2_beta_close_candidate,beta,apf_no_clear_arc,67
+F,F4_gamma_close_baseline,gamma,nav2_progress_checker_timeout,1
+F,F4_gamma_close_candidate,gamma,apf_no_clear_arc,68

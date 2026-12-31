@@ -1,0 +1,10 @@
+{
+  "task": "task26_navigation_integrity",
+  "starting_commit": "fed33feece26dd991523b7fa95f2e9b3b3a115f6",
+  "audited_task25_commits": {
+    "sblp_termination": "218c5c97c7e805b29a97322d749731aa6ea2fb0f",
+    "required_wheels_and_evidence": "fed33feece26dd991523b7fa95f2e9b3b3a115f6"
+  },
+  "live_probe_executed": true,
+  "figures_generated": 20
+}

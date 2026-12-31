@@ -1,0 +1,8 @@
+state,valid,supported,evidence_available,obstacle,occupancy,grid_float
+unobserved,0,0,0,0,-1,NaN
+unsupported_isolated,1,0,0,0,-1,NaN
+supported_no_dem_conf_hi,1,1,0,0,-1,NaN
+supported_no_reg_conf_hi,1,1,0,0,-1,NaN
+supported_mixed_free_no_ev,1,1,mixed,0,-1,NaN
+supported_valid_negative,1,1,1,0,0,0.0
+supported_obstacle,1,1,1,1,100,100.0

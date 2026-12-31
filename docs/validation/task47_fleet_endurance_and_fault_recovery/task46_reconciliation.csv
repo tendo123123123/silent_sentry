@@ -1,0 +1,13 @@
+stage,window,speed_thr_mps,old_cmd_overlap_s,recomp_phys_overlap_s,longest_uninterrupted_s,excluded_s,min_ctr_ab_m,min_clr_ab_m,min_ctr_bg_m,min_clr_bg_m,min_ctr_ag_m,min_clr_ag_m
+M7_all_three_simultaneous_1,common_action,0.03,8.74,8.6,8.6,0.0,,,,,,
+M7_all_three_simultaneous_1,common_action,0.05,8.74,8.5,8.5,0.0,31.547,30.0641,30.9305,29.3977,62.4883,60.9882
+M7_all_three_simultaneous_1,common_action,0.1,8.74,8.5,8.5,0.0,,,,,,
+M7_all_three_simultaneous_1,full_stage,0.03,8.74,8.9,8.9,0.0,,,,,,
+M7_all_three_simultaneous_1,full_stage,0.05,8.74,8.8,8.8,0.0,31.5468,30.064,30.9287,29.3897,62.4881,60.9867
+M7_all_three_simultaneous_1,full_stage,0.1,8.74,8.7,8.7,0.0,,,,,,
+M8_all_three_simultaneous_2,common_action,0.03,7.64,7.4,7.4,0.0,,,,,,
+M8_all_three_simultaneous_2,common_action,0.05,7.64,7.3,7.3,0.0,31.6413,30.1277,31.7472,30.2142,63.4354,61.9413
+M8_all_three_simultaneous_2,common_action,0.1,7.64,7.3,7.3,0.0,,,,,,
+M8_all_three_simultaneous_2,full_stage,0.03,7.64,7.8,7.8,0.0,,,,,,
+M8_all_three_simultaneous_2,full_stage,0.05,7.64,7.6,7.6,0.0,31.6413,30.1277,31.7472,30.2142,63.4354,61.9413
+M8_all_three_simultaneous_2,full_stage,0.1,7.64,7.6,7.6,0.0,,,,,,

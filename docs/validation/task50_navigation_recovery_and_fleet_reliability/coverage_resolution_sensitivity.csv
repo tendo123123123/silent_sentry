@@ -1,0 +1,4 @@
+session,resolution_m,union_m2,union_pct,in_region_overlap_m2,unrestricted_overlap_m2,out_of_region_m2
+D1_ext_7_777_31415,1.0,581.0,3.373,0.0,0.0,3.0
+D1_ext_7_777_31415,0.5,564.0,3.274,0.0,0.0,2.5
+D1_ext_7_777_31415,0.25,566.25,3.287,0.0,0.0,3.12

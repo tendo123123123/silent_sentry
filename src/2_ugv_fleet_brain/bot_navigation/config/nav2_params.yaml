@@ -60,7 +60,7 @@ bt_navigator:
     default_server_timeout: 20
     # Only load NavigateToPose. NavigateThroughPoses requires the
     # compute_path_through_poses action server (planner_server), which is
-    # intentionally absent in the plannerless TRN direct-RPP stack.
+    # intentionally absent in the plannerless TRN GoalToPath + APF stack.
     navigators: ['navigate_to_pose']
     navigate_to_pose:
       plugin: "nav2_bt_navigator::NavigateToPoseNavigator"

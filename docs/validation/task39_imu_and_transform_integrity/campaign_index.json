@@ -1,0 +1,2697 @@
+[
+  {
+    "exp_id": "S0_raw_bridge_alpha_20261223T194013Z",
+    "fixture": "S0_raw_bridge_alpha",
+    "bot": "alpha",
+    "mode": "raw_only",
+    "acq_tf_enabled": false,
+    "reduced_load": false,
+    "is_moving": false,
+    "code_commit": "9812f1d0cd9e29610d8ccd0df667e99d7ac7d52a",
+    "spawn_rc": 0,
+    "spawn_ok": true,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "settled_detect_pose": {
+      "name": "alpha",
+      "entity_id": 1440,
+      "stamp_ns": 14194870000000,
+      "src_sim_s": 14194.87,
+      "x": 0.003268043658637899,
+      "y": 0.00926515198428835,
+      "z": 7.352464925822001,
+      "qx": -0.03337064414789627,
+      "qy": -0.021816401641415833,
+      "qz": 0.00557796883856815,
+      "qw": 0.9991893369087818,
+      "yaw": 0.01261507359834262,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 710799.998046343,
+      "seq": 158,
+      "ts_anomaly": "ok"
+    },
+    "gate_result": {
+      "motion_executed": true,
+      "nonzero_cmds_published": 0,
+      "aborted_reason": null
+    },
+    "travel_gt_eval_m": 0.0139,
+    "pre_gz_imu_pubs": 1,
+    "spawned_gz_imu_pubs": 3,
+    "post_gz_imu_pubs": 1,
+    "pre_gz_navsat_pubs": 33,
+    "post_gz_navsat_pubs": 34,
+    "imu_raw": {
+      "total": 1002,
+      "null_stamps": 0,
+      "unique_stamps": 501,
+      "dup_excess": 501,
+      "reversals": 0,
+      "mult_hist": {
+        "2": 501
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 501,
+      "total_huge_az_gt100": 501,
+      "dup_first_huge": 0,
+      "dup_second_huge": 501,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          500
+        ]
+      ],
+      "recv_dt_median_ms": 1.436,
+      "recv_dt_p95_ms": 10.389,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.2,
+      "t_start_ns": 14198890000000,
+      "t_end_ns": 14203890000000
+    },
+    "imu_filtered": {
+      "total": 0,
+      "null_stamps": 0,
+      "unique_stamps": 0,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {},
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": null,
+      "src_dt_max_ms": null,
+      "src_dt_top5_ms": [],
+      "recv_dt_median_ms": null,
+      "recv_dt_p95_ms": null,
+      "uniq_rate_hz": null,
+      "raw_rate_hz": null,
+      "t_start_ns": null,
+      "t_end_ns": null
+    },
+    "gz_imu_raw": {
+      "total": 982,
+      "null_stamps": 0,
+      "unique_stamps": 491,
+      "dup_excess": 491,
+      "reversals": 0,
+      "mult_hist": {
+        "2": 491
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 491,
+      "total_huge_az_gt100": 491,
+      "dup_first_huge": 0,
+      "dup_second_huge": 491,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          490
+        ]
+      ],
+      "recv_dt_median_ms": null,
+      "recv_dt_p95_ms": null,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.204,
+      "t_start_ns": 14199090000000,
+      "t_end_ns": 14203990000000
+    },
+    "fuser_imu_stats_last": null,
+    "terramech_imu_diag": {
+      "total": 0,
+      "unique_stamps": 0,
+      "accepted": 0
+    },
+    "matched_groups": 0,
+    "incomplete_groups": 0,
+    "replay_groups_saved": 0,
+    "replay_npz_exists": false,
+    "total_cell_obs": 0,
+    "pair_totals": {
+      "mode_a_vs_costmap": {
+        "evaluated": 0,
+        "valid": 0,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_b_vs_costmap": {
+        "evaluated": 0,
+        "valid": 0,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "gridmap_vs_costmap": {
+        "evaluated": 0,
+        "valid": 0,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_a_vs_mode_b": {
+        "evaluated": 0,
+        "valid": 0,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      }
+    },
+    "failure_categories": {},
+    "tf_exact_unavailable_drops": 0,
+    "tf_ab_summary": null,
+    "proc_latency_median_ms": null,
+    "scan_matched_hz": null,
+    "peak_pg_rss_mb": {
+      "bridge": 77.85,
+      "rsp": 55.37
+    },
+    "cleanup_report": {
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "S0_raw_bridge_beta_20261223T194041Z",
+    "fixture": "S0_raw_bridge_beta",
+    "bot": "beta",
+    "mode": "raw_only",
+    "acq_tf_enabled": false,
+    "reduced_load": false,
+    "is_moving": false,
+    "code_commit": "9812f1d0cd9e29610d8ccd0df667e99d7ac7d52a",
+    "spawn_rc": 0,
+    "spawn_ok": true,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "settled_detect_pose": {
+      "name": "beta",
+      "entity_id": 1482,
+      "stamp_ns": 14221470000000,
+      "src_sim_s": 14221.470000000001,
+      "x": 0.003268043658637899,
+      "y": 0.00926515198428835,
+      "z": 7.352464925822001,
+      "qx": -0.03337064414789627,
+      "qy": -0.021816401641415833,
+      "qz": 0.00557796883856815,
+      "qw": 0.9991893369087818,
+      "yaw": 0.01261507359834262,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 710827.326551479,
+      "seq": 158,
+      "ts_anomaly": "ok"
+    },
+    "gate_result": {
+      "motion_executed": true,
+      "nonzero_cmds_published": 0,
+      "aborted_reason": null
+    },
+    "travel_gt_eval_m": 0.0135,
+    "pre_gz_imu_pubs": 0,
+    "spawned_gz_imu_pubs": 2,
+    "post_gz_imu_pubs": 0,
+    "pre_gz_navsat_pubs": 1,
+    "post_gz_navsat_pubs": 2,
+    "imu_raw": {
+      "total": 502,
+      "null_stamps": 0,
+      "unique_stamps": 502,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 502
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          501
+        ]
+      ],
+      "recv_dt_median_ms": 9.944,
+      "recv_dt_p95_ms": 11.315,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 100.0,
+      "t_start_ns": 14224600000000,
+      "t_end_ns": 14229610000000
+    },
+    "imu_filtered": {
+      "total": 0,
+      "null_stamps": 0,
+      "unique_stamps": 0,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {},
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": null,
+      "src_dt_max_ms": null,
+      "src_dt_top5_ms": [],
+      "recv_dt_median_ms": null,
+      "recv_dt_p95_ms": null,
+      "uniq_rate_hz": null,
+      "raw_rate_hz": null,
+      "t_start_ns": null,
+      "t_end_ns": null
+    },
+    "gz_imu_raw": {
+      "total": 489,
+      "null_stamps": 0,
+      "unique_stamps": 489,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 489
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          488
+        ]
+      ],
+      "recv_dt_median_ms": null,
+      "recv_dt_p95_ms": null,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 100.0,
+      "t_start_ns": 14224820000000,
+      "t_end_ns": 14229700000000
+    },
+    "fuser_imu_stats_last": null,
+    "terramech_imu_diag": {
+      "total": 0,
+      "unique_stamps": 0,
+      "accepted": 0
+    },
+    "matched_groups": 0,
+    "incomplete_groups": 0,
+    "replay_groups_saved": 0,
+    "replay_npz_exists": false,
+    "total_cell_obs": 0,
+    "pair_totals": {
+      "mode_a_vs_costmap": {
+        "evaluated": 0,
+        "valid": 0,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_b_vs_costmap": {
+        "evaluated": 0,
+        "valid": 0,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "gridmap_vs_costmap": {
+        "evaluated": 0,
+        "valid": 0,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_a_vs_mode_b": {
+        "evaluated": 0,
+        "valid": 0,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      }
+    },
+    "failure_categories": {},
+    "tf_exact_unavailable_drops": 0,
+    "tf_ab_summary": null,
+    "proc_latency_median_ms": null,
+    "scan_matched_hz": null,
+    "peak_pg_rss_mb": {
+      "bridge": 78.14,
+      "rsp": 55.37
+    },
+    "cleanup_report": {
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "S1_loc_alpha_20261223T194107Z",
+    "fixture": "S1_loc_alpha",
+    "bot": "alpha",
+    "mode": "loc_obs",
+    "acq_tf_enabled": false,
+    "reduced_load": false,
+    "is_moving": false,
+    "code_commit": "9812f1d0cd9e29610d8ccd0df667e99d7ac7d52a",
+    "spawn_rc": 0,
+    "spawn_ok": true,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "settled_detect_pose": {
+      "name": "alpha",
+      "entity_id": 1524,
+      "stamp_ns": 14254370000000,
+      "src_sim_s": 14254.37,
+      "x": 0.003420309907095051,
+      "y": 0.012257158407629361,
+      "z": 7.356565384130286,
+      "qx": -0.039831616497984855,
+      "qy": -0.020910020629360215,
+      "qz": 0.005353899236991939,
+      "qw": 0.9989732474533026,
+      "yaw": 0.012373462564203882,
+      "qnorm_raw": 0.9999999999999999,
+      "recv_wall_s": 710860.879247642,
+      "seq": 514,
+      "ts_anomaly": "ok"
+    },
+    "gate_result": {
+      "motion_executed": true,
+      "nonzero_cmds_published": 0,
+      "aborted_reason": null
+    },
+    "travel_gt_eval_m": 0.0145,
+    "pre_gz_imu_pubs": 1,
+    "spawned_gz_imu_pubs": 3,
+    "post_gz_imu_pubs": 1,
+    "pre_gz_navsat_pubs": 34,
+    "post_gz_navsat_pubs": 35,
+    "imu_raw": {
+      "total": 1002,
+      "null_stamps": 0,
+      "unique_stamps": 501,
+      "dup_excess": 501,
+      "reversals": 0,
+      "mult_hist": {
+        "2": 501
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 501,
+      "total_huge_az_gt100": 501,
+      "dup_first_huge": 0,
+      "dup_second_huge": 501,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          500
+        ]
+      ],
+      "recv_dt_median_ms": 1.117,
+      "recv_dt_p95_ms": 10.1,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.2,
+      "t_start_ns": 14258420000000,
+      "t_end_ns": 14263420000000
+    },
+    "imu_filtered": {
+      "total": 1002,
+      "null_stamps": 0,
+      "unique_stamps": 501,
+      "dup_excess": 501,
+      "reversals": 0,
+      "mult_hist": {
+        "2": 501
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 501,
+      "total_huge_az_gt100": 501,
+      "dup_first_huge": 0,
+      "dup_second_huge": 501,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          500
+        ]
+      ],
+      "recv_dt_median_ms": 1.089,
+      "recv_dt_p95_ms": 10.158,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.2,
+      "t_start_ns": 14258420000000,
+      "t_end_ns": 14263420000000
+    },
+    "gz_imu_raw": null,
+    "fuser_imu_stats_last": {
+      "sim_s": 14263.26,
+      "rx": 3502,
+      "init": 1,
+      "integrate": 1750,
+      "dup": 1751,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 17.5,
+      "elapsed_valid_s": 17.5
+    },
+    "terramech_imu_diag": {
+      "total": 1002,
+      "unique_stamps": 501,
+      "accepted": 1002
+    },
+    "matched_groups": 49,
+    "incomplete_groups": 1,
+    "replay_groups_saved": 49,
+    "replay_npz_exists": true,
+    "total_cell_obs": 1254400,
+    "pair_totals": {
+      "mode_a_vs_costmap": {
+        "evaluated": 49,
+        "valid": 49,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_b_vs_costmap": {
+        "evaluated": 49,
+        "valid": 49,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "gridmap_vs_costmap": {
+        "evaluated": 49,
+        "valid": 49,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_a_vs_mode_b": {
+        "evaluated": 49,
+        "valid": 49,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      }
+    },
+    "failure_categories": {},
+    "tf_exact_unavailable_drops": 0,
+    "tf_ab_summary": {
+      "groups_compared": 49,
+      "tf_age_median_ms": 40.0,
+      "tf_age_max_ms": 40.0,
+      "trans_err_median_m": 6e-06,
+      "trans_err_max_m": 2.3e-05,
+      "rot_err_median_deg": 0.0003,
+      "rot_err_max_deg": 0.0016,
+      "pt_disp_max_m": 0.001087,
+      "total_changed_cells": 6,
+      "total_cells": 1254400,
+      "max_changed_cells_per_group": 2,
+      "max_abs_obs_pts_delta": 1
+    },
+    "proc_latency_median_ms": 15.359,
+    "scan_matched_hz": 9.796,
+    "peak_pg_rss_mb": {
+      "obstacle": 138.04,
+      "bridge": 79.17,
+      "rsp": 56.42,
+      "loc": 338.46
+    },
+    "cleanup_report": {
+      "obstacle": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "S1_loc_beta_20261223T194209Z",
+    "fixture": "S1_loc_beta",
+    "bot": "beta",
+    "mode": "loc_obs",
+    "acq_tf_enabled": false,
+    "reduced_load": false,
+    "is_moving": false,
+    "code_commit": "9812f1d0cd9e29610d8ccd0df667e99d7ac7d52a",
+    "spawn_rc": 0,
+    "spawn_ok": true,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "settled_detect_pose": {
+      "name": "beta",
+      "entity_id": 1566,
+      "stamp_ns": 14315360000000,
+      "src_sim_s": 14315.36,
+      "x": 0.0034222818682696004,
+      "y": 0.012232916694281962,
+      "z": 7.356537562365422,
+      "qx": -0.03977727019859456,
+      "qy": -0.02090935499106828,
+      "qz": 0.005355638784850903,
+      "qw": 0.9989754175066631,
+      "yaw": 0.012374636298990709,
+      "qnorm_raw": 0.9999999999999999,
+      "recv_wall_s": 710922.608061237,
+      "seq": 511,
+      "ts_anomaly": "ok"
+    },
+    "gate_result": {
+      "motion_executed": true,
+      "nonzero_cmds_published": 0,
+      "aborted_reason": null
+    },
+    "travel_gt_eval_m": 0.0145,
+    "pre_gz_imu_pubs": 0,
+    "spawned_gz_imu_pubs": 2,
+    "post_gz_imu_pubs": 0,
+    "pre_gz_navsat_pubs": 2,
+    "post_gz_navsat_pubs": 3,
+    "imu_raw": {
+      "total": 501,
+      "null_stamps": 0,
+      "unique_stamps": 501,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 501
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          500
+        ]
+      ],
+      "recv_dt_median_ms": 8.835,
+      "recv_dt_p95_ms": 11.583,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 100.0,
+      "t_start_ns": 14319440000000,
+      "t_end_ns": 14324440000000
+    },
+    "imu_filtered": {
+      "total": 501,
+      "null_stamps": 0,
+      "unique_stamps": 501,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 501
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          500
+        ]
+      ],
+      "recv_dt_median_ms": 8.7,
+      "recv_dt_p95_ms": 11.796,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 100.0,
+      "t_start_ns": 14319440000000,
+      "t_end_ns": 14324440000000
+    },
+    "gz_imu_raw": null,
+    "fuser_imu_stats_last": {
+      "sim_s": 14324.25,
+      "rx": 1750,
+      "init": 1,
+      "integrate": 1749,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 17.49,
+      "elapsed_valid_s": 17.49
+    },
+    "terramech_imu_diag": {
+      "total": 501,
+      "unique_stamps": 501,
+      "accepted": 501
+    },
+    "matched_groups": 50,
+    "incomplete_groups": 0,
+    "replay_groups_saved": 50,
+    "replay_npz_exists": true,
+    "total_cell_obs": 1280000,
+    "pair_totals": {
+      "mode_a_vs_costmap": {
+        "evaluated": 50,
+        "valid": 50,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_b_vs_costmap": {
+        "evaluated": 50,
+        "valid": 50,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "gridmap_vs_costmap": {
+        "evaluated": 50,
+        "valid": 50,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_a_vs_mode_b": {
+        "evaluated": 50,
+        "valid": 50,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      }
+    },
+    "failure_categories": {},
+    "tf_exact_unavailable_drops": 0,
+    "tf_ab_summary": {
+      "groups_compared": 50,
+      "tf_age_median_ms": 50.0,
+      "tf_age_max_ms": 50.0,
+      "trans_err_median_m": 6e-06,
+      "trans_err_max_m": 0.003351,
+      "rot_err_median_deg": 0.0004,
+      "rot_err_max_deg": 0.1972,
+      "pt_disp_max_m": 0.13581,
+      "total_changed_cells": 294,
+      "total_cells": 1280000,
+      "max_changed_cells_per_group": 213,
+      "max_abs_obs_pts_delta": 68
+    },
+    "proc_latency_median_ms": 15.341,
+    "scan_matched_hz": 10.0,
+    "peak_pg_rss_mb": {
+      "obstacle": 138.34,
+      "bridge": 80.7,
+      "rsp": 56.56,
+      "loc": 338.07
+    },
+    "cleanup_report": {
+      "obstacle": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "S2_nav_idle_alpha_20261223T194311Z",
+    "fixture": "S2_nav_idle_alpha",
+    "bot": "alpha",
+    "mode": "nav_idle",
+    "acq_tf_enabled": false,
+    "reduced_load": false,
+    "is_moving": false,
+    "code_commit": "9812f1d0cd9e29610d8ccd0df667e99d7ac7d52a",
+    "spawn_rc": 0,
+    "spawn_ok": true,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "settled_detect_pose": {
+      "name": "alpha",
+      "entity_id": 1608,
+      "stamp_ns": 14378210000000,
+      "src_sim_s": 14378.210000000001,
+      "x": 0.0033564908975330793,
+      "y": 0.013032677733897017,
+      "z": 7.357454553825192,
+      "qx": -0.041570860432877284,
+      "qy": -0.020930887906163195,
+      "qz": 0.005296292884813474,
+      "qw": 0.9989022528636163,
+      "yaw": 0.012332060470164243,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 710986.192689022,
+      "seq": 610,
+      "ts_anomaly": "ok"
+    },
+    "gate_result": {
+      "motion_executed": true,
+      "nonzero_cmds_published": 0,
+      "aborted_reason": null
+    },
+    "travel_gt_eval_m": 0.0145,
+    "pre_gz_imu_pubs": 1,
+    "spawned_gz_imu_pubs": 3,
+    "post_gz_imu_pubs": 1,
+    "pre_gz_navsat_pubs": 35,
+    "post_gz_navsat_pubs": 36,
+    "imu_raw": {
+      "total": 800,
+      "null_stamps": 0,
+      "unique_stamps": 400,
+      "dup_excess": 400,
+      "reversals": 0,
+      "mult_hist": {
+        "2": 400
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 400,
+      "total_huge_az_gt100": 400,
+      "dup_first_huge": 0,
+      "dup_second_huge": 400,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          399
+        ]
+      ],
+      "recv_dt_median_ms": 1.052,
+      "recv_dt_p95_ms": 10.095,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.251,
+      "t_start_ns": 14382330000000,
+      "t_end_ns": 14386320000000
+    },
+    "imu_filtered": {
+      "total": 801,
+      "null_stamps": 0,
+      "unique_stamps": 401,
+      "dup_excess": 400,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 1,
+        "2": 400
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 400,
+      "total_huge_az_gt100": 400,
+      "dup_first_huge": 0,
+      "dup_second_huge": 400,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          400
+        ]
+      ],
+      "recv_dt_median_ms": 1.04,
+      "recv_dt_p95_ms": 10.123,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.0,
+      "t_start_ns": 14382320000000,
+      "t_end_ns": 14386320000000
+    },
+    "gz_imu_raw": null,
+    "fuser_imu_stats_last": {
+      "sim_s": 14386.07,
+      "rx": 3702,
+      "init": 1,
+      "integrate": 1850,
+      "dup": 1851,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 18.5,
+      "elapsed_valid_s": 18.5
+    },
+    "terramech_imu_diag": {
+      "total": 798,
+      "unique_stamps": 399,
+      "accepted": 798
+    },
+    "matched_groups": 38,
+    "incomplete_groups": 2,
+    "replay_groups_saved": 38,
+    "replay_npz_exists": true,
+    "total_cell_obs": 972800,
+    "pair_totals": {
+      "mode_a_vs_costmap": {
+        "evaluated": 38,
+        "valid": 38,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_b_vs_costmap": {
+        "evaluated": 38,
+        "valid": 38,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "gridmap_vs_costmap": {
+        "evaluated": 38,
+        "valid": 38,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_a_vs_mode_b": {
+        "evaluated": 38,
+        "valid": 38,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      }
+    },
+    "failure_categories": {},
+    "tf_exact_unavailable_drops": 0,
+    "tf_ab_summary": {
+      "groups_compared": 38,
+      "tf_age_median_ms": 50.0,
+      "tf_age_max_ms": 50.0,
+      "trans_err_median_m": 5e-06,
+      "trans_err_max_m": 1.3e-05,
+      "rot_err_median_deg": 0.0003,
+      "rot_err_max_deg": 0.0007,
+      "pt_disp_max_m": 0.000514,
+      "total_changed_cells": 8,
+      "total_cells": 972800,
+      "max_changed_cells_per_group": 3,
+      "max_abs_obs_pts_delta": 2
+    },
+    "proc_latency_median_ms": 18.898,
+    "scan_matched_hz": 9.487,
+    "peak_pg_rss_mb": {
+      "obstacle": 140.13,
+      "bridge": 81.1,
+      "rsp": 58.6,
+      "loc": 352.69,
+      "nav": 382.22
+    },
+    "cleanup_report": {
+      "nav": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "obstacle": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "S3_reduced_load_alpha_20261223T194408Z",
+    "fixture": "S3_reduced_load_alpha",
+    "bot": "alpha",
+    "mode": "raw_only",
+    "acq_tf_enabled": false,
+    "reduced_load": true,
+    "is_moving": false,
+    "code_commit": "9812f1d0cd9e29610d8ccd0df667e99d7ac7d52a",
+    "spawn_rc": 0,
+    "spawn_ok": true,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "settled_detect_pose": {
+      "name": "alpha",
+      "entity_id": 1650,
+      "stamp_ns": 14425560000000,
+      "src_sim_s": 14425.560000000001,
+      "x": 0.003268043658637899,
+      "y": 0.00926515198428835,
+      "z": 7.352464925822001,
+      "qx": -0.03337064414789627,
+      "qy": -0.021816401641415833,
+      "qz": 0.00557796883856815,
+      "qw": 0.9991893369087818,
+      "yaw": 0.01261507359834262,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 711034.289916167,
+      "seq": 158,
+      "ts_anomaly": "ok"
+    },
+    "gate_result": {
+      "motion_executed": true,
+      "nonzero_cmds_published": 0,
+      "aborted_reason": null
+    },
+    "travel_gt_eval_m": 0.0134,
+    "pre_gz_imu_pubs": 1,
+    "spawned_gz_imu_pubs": 3,
+    "post_gz_imu_pubs": 1,
+    "pre_gz_navsat_pubs": 36,
+    "post_gz_navsat_pubs": 37,
+    "imu_raw": {
+      "total": 1001,
+      "null_stamps": 0,
+      "unique_stamps": 501,
+      "dup_excess": 500,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 1,
+        "2": 500
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 500,
+      "total_huge_az_gt100": 500,
+      "dup_first_huge": 0,
+      "dup_second_huge": 500,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          500
+        ]
+      ],
+      "recv_dt_median_ms": 1.39,
+      "recv_dt_p95_ms": 10.403,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.0,
+      "t_start_ns": 14428720000000,
+      "t_end_ns": 14433720000000
+    },
+    "imu_filtered": {
+      "total": 0,
+      "null_stamps": 0,
+      "unique_stamps": 0,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {},
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": null,
+      "src_dt_max_ms": null,
+      "src_dt_top5_ms": [],
+      "recv_dt_median_ms": null,
+      "recv_dt_p95_ms": null,
+      "uniq_rate_hz": null,
+      "raw_rate_hz": null,
+      "t_start_ns": null,
+      "t_end_ns": null
+    },
+    "gz_imu_raw": null,
+    "fuser_imu_stats_last": null,
+    "terramech_imu_diag": {
+      "total": 0,
+      "unique_stamps": 0,
+      "accepted": 0
+    },
+    "matched_groups": 0,
+    "incomplete_groups": 0,
+    "replay_groups_saved": 0,
+    "replay_npz_exists": false,
+    "total_cell_obs": 0,
+    "pair_totals": {
+      "mode_a_vs_costmap": {
+        "evaluated": 0,
+        "valid": 0,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_b_vs_costmap": {
+        "evaluated": 0,
+        "valid": 0,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "gridmap_vs_costmap": {
+        "evaluated": 0,
+        "valid": 0,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_a_vs_mode_b": {
+        "evaluated": 0,
+        "valid": 0,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      }
+    },
+    "failure_categories": {},
+    "tf_exact_unavailable_drops": 0,
+    "tf_ab_summary": null,
+    "proc_latency_median_ms": null,
+    "scan_matched_hz": null,
+    "peak_pg_rss_mb": {
+      "bridge": 77.86,
+      "rsp": 55.3
+    },
+    "cleanup_report": {
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": false,
+      "query_status": "unexpected_or_missing_world",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": false
+  },
+  {
+    "exp_id": "M1_straight_baseline_20261223T194438Z",
+    "fixture": "M1_straight_baseline",
+    "bot": "alpha",
+    "mode": "loc_obs",
+    "acq_tf_enabled": false,
+    "reduced_load": false,
+    "is_moving": true,
+    "code_commit": "9812f1d0cd9e29610d8ccd0df667e99d7ac7d52a",
+    "spawn_rc": 0,
+    "spawn_ok": true,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "settled_detect_pose": {
+      "name": "alpha",
+      "entity_id": 1692,
+      "stamp_ns": 14462750000000,
+      "src_sim_s": 14462.75,
+      "x": 0.0034209673484671423,
+      "y": 0.012249077856040222,
+      "z": 7.356556110417188,
+      "qx": -0.0398135009728928,
+      "qy": -0.020909798917828962,
+      "qz": 0.005354479501973376,
+      "qw": 0.998973971131761,
+      "yaw": 0.012373854635860795,
+      "qnorm_raw": 0.9999999999999999,
+      "recv_wall_s": 711072.074400804,
+      "seq": 513,
+      "ts_anomaly": "ok"
+    },
+    "gate_result": {
+      "motion_executed": true,
+      "nonzero_cmds_published": 35,
+      "aborted_reason": null
+    },
+    "travel_gt_eval_m": 1.9999,
+    "pre_gz_imu_pubs": 1,
+    "spawned_gz_imu_pubs": 3,
+    "post_gz_imu_pubs": 1,
+    "pre_gz_navsat_pubs": 37,
+    "post_gz_navsat_pubs": 38,
+    "imu_raw": {
+      "total": 1402,
+      "null_stamps": 0,
+      "unique_stamps": 701,
+      "dup_excess": 701,
+      "reversals": 0,
+      "mult_hist": {
+        "2": 701
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 701,
+      "total_huge_az_gt100": 701,
+      "dup_first_huge": 0,
+      "dup_second_huge": 701,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          700
+        ]
+      ],
+      "recv_dt_median_ms": 1.024,
+      "recv_dt_p95_ms": 10.026,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.143,
+      "t_start_ns": 14466880000000,
+      "t_end_ns": 14473880000000
+    },
+    "imu_filtered": {
+      "total": 1402,
+      "null_stamps": 0,
+      "unique_stamps": 701,
+      "dup_excess": 701,
+      "reversals": 0,
+      "mult_hist": {
+        "2": 701
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 701,
+      "total_huge_az_gt100": 701,
+      "dup_first_huge": 0,
+      "dup_second_huge": 701,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          700
+        ]
+      ],
+      "recv_dt_median_ms": 0.999,
+      "recv_dt_p95_ms": 10.17,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.143,
+      "t_start_ns": 14466880000000,
+      "t_end_ns": 14473880000000
+    },
+    "gz_imu_raw": null,
+    "fuser_imu_stats_last": {
+      "sim_s": 14473.73,
+      "rx": 3902,
+      "init": 1,
+      "integrate": 1950,
+      "dup": 1951,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 19.5,
+      "elapsed_valid_s": 19.5
+    },
+    "terramech_imu_diag": {
+      "total": 1400,
+      "unique_stamps": 700,
+      "accepted": 1400
+    },
+    "matched_groups": 69,
+    "incomplete_groups": 1,
+    "replay_groups_saved": 69,
+    "replay_npz_exists": true,
+    "total_cell_obs": 1766400,
+    "pair_totals": {
+      "mode_a_vs_costmap": {
+        "evaluated": 69,
+        "valid": 69,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_b_vs_costmap": {
+        "evaluated": 69,
+        "valid": 69,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "gridmap_vs_costmap": {
+        "evaluated": 69,
+        "valid": 69,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_a_vs_mode_b": {
+        "evaluated": 69,
+        "valid": 69,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      }
+    },
+    "failure_categories": {},
+    "tf_exact_unavailable_drops": 0,
+    "tf_ab_summary": {
+      "groups_compared": 69,
+      "tf_age_median_ms": 50.0,
+      "tf_age_max_ms": 50.0,
+      "trans_err_median_m": 0.018992,
+      "trans_err_max_m": 0.068509,
+      "rot_err_median_deg": 0.0105,
+      "rot_err_max_deg": 0.3717,
+      "pt_disp_max_m": 0.242697,
+      "total_changed_cells": 1921,
+      "total_cells": 1766400,
+      "max_changed_cells_per_group": 163,
+      "max_abs_obs_pts_delta": 126
+    },
+    "proc_latency_median_ms": 15.847,
+    "scan_matched_hz": 9.855,
+    "peak_pg_rss_mb": {
+      "obstacle": 138.75,
+      "bridge": 79.83,
+      "rsp": 57.25,
+      "loc": 352.0,
+      "controller": 162.98
+    },
+    "cleanup_report": {
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "obstacle": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "M2_start_stop_baseline_20261223T194553Z",
+    "fixture": "M2_start_stop_baseline",
+    "bot": "alpha",
+    "mode": "loc_obs",
+    "acq_tf_enabled": false,
+    "reduced_load": false,
+    "is_moving": true,
+    "code_commit": "9812f1d0cd9e29610d8ccd0df667e99d7ac7d52a",
+    "spawn_rc": 0,
+    "spawn_ok": true,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "settled_detect_pose": {
+      "name": "alpha",
+      "entity_id": 1734,
+      "stamp_ns": 14536650000000,
+      "src_sim_s": 14536.650000000001,
+      "x": 0.003422938916978195,
+      "y": 0.012224836026568198,
+      "z": 7.356528288035927,
+      "qx": -0.03975915495550349,
+      "qy": -0.02090913277283673,
+      "qz": 0.00535621774257233,
+      "qw": 0.9989761402032615,
+      "yaw": 0.012375025770173865,
+      "qnorm_raw": 0.9999999999999999,
+      "recv_wall_s": 711146.688646596,
+      "seq": 510,
+      "ts_anomaly": "ok"
+    },
+    "gate_result": {
+      "motion_executed": true,
+      "nonzero_cmds_published": 26,
+      "aborted_reason": null
+    },
+    "travel_gt_eval_m": 1.746,
+    "pre_gz_imu_pubs": 1,
+    "spawned_gz_imu_pubs": 3,
+    "post_gz_imu_pubs": 1,
+    "pre_gz_navsat_pubs": 38,
+    "post_gz_navsat_pubs": 39,
+    "imu_raw": {
+      "total": 1404,
+      "null_stamps": 0,
+      "unique_stamps": 702,
+      "dup_excess": 702,
+      "reversals": 0,
+      "mult_hist": {
+        "2": 702
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 702,
+      "total_huge_az_gt100": 702,
+      "dup_first_huge": 0,
+      "dup_second_huge": 702,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          701
+        ]
+      ],
+      "recv_dt_median_ms": 1.064,
+      "recv_dt_p95_ms": 10.18,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.143,
+      "t_start_ns": 14540640000000,
+      "t_end_ns": 14547650000000
+    },
+    "imu_filtered": {
+      "total": 1402,
+      "null_stamps": 0,
+      "unique_stamps": 701,
+      "dup_excess": 701,
+      "reversals": 0,
+      "mult_hist": {
+        "2": 701
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 701,
+      "total_huge_az_gt100": 701,
+      "dup_first_huge": 0,
+      "dup_second_huge": 701,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          700
+        ]
+      ],
+      "recv_dt_median_ms": 1.039,
+      "recv_dt_p95_ms": 10.345,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.143,
+      "t_start_ns": 14540650000000,
+      "t_end_ns": 14547650000000
+    },
+    "gz_imu_raw": null,
+    "fuser_imu_stats_last": {
+      "sim_s": 14547.5,
+      "rx": 3902,
+      "init": 1,
+      "integrate": 1950,
+      "dup": 1951,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 19.5,
+      "elapsed_valid_s": 19.5
+    },
+    "terramech_imu_diag": {
+      "total": 1402,
+      "unique_stamps": 701,
+      "accepted": 1402
+    },
+    "matched_groups": 67,
+    "incomplete_groups": 3,
+    "replay_groups_saved": 67,
+    "replay_npz_exists": true,
+    "total_cell_obs": 1715200,
+    "pair_totals": {
+      "mode_a_vs_costmap": {
+        "evaluated": 67,
+        "valid": 67,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_b_vs_costmap": {
+        "evaluated": 67,
+        "valid": 67,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "gridmap_vs_costmap": {
+        "evaluated": 67,
+        "valid": 67,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_a_vs_mode_b": {
+        "evaluated": 67,
+        "valid": 67,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      }
+    },
+    "failure_categories": {},
+    "tf_exact_unavailable_drops": 0,
+    "tf_ab_summary": {
+      "groups_compared": 67,
+      "tf_age_median_ms": 40.0,
+      "tf_age_max_ms": 40.0,
+      "trans_err_median_m": 0.015174,
+      "trans_err_max_m": 0.01732,
+      "rot_err_median_deg": 0.0083,
+      "rot_err_max_deg": 0.2816,
+      "pt_disp_max_m": 0.197048,
+      "total_changed_cells": 1152,
+      "total_cells": 1715200,
+      "max_changed_cells_per_group": 107,
+      "max_abs_obs_pts_delta": 23
+    },
+    "proc_latency_median_ms": 17.109,
+    "scan_matched_hz": 9.565,
+    "peak_pg_rss_mb": {
+      "obstacle": 138.73,
+      "bridge": 81.03,
+      "rsp": 57.3,
+      "loc": 349.78,
+      "controller": 162.57
+    },
+    "cleanup_report": {
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "obstacle": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": false,
+      "query_status": "unexpected_or_missing_world",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": false
+  },
+  {
+    "exp_id": "M3_reverse_baseline_20261223T194712Z",
+    "fixture": "M3_reverse_baseline",
+    "bot": "alpha",
+    "mode": "loc_obs",
+    "acq_tf_enabled": false,
+    "reduced_load": false,
+    "is_moving": true,
+    "code_commit": "9812f1d0cd9e29610d8ccd0df667e99d7ac7d52a",
+    "spawn_rc": 0,
+    "spawn_ok": true,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "settled_detect_pose": {
+      "name": "alpha",
+      "entity_id": 1776,
+      "stamp_ns": 14614510000000,
+      "src_sim_s": 14614.51,
+      "x": 0.0034196523544697444,
+      "y": 0.012265238959463434,
+      "z": 7.356574657630791,
+      "qx": -0.03984973211123493,
+      "qy": -0.02091024217623353,
+      "qz": 0.005353318577950475,
+      "qw": 0.9989725234474656,
+      "yaw": 0.01237306970916617,
+      "qnorm_raw": 0.9999999999999999,
+      "recv_wall_s": 711225.127332023,
+      "seq": 515,
+      "ts_anomaly": "ok"
+    },
+    "gate_result": {
+      "motion_executed": true,
+      "nonzero_cmds_published": 28,
+      "aborted_reason": null
+    },
+    "travel_gt_eval_m": 1.6017,
+    "pre_gz_imu_pubs": 1,
+    "spawned_gz_imu_pubs": 3,
+    "post_gz_imu_pubs": 1,
+    "pre_gz_navsat_pubs": 39,
+    "post_gz_navsat_pubs": 40,
+    "imu_raw": {
+      "total": 1265,
+      "null_stamps": 0,
+      "unique_stamps": 633,
+      "dup_excess": 632,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 1,
+        "2": 632
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 632,
+      "total_huge_az_gt100": 632,
+      "dup_first_huge": 0,
+      "dup_second_huge": 632,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          632
+        ]
+      ],
+      "recv_dt_median_ms": 0.979,
+      "recv_dt_p95_ms": 10.027,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.0,
+      "t_start_ns": 14618610000000,
+      "t_end_ns": 14624930000000
+    },
+    "imu_filtered": {
+      "total": 1265,
+      "null_stamps": 0,
+      "unique_stamps": 633,
+      "dup_excess": 632,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 1,
+        "2": 632
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 632,
+      "total_huge_az_gt100": 632,
+      "dup_first_huge": 0,
+      "dup_second_huge": 632,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          632
+        ]
+      ],
+      "recv_dt_median_ms": 0.951,
+      "recv_dt_p95_ms": 10.226,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.0,
+      "t_start_ns": 14618610000000,
+      "t_end_ns": 14624930000000
+    },
+    "gz_imu_raw": null,
+    "fuser_imu_stats_last": {
+      "sim_s": 14624.93,
+      "rx": 3802,
+      "init": 1,
+      "integrate": 1900,
+      "dup": 1901,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 19.0,
+      "elapsed_valid_s": 19.0
+    },
+    "terramech_imu_diag": {
+      "total": 1238,
+      "unique_stamps": 619,
+      "accepted": 1238
+    },
+    "matched_groups": 63,
+    "incomplete_groups": 2,
+    "replay_groups_saved": 63,
+    "replay_npz_exists": true,
+    "total_cell_obs": 1612800,
+    "pair_totals": {
+      "mode_a_vs_costmap": {
+        "evaluated": 63,
+        "valid": 63,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_b_vs_costmap": {
+        "evaluated": 63,
+        "valid": 63,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "gridmap_vs_costmap": {
+        "evaluated": 63,
+        "valid": 63,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_a_vs_mode_b": {
+        "evaluated": 63,
+        "valid": 63,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      }
+    },
+    "failure_categories": {},
+    "tf_exact_unavailable_drops": 0,
+    "tf_ab_summary": {
+      "groups_compared": 63,
+      "tf_age_median_ms": 50.0,
+      "tf_age_max_ms": 50.0,
+      "trans_err_median_m": 0.016588,
+      "trans_err_max_m": 0.01759,
+      "rot_err_median_deg": 0.0091,
+      "rot_err_max_deg": 0.2394,
+      "pt_disp_max_m": 0.166474,
+      "total_changed_cells": 1175,
+      "total_cells": 1612800,
+      "max_changed_cells_per_group": 116,
+      "max_abs_obs_pts_delta": 37
+    },
+    "proc_latency_median_ms": 14.492,
+    "scan_matched_hz": 9.688,
+    "peak_pg_rss_mb": {
+      "obstacle": 138.99,
+      "bridge": 79.75,
+      "rsp": 57.19,
+      "loc": 349.97,
+      "controller": 163.05
+    },
+    "cleanup_report": {
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "obstacle": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "M4_curved_baseline_20261223T194822Z",
+    "fixture": "M4_curved_baseline",
+    "bot": "alpha",
+    "mode": "loc_obs",
+    "acq_tf_enabled": false,
+    "reduced_load": false,
+    "is_moving": true,
+    "code_commit": "9812f1d0cd9e29610d8ccd0df667e99d7ac7d52a",
+    "spawn_rc": 0,
+    "spawn_ok": true,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "settled_detect_pose": {
+      "name": "alpha",
+      "entity_id": 1818,
+      "stamp_ns": 14684710000000,
+      "src_sim_s": 14684.710000000001,
+      "x": 0.0034222818682696004,
+      "y": 0.012232916694281962,
+      "z": 7.356537562365422,
+      "qx": -0.03977727019859456,
+      "qy": -0.02090935499106828,
+      "qz": 0.005355638784850903,
+      "qw": 0.9989754175066631,
+      "yaw": 0.012374636298990709,
+      "qnorm_raw": 0.9999999999999999,
+      "recv_wall_s": 711296.08961244,
+      "seq": 511,
+      "ts_anomaly": "ok"
+    },
+    "gate_result": {
+      "motion_executed": true,
+      "nonzero_cmds_published": 33,
+      "aborted_reason": null
+    },
+    "travel_gt_eval_m": 2.1974,
+    "pre_gz_imu_pubs": 1,
+    "spawned_gz_imu_pubs": 3,
+    "post_gz_imu_pubs": 1,
+    "pre_gz_navsat_pubs": 40,
+    "post_gz_navsat_pubs": 41,
+    "imu_raw": {
+      "total": 1402,
+      "null_stamps": 0,
+      "unique_stamps": 701,
+      "dup_excess": 701,
+      "reversals": 0,
+      "mult_hist": {
+        "2": 701
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 701,
+      "total_huge_az_gt100": 701,
+      "dup_first_huge": 0,
+      "dup_second_huge": 701,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          700
+        ]
+      ],
+      "recv_dt_median_ms": 1.022,
+      "recv_dt_p95_ms": 10.206,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.143,
+      "t_start_ns": 14688730000000,
+      "t_end_ns": 14695730000000
+    },
+    "imu_filtered": {
+      "total": 1402,
+      "null_stamps": 0,
+      "unique_stamps": 701,
+      "dup_excess": 701,
+      "reversals": 0,
+      "mult_hist": {
+        "2": 701
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 701,
+      "total_huge_az_gt100": 701,
+      "dup_first_huge": 0,
+      "dup_second_huge": 701,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          700
+        ]
+      ],
+      "recv_dt_median_ms": 0.984,
+      "recv_dt_p95_ms": 10.328,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.143,
+      "t_start_ns": 14688730000000,
+      "t_end_ns": 14695730000000
+    },
+    "gz_imu_raw": null,
+    "fuser_imu_stats_last": {
+      "sim_s": 14695.57,
+      "rx": 3900,
+      "init": 1,
+      "integrate": 1949,
+      "dup": 1950,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 19.49,
+      "elapsed_valid_s": 19.49
+    },
+    "terramech_imu_diag": {
+      "total": 1402,
+      "unique_stamps": 701,
+      "accepted": 1402
+    },
+    "matched_groups": 68,
+    "incomplete_groups": 2,
+    "replay_groups_saved": 68,
+    "replay_npz_exists": true,
+    "total_cell_obs": 1740800,
+    "pair_totals": {
+      "mode_a_vs_costmap": {
+        "evaluated": 68,
+        "valid": 68,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_b_vs_costmap": {
+        "evaluated": 68,
+        "valid": 68,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "gridmap_vs_costmap": {
+        "evaluated": 68,
+        "valid": 68,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_a_vs_mode_b": {
+        "evaluated": 68,
+        "valid": 68,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      }
+    },
+    "failure_categories": {},
+    "tf_exact_unavailable_drops": 0,
+    "tf_ab_summary": {
+      "groups_compared": 68,
+      "tf_age_median_ms": 50.0,
+      "tf_age_max_ms": 50.0,
+      "trans_err_median_m": 0.019379,
+      "trans_err_max_m": 0.076909,
+      "rot_err_median_deg": 0.2956,
+      "rot_err_max_deg": 0.8739,
+      "pt_disp_max_m": 0.653022,
+      "total_changed_cells": 18299,
+      "total_cells": 1740800,
+      "max_changed_cells_per_group": 521,
+      "max_abs_obs_pts_delta": 62
+    },
+    "proc_latency_median_ms": 12.285,
+    "scan_matched_hz": 9.71,
+    "peak_pg_rss_mb": {
+      "obstacle": 138.16,
+      "bridge": 79.04,
+      "rsp": 57.37,
+      "loc": 350.48,
+      "controller": 163.06
+    },
+    "cleanup_report": {
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "obstacle": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "M4_curved_acq_tf_20261223T194936Z",
+    "fixture": "M4_curved_acq_tf",
+    "bot": "alpha",
+    "mode": "loc_obs",
+    "acq_tf_enabled": true,
+    "reduced_load": false,
+    "is_moving": true,
+    "code_commit": "9812f1d0cd9e29610d8ccd0df667e99d7ac7d52a",
+    "spawn_rc": 0,
+    "spawn_ok": true,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "settled_detect_pose": {
+      "name": "alpha",
+      "entity_id": 1860,
+      "stamp_ns": 14757850000000,
+      "src_sim_s": 14757.85,
+      "x": 0.0034226104118336184,
+      "y": 0.012228876370770784,
+      "z": 7.3565329252254825,
+      "qx": -0.039768212564718596,
+      "qy": -0.020909243903344615,
+      "qz": 0.005355928323937074,
+      "qw": 0.9989757788958583,
+      "yaw": 0.012374831154441886,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 711369.982571037,
+      "seq": 510,
+      "ts_anomaly": "ok"
+    },
+    "gate_result": {
+      "motion_executed": true,
+      "nonzero_cmds_published": 35,
+      "aborted_reason": null
+    },
+    "travel_gt_eval_m": 2.0458,
+    "pre_gz_imu_pubs": 1,
+    "spawned_gz_imu_pubs": 3,
+    "post_gz_imu_pubs": 1,
+    "pre_gz_navsat_pubs": 41,
+    "post_gz_navsat_pubs": 42,
+    "imu_raw": {
+      "total": 1402,
+      "null_stamps": 0,
+      "unique_stamps": 701,
+      "dup_excess": 701,
+      "reversals": 0,
+      "mult_hist": {
+        "2": 701
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 701,
+      "total_huge_az_gt100": 701,
+      "dup_first_huge": 0,
+      "dup_second_huge": 701,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          700
+        ]
+      ],
+      "recv_dt_median_ms": 0.981,
+      "recv_dt_p95_ms": 10.204,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.143,
+      "t_start_ns": 14762020000000,
+      "t_end_ns": 14769020000000
+    },
+    "imu_filtered": {
+      "total": 1402,
+      "null_stamps": 0,
+      "unique_stamps": 701,
+      "dup_excess": 701,
+      "reversals": 0,
+      "mult_hist": {
+        "2": 701
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 701,
+      "total_huge_az_gt100": 701,
+      "dup_first_huge": 0,
+      "dup_second_huge": 701,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          700
+        ]
+      ],
+      "recv_dt_median_ms": 0.962,
+      "recv_dt_p95_ms": 10.244,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.143,
+      "t_start_ns": 14762020000000,
+      "t_end_ns": 14769020000000
+    },
+    "gz_imu_raw": null,
+    "fuser_imu_stats_last": {
+      "sim_s": 14768.74,
+      "rx": 3900,
+      "init": 1,
+      "integrate": 1949,
+      "dup": 1950,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 19.49,
+      "elapsed_valid_s": 19.49
+    },
+    "terramech_imu_diag": {
+      "total": 1400,
+      "unique_stamps": 700,
+      "accepted": 1400
+    },
+    "matched_groups": 64,
+    "incomplete_groups": 6,
+    "replay_groups_saved": 64,
+    "replay_npz_exists": true,
+    "total_cell_obs": 1638400,
+    "pair_totals": {
+      "mode_a_vs_costmap": {
+        "evaluated": 64,
+        "valid": 64,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_b_vs_costmap": {
+        "evaluated": 64,
+        "valid": 64,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "gridmap_vs_costmap": {
+        "evaluated": 64,
+        "valid": 64,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_a_vs_mode_b": {
+        "evaluated": 64,
+        "valid": 64,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      }
+    },
+    "failure_categories": {},
+    "tf_exact_unavailable_drops": 8,
+    "tf_ab_summary": {
+      "groups_compared": 64,
+      "tf_age_median_ms": 40.0,
+      "tf_age_max_ms": 40.0,
+      "trans_err_median_m": 0.015469,
+      "trans_err_max_m": 0.023061,
+      "rot_err_median_deg": 0.2367,
+      "rot_err_max_deg": 0.4028,
+      "pt_disp_max_m": 0.287769,
+      "total_changed_cells": 14588,
+      "total_cells": 1638400,
+      "max_changed_cells_per_group": 363,
+      "max_abs_obs_pts_delta": 47
+    },
+    "proc_latency_median_ms": 16.0,
+    "scan_matched_hz": 9.13,
+    "peak_pg_rss_mb": {
+      "obstacle": 138.94,
+      "bridge": 79.99,
+      "rsp": 57.32,
+      "loc": 351.36,
+      "controller": 162.93
+    },
+    "cleanup_report": {
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "obstacle": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "M4_curved_repeat_baseline_20261223T195048Z",
+    "fixture": "M4_curved_repeat_baseline",
+    "bot": "alpha",
+    "mode": "loc_obs",
+    "acq_tf_enabled": false,
+    "reduced_load": false,
+    "is_moving": true,
+    "code_commit": "9812f1d0cd9e29610d8ccd0df667e99d7ac7d52a",
+    "spawn_rc": 0,
+    "spawn_ok": true,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "settled_detect_pose": {
+      "name": "alpha",
+      "entity_id": 1902,
+      "stamp_ns": 14828990000000,
+      "src_sim_s": 14828.990000000002,
+      "x": 0.0034183369036827234,
+      "y": 0.012281400047487102,
+      "z": 7.356593203990093,
+      "qx": -0.0398859635918202,
+      "qy": -0.020910684790831923,
+      "qz": 0.005352156067404638,
+      "qw": 0.9989710744537905,
+      "yaw": 0.012372281629090995,
+      "qnorm_raw": 1.0,
+      "recv_wall_s": 711441.78298647,
+      "seq": 517,
+      "ts_anomaly": "ok"
+    },
+    "gate_result": {
+      "motion_executed": true,
+      "nonzero_cmds_published": 33,
+      "aborted_reason": null
+    },
+    "travel_gt_eval_m": 2.0406,
+    "pre_gz_imu_pubs": 1,
+    "spawned_gz_imu_pubs": 3,
+    "post_gz_imu_pubs": 1,
+    "pre_gz_navsat_pubs": 42,
+    "post_gz_navsat_pubs": 43,
+    "imu_raw": {
+      "total": 1402,
+      "null_stamps": 0,
+      "unique_stamps": 701,
+      "dup_excess": 701,
+      "reversals": 0,
+      "mult_hist": {
+        "2": 701
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 701,
+      "total_huge_az_gt100": 701,
+      "dup_first_huge": 0,
+      "dup_second_huge": 701,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          700
+        ]
+      ],
+      "recv_dt_median_ms": 1.029,
+      "recv_dt_p95_ms": 10.075,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.143,
+      "t_start_ns": 14833020000000,
+      "t_end_ns": 14840020000000
+    },
+    "imu_filtered": {
+      "total": 1402,
+      "null_stamps": 0,
+      "unique_stamps": 701,
+      "dup_excess": 701,
+      "reversals": 0,
+      "mult_hist": {
+        "2": 701
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 701,
+      "total_huge_az_gt100": 701,
+      "dup_first_huge": 0,
+      "dup_second_huge": 701,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          700
+        ]
+      ],
+      "recv_dt_median_ms": 1.002,
+      "recv_dt_p95_ms": 10.216,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.143,
+      "t_start_ns": 14833020000000,
+      "t_end_ns": 14840020000000
+    },
+    "gz_imu_raw": null,
+    "fuser_imu_stats_last": {
+      "sim_s": 14839.84,
+      "rx": 3900,
+      "init": 1,
+      "integrate": 1949,
+      "dup": 1950,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 19.49,
+      "elapsed_valid_s": 19.49
+    },
+    "terramech_imu_diag": {
+      "total": 1401,
+      "unique_stamps": 701,
+      "accepted": 1401
+    },
+    "matched_groups": 66,
+    "incomplete_groups": 4,
+    "replay_groups_saved": 66,
+    "replay_npz_exists": true,
+    "total_cell_obs": 1689600,
+    "pair_totals": {
+      "mode_a_vs_costmap": {
+        "evaluated": 66,
+        "valid": 66,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_b_vs_costmap": {
+        "evaluated": 66,
+        "valid": 66,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "gridmap_vs_costmap": {
+        "evaluated": 66,
+        "valid": 66,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_a_vs_mode_b": {
+        "evaluated": 66,
+        "valid": 66,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      }
+    },
+    "failure_categories": {},
+    "tf_exact_unavailable_drops": 0,
+    "tf_ab_summary": {
+      "groups_compared": 66,
+      "tf_age_median_ms": 40.0,
+      "tf_age_max_ms": 40.0,
+      "trans_err_median_m": 0.015311,
+      "trans_err_max_m": 0.017789,
+      "rot_err_median_deg": 0.2352,
+      "rot_err_max_deg": 0.324,
+      "pt_disp_max_m": 0.235809,
+      "total_changed_cells": 13759,
+      "total_cells": 1689600,
+      "max_changed_cells_per_group": 335,
+      "max_abs_obs_pts_delta": 57
+    },
+    "proc_latency_median_ms": 12.403,
+    "scan_matched_hz": 9.42,
+    "peak_pg_rss_mb": {
+      "obstacle": 139.43,
+      "bridge": 81.05,
+      "rsp": 57.35,
+      "loc": 351.05,
+      "controller": 162.64
+    },
+    "cleanup_report": {
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "obstacle": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "M5_inclined_stationary_20261223T195201Z",
+    "fixture": "M5_inclined_stationary",
+    "bot": "alpha",
+    "mode": "static_obs",
+    "acq_tf_enabled": false,
+    "reduced_load": false,
+    "is_moving": false,
+    "code_commit": "9812f1d0cd9e29610d8ccd0df667e99d7ac7d52a",
+    "spawn_rc": 0,
+    "spawn_ok": true,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "settled_detect_pose": {
+      "name": "alpha",
+      "entity_id": 1944,
+      "stamp_ns": 14894920000000,
+      "src_sim_s": 14894.92,
+      "x": -1.9170066198452043,
+      "y": 58.11156149265367,
+      "z": 4.16118868944831,
+      "qx": -0.14080171669717517,
+      "qy": 0.04406665946703271,
+      "qz": 0.06436013271148416,
+      "qw": 0.9869603737820001,
+      "yaw": 0.11552780165656382,
+      "qnorm_raw": 0.9999999999999999,
+      "recv_wall_s": 711508.463323343,
+      "seq": 209,
+      "ts_anomaly": "ok"
+    },
+    "gate_result": {
+      "motion_executed": true,
+      "nonzero_cmds_published": 0,
+      "aborted_reason": null
+    },
+    "travel_gt_eval_m": 0.1434,
+    "pre_gz_imu_pubs": 1,
+    "spawned_gz_imu_pubs": 3,
+    "post_gz_imu_pubs": 1,
+    "pre_gz_navsat_pubs": 43,
+    "post_gz_navsat_pubs": 44,
+    "imu_raw": {
+      "total": 800,
+      "null_stamps": 0,
+      "unique_stamps": 400,
+      "dup_excess": 400,
+      "reversals": 0,
+      "mult_hist": {
+        "2": 400
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 400,
+      "total_huge_az_gt100": 400,
+      "dup_first_huge": 0,
+      "dup_second_huge": 400,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          399
+        ]
+      ],
+      "recv_dt_median_ms": 0.916,
+      "recv_dt_p95_ms": 10.33,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 200.251,
+      "t_start_ns": 14898050000000,
+      "t_end_ns": 14902040000000
+    },
+    "imu_filtered": {
+      "total": 0,
+      "null_stamps": 0,
+      "unique_stamps": 0,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {},
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": null,
+      "src_dt_max_ms": null,
+      "src_dt_top5_ms": [],
+      "recv_dt_median_ms": null,
+      "recv_dt_p95_ms": null,
+      "uniq_rate_hz": null,
+      "raw_rate_hz": null,
+      "t_start_ns": null,
+      "t_end_ns": null
+    },
+    "gz_imu_raw": null,
+    "fuser_imu_stats_last": null,
+    "terramech_imu_diag": {
+      "total": 0,
+      "unique_stamps": 0,
+      "accepted": 0
+    },
+    "matched_groups": 38,
+    "incomplete_groups": 2,
+    "replay_groups_saved": 38,
+    "replay_npz_exists": true,
+    "total_cell_obs": 972800,
+    "pair_totals": {
+      "mode_a_vs_costmap": {
+        "evaluated": 38,
+        "valid": 38,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_b_vs_costmap": {
+        "evaluated": 38,
+        "valid": 38,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "gridmap_vs_costmap": {
+        "evaluated": 38,
+        "valid": 38,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      },
+      "mode_a_vs_mode_b": {
+        "evaluated": 38,
+        "valid": 38,
+        "invalid": 0,
+        "missing": 0,
+        "disagreements": 0
+      }
+    },
+    "failure_categories": {},
+    "tf_exact_unavailable_drops": 0,
+    "tf_ab_summary": {
+      "groups_compared": 38,
+      "tf_age_median_ms": -14899850.0,
+      "tf_age_max_ms": -14898000.0,
+      "trans_err_median_m": 0.0,
+      "trans_err_max_m": 0.0,
+      "rot_err_median_deg": 0.0,
+      "rot_err_max_deg": 0.0,
+      "pt_disp_max_m": 0.0,
+      "total_changed_cells": 0,
+      "total_cells": 972800,
+      "max_changed_cells_per_group": 0,
+      "max_abs_obs_pts_delta": 0
+    },
+    "proc_latency_median_ms": 15.497,
+    "scan_matched_hz": 9.487,
+    "peak_pg_rss_mb": {
+      "obstacle": 138.5,
+      "bridge": 78.67,
+      "rsp": 55.54
+    },
+    "cleanup_report": {
+      "obstacle": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "static_tf": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  }
+]

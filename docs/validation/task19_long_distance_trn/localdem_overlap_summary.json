@@ -1,0 +1,16 @@
+[
+  {
+    "run": "cal_E_mixed_600s",
+    "n_pairs": 1207,
+    "mean_overlap": 0.9983,
+    "median_overlap": 1.0,
+    "min_overlap": 0.962
+  },
+  {
+    "run": "cal_ridge_300s",
+    "n_pairs": 608,
+    "mean_overlap": 0.997,
+    "median_overlap": 1.0,
+    "min_overlap": 0.9167
+  }
+]

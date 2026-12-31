@@ -1,0 +1,7 @@
+{
+  "clean_imu_zero_dups": true,
+  "clean_imu_zero_huge_az": true,
+  "nav_imu_zero_dups": true,
+  "single_obs_pipeline_all_nav": true,
+  "regression_all_passed": true
+}

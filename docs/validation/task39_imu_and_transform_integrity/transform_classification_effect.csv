@@ -1,0 +1,11 @@
+fixture,acq_tf_enabled,groups_compared,total_changed_cells,total_cells,change_rate_pct,max_changed_cells_per_group,max_abs_obs_pts_delta
+S1_loc_alpha,False,49,6,1254400,0.000478,2,1
+S1_loc_beta,False,50,294,1280000,0.022969,213,68
+S2_nav_idle_alpha,False,38,8,972800,0.000822,3,2
+M1_straight_baseline,False,69,1921,1766400,0.108752,163,126
+M2_start_stop_baseline,False,67,1152,1715200,0.067164,107,23
+M3_reverse_baseline,False,63,1175,1612800,0.072855,116,37
+M4_curved_baseline,False,68,18299,1740800,1.051183,521,62
+M4_curved_acq_tf,True,64,14588,1638400,0.890381,363,47
+M4_curved_repeat_baseline,False,66,13759,1689600,0.814335,335,57
+M5_inclined_stationary,False,38,0,972800,0.0,0,0

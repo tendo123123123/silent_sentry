@@ -1,0 +1,432 @@
+[
+  {
+    "exp_id": "SBLP_seed42_20261223T213348Z",
+    "fixture": "SBLP_seed42",
+    "group": "SBLP",
+    "seed": 42,
+    "acq_tf_enabled": false,
+    "code_commit": "b07ebb9d9f0dccee691baa927bc8292c5a681a24",
+    "preflight": {
+      "status": "PASS_WITH_WARNING",
+      "permitted": true,
+      "blockers": [],
+      "inconclusive": [],
+      "warnings": [
+        "unused_silent_navsat_advertisements_32"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_emission_state": "SILENT",
+      "imu_emitted_n": 0,
+      "navsat_pubs": 32,
+      "navsat_emission_state": "SILENT",
+      "navsat_emitted_n": 0
+    },
+    "initial_map_prior": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "req_start_xy": [
+      0.0,
+      0.0
+    ],
+    "waypoints": [
+      [
+        6.0,
+        0.0
+      ],
+      [
+        11.0,
+        3.0
+      ],
+      [
+        15.0,
+        -1.0
+      ]
+    ],
+    "obs_start_xy": [
+      0.0034,
+      0.013
+    ],
+    "path_length_gt_m": 16.7487,
+    "spawned_gz_imu_pubs": 1,
+    "obs_pipeline_ok": true,
+    "obs_pub_count_measured": 1,
+    "cmd_vel_publisher_count": 1,
+    "cmd_vel_publisher_nodes": [
+      "velocity_smoother"
+    ],
+    "imu_raw_cnt": 6005,
+    "imu_dup_cnt": 0,
+    "trn_corr_cnt": 39,
+    "diag_first_xy": [
+      0.60710679,
+      0.038361438
+    ],
+    "diag_last_xy": [
+      15.193281031,
+      0.690646667
+    ],
+    "diag_tf_modes": [
+      "latest_tf_baseline"
+    ],
+    "tf_exact_unavailable_drops": 0,
+    "obs_pts_median": 228.5,
+    "obs_min_range_m": 0.959,
+    "settled_ok": true,
+    "perm": {
+      "permitted": true,
+      "aborted_reason": null,
+      "nonzero_cmds_published": 0
+    },
+    "wd_reason": null,
+    "fallback_stop_invoked": false,
+    "wp_results": [
+      {
+        "wp_idx": 0,
+        "seed": 42,
+        "uuid": "0d2f0d1d1ad64c31b43414ac6a4cf0a6",
+        "req_goal_xy": [
+          6.0,
+          0.0
+        ],
+        "status": "SUCCEEDED",
+        "watchdog_reason": null,
+        "phys_closest_m": 1.9151,
+        "phys_err_m": 1.8945,
+        "est_err_m": 1.9522,
+        "loc_disc_m": 0.1728,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": true,
+        "stop_verified": true,
+        "stop_reason": "verified_stopped",
+        "wheel_verified": true,
+        "chassis_verified": true,
+        "gt_end_xy": [
+          4.1067,
+          -0.0668
+        ],
+        "est_end_xy": [
+          4.0618,
+          -0.2337
+        ]
+      },
+      {
+        "wp_idx": 1,
+        "seed": 42,
+        "uuid": "87f39fe137844e1fa76ebfe072a816d5",
+        "req_goal_xy": [
+          11.0,
+          3.0
+        ],
+        "status": "SUCCEEDED",
+        "watchdog_reason": null,
+        "phys_closest_m": 1.3026,
+        "phys_err_m": 1.2814,
+        "est_err_m": 1.9475,
+        "loc_disc_m": 0.6986,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": true,
+        "stop_verified": true,
+        "stop_reason": "verified_stopped",
+        "wheel_verified": true,
+        "chassis_verified": true,
+        "gt_end_xy": [
+          9.9944,
+          2.2057
+        ],
+        "est_end_xy": [
+          9.6458,
+          1.6004
+        ]
+      },
+      {
+        "wp_idx": 2,
+        "seed": 42,
+        "uuid": "8f2c74694a2a490aa5f606303dd50911",
+        "req_goal_xy": [
+          15.0,
+          -1.0
+        ],
+        "status": "SUCCEEDED",
+        "watchdog_reason": null,
+        "phys_closest_m": 1.8565,
+        "phys_err_m": 1.8546,
+        "est_err_m": 1.9983,
+        "loc_disc_m": 0.5186,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": true,
+        "stop_verified": true,
+        "stop_reason": "verified_stopped",
+        "wheel_verified": true,
+        "chassis_verified": true,
+        "gt_end_xy": [
+          15.3456,
+          0.8221
+        ],
+        "est_end_xy": [
+          14.856,
+          0.9931
+        ]
+      }
+    ],
+    "session_all_succeeded": true,
+    "session_all_phys_2m": true,
+    "session_all_stop_verified": true,
+    "cleanup_report": {
+      "nav": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "SBLP_seed101_20261223T213525Z",
+    "fixture": "SBLP_seed101",
+    "group": "SBLP",
+    "seed": 101,
+    "acq_tf_enabled": false,
+    "code_commit": "b07ebb9d9f0dccee691baa927bc8292c5a681a24",
+    "preflight": {
+      "status": "PASS_WITH_WARNING",
+      "permitted": true,
+      "blockers": [],
+      "inconclusive": [],
+      "warnings": [
+        "unused_silent_navsat_advertisements_33"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_emission_state": "SILENT",
+      "imu_emitted_n": 0,
+      "navsat_pubs": 33,
+      "navsat_emission_state": "SILENT",
+      "navsat_emitted_n": 0
+    },
+    "initial_map_prior": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "req_start_xy": [
+      0.0,
+      0.0
+    ],
+    "waypoints": [
+      [
+        5.0,
+        3.0
+      ],
+      [
+        10.0,
+        0.5
+      ],
+      [
+        14.0,
+        4.0
+      ]
+    ],
+    "obs_start_xy": [
+      0.0034,
+      0.013
+    ],
+    "path_length_gt_m": 15.5165,
+    "spawned_gz_imu_pubs": 1,
+    "obs_pipeline_ok": true,
+    "obs_pub_count_measured": 1,
+    "cmd_vel_publisher_count": 1,
+    "cmd_vel_publisher_nodes": [
+      "velocity_smoother"
+    ],
+    "imu_raw_cnt": 5066,
+    "imu_dup_cnt": 0,
+    "trn_corr_cnt": 33,
+    "diag_first_xy": [
+      0.601895102,
+      0.037315423
+    ],
+    "diag_last_xy": [
+      13.219785811,
+      2.931912078
+    ],
+    "diag_tf_modes": [
+      "latest_tf_baseline"
+    ],
+    "tf_exact_unavailable_drops": 0,
+    "obs_pts_median": 287.0,
+    "obs_min_range_m": 0.965,
+    "settled_ok": true,
+    "perm": {
+      "permitted": true,
+      "aborted_reason": null,
+      "nonzero_cmds_published": 0
+    },
+    "wd_reason": null,
+    "fallback_stop_invoked": false,
+    "wp_results": [
+      {
+        "wp_idx": 0,
+        "seed": 101,
+        "uuid": "bd022a0df7d64065b98be2f24582f98f",
+        "req_goal_xy": [
+          5.0,
+          3.0
+        ],
+        "status": "SUCCEEDED",
+        "watchdog_reason": null,
+        "phys_closest_m": 1.4991,
+        "phys_err_m": 1.4755,
+        "est_err_m": 1.9621,
+        "loc_disc_m": 0.6674,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": true,
+        "stop_verified": true,
+        "stop_reason": "verified_stopped",
+        "wheel_verified": true,
+        "chassis_verified": true,
+        "gt_end_xy": [
+          3.8487,
+          2.0772
+        ],
+        "est_end_xy": [
+          3.8507,
+          1.4098
+        ]
+      },
+      {
+        "wp_idx": 1,
+        "seed": 101,
+        "uuid": "d31af936c51d4d948a9dae385e9a7968",
+        "req_goal_xy": [
+          10.0,
+          0.5
+        ],
+        "status": "SUCCEEDED",
+        "watchdog_reason": null,
+        "phys_closest_m": 1.7148,
+        "phys_err_m": 1.6993,
+        "est_err_m": 1.9685,
+        "loc_disc_m": 0.471,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": true,
+        "stop_verified": true,
+        "stop_reason": "verified_stopped",
+        "wheel_verified": true,
+        "chassis_verified": true,
+        "gt_end_xy": [
+          9.1157,
+          1.9511
+        ],
+        "est_end_xy": [
+          8.6453,
+          1.9283
+        ]
+      },
+      {
+        "wp_idx": 2,
+        "seed": 101,
+        "uuid": "bb88f74314944f69b2fc0f13662f25c6",
+        "req_goal_xy": [
+          14.0,
+          4.0
+        ],
+        "status": "SUCCEEDED",
+        "watchdog_reason": null,
+        "phys_closest_m": 1.2503,
+        "phys_err_m": 1.2334,
+        "est_err_m": 2.0002,
+        "loc_disc_m": 1.2599,
+        "phys_arrived_1m": false,
+        "phys_arrived_2m": true,
+        "stop_verified": true,
+        "stop_reason": "verified_stopped",
+        "wheel_verified": true,
+        "chassis_verified": true,
+        "gt_end_xy": [
+          14.0199,
+          2.7667
+        ],
+        "est_end_xy": [
+          12.819,
+          2.3857
+        ]
+      }
+    ],
+    "session_all_succeeded": true,
+    "session_all_phys_2m": true,
+    "session_all_stop_verified": true,
+    "cleanup_report": {
+      "nav": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  }
+]

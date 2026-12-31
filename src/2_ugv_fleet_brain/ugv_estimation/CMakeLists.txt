@@ -63,6 +63,16 @@ ament_target_dependencies(fuser_node
 # Export ALL symbols for backtrace_symbols_fd crash diagnostics
 target_link_options(fuser_node PRIVATE -rdynamic)
 
+# 3. Pure C++ Deterministic Offline Replay Harness (Zero ROS Headers)
+add_executable(fuser_replay_cli
+  src/fuser_replay_cli.cpp
+)
+target_link_libraries(fuser_replay_cli
+  se3_fuser_core
+  gtsam
+  Eigen3::Eigen
+)
+
 # Install Rules
 install(TARGETS se3_fuser_core
   EXPORT export_ugv_estimation
@@ -72,7 +82,7 @@ install(TARGETS se3_fuser_core
   INCLUDES DESTINATION include
 )
 
-install(TARGETS fuser_node
+install(TARGETS fuser_node fuser_replay_cli
   DESTINATION lib/${PROJECT_NAME}
 )
 
@@ -99,6 +109,11 @@ if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_frame_geometry test/test_frame_geometry.cpp)
   target_link_libraries(test_frame_geometry se3_fuser_core gtsam Eigen3::Eigen)
+  ament_add_gtest(test_fuser_stats test/test_fuser_stats.cpp)
+  target_include_directories(test_fuser_stats PRIVATE include)
+  target_link_libraries(test_fuser_stats gtsam Eigen3::Eigen)
+  ament_add_gtest(test_stall_gate test/test_stall_gate.cpp)
+  target_include_directories(test_stall_gate PRIVATE include)
 endif()
 
 ament_package()

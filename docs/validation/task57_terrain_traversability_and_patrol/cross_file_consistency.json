@@ -1,0 +1,30 @@
+{
+  "H1_baseline": {
+    "ok": true,
+    "errors": []
+  },
+  "H1_t57_a5": {
+    "ok": true,
+    "errors": []
+  },
+  "H2_baseline": {
+    "ok": true,
+    "errors": []
+  },
+  "H2_t57_a5": {
+    "ok": true,
+    "errors": []
+  },
+  "H3_baseline": {
+    "ok": true,
+    "errors": []
+  },
+  "H3_t57_a5": {
+    "ok": true,
+    "errors": []
+  },
+  "N3_t57_a5": {
+    "ok": true,
+    "errors": []
+  }
+}

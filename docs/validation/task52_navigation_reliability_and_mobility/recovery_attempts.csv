@@ -1,0 +1,72 @@
+grp,tag,robot,sim_s,event,detail
+D,D1_ext_7_777_31415,beta,140371.0,RECOVERY_STARTED,"target=(137.10,-34.93) attempt=1"
+D,D1_ext_7_777_31415,beta,140414.15,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+D,D1_ext_7_777_31415,beta,140415.0,RECOVERY_STARTED,"target=(135.73,-29.09) attempt=2"
+D,D1_ext_7_777_31415,beta,140463.9,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+D,D1_ext_7_777_31415,beta,140463.9,SAFE_HOLD_ENTERED,recovery_attempts_exhausted
+D,D1_ext_7_777_31415,gamma,141152.0,RECOVERY_STARTED,"target=(47.74,56.76) attempt=1"
+U2,U2_unseen_53_89_149,alpha,142610.0,RECOVERY_STARTED,"target=(-22.85,-16.16) attempt=1"
+U2,U2_unseen_53_89_149,alpha,142653.19,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+U2,U2_unseen_53_89_149,alpha,142654.0,RECOVERY_STARTED,"target=(-19.70,-11.07) attempt=2"
+U2,U2_unseen_53_89_149,alpha,142697.2,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+U2,U2_unseen_53_89_149,alpha,142697.2,SAFE_HOLD_ENTERED,recovery_attempts_exhausted
+U2,U2_unseen_53_89_149,beta,142503.0,RECOVERY_STARTED,"target=(123.11,-25.68) attempt=1"
+U2,U2_unseen_53_89_149,beta,142507.75,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+U2,U2_unseen_53_89_149,beta,142508.0,RECOVERY_STARTED,"target=(127.07,-30.20) attempt=2"
+U2,U2_unseen_53_89_149,beta,142512.2,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+U2,U2_unseen_53_89_149,beta,142512.2,SAFE_HOLD_ENTERED,recovery_attempts_exhausted
+U2,U2_unseen_53_89_149,gamma,142817.0,RECOVERY_STARTED,"target=(-21.54,64.18) attempt=1"
+U2,U2_unseen_53_89_149,gamma,142821.2,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+U2,U2_unseen_53_89_149,gamma,142822.0,RECOVERY_STARTED,"target=(-21.37,70.18) attempt=2"
+U2,U2_unseen_53_89_149,gamma,142826.2,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+U2,U2_unseen_53_89_149,gamma,142826.2,SAFE_HOLD_ENTERED,recovery_attempts_exhausted
+U1,U1_hist_17_23_37,beta,142008.0,RECOVERY_STARTED,"target=(110.21,-23.52) attempt=1"
+U1,U1_hist_17_23_37,beta,142051.1,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+U1,U1_hist_17_23_37,beta,142052.0,RECOVERY_STARTED,"target=(104.24,-22.98) attempt=2"
+U1,U1_hist_17_23_37,beta,142095.2,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+U1,U1_hist_17_23_37,beta,142095.2,SAFE_HOLD_ENTERED,recovery_attempts_exhausted
+P5,F1_beta_short_esc,beta,135267.0,RECOVERY_STARTED,"target=(104.47,-38.10) attempt=1"
+P5,F1_beta_short_esc,beta,135271.28,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+P5,F1_beta_short_esc,beta,135272.0,RECOVERY_STARTED,"target=(109.55,-34.91) attempt=2"
+P5,F1_beta_short_esc,beta,135276.27,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+P5,F1_beta_short_esc,beta,135276.27,SAFE_HOLD_ENTERED,recovery_attempts_exhausted
+P5,F2_beta_full_cand,beta,135821.0,RECOVERY_STARTED,"target=(108.34,-38.38) attempt=1"
+P5,F2_beta_full_cand,beta,135825.27,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+P5,F2_beta_full_cand,beta,135826.0,RECOVERY_STARTED,"target=(104.83,-33.51) attempt=2"
+P5,F2_beta_full_cand,beta,135830.27,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+P5,F2_beta_full_cand,beta,135830.27,SAFE_HOLD_ENTERED,recovery_attempts_exhausted
+P5,F4_gamma_full_cand,gamma,136014.0,RECOVERY_STARTED,"target=(1.38,95.50) attempt=1"
+P5,F4_gamma_full_cand,gamma,136018.87,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+P5,F4_gamma_full_cand,gamma,136019.0,RECOVERY_STARTED,"target=(-4.51,94.69) attempt=2"
+P5,F4_gamma_full_cand,gamma,136023.27,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+P5,F4_gamma_full_cand,gamma,136023.27,SAFE_HOLD_ENTERED,recovery_attempts_exhausted
+C,C1_42_101_2026,alpha,137634.0,RECOVERY_STARTED,"target=(45.98,-17.11) attempt=1"
+C,C1_42_101_2026,alpha,137638.2,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+C,C1_42_101_2026,alpha,137639.0,RECOVERY_STARTED,"target=(44.34,-22.89) attempt=2"
+C,C1_42_101_2026,alpha,137643.2,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+C,C1_42_101_2026,alpha,137643.2,SAFE_HOLD_ENTERED,recovery_attempts_exhausted
+C,C2_101_2026_42,alpha,138357.0,RECOVERY_STARTED,"target=(5.23,-15.49) attempt=1"
+C,C2_101_2026_42,alpha,138400.19,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+C,C2_101_2026_42,alpha,138401.0,RECOVERY_STARTED,"target=(0.50,-19.20) attempt=2"
+C,C2_101_2026_42,alpha,138444.2,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+C,C2_101_2026_42,alpha,138444.2,SAFE_HOLD_ENTERED,recovery_attempts_exhausted
+C,C2_101_2026_42,beta,138197.0,RECOVERY_STARTED,"target=(113.20,-37.00) attempt=1"
+C,C2_101_2026_42,beta,138201.2,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+C,C2_101_2026_42,beta,138202.0,RECOVERY_STARTED,"target=(108.15,-33.77) attempt=2"
+C,C2_101_2026_42,beta,138206.2,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+C,C2_101_2026_42,beta,138206.2,SAFE_HOLD_ENTERED,recovery_attempts_exhausted
+C,C2_101_2026_42,gamma,138228.0,RECOVERY_STARTED,"target=(-3.21,81.19) attempt=1"
+C,C2_101_2026_42,gamma,138232.1,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+C,C2_101_2026_42,gamma,138233.0,RECOVERY_STARTED,"target=(-5.87,86.57) attempt=2"
+C,C2_101_2026_42,gamma,138237.2,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+C,C2_101_2026_42,gamma,138237.2,SAFE_HOLD_ENTERED,recovery_attempts_exhausted
+C,C3_2026_42_101,alpha,139417.0,RECOVERY_STARTED,"target=(6.51,-16.78) attempt=1"
+C,C3_2026_42_101,alpha,139460.15,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+C,C3_2026_42_101,alpha,139461.0,RECOVERY_STARTED,"target=(10.90,-12.69) attempt=2"
+C,C3_2026_42_101,alpha,139504.2,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+C,C3_2026_42_101,alpha,139504.2,SAFE_HOLD_ENTERED,recovery_attempts_exhausted
+C,C3_2026_42_101,gamma,139122.0,RECOVERY_STARTED,"target=(12.06,81.85) attempt=1"
+C,C3_2026_42_101,gamma,139165.11,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+C,C3_2026_42_101,gamma,139166.0,RECOVERY_STARTED,"target=(8.06,77.37) attempt=2"
+C,C3_2026_42_101,gamma,139209.2,RECOVERY_FAILED,recovery_aborted:nav2_aborted
+C,C3_2026_42_101,gamma,139209.2,SAFE_HOLD_ENTERED,recovery_attempts_exhausted

@@ -10,11 +10,12 @@
 #include <gtsam/geometry/Pose2.h>
 
 #include <opencv2/imgproc.hpp>
+#include <algorithm>
+#include <chrono>
+#include <cmath>
 #include <fstream>
 #include <iostream>
 #include <limits>
-#include <cmath>
-#include <algorithm>
 
 namespace ugv_trn {
 
@@ -231,6 +232,11 @@ double TRNCore::evaluate_particle_likelihood(const Particle& p, const Eigen::Mat
     // === SINGLE-PASS NCC (Normalized Cross-Correlation) ===
     // Compute running sums: ΣL, ΣG, ΣL², ΣG², ΣLG, N, and total_valid_local
     // in one traversal. NCC is invariant to both Z-offset and amplitude scaling.
+    const bool use_robust_trim = (config_.robust_trim_fraction < 0.999);
+    std::vector<double> cell_diffs;
+    if (use_robust_trim) {
+        cell_diffs.reserve(local_rows * local_cols);
+    }
     double sum_L = 0.0, sum_G = 0.0;
     double sum_L2 = 0.0, sum_G2 = 0.0, sum_LG = 0.0;
     uint64_t valid_overlap_count = 0;
@@ -266,6 +272,9 @@ double TRNCore::evaluate_particle_likelihood(const Particle& p, const Eigen::Mat
                     sum_L2 += L * L;
                     sum_G2 += G * G;
                     sum_LG += L * G;
+                    if (use_robust_trim) {
+                        cell_diffs.push_back(G - L);
+                    }
                     valid_overlap_count++;
                 }
             }
@@ -284,17 +293,42 @@ double TRNCore::evaluate_particle_likelihood(const Particle& p, const Eigen::Mat
 
     const double N = static_cast<double>(valid_overlap_count);
 
-    // Compute Z-offset for absolute height correction (mean difference)
+    // Compute Z-offset and offset-adjusted residual (median-shifted trimmed RMS when robust_trim_fraction < 1.0)
     double local_mean = sum_L / N;
     double global_mean = sum_G / N;
-    out_z_offset = global_mean - local_mean;
+    if (use_robust_trim && cell_diffs.size() >= 10) {
+        const size_t mid = cell_diffs.size() / 2;
+        std::nth_element(cell_diffs.begin(), cell_diffs.begin() + mid, cell_diffs.end());
+        const double med_z = cell_diffs[mid];
+        out_z_offset = med_z;
+        if (out_residual_rms) {
+            std::vector<double> abs_res;
+            abs_res.reserve(cell_diffs.size());
+            for (double d : cell_diffs) {
+                abs_res.push_back(std::abs(d - med_z));
+            }
+            const double frac = std::max(0.50, std::min(1.0, config_.robust_trim_fraction));
+            const size_t keep = std::max(static_cast<size_t>(10),
+                                         static_cast<size_t>(std::floor(frac * static_cast<double>(abs_res.size()))));
+            if (keep < abs_res.size()) {
+                std::nth_element(abs_res.begin(), abs_res.begin() + keep, abs_res.end());
+            }
+            double sq_sum = 0.0;
+            for (size_t i = 0; i < keep; ++i) {
+                sq_sum += abs_res[i] * abs_res[i];
+            }
+            *out_residual_rms = std::sqrt(sq_sum / static_cast<double>(keep));
+        }
+    } else {
+        out_z_offset = global_mean - local_mean;
 
-    // Compare the terrain shapes after fitting the one free vertical offset.
-    // This keeps a height bias from masquerading as an XY mismatch.
-    const double residual_variance = (sum_L2 + sum_G2 - 2.0 * sum_LG) / N
-        - (local_mean - global_mean) * (local_mean - global_mean);
-    if (out_residual_rms) {
-        *out_residual_rms = std::sqrt(std::max(0.0, residual_variance));
+        // Compare the terrain shapes after fitting the one free vertical offset.
+        // This keeps a height bias from masquerading as an XY mismatch.
+        const double residual_variance = (sum_L2 + sum_G2 - 2.0 * sum_LG) / N
+            - (local_mean - global_mean) * (local_mean - global_mean);
+        if (out_residual_rms) {
+            *out_residual_rms = std::sqrt(std::max(0.0, residual_variance));
+        }
     }
 
     // Compute NCC analytically from running sums:
@@ -381,11 +415,44 @@ bool TRNCore::execute_match_cycle(
     double& match_quality)
 {
     std::lock_guard<std::mutex> lock(mtx_);
+    const auto t_cycle_start = std::chrono::steady_clock::now();
+    static uint64_t next_eval_id = 0;
     match_quality = std::numeric_limits<double>::quiet_NaN();
     last_match_diagnostics_ = {};
+    last_match_diagnostics_.eval_id = ++next_eval_id;
+    last_match_diagnostics_.particle_count = config_.num_particles;
+    if (observation_anchor_ready_) {
+        last_match_diagnostics_.odom_delta_dist_m = std::hypot(
+            odom_prior.x() - last_observation_x_,
+            odom_prior.y() - last_observation_y_);
+        last_match_diagnostics_.odom_delta_yaw_rad = std::abs(
+            wrap_angle(odom_prior.rotation().yaw() - last_observation_yaw_));
+    }
+
+    auto add_reason = [&](uint32_t bit, const char* name) {
+        if ((last_match_diagnostics_.reason_flags & bit) == 0u) {
+            last_match_diagnostics_.reason_flags |= bit;
+            last_match_diagnostics_.reason_labels.emplace_back(name);
+        }
+    };
+
+    auto finish_diag = [&](bool ret) {
+        // Mark multiple simultaneous failures strictly from individual failure bits
+        const uint32_t indiv_mask = last_match_diagnostics_.reason_flags & ~trn_reason::MULTIPLE_SIMULTANEOUS_FAIL;
+        if (indiv_mask != 0u && (indiv_mask & (indiv_mask - 1u)) != 0u) {
+            add_reason(trn_reason::MULTIPLE_SIMULTANEOUS_FAIL, "multiple_simultaneous_failures");
+        }
+        const auto t_end = std::chrono::steady_clock::now();
+        last_match_diagnostics_.update_duration_ms =
+            std::chrono::duration<double, std::milli>(t_end - t_cycle_start).count();
+        last_match_diagnostics_.correction_published = ret;
+        return ret;
+    };
 
     if (global_dem_.size() == 0 || !local_dem_ready_) {
-        return false;
+        last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_NO_DATA;
+        add_reason(trn_reason::NO_DATA, "no_data");
+        return finish_diag(false);
     }
 
     local_dem_ready_ = false;  // Consume each delivered grid at most once.
@@ -397,7 +464,9 @@ bool TRNCore::execute_match_cycle(
             < config_.min_observation_translation_m &&
         std::abs(wrap_angle(odom_prior.rotation().yaw() - last_observation_yaw_))
             < config_.min_observation_yaw_rad) {
-        return false;
+        last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_MOTION_GATE;
+        add_reason(trn_reason::INSUFFICIENT_MOTION, "insufficient_motion");
+        return finish_diag(false);
     }
 
     // Predict current map-frame coordinate prior
@@ -405,8 +474,11 @@ bool TRNCore::execute_match_cycle(
 
     // Compute Shannon Entropy on raw composite grid
     double entropy = compute_spatial_entropy(latest_local_dem_);
+    last_match_diagnostics_.entropy = entropy;
     if (entropy < config_.entropy_threshold) {
-        return false; // Flatten surface: abort matching cycle
+        last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_LOW_ENTROPY;
+        add_reason(trn_reason::LOW_TERRAIN_ENTROPY, "low_terrain_entropy");
+        return finish_diag(false); // Flatten surface: abort matching cycle
     }
 
     // Flatness standard-deviation gate (config param was previously unused)
@@ -420,11 +492,15 @@ bool TRNCore::execute_match_cycle(
             valid_cells++;
         }
     }
+    last_match_diagnostics_.num_finite_cells = valid_cells;
     if (valid_cells > 10) {
         double mean = height_sum / valid_cells;
         double std_dev = std::sqrt(std::max(0.0, height_sq_sum / valid_cells - mean * mean));
+        last_match_diagnostics_.elevation_std_m = std_dev;
         if (std_dev < config_.flatness_std_threshold) {
-            return false; // Too flat: no texture for matching
+            last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_FLAT_TERRAIN;
+            add_reason(trn_reason::FLAT_TERRAIN, "flat_terrain");
+            return finish_diag(false); // Too flat: no texture for matching
         }
     }
 
@@ -457,6 +533,11 @@ bool TRNCore::execute_match_cycle(
     std::vector<double> correlations(n, -1.0);
     std::vector<double> z_offsets(n, 0.0);
     double max_score = 0.0;
+    int max_ncc_idx = -1;
+    double min_res = std::numeric_limits<double>::infinity();
+    int min_res_idx = -1;
+    double lw_min = std::numeric_limits<double>::infinity();
+    double lw_max = -std::numeric_limits<double>::infinity();
     int valid_scores_count = 0;
     const double sigma = std::max(config_.terrain_residual_sigma_m, 1e-3);
 
@@ -469,37 +550,67 @@ bool TRNCore::execute_match_cycle(
             correlations[i] = correlation;
             residuals[i] = residual;
             z_offsets[i] = z_offset;
-            max_score = std::max(max_score, correlation);
+            if (correlation > max_score || max_ncc_idx < 0) {
+                max_score = correlation;
+                max_ncc_idx = i;
+            }
+            if (residual < min_res) {
+                min_res = residual;
+                min_res_idx = i;
+            }
             // Gaussian residual likelihood; retain the prior particle weight.
             // Log space avoids underflow after many observations.
             log_weights[i] = std::log(std::max(particles_[i].weight, 1e-300))
                 - 0.5 * (residual / sigma) * (residual / sigma);
+            lw_min = std::min(lw_min, log_weights[i]);
+            lw_max = std::max(lw_max, log_weights[i]);
             valid_scores_count++;
         }
     }
 
     match_quality = max_score;
+    last_match_diagnostics_.valid_particle_count = valid_scores_count;
+    last_match_diagnostics_.max_ncc = max_score;
+    last_match_diagnostics_.max_ncc_idx = max_ncc_idx;
+    last_match_diagnostics_.min_residual_idx = min_res_idx;
+    if (valid_scores_count > 0) {
+        last_match_diagnostics_.log_weight_min = lw_min;
+        last_match_diagnostics_.log_weight_max = lw_max;
+    }
 
     // Kidney / Lost recovery check
     if (valid_scores_count < static_cast<int>(n * 0.05)) {
         std::cerr << "TRN: Insufficient valid particle coverage! Triggering global kidnapping recovery." << std::endl;
+        last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_LOW_COVERAGE;
+        add_reason(trn_reason::INSUFFICIENT_COVERAGE, "insufficient_coverage");
+        last_match_diagnostics_.recovery_triggered = true;
         inject_recovery_particles(map_prior, config_.max_search_radius);
-        return false;
+        return finish_diag(false);
     }
 
     // A corrupted local grid or a globally poor match must not poison the
     // posterior merely because its least-bad particle won the comparison.
     const double smallest_residual = *std::min_element(residuals.begin(), residuals.end());
+    last_match_diagnostics_.residual_evaluated = true;
     last_match_diagnostics_.best_residual_m = smallest_residual;
-    if (max_score < config_.min_peak_quality ||
-        smallest_residual > config_.max_match_residual_m) {
-        return false;
+    const bool best_ncc_fail = (max_score < config_.min_peak_quality);
+    const bool best_res_fail = (smallest_residual > config_.max_match_residual_m);
+    if (best_ncc_fail || best_res_fail) {
+        if (best_ncc_fail) add_reason(trn_reason::PEAK_QUALITY_FAILURE, "peak_quality_failure");
+        if (best_res_fail) add_reason(trn_reason::BEST_RESIDUAL_FAILURE, "best_residual_failure");
+        last_match_diagnostics_.outcome = TRNMatchOutcome::REJECTED_QUALITY_OR_RESIDUAL;
+        return finish_diag(false);
     }
 
     observation_anchor_ready_ = true;
     last_observation_x_ = odom_prior.x();
     last_observation_y_ = odom_prior.y();
     last_observation_yaw_ = odom_prior.rotation().yaw();
+
+    std::vector<double> prior_weights(n, 0.0);
+    for (int i = 0; i < n; ++i) {
+        prior_weights[i] = particles_[i].weight;
+    }
 
     const double max_log_weight = *std::max_element(log_weights.begin(), log_weights.end());
     double weight_sum = 0.0;
@@ -521,6 +632,7 @@ bool TRNCore::execute_match_cycle(
     }
     double ess = 1.0 / ess_denom;
     double ess_ratio = ess / static_cast<double>(n);
+    last_match_diagnostics_.ess_evaluated = true;
     last_match_diagnostics_.ess_ratio = ess_ratio;
 
     // Compute weighted mean pose before resampling or injecting recovery particles.
@@ -552,11 +664,100 @@ bool TRNCore::execute_match_cycle(
             mode_mass += p.weight;
         }
     }
+    last_match_diagnostics_.mode_mass_evaluated = true;
     last_match_diagnostics_.mode_mass = mode_mass;
 
-    const bool unambiguous = correlations[best_index] >= config_.min_peak_quality &&
+    const bool mode_ok = correlations[best_index] >= config_.min_peak_quality &&
         residuals[best_index] <= config_.max_match_residual_m &&
         mode_mass >= config_.min_mode_mass;
+
+    // Extended posterior structure diagnostics (read-only)
+    last_match_diagnostics_.map_idx = best_index;
+    last_match_diagnostics_.selected_residual_m = residuals[best_index];
+    last_match_diagnostics_.selected_ncc = correlations[best_index];
+    last_match_diagnostics_.mean_x = mean_x;
+    last_match_diagnostics_.mean_y = mean_y;
+    last_match_diagnostics_.mean_yaw = mean_yaw;
+    last_match_diagnostics_.mean_z_offset = mean_z_offset;
+    last_match_diagnostics_.map_x = particles_[best_index].x;
+    last_match_diagnostics_.map_y = particles_[best_index].y;
+    last_match_diagnostics_.map_yaw = particles_[best_index].yaw;
+
+    // Dominant mode centered at MAP particle & second-best mode outside mode_radius_m
+    // Track BOTH legacy overlapping diagnostics and Task 19 mutually exclusive partition (sum == 1.0).
+    std::vector<int> mode_label(n, 0); // 0=unassigned, 1=dominant, 2=secondary
+    double map_mode_mass = 0.0;
+    double mx_sum = 0.0, my_sum = 0.0, ms_sum = 0.0, mc_sum = 0.0;
+    int second_idx = -1;
+    double second_w = -1.0;
+    for (int i = 0; i < n; ++i) {
+        const auto& p = particles_[i];
+        const double dx = p.x - particles_[best_index].x;
+        const double dy = p.y - particles_[best_index].y;
+        const double d2 = dx * dx + dy * dy;
+        if (d2 <= mode_radius_sq && std::abs(wrap_angle(p.yaw - particles_[best_index].yaw)) <= 0.25) {
+            mode_label[i] = 1;
+            map_mode_mass += p.weight;
+            mx_sum += p.weight * p.x;
+            my_sum += p.weight * p.y;
+            ms_sum += p.weight * std::sin(p.yaw);
+            mc_sum += p.weight * std::cos(p.yaw);
+        } else if (d2 > mode_radius_sq && p.weight > second_w) {
+            second_w = p.weight;
+            second_idx = i;
+        }
+    }
+    last_match_diagnostics_.mode_mass_at_map = map_mode_mass;
+    last_match_diagnostics_.dom_mode_mass_excl = map_mode_mass;
+    if (map_mode_mass > 1e-12) {
+        last_match_diagnostics_.mode_x = mx_sum / map_mode_mass;
+        last_match_diagnostics_.mode_y = my_sum / map_mode_mass;
+        last_match_diagnostics_.mode_yaw = std::atan2(ms_sum, mc_sum);
+    }
+    if (second_idx >= 0) {
+        double m2 = 0.0;
+        double m2_excl = 0.0;
+        for (int i = 0; i < n; ++i) {
+            const auto& p = particles_[i];
+            const double dx = p.x - particles_[second_idx].x;
+            const double dy = p.y - particles_[second_idx].y;
+            if (dx * dx + dy * dy <= mode_radius_sq &&
+                std::abs(wrap_angle(p.yaw - particles_[second_idx].yaw)) <= 0.25) {
+                m2 += p.weight;
+                if (mode_label[i] == 0) {
+                    mode_label[i] = 2;
+                    m2_excl += p.weight;
+                }
+            }
+        }
+        last_match_diagnostics_.second_mode_mass = m2;
+        last_match_diagnostics_.sec_mode_mass_excl = m2_excl;
+        last_match_diagnostics_.mode_separation_m = std::hypot(
+            particles_[second_idx].x - particles_[best_index].x,
+            particles_[second_idx].y - particles_[best_index].y);
+    } else {
+        last_match_diagnostics_.second_mode_mass = 0.0;
+        last_match_diagnostics_.sec_mode_mass_excl = 0.0;
+        last_match_diagnostics_.mode_separation_m = 0.0;
+    }
+    double unassigned = 0.0;
+    for (int i = 0; i < n; ++i) {
+        if (mode_label[i] == 0) unassigned += particles_[i].weight;
+    }
+    last_match_diagnostics_.unassigned_mode_mass = unassigned;
+
+    // Evaluate terrain score directly at the actual published weighted mean pose
+    {
+        double z_mean_eval = 0.0;
+        double res_mean_eval = std::numeric_limits<double>::quiet_NaN();
+        const Particle mean_p{mean_x, mean_y, mean_yaw, 1.0};
+        const double ncc_mean_eval = evaluate_particle_likelihood(
+            mean_p, local_filtered, odom_prior, z_mean_eval, &res_mean_eval);
+        if (ncc_mean_eval >= 0.0 && std::isfinite(res_mean_eval)) {
+            last_match_diagnostics_.mean_pose_ncc = ncc_mean_eval;
+            last_match_diagnostics_.mean_pose_residual_m = res_mean_eval;
+        }
+    }
 
     // Compute weighted covariance matrix on SE(2) + Z
     double var_x = 0.0;
@@ -579,6 +780,45 @@ bool TRNCore::execute_match_cycle(
         cov_xy += p.weight * dx * dy;
     }
 
+    // Eigen-decomposition of planar weighted covariance C = [[var_x, cov_xy], [cov_xy, var_y]]
+    const double tr = var_x + var_y;
+    const double disc = std::sqrt(std::max(0.0, (var_x - var_y) * (var_x - var_y) + 4.0 * cov_xy * cov_xy));
+    const double lam_major = 0.5 * (tr + disc);
+    const double lam_minor = std::max(0.0, 0.5 * (tr - disc));
+    const double aniso = lam_major / std::max(lam_minor, 1e-6);
+    const double major_axis_deg = 0.5 * std::atan2(2.0 * cov_xy, var_x - var_y) * (180.0 / M_PI);
+    last_match_diagnostics_.lam_major = lam_major;
+    last_match_diagnostics_.lam_minor = lam_minor;
+    last_match_diagnostics_.anisotropy = aniso;
+    last_match_diagnostics_.major_axis_deg = major_axis_deg;
+
+    // Reject elongated / ridge-ambiguous posteriors before resampling collapses the cloud.
+    const bool sel_ncc_ok = (correlations[best_index] >= config_.min_peak_quality);
+    const bool sel_res_ok = (residuals[best_index] <= config_.max_match_residual_m);
+    const bool mass_ok = (mode_mass >= config_.min_mode_mass);
+    const bool lam_ok = (config_.max_posterior_lambda_major <= 0.0 ||
+                         lam_major <= config_.max_posterior_lambda_major);
+    const bool aniso_ok = (config_.max_posterior_anisotropy <= 0.0 ||
+                           aniso <= config_.max_posterior_anisotropy);
+    // Read-only explicit failure flags (does NOT alter primary acceptance gate)
+    if (!sel_ncc_ok) add_reason(trn_reason::SELECTED_PARTICLE_NCC_FAIL, "selected_particle_ncc_failure");
+    if (!sel_res_ok) add_reason(trn_reason::SELECTED_PARTICLE_RES_FAIL, "selected_particle_residual_failure");
+    if (!mass_ok) add_reason(trn_reason::MODE_MASS_FAILURE, "mode_mass_failure");
+    if (!lam_ok) add_reason(trn_reason::MAJOR_EIGENVALUE_FAILURE, "major_covariance_eigenvalue_failure");
+    if (!aniso_ok) add_reason(trn_reason::ANISOTROPY_FAILURE, "anisotropy_failure");
+    if (std::isfinite(last_match_diagnostics_.mean_pose_residual_m) &&
+        last_match_diagnostics_.mean_pose_residual_m > config_.max_match_residual_m) {
+        add_reason(trn_reason::PUBLISHED_POSE_RES_FAIL, "published_pose_residual_failure");
+    }
+    if (std::isfinite(last_match_diagnostics_.mean_pose_ncc) &&
+        last_match_diagnostics_.mean_pose_ncc < config_.min_peak_quality) {
+        add_reason(trn_reason::PUBLISHED_POSE_NCC_FAIL, "published_pose_ncc_failure");
+    }
+    const bool unambiguous = mode_ok && lam_ok && aniso_ok;
+    last_match_diagnostics_.outcome = unambiguous
+        ? TRNMatchOutcome::ACCEPTED
+        : TRNMatchOutcome::REJECTED_AMBIGUOUS_MODE;
+
     // Configure 6x6 Pose3 covariance matrix
     out_covariance.setZero();
     // Set planar orientation variances
@@ -592,13 +832,35 @@ bool TRNCore::execute_match_cycle(
     out_covariance(3, 4) = cov_xy;
     out_covariance(4, 3) = cov_xy;
     out_covariance(5, 5) = std::max(var_z, 0.04); // Vertical Z variance
+    last_match_diagnostics_.cov_xx = out_covariance(3, 3);
+    last_match_diagnostics_.cov_yy = out_covariance(4, 4);
+    last_match_diagnostics_.cov_xy = cov_xy;
+    last_match_diagnostics_.cov_yaw = out_covariance(2, 2);
+    {
+        const double px = out_covariance(3, 3), py = out_covariance(4, 4);
+        const double pdisc = std::sqrt(std::max(0.0, (px - py) * (px - py) + 4.0 * cov_xy * cov_xy));
+        last_match_diagnostics_.lam_major_pub = 0.5 * (px + py + pdisc);
+        last_match_diagnostics_.lam_minor_pub = std::max(0.0, 0.5 * (px + py - pdisc));
+        last_match_diagnostics_.anisotropy_pub =
+            last_match_diagnostics_.lam_major_pub / std::max(last_match_diagnostics_.lam_minor_pub, 1e-6);
+    }
 
     // Compute the output before resampling: z offsets belong to these particles.
     double absolute_z = odom_prior.z() + mean_z_offset;
     out_pose = gtsam::Pose3(gtsam::Rot3::Yaw(mean_yaw), gtsam::Point3(mean_x, mean_y, absolute_z));
 
-    // Execute systematic resampling if ESS drops below threshold
+    // Restore prior weights when an observation is rejected as ambiguous/anisotropic so
+    // a 1D dune ridge cannot corrupt the persistent posterior or trigger premature resampling.
+    if (!unambiguous) {
+        for (int i = 0; i < n; ++i) {
+            particles_[i].weight = prior_weights[i];
+        }
+        return finish_diag(false);
+    }
+
+    // Execute systematic resampling only on accepted, unambiguous observations
     if (ess_ratio < config_.ess_threshold) {
+        last_match_diagnostics_.resampled = true;
         systematic_resample();
 
         // AMCL random recovery injection to prevent local convergence lock
@@ -618,7 +880,7 @@ bool TRNCore::execute_match_cycle(
         }
     }
 
-    return unambiguous;
+    return finish_diag(unambiguous);
 }
 
 void TRNCore::update_config(const TRNConfig& config)

@@ -1,0 +1,33 @@
+{
+  "watchdog_v1_v2_v3": {
+    "passed": 36,
+    "failed": 0,
+    "skipped": 0,
+    "note": "Includes explicit demos of v2 failing Defect A (reversal) and Defect B (deceleration) while v3 passes."
+  },
+  "ackermann_geometry": {
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0
+  },
+  "ackermann_shutdown": {
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "silent_sentry_eval_frozen": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 0
+  },
+  "silent_sentry_recorder": {
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0
+  },
+  "total_across_task14_16_suites": {
+    "passed": 87,
+    "failed": 0,
+    "skipped": 0
+  }
+}

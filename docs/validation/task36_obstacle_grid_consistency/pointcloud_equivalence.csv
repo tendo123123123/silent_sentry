@@ -1,0 +1,10 @@
+viewpoint,raw_total_rays,raw_finite_pts,valid_pts,supported_pts,obstacle_pts,in_grid_valid,out_of_grid_valid,scan_point_step_bytes,obs_point_step_bytes,scan_fields,obs_fields,frame_preserved
+N0_bare_sand,14400,11809,7965,7720,157,7790,175,32,16,x|y|z|intensity|ring,x|y|z,True
+N1_boulders,14400,11551,8111,7918,1042,7680,431,32,16,x|y|z|intensity|ring,x|y|z,True
+N2_bushes,14400,11541,8100,7921,1041,7672,428,32,16,x|y|z|intensity|ring,x|y|z,True
+N3_trees,14400,12014,8292,8150,869,8250,42,32,16,x|y|z|intensity|ring,x|y|z,True
+N4_succulents,14400,13370,9405,9092,1260,9260,145,32,16,x|y|z|intensity|ring,x|y|z,True
+N5_yucca_agave,14400,11539,8106,7923,820,7672,434,32,16,x|y|z|intensity|ring,x|y|z,True
+N6_mixed_veg,14400,11547,8105,7908,923,7677,428,32,16,x|y|z|intensity|ring,x|y|z,True
+N7_sloped_sand,14400,11457,7107,6845,1594,6880,227,32,16,x|y|z|intensity|ring,x|y|z,True
+N7_sloped_sand_full_loc,14400,13370,9360,9055,1532,9227,133,32,16,x|y|z|intensity|ring,x|y|z,True

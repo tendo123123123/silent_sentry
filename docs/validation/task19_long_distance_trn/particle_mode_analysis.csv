@@ -1,0 +1,7 @@
+run,n_accepted,overlap_gt_1p01,mean_minus_best_med_m,mean_err_rmse_m,best_err_rmse_m
+T18:cal_E_mixed_600s,176,176,0.2973,0.5034,0.633
+T18:cal_ridge_300s,27,27,0.4851,0.976,0.8403
+T18:H1_holdout_mixed_600s,21,21,0.3744,1.3137,1.2628
+T18:H2_holdout_wide_360s,130,127,0.6773,1.1868,1.391
+T18:H3_wide_loop_360s,85,85,0.7418,1.3547,1.3826
+T18:H4_mixed_repeat_600s,177,175,0.3513,0.4658,0.6392

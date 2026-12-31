@@ -1,0 +1,5 @@
+[WARN] [1797954745.942065646] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1797954745.942118462] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+WARNING: Be aware that there are nodes in the graph that share an exact name, which can have unintended side effects.
+/robot_state_publisher
+/robot_state_publisher

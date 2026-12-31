@@ -1,0 +1,43 @@
+{
+  "task": "task26_navigation_integrity",
+  "p0_audit_items": 17,
+  "group_d_physical_arrival": {
+    "total": 5,
+    "le_1m": 3,
+    "le_2m": 3,
+    "all_three_succ_phys2m_normalstop": [
+      "D2_comp_seed101",
+      "D4_comp_seed7"
+    ]
+  },
+  "wheel_scrub_probe": {
+    "n_samples": 999,
+    "turn_end_t_s": 4.0,
+    "stop_pub_t_s": 5.0,
+    "steer_at_t5_rad": 0.2616,
+    "steer_at_t10_rad": 0.00244,
+    "p3_spike_count_gt_0.05": 57,
+    "p3_spike_time_range_s": [
+      7.03,
+      7.61
+    ],
+    "p3_dt_from_stop_pub_s": [
+      2.03,
+      2.61
+    ],
+    "p3_dt_from_turn_end_s": [
+      3.03,
+      3.61
+    ],
+    "p3_max_wheel_rad_s": {
+      "fl": 0.43176,
+      "fr": 0.32984,
+      "bl": 0.0,
+      "br": 0.0
+    }
+  },
+  "dem_pooled_cell_rmse_m": 0.00115,
+  "dem_motion_class": "stationary",
+  "regression_tests": "254/254 passed",
+  "figures_generated": 20
+}

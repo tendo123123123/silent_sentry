@@ -1,0 +1,11 @@
+stage,robot_id,exact_cnt,fallback_cnt,unavail_cnt,exact_pct,exact_max_age_s,fallback_max_age_s
+M1_alpha_only,alpha,33,133,1,19.76,0.0,11.86
+M2_beta_only,beta,41,203,1,16.73,0.0,5.53
+M3_gamma_only,gamma,11,254,1,4.14,0.0,13.28
+M7_all_three_simultaneous_1,alpha,34,357,1,8.67,0.0,11.86
+M7_all_three_simultaneous_1,beta,42,357,1,10.5,0.0,5.53
+M7_all_three_simultaneous_1,gamma,12,334,1,3.46,0.0,13.28
+M8_all_three_simultaneous_2,alpha,45,414,1,9.78,0.0,11.86
+M8_all_three_simultaneous_2,beta,52,415,1,11.11,0.0,5.53
+M8_all_three_simultaneous_2,gamma,22,392,1,5.3,0.0,13.28
+M10_cancel_gamma,gamma,34,407,1,7.69,0.0,13.28

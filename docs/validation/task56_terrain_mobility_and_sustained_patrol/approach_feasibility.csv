@@ -1,0 +1,3 @@
+fixture,eligible,approach_feasible,turn_deg,approach_risk
+turn_into_y12_barrier,False,False,90.0,1.0
+flat_open_straight,True,True,0.0,0.0

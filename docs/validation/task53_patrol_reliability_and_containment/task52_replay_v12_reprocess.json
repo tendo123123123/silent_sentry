@@ -1,0 +1,380 @@
+{
+  "verifier": "task53_replay_verify.py (v12)",
+  "sessions_total": 15,
+  "sessions_ok": 1,
+  "results": [
+    {
+      "ok": false,
+      "verifier": "task53_replay_verify.py (v12)",
+      "run_dir": "B1_ab_42_101",
+      "errors": [
+        "coverage_union_exceeds_sum:261.0>0.00"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 4,
+          "poses": 18188
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 4,
+          "poses": 18064
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 2.92
+      }
+    },
+    {
+      "ok": false,
+      "verifier": "task53_replay_verify.py (v12)",
+      "run_dir": "B2_ab_2026_777",
+      "errors": [
+        "coverage_union_exceeds_sum:266.0>0.00"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 6,
+          "poses": 17969
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 3,
+          "poses": 17854
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 2.88
+      }
+    },
+    {
+      "ok": false,
+      "verifier": "task53_replay_verify.py (v12)",
+      "run_dir": "C1_42_101_2026",
+      "errors": [
+        "coverage_union_exceeds_sum:6001.0>0.00"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 11,
+          "poses": 34442
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 10,
+          "poses": 34328
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 10,
+          "poses": 34208
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 2.65,
+        "alpha_gamma": 5.46,
+        "beta_gamma": 2.81
+      }
+    },
+    {
+      "ok": false,
+      "verifier": "task53_replay_verify.py (v12)",
+      "run_dir": "C2_101_2026_42",
+      "errors": [
+        "coverage_union_exceeds_sum:2588.0>0.00"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 6,
+          "poses": 39122
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 8,
+          "poses": 38988
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 7,
+          "poses": 38846
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 3.04,
+        "alpha_gamma": 6.17,
+        "beta_gamma": 3.13
+      }
+    },
+    {
+      "ok": false,
+      "verifier": "task53_replay_verify.py (v12)",
+      "run_dir": "C3_2026_42_101",
+      "errors": [
+        "coverage_union_exceeds_sum:2970.0>0.00"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 9,
+          "poses": 41511
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 12,
+          "poses": 39122
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 5,
+          "poses": 38983
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 52.7,
+        "alpha_gamma": 55.9,
+        "beta_gamma": 3.2
+      }
+    },
+    {
+      "ok": false,
+      "verifier": "task53_replay_verify.py (v12)",
+      "run_dir": "D1_ext_7_777_31415",
+      "errors": [
+        "coverage_union_exceeds_sum:4514.0>0.00"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 6,
+          "poses": 70581
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 10,
+          "poses": 70230
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 20,
+          "poses": 67858
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 2.88,
+        "alpha_gamma": 55.17,
+        "beta_gamma": 52.29
+      }
+    },
+    {
+      "ok": false,
+      "verifier": "task53_replay_verify.py (v12)",
+      "run_dir": "F1_beta_rec_off",
+      "errors": [
+        "coverage_union_exceeds_sum:151.0>0.00"
+      ],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 20,
+          "poses": 6634
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": false,
+      "verifier": "task53_replay_verify.py (v12)",
+      "run_dir": "F1_beta_short_esc",
+      "errors": [
+        "coverage_union_exceeds_sum:137.0>0.00"
+      ],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 5,
+          "poses": 6649
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": false,
+      "verifier": "task53_replay_verify.py (v12)",
+      "run_dir": "F2_beta_base_m06",
+      "errors": [
+        "coverage_union_exceeds_sum:858.0>0.00"
+      ],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 3,
+          "poses": 8974
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": false,
+      "verifier": "task53_replay_verify.py (v12)",
+      "run_dir": "F2_beta_full_cand",
+      "errors": [
+        "coverage_union_exceeds_sum:128.0>0.00"
+      ],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 5,
+          "poses": 6648
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": false,
+      "verifier": "task53_replay_verify.py (v12)",
+      "run_dir": "F2_beta_margin_m10",
+      "errors": [
+        "coverage_union_exceeds_sum:871.0>0.00"
+      ],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 3,
+          "poses": 8990
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": false,
+      "verifier": "task53_replay_verify.py (v12)",
+      "run_dir": "F4_gamma_full_cand",
+      "errors": [
+        "coverage_union_exceeds_sum:395.0>0.00"
+      ],
+      "robots": {
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 5,
+          "poses": 6628
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "ok": true,
+      "verifier": "task53_replay_verify.py (v12)",
+      "run_dir": "RB_off_alpha_beta",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 2,
+          "poses": 7917
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 2,
+          "poses": 7571
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 2.83
+      }
+    },
+    {
+      "ok": false,
+      "verifier": "task53_replay_verify.py (v12)",
+      "run_dir": "U1_hist_17_23_37",
+      "errors": [
+        "coverage_union_exceeds_sum:5924.0>0.00"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 10,
+          "poses": 35029
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 15,
+          "poses": 34907
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 14,
+          "poses": 34776
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 2.88,
+        "alpha_gamma": 5.92,
+        "beta_gamma": 3.04
+      }
+    },
+    {
+      "ok": false,
+      "verifier": "task53_replay_verify.py (v12)",
+      "run_dir": "U2_unseen_53_89_149",
+      "errors": [
+        "coverage_union_exceeds_sum:2894.0>0.00"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 7,
+          "poses": 41465
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 7,
+          "poses": 39096
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 10,
+          "poses": 38964
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 53.05,
+        "alpha_gamma": 56.06,
+        "beta_gamma": 3.01
+      }
+    }
+  ]
+}

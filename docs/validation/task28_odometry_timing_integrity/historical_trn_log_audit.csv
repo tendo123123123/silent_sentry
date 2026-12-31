@@ -1,0 +1,17 @@
+campaign,run,exists,log_lines,trn_pub_info_lines,warn_throttled_qr,warn_throttled_amb,warn_throttled_flat,warn_throttled_other,warn_throttled_total,fuser_mahal_warn_throttled,fuser_drop_warn_throttled,tf_old_lines,qr_median_gap_s,qr_min_gap_s,eval_diag_recorded,corr_diag_recorded
+T25,A1_goal_6_6_rep1,True,105,13,0,0,0,0,0,0,0,0,,,False,False
+T25,B1_seq_3goal_rep1,True,165,46,0,0,0,0,0,0,0,0,,,False,False
+T25,D1_comp_seed42,True,294,109,0,5,0,0,5,0,0,0,,,False,False
+T25,D2_comp_seed101,True,200,49,0,0,0,0,0,0,0,0,,,False,False
+T25,D4_comp_seed7,True,161,45,0,0,0,0,0,0,0,0,,,False,False
+T25,D3_comp_seed2026,True,498,23,133,78,0,0,211,0,0,0,1.003,0.995,False,False
+T25,D5_comp_seed777,True,165,25,0,21,0,0,21,0,0,0,,,False,False
+T25,E1_box_inline,True,119,13,0,0,0,0,0,0,0,0,,,False,False
+T25,E2_wall_blocked,True,132,27,0,0,0,0,0,0,0,0,,,False,False
+T27,A1_goal_6_6_rep1,True,107,13,0,0,0,0,0,0,0,0,,,False,False
+T27,B1_seq_3goal_rep1,True,174,37,0,12,0,0,12,0,0,0,,,False,False
+T27,D1_comp_seed42,True,375,20,143,18,0,0,161,0,0,0,1.0,0.995,False,False
+T27,D2_comp_seed101,True,203,46,0,3,0,0,3,0,0,0,,,False,False
+T27,D4_comp_seed7,True,174,21,0,27,0,0,27,0,0,0,,,False,False
+T27,E1_box_inline,True,122,18,0,0,0,0,0,0,0,0,,,False,False
+T27,E2_wall_blocked,True,132,26,0,0,0,0,0,0,0,0,,,False,False

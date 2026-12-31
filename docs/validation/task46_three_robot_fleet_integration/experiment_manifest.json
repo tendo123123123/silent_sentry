@@ -1,0 +1,14 @@
+{
+  "task": "Task 46 \u2014 Three-Robot Fleet Integration, Independent Execution and Measurement Integrity",
+  "baseline_commit": "9a199ac1ccf1ad9b762d7cb4bd573e177c4bfc55",
+  "m1_commit": "6bc3fe37721fbf15163b3b04e9debacdba0497b4",
+  "run_id": "T46_all_20261227T080553Z",
+  "max_fleet_size": 3,
+  "robots": [
+    "alpha",
+    "beta",
+    "gamma"
+  ],
+  "localization_profile": "task24",
+  "zero_delta_debounce_s": 0.1
+}

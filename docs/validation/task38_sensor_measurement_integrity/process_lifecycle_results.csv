@@ -1,0 +1,7 @@
+fixture,spawn_rc,spawn_ok,all_cleanup_clean,service_removed_true,absent_confirmed,query_status,peak_obstacle_pg_rss_mb,peak_bridge_pg_rss_mb
+M0_stationary,0,True,True,True,True,ok,137.88,80.32
+M1_straight,0,True,True,True,True,ok,138.6,79.95
+M2_start_stop,0,True,True,True,True,ok,138.05,79.93
+M3_reverse,0,True,True,True,True,ok,138.68,80.79
+M4_curved,0,True,True,True,True,ok,139.42,79.94
+M5_inclined_stationary,0,True,True,True,True,ok,136.69,78.18

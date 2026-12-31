@@ -1,0 +1,7 @@
+fixture,gz_samples,dup_src_ns,rev_src_ns,max_gap_ms,despawn,respawn
+M0_stationary,1544,0,0,30.0,0,0
+M1_straight,1697,0,0,20.0,0,0
+M2_start_stop,1736,0,0,20.0,0,0
+M3_reverse,1557,0,0,20.0,0,0
+M4_curved,1711,0,0,30.0,0,0
+M5_inclined_stationary,828,0,0,20.0,0,0

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "partition_type": "static_non_overlapping_three_fixed_regions",
+  "map_source": "src/2_ugv_fleet_brain/bot_navigation/maps/continuous_planner_map.pgm",
+  "map_yaml": "src/2_ugv_fleet_brain/bot_navigation/maps/terrain_costmap.yaml",
+  "resolution_m": 1.0,
+  "dimensions_px": [900, 300],
+  "origin_xy": [-450.0, -150.0],
+  "global_bounds_m": {"x_min": -450.0, "x_max": 450.0, "y_min": -150.0, "y_max": 150.0},
+  "total_map_area_m2": 270000.0,
+  "traversable_area_occ_lt_080_m2": 202273.0,
+  "traversable_area_occ_lt_099_m2": 215080.0,
+  "shared_borders": [
+    {"pair": ["alpha", "beta"], "x_m": -150.0, "y_range_m": [-150.0, 150.0]},
+    {"pair": ["beta", "gamma"], "x_m": 150.0, "y_range_m": [-150.0, 150.0]}
+  ],
+  "regions": {
+    "alpha": {
+      "label": "Region A (West)",
+      "polygon": [[-450.0, -150.0], [-150.0, -150.0], [-150.0, 150.0], [-450.0, 150.0]],
+      "assigned_area_m2": 90000.0,
+      "traversable_occ_lt_080_m2": 64014.0,
+      "traversable_occ_lt_099_m2": 68893.0,
+      "spawn_xy": [-335.0, 0.0],
+      "spawn_yaw_rad": 0.0
+    },
+    "beta": {
+      "label": "Region B (Center)",
+      "polygon": [[-150.0, -150.0], [150.0, -150.0], [150.0, 150.0], [-150.0, 150.0]],
+      "assigned_area_m2": 90000.0,
+      "traversable_occ_lt_080_m2": 72439.0,
+      "traversable_occ_lt_099_m2": 76155.0,
+      "spawn_xy": [5.0, 0.0],
+      "spawn_yaw_rad": 0.0
+    },
+    "gamma": {
+      "label": "Region C (East)",
+      "polygon": [[150.0, -150.0], [450.0, -150.0], [450.0, 150.0], [150.0, 150.0]],
+      "assigned_area_m2": 90000.0,
+      "traversable_occ_lt_080_m2": 65820.0,
+      "traversable_occ_lt_099_m2": 70032.0,
+      "spawn_xy": [300.0, 5.0],
+      "spawn_yaw_rad": 0.0
+    }
+  }
+}

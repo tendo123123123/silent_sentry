@@ -1,0 +1,36 @@
+grp,tag,region_mode,robot,apf_frames,rejections_json,rev_frames
+F2L,F2L_A0B0C0_r1,legacy_small,beta,238,{},21
+F2L,F2L_A0B0C1_r1,legacy_small,beta,236,{},20
+F2L,F2L_A0B1C0_r1,legacy_small,beta,311,"{""no_clear_arc"": 288}",5
+F2L,F2L_A0B1C1_r1,legacy_small,beta,92,"{""no_clear_arc"": 69}",8
+F2L,F2L_A1B0C0_r1,legacy_small,beta,239,{},16
+F2L,F2L_A1B0C1_r1,legacy_small,beta,232,{},18
+F2L,F2L_A1B1C0_r1,legacy_small,beta,316,"{""no_clear_arc"": 289}",8
+F2L,F2L_A1B1C1_r1,legacy_small,beta,95,"{""no_clear_arc"": 68}",7
+U,U1_post_emcon_17_23_37,legacy_small,alpha,1078,"{""LOCALIZATION_UNCERTAIN"": 96}",7
+U,U1_post_emcon_17_23_37,legacy_small,beta,1133,{},396
+U,U1_post_emcon_17_23_37,legacy_small,gamma,726,"{""geofence_blocks_all_arcs"": 59, ""LOCALIZATION_UNCERTAIN"": 36}",110
+U,U2_post_emcon_53_89_149,legacy_small,alpha,301,"{""no_clear_arc"": 100}",0
+U,U2_post_emcon_53_89_149,legacy_small,beta,322,"{""no_clear_arc"": 100}",0
+U,U2_post_emcon_53_89_149,legacy_small,gamma,896,"{""LOCALIZATION_UNCERTAIN"": 87}",122
+J10,J10_gamma_fault,whole_map,alpha,175,{},0
+J10,J10_gamma_fault,whole_map,beta,174,{},0
+J10,J10_gamma_fault,whole_map,gamma,172,{},0
+W0,W0_fullmap_smoke,whole_map,alpha,116,{},0
+W0,W0_fullmap_smoke,whole_map,beta,116,{},0
+W0,W0_fullmap_smoke,whole_map,gamma,116,{},0
+W1,W1_shared_boundary,whole_map,alpha,298,"{""geofence_blocks_all_arcs"": 93}",67
+W1,W1_shared_boundary,whole_map,beta,296,"{""LOCALIZATION_UNCERTAIN"": 95}",0
+W1,W1_shared_boundary,whole_map,gamma,255,"{""geofence_blocks_all_arcs"": 36, ""LOCALIZATION_UNCERTAIN"": 60}",83
+W2,W2_fullmap_211_307_401,whole_map,alpha,617,{},5
+W2,W2_fullmap_211_307_401,whole_map,beta,329,{},0
+W2,W2_fullmap_211_307_401,whole_map,gamma,536,"{""no_clear_arc"": 98}",2
+W3,W3_fullmap_503_607_709,whole_map,alpha,448,{},0
+W3,W3_fullmap_503_607_709,whole_map,beta,1159,{},0
+W3,W3_fullmap_503_607_709,whole_map,gamma,850,{},5
+W4,W4_heldout_809_907_997,whole_map,alpha,223,"{""no_clear_arc"": 97}",0
+W4,W4_heldout_809_907_997,whole_map,beta,1129,{},17
+W4,W4_heldout_809_907_997,whole_map,gamma,1017,{},3
+W5,W5_endurance_1013_1103_1201,whole_map,alpha,2261,{},2
+W5,W5_endurance_1013_1103_1201,whole_map,beta,152,"{""no_clear_arc"": 91}",0
+W5,W5_endurance_1013_1103_1201,whole_map,gamma,1274,"{""no_clear_arc"": 95}",10

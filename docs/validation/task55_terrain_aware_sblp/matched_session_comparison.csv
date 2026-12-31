@@ -1,0 +1,8 @@
+grp,variant,tag,window_s,dur_3_s,pct_3_robot,stoch_n,stoch_suc,stoch_ab,stoch_s2,path_m,crossings,lidar_pct,v14_ok
+W3,baseline,W3_baseline,125.29,35.25,28.13,23,13,9,10,3.28,0,1.641,False
+W4,baseline,W4_baseline,600.0,81.19,13.53,11,6,4,6,142.16,0,1.067,True
+W4,tasblp,W4_tasblp,600.0,303.32,50.55,23,15,5,13,292.77,0,1.933,False
+W5,tasblp,W5_tasblp,1200.0,169.5,14.12,17,7,9,6,310.69,0,1.327,True
+W2,baseline,W2_baseline,600.0,131.3,21.88,18,12,3,9,215.19,0,1.461,True
+W2,tasblp,W2_tasblp,600.0,195.25,32.54,30,23,7,20,408.24,0,1.941,True
+W3,tasblp,W3_tasblp,600.0,435.26,72.54,14,8,6,2,220.51,0,1.108,True

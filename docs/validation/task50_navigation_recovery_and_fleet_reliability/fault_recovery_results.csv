@@ -1,0 +1,7 @@
+session,test,detail_json
+E_faults,E6_invalid_geofence_rollback,"{""rejected_event_seen"": true, ""error_msg"": ""polygon must have at least 3 vertices"", ""geometry_check_hit"": true, ""polygon_version_unchanged"": true}"
+E_faults,E5_valid_geofence_update,"{""alpha_polygon_version"": 1, ""beta_polygon_version"": 0, ""gamma_polygon_version"": 0, ""isolated_to_alpha"": true}"
+E_faults,E2_beta_cancel_goal,"{""cancel_requested"": true, ""new_events"": [""CANCEL_REQUESTED"", ""CANCEL_RESPONSE"", ""CANCELED"", ""DISPATCHED"", ""ACCEPTED""]}"
+E_faults,E1_gamma_sblp_terminate,"{""alpha_last_imu_age_s"": 0.004, ""beta_last_imu_age_s"": 0.024, ""gamma_state_terminated"": true}"
+E_faults,E3_gamma_bridge_interrupt,"{""last_pre_kill_imu_ns"": 84869700000000, ""sig_send_clk_ns"": 84869700000000, ""bridge_exit_clk_ns"": 84870600000000, ""clock_advanced_during_teardown"": true, ""teardown_wall_s"": 1.7642, ""post_signal_callbacks"": 20, ""queued_pre_kill"": 0, ""produced_during_teardown"": 20, ""received_after_exit"": 0, ""post_wait_imu_age_s"": 4.912, ""stale_detected"": true, ""alpha_beta_remained_live"": {""alpha"": true, ""beta"": true}, ""verified_interruption"": true}"
+E_faults,E4_gamma_restore,"{""gamma_imu_fresh"": true, ""imu_pubs"": {""alpha"": 1, ""beta"": 1, ""gamma"": 1}, ""cmd_pubs"": {""alpha"": 1, ""beta"": 1, ""gamma"": 1}, ""recovery_clean"": true}"

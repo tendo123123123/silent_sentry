@@ -1,0 +1,11 @@
+id,claim,status,evidence
+P0.1,APF consumes /scan/obstacles directly,CONFIRMED,apf_controller.cpp:89; nav2_params.yaml:203
+P0.2,Nav2 global obstacle layer consumes /scan/obstacles,CONFIRMED,nav2_params.yaml:278 (global_costmap not launched in nav2_trn.launch.py)
+P0.3,Actual subscribers to /obstacle/grid and /obstacle/costmap,CONFIRMED,/obstacle/grid: 0 runtime subs; /obstacle/costmap: gz.rviz:264 only
+P0.4,"5 T35 viewpoints produced 4,973 obs pts with 0 grid obs cells",CONFIRMED,N0(212)+N1(1016)+N2(1549)+N4(1263)+N5(933)=4973
+P0.5,"191,327/204,800 elev NaN vs 0 costmap unknown(-1)",CONFIRMED,Sum across N0-N7 Task 35 viewpoint_summary.csv
+P0.6,N7 obstacle & grid last snapshots have different timestamps,CONFIRMED,N7 obs=158384400000000 vs grid=158384300000000 (100 ms skew)
+P0.7,T35 median_offset_approx subtracts independent minima,CONFIRMED,task35_report.py: elevation.min - elevation_prior.min
+P0.8,All 8 T35 viewpoints had 0 /trn/match_quality msgs,CONFIRMED,perception_audit_index.json trn_quality_count=0 for all 8
+P0.9,N1-N7 used static nominal R=P=Y=0 attitude TF,CONFIRMED,full_localization_stack=False for N1-N7
+P0.10,fault_to_verified_stop_s used final verification timestamp,CONFIRMED,task34_live_runner.py used verified_stop_t_s before Task 36 P1

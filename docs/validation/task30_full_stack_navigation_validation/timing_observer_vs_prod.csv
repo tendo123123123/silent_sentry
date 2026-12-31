@@ -1,0 +1,17 @@
+run,ts_src,obs_js_recv_dups,obs_js_recv_max_ms,prod_js_recv_dups,prod_js_src_dups,prod_js_src_max_ms
+A1_goal_6_6,header_stamp,75,20.0,0,0,10.0
+A4_straight_10_0,header_stamp,90,20.0,0,0,10.0
+B1_seq_3goal,header_stamp,254,20.0,1,0,10.0
+C_cancel_mid,header_stamp,33,20.0,0,0,10.0
+C1_term_seed42,header_stamp,150,20.0,0,0,10.0
+D1_seed42_rep1,header_stamp,591,40.0,5,0,10.0
+D1_seed42_rep2,header_stamp,819,40.0,2,0,10.0
+D2_seed101,header_stamp,432,20.0,1,0,10.0
+D3_seed2026,header_stamp,843,40.0,1,0,10.0
+D4_seed7_rep1,header_stamp,148,20.0,0,0,10.0
+D4_seed7_rep2,header_stamp,222,20.0,2,0,10.0
+D5_seed777,header_stamp,294,20.0,0,0,10.0
+E1_box_inline,header_stamp,180,20.0,1,0,10.0
+E2_wall_blocked,header_stamp,189,20.0,1,0,10.0
+A1_goal_6_6_legacy,reception_clock,97,20.0,0,0,10.0
+D1_seed42_legacy,reception_clock,609,40.0,1,0,10.0

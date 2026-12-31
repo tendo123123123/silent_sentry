@@ -1,0 +1,6 @@
+node,file,valid,reason,bytes
+terramechanic_odometry_node,runtime_params_terramechanic.yaml,True,valid_yaml,1693
+local_dem_builder,runtime_params_dem.yaml,True,valid_yaml,982
+factor_graph_fuser,runtime_params_fuser.yaml,True,valid_yaml,1396
+trn_slam_node,runtime_params_trn.yaml,True,valid_yaml,1265
+imu_filter_madgwick_node,runtime_params_madgwick.yaml,True,valid_yaml,951

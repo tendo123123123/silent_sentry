@@ -37,8 +37,11 @@
 #include <nav_msgs/msg/path.hpp>
 #include <sensor_msgs/msg/point_cloud2.hpp>
 #include <sensor_msgs/msg/imu.hpp>
+#include <sensor_msgs/msg/joint_state.hpp>
+#include <std_msgs/msg/string.hpp>
 #include <tf2_ros/buffer.h>
 #include <bot_navigation/ackermann_avoidance.hpp>
+#include <bot_navigation/geofence_supervisor.hpp>
 
 namespace bot_navigation {
 
@@ -71,6 +74,17 @@ class APFController : public nav2_core::Controller {
   // Callbacks
   void scanCallback(const sensor_msgs::msg::PointCloud2::SharedPtr msg);
   void imuCallback(const sensor_msgs::msg::Imu::SharedPtr msg);
+  void sessionStateCallback(const std_msgs::msg::String::SharedPtr msg);
+  void corrDiagCallback(const std_msgs::msg::String::SharedPtr msg);
+  void jointStateCallback(const sensor_msgs::msg::JointState::SharedPtr msg);
+  bool pointInGeofence(double x, double y, const std::vector<ObstaclePoint> & poly) const;
+  double footprintSignedDistance(double x, double y, double yaw,
+                                 const std::vector<ObstaclePoint> & poly,
+                                 double margin_m) const;
+  static bool segmentsIntersect(const ObstaclePoint & a1, const ObstaclePoint & a2,
+                                const ObstaclePoint & b1, const ObstaclePoint & b2);
+  static bool footprintContainedExact(const std::array<ObstaclePoint, 4> & corners,
+                                      const std::vector<ObstaclePoint> & poly);
 
   // Force computation
   using Vec2 = ObstaclePoint;
@@ -89,9 +103,14 @@ class APFController : public nav2_core::Controller {
   std::string plugin_name_;
   rclcpp::Logger logger_{rclcpp::get_logger("APFController")};
 
-  // Subscriptions
+  // Subscriptions & diagnostics publisher
   rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr scan_sub_;
   rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr imu_sub_;
+  rclcpp::Subscription<std_msgs::msg::String>::SharedPtr state_sub_;
+  rclcpp::Subscription<std_msgs::msg::String>::SharedPtr corr_diag_sub_;
+  rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_state_sub_;
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr diag_pub_;
+  rclcpp::Time last_diag_stamp_{0, 0, RCL_ROS_TIME};
 
   // Latest sensor data (thread-safe)
   sensor_msgs::msg::PointCloud2::SharedPtr latest_scan_;
@@ -129,6 +148,39 @@ class APFController : public nav2_core::Controller {
   double avoidance_speed_{0.25};
   double reverse_speed_{0.15};
   double reverse_max_time_{10.0};
+  // Configurable Task 48 clear-turn speed (default OFF preserves exact baseline)
+  bool enable_clear_turn_speed_{false};
+  double clear_turn_speed_{0.25};
+  double clear_turn_min_clearance_{0.5};
+  double clear_turn_heading_deg_{60.0};
+  double clear_turn_heading_rad_{60.0 * M_PI / 180.0};
+  // Task 50: continuous estimated-footprint geofence protection & curved reverse
+  bool enable_geofence_protection_{false};
+  bool enable_geofence_supervisor_{false};
+  bool enable_curved_reverse_{false};
+  bool enable_short_escape_arcs_{false};
+  double geofence_margin_m_{0.6};
+  double geofence_uncertainty_gain_{0.0};
+  double geofence_max_margin_m_{2.5};
+  double geofence_drift_rate_mps_{0.05};
+  double geofence_max_trn_age_s_{90.0};
+  std::string geofence_frame_{"map"};
+  std::string geofence_state_topic_{"sblp/session_state"};
+  std::string corr_diag_topic_{"fuser/correction_diag"};
+  std::string joint_state_topic_{"joint_states"};
+  std::mutex geofence_mutex_;
+  std::vector<ObstaclePoint> geofence_poly_;
+  int geofence_poly_ver_{-1};
+  double last_trn_corr_s_{-1.0};
+  double last_trn_jump_m_{0.0};
+  double last_trn_innov_m_{0.0};
+  int64_t last_trn_seq_{-1};
+  double activation_s_{-1.0};
+  double last_valid_js_s_{-1.0};
+  bool js_received_valid_{false};
+  double js_stale_timeout_s_{1.0};
+  GeofenceSupervisor gf_supervisor_;
+  GeofenceSupervisor::State last_gf_state_{GeofenceSupervisor::State::NORMAL};
   AckermannAvoidance avoidance_;
   rclcpp::Time reverse_started_{0, 0, RCL_ROS_TIME};
   bool reversing_{false};

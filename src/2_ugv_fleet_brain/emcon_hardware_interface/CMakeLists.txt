@@ -65,6 +65,11 @@ ament_export_dependencies(
 )
 
 if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_feedback_health test/test_feedback_health.cpp)
+  target_include_directories(test_feedback_health PRIVATE include)
+  ament_add_gtest(test_actuation_health test/test_actuation_health.cpp)
+  target_include_directories(test_actuation_health PRIVATE include)
   find_package(ament_lint_auto REQUIRED)
   set(ament_cmake_copyright_FOUND TRUE)
   set(ament_cmake_cpplint_FOUND TRUE)

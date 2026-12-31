@@ -1,0 +1,17 @@
+grp,variant,tag,fp_pct,assigned_m2,union_m2,projected_pct,m2_per_min,pct_of_spawn_conn
+W3,baseline,W3_baseline,0.082,270000.0,4432.0,1.641,2122.44,2.489
+W4,baseline,W4_baseline,0.041,270000.0,2880.0,1.067,288.0,1.618
+W4,tasblp,W4_tasblp,0.103,270000.0,5220.0,1.933,522.0,2.932
+W5,tasblp,W5_tasblp,0.097,270000.0,3584.0,1.327,179.2,2.013
+F1_w5beta,baseline,F1_w5beta_baseline,0.058,90000.0,832.0,0.924,277.33,0.467
+F1_w5beta,tasblp,F1_w5beta_tasblp,0.058,90000.0,780.0,0.867,260.0,0.438
+W2,baseline,W2_baseline,0.07,270000.0,3944.0,1.461,394.4,2.215
+W2,tasblp,W2_tasblp,0.129,270000.0,5240.0,1.941,524.0,2.943
+W3,tasblp,W3_tasblp,0.071,270000.0,2992.0,1.108,299.2,1.681
+H1,baseline,H1_baseline,0.175,270000.0,7208.0,2.67,720.8,4.049
+H1,tasblp,H1_tasblp,0.144,270000.0,6196.0,2.295,619.6,3.48
+H2,baseline,H2_baseline,0.023,270000.0,1636.0,0.606,163.6,0.919
+H2,tasblp,H2_tasblp,0.025,270000.0,2020.0,0.748,202.0,1.135
+H3,baseline,H3_baseline,0.121,270000.0,6684.0,2.476,668.4,3.754
+H3,tasblp,H3_tasblp,0.084,270000.0,4384.0,1.624,438.4,2.463
+S0,tasblp,S0_tasblp,0.031,270000.0,2084.0,0.772,1389.33,1.171

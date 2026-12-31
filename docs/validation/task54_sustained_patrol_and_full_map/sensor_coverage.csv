@@ -1,0 +1,10 @@
+grp,tag,region_mode,available,fp_pct,assigned_m2,surface_m2,free_m2,union_m2,projected_pct,unobserved_m2
+U,U1_post_emcon_17_23_37,legacy_small,True,1.742,17225.0,3316.0,3855.0,4309.0,25.016,12916.0
+U,U2_post_emcon_53_89_149,legacy_small,True,0.946,17225.0,2073.0,2201.0,2586.0,15.013,14639.0
+J10,J10_gamma_fault,whole_map,True,0.034,270000.0,1940.0,1724.0,2224.0,0.824,267776.0
+W0,W0_fullmap_smoke,whole_map,True,0.02,270000.0,1360.0,1260.0,1644.0,0.609,268356.0
+W1,W1_shared_boundary,whole_map,True,0.013,270000.0,760.0,636.0,832.0,0.308,269168.0
+W2,W2_fullmap_211_307_401,whole_map,True,0.06,270000.0,3128.0,2860.0,3576.0,1.324,266424.0
+W3,W3_fullmap_503_607_709,whole_map,True,0.104,270000.0,4556.0,3972.0,4872.0,1.804,265128.0
+W4,W4_heldout_809_907_997,whole_map,True,0.094,270000.0,4384.0,3964.0,5036.0,1.865,264964.0
+W5,W5_endurance_1013_1103_1201,whole_map,True,0.178,270000.0,6736.0,6056.0,7308.0,2.707,262692.0

@@ -1,0 +1,187 @@
+{
+  "task": "task27_navigation_measurement_integrity",
+  "p0_audit_items": 12,
+  "contact_controls_validated": true,
+  "live_obstacle_contacts": [
+    {
+      "case": "E1_box_inline",
+      "obstacle_spawned": true,
+      "goal_status": "SUCCEEDED",
+      "phys_at_result_m": 1.9667,
+      "total_contact_blocks": 0,
+      "alpha_contact_hits": 0,
+      "alpha_collision_confirmed": false
+    },
+    {
+      "case": "E2_wall_blocked",
+      "obstacle_spawned": true,
+      "goal_status": "SUCCEEDED",
+      "phys_at_result_m": 2.4503,
+      "total_contact_blocks": 0,
+      "alpha_contact_hits": 0,
+      "alpha_collision_confirmed": false
+    }
+  ],
+  "strict_wheel_probe": {
+    "n_samples": 999,
+    "missing_counts": {
+      "base_front_left_wheel_joint": 0,
+      "base_front_right_wheel_joint": 0,
+      "base_back_left_wheel_joint": 0,
+      "base_back_right_wheel_joint": 0,
+      "base_front_left_steering_joint": 0,
+      "base_front_right_steering_joint": 0
+    },
+    "p3_spike_count_gt_0.05": 58,
+    "p3_spike_time_range_s": [
+      7.02,
+      7.61
+    ],
+    "p3_dt_from_stop_pub_s": [
+      2.02,
+      2.61
+    ],
+    "p3_dt_from_turn_end_s": [
+      3.02,
+      3.61
+    ],
+    "p3_max_wheel_rad_s": {
+      "base_front_left_wheel_joint": 0.46771,
+      "base_front_right_wheel_joint": 0.52248,
+      "base_back_left_wheel_joint": 0.0,
+      "base_back_right_wheel_joint": 0.0
+    },
+    "steer_at_t5_rad": 0.2616,
+    "steer_at_t10_rad": 0.00349
+  },
+  "t27_runs": [
+    {
+      "run": "A1_goal_6_6_rep1",
+      "mode": "goals",
+      "status": "SUCCEEDED",
+      "first_entry_2m_s": 15.5,
+      "closest_d_m": 0.3215,
+      "exited_2m": false,
+      "phys_at_result_m": 1.7987,
+      "est_at_result_m": 1.9802,
+      "loc_disc_at_result_m": 3.7728,
+      "phys_settled_m": 1.8173,
+      "settlement_status": "settled_normal_stop",
+      "post_result_disp_m": 0.0187,
+      "assoc_dt_s": 0.0,
+      "normal_stop_verified": true,
+      "fallback_invoked": false,
+      "tf_age_max_s": 0.02
+    },
+    {
+      "run": "B1_seq_3goal_rep1",
+      "mode": "goals",
+      "status": "SUCCEEDED",
+      "first_entry_2m_s": 83.0,
+      "closest_d_m": 1.9897,
+      "exited_2m": true,
+      "phys_at_result_m": 2.7231,
+      "est_at_result_m": 1.9834,
+      "loc_disc_at_result_m": 4.2863,
+      "phys_settled_m": 2.736,
+      "settlement_status": "settled_normal_stop",
+      "post_result_disp_m": 0.0245,
+      "assoc_dt_s": 0.0,
+      "normal_stop_verified": true,
+      "fallback_invoked": false,
+      "tf_age_max_s": 0.03
+    },
+    {
+      "run": "D1_comp_seed42",
+      "mode": "sblp_observe",
+      "status": "SUCCEEDED",
+      "first_entry_2m_s": null,
+      "closest_d_m": 3.7387,
+      "exited_2m": false,
+      "phys_at_result_m": 31.3126,
+      "est_at_result_m": 1.9927,
+      "loc_disc_at_result_m": 33.2698,
+      "phys_settled_m": 31.3276,
+      "settlement_status": "settled_normal_stop",
+      "post_result_disp_m": 0.0151,
+      "assoc_dt_s": 0.01,
+      "normal_stop_verified": true,
+      "fallback_invoked": false,
+      "tf_age_max_s": 0.03
+    },
+    {
+      "run": "D2_comp_seed101",
+      "mode": "sblp_observe",
+      "status": "SUCCEEDED",
+      "first_entry_2m_s": 133.25,
+      "closest_d_m": 0.8501,
+      "exited_2m": true,
+      "phys_at_result_m": 2.9136,
+      "est_at_result_m": 1.9785,
+      "loc_disc_at_result_m": 4.87,
+      "phys_settled_m": 2.928,
+      "settlement_status": "settled_normal_stop",
+      "post_result_disp_m": 0.0149,
+      "assoc_dt_s": 0.01,
+      "normal_stop_verified": true,
+      "fallback_invoked": false,
+      "tf_age_max_s": 0.05
+    },
+    {
+      "run": "D4_comp_seed7",
+      "mode": "sblp_observe",
+      "status": "SUCCEEDED",
+      "first_entry_2m_s": 65.0,
+      "closest_d_m": 0.4555,
+      "exited_2m": true,
+      "phys_at_result_m": 8.4498,
+      "est_at_result_m": 1.9846,
+      "loc_disc_at_result_m": 10.4296,
+      "phys_settled_m": 8.469,
+      "settlement_status": "settled_normal_stop",
+      "post_result_disp_m": 0.0193,
+      "assoc_dt_s": 0.01,
+      "normal_stop_verified": true,
+      "fallback_invoked": false,
+      "tf_age_max_s": 0.02
+    },
+    {
+      "run": "E1_box_inline",
+      "mode": "goals",
+      "status": "SUCCEEDED",
+      "first_entry_2m_s": 49.17,
+      "closest_d_m": 1.9667,
+      "exited_2m": false,
+      "phys_at_result_m": 1.9667,
+      "est_at_result_m": 1.9916,
+      "loc_disc_at_result_m": 2.6116,
+      "phys_settled_m": 1.9654,
+      "settlement_status": "settled_normal_stop",
+      "post_result_disp_m": 0.0195,
+      "assoc_dt_s": 0.0,
+      "normal_stop_verified": true,
+      "fallback_invoked": false,
+      "tf_age_max_s": 2.69
+    },
+    {
+      "run": "E2_wall_blocked",
+      "mode": "goals",
+      "status": "SUCCEEDED",
+      "first_entry_2m_s": null,
+      "closest_d_m": 2.4503,
+      "exited_2m": false,
+      "phys_at_result_m": 2.4503,
+      "est_at_result_m": 1.9724,
+      "loc_disc_at_result_m": 2.9511,
+      "phys_settled_m": 2.4488,
+      "settlement_status": "settled_normal_stop",
+      "post_result_disp_m": 0.0211,
+      "assoc_dt_s": 0.0,
+      "normal_stop_verified": true,
+      "fallback_invoked": false,
+      "tf_age_max_s": 2.61
+    }
+  ],
+  "regression_tests": "263/263 passed",
+  "figures_generated": 18
+}

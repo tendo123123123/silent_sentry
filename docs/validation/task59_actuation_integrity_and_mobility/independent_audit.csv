@@ -1,0 +1,19 @@
+finding_id,verdict,evidence,source
+P0.1,CONFIRMED,"baseline={'path_m': 880.42, 'mov_s': 2582.1, 'le2m': 21, 'cov': 13068.0, 'mov3': 400.21, 'mov0': 190.23} t58_a5={'path_m': 784.01, 'mov_s': 2087.08, 'le2m': 26, 'cov': 10400.0, 'mov3': 27.62, 'mov0': 585.33}",mission_productivity.csv+fleet_simultaneous_activity.csv
+P0.2,CONFIRMED,"{""H2_t57_a5/beta"": {""n_cmd"": 9706, ""max_wheel_rad_s"": 9e-05, ""n_wm"": 30783}, ""H3_t57_a5/beta"": {""n_cmd"": 9698, ""max_wheel_rad_s"": 9e-05, ""n_wm"": 35623}, ""J1_t58_a5/beta"": {""n_cmd"": 16741, ""max_wheel_rad_s"": 9.1e-05, ""n_wm"": 24543}, ""J2_t58_a5/alpha"": {""n_cmd"": 16026, ""max_wheel_rad_s"": 4.2e-05, ""n_wm"": 59620}}",raw trace.json+controller.log
+P0.3,CONFIRMED,invalid_pub_continue=True publish_ret_ignored=True write_always_ok=True nan_skipped=True isfinite_missing=True,emcon_system_interface.cpp
+P0.4,CONFIRMED,derived_from_log_count=True (5s throttle masks exact per-cycle clamp count),task58_runner.py
+P0.5,CONFIRMED,empty_to_zero=True,task58_runner.py
+P0.6,CONFIRMED,baseline=1182.12s t58_a5=1895.36s,mission_productivity.csv
+P0.7,CONFIRMED,"committed_blobs={'cf0e696': '589a87b433bc316e76118f0f44907343722bc238', 'd3e5758': '589a87b433bc316e76118f0f44907343722bc238', '516f371': '589a87b433bc316e76118f0f44907343722bc238', 'b76f4d3': '589a87b433bc316e76118f0f44907343722bc238'} wt_hash=0713a2333b838475f55c2c4bbfa76660486369fd committed_uses_0_based=True (uncommitted WT patch hid mismatch locally!)",git rev-parse / git show / git hash-object
+P0.8,CONFIRMED,"Uncommitted WT task57_replay_v16.py accepted BOTH 0..N-1 and 1..N, allowing local v17 to pass 54/54 while committed blob 589a87b4 rejected [1..N]!",git diff tools/sim_test_supervisor/task57_replay_v16.py
+P0.9,CONFIRMED,accepts_either_formula=True skips_if_lambda_missing=True,task58_replay_v17.py
+P0.10,CONFIRMED,same_loop=True,task58_replay_v17.py
+P0.11,CONFIRMED,reads_cached_summary=True,task58_report.py
+P0.12,CONFIRMED,"unresolved=[{'wp_id': 'J3_baseline_gamma_seed4813_w001', 'status': 'REJECTED', 'dispatch_s': 307753.0}] (Nav2 REJECTED at dispatch, NOT stuck!)",J3_baseline/gamma_trace.json
+P0.13,CONFIRMED,scans_unclipped=True actions_unclipped=True mov_clipped=True,task58_runner.py
+P0.14,CONFIRMED,J3 le2m: 5->11; MOV_3: 198.99s->27.62s; all 3 J3_t58_a5 entered SAFE_HOLD,mission_productivity.csv+fleet_simultaneous_activity.csv
+P0.15,CONFIRMED,"total_cand_rec=10 actuation_unavail=4 (['J1_t58_a5_beta_seed4111_w004', 'J1_t58_a5_beta_seed4111_w005', 'J2_t58_a5_alpha_seed4327_w004', 'J2_t58_a5_alpha_seed4327_w005']) remaining_other=6",recovery_results.csv+zero_motion_audit
+P0.16,CONFIRMED,all_8_eligible_low_risk_0.162_no_feasible_initial_arc=True,evaluate_route() exact counterexample
+P0.17,CONFIRMED,empty_list_status=OBSERVED_FREE,evaluate_route()
+P0.18,CONFIRMED,combines_abort_and_gt2m=True,task58_report.py

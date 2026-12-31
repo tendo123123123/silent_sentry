@@ -1,0 +1,25 @@
+tag,A_curved_rev,B_short_esc,C_recovery_sm,succeeded,aborted,canceled,rec_attempts,rec_ok,safe_hold,rev_frames,rejections_json
+F2_A0B0C0_r1,0,0,0,0,1,1,0,0,False,27,"{""no_clear_arc"": 20}"
+F2_A0B0C0_r2,0,0,0,0,1,0,0,0,False,30,"{""no_clear_arc"": 13}"
+F2_A0B0C0_r3,0,0,0,0,3,1,0,0,False,38,"{""no_clear_arc"": 49}"
+F2_A0B0C1_r1,0,0,1,0,0,1,0,0,False,22,{}
+F2_A0B0C1_r2,0,0,1,0,0,1,0,0,False,31,"{""no_clear_arc"": 10}"
+F2_A0B0C1_r3,0,0,1,0,1,1,0,0,False,31,"{""no_clear_arc"": 22}"
+F2_A0B1C0_r1,0,1,0,0,6,1,0,0,False,3,"{""no_clear_arc"": 90}"
+F2_A0B1C0_r2,0,1,0,0,6,1,0,0,False,5,"{""no_clear_arc"": 88}"
+F2_A0B1C0_r3,0,1,0,0,6,1,0,0,False,6,"{""no_clear_arc"": 87}"
+F2_A0B1C1_r1,0,1,1,0,5,0,2,0,True,1,"{""no_clear_arc"": 69}"
+F2_A0B1C1_r2,0,1,1,0,5,0,2,0,True,5,"{""no_clear_arc"": 68}"
+F2_A0B1C1_r3,0,1,1,0,5,0,2,0,True,7,"{""no_clear_arc"": 68}"
+F2_A1B0C0_r1,1,0,0,0,0,1,0,0,False,22,{}
+F2_A1B0C0_r2,1,0,0,0,0,1,0,0,False,17,{}
+F2_A1B0C0_r3,1,0,0,0,0,1,0,0,False,23,{}
+F2_A1B0C1_r1,1,0,1,0,0,1,0,0,False,18,{}
+F2_A1B0C1_r2,1,0,1,0,0,1,0,0,False,17,{}
+F2_A1B0C1_r3,1,0,1,0,0,1,0,0,False,16,{}
+F2_A1B1C0_r1,1,1,0,0,6,1,0,0,False,10,"{""no_clear_arc"": 89}"
+F2_A1B1C0_r2,1,1,0,0,6,1,0,0,False,8,"{""no_clear_arc"": 86}"
+F2_A1B1C0_r3,1,1,0,0,6,1,0,0,False,7,"{""no_clear_arc"": 87}"
+F2_A1B1C1_r1,1,1,1,0,5,0,2,0,True,9,"{""no_clear_arc"": 69}"
+F2_A1B1C1_r2,1,1,1,0,5,0,2,0,True,10,"{""no_clear_arc"": 66}"
+F2_A1B1C1_r3,1,1,1,0,5,0,2,0,True,7,"{""no_clear_arc"": 68}"

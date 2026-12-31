@@ -1,0 +1,9 @@
+# Task 32 — Remaining Safety Limitations & Open Items
+
+1. **No contact sensor on `terrain_with_vegetation_collision`:** Previous zero-contact results cover only the temporary artificial E1/E2 fixtures (`task27_obstacle_with_contact.py`). Actual Bullet contact events between Alpha and natural boulders/bushes/succulents/trees remain unrecorded (`contact_sensor_present=False`).
+2. **All baked vegetation is collidable:** `models/baked_world/model.sdf` points both `<visual>` and `<collision>` at the identical `56.12M`-triangle GLB mesh. Historical immobilizations previously attributed solely to terrain/dunes coincide closely with collidable `cheiridopsis_succulent` (`0.684 m`) and `yacca` (`0.133–0.223 m`, `1.05–1.23 m` tall) geometry.
+3. **Unstamped `/ground_truth/pose`:** `fleet_bringup/config/gazebo_bridge.yaml` bridges `/model/alpha/pose` (`gz.msgs.Pose`) to unstamped `geometry_msgs/msg/Pose`, so `nav_supervisor.py` relies on observer clock unless switched to `/world/thar_desert/dynamic_pose/info`.
+4. **Passive front-wheel scrubbing during stop verification:** Steering recentering can scrub passive front wheels (`>0.05 rad/s`) even with `<1 mm` chassis motion, tripping `wheel_not_sustained` normal stops.
+5. **Unobservable wheel-slip/stall detector:** IMU + wheel encoder alone cannot distinguish constant-speed travel from steady wheel spin (Task 31 time-weighted precision `2.9%`, recall `7.1%`).
+6. **External environment gaps:** East-edge TRN outages (`x ≈ 133 m`), absence of reverse-capable Ackermann recovery, and missing manuscript updates (intentionally untouched per Task 32 rules) remain open.
+7. **Live Gazebo telemetry faults:** Group B sensor-blackout/recovery tests were executed against the actual compiled C++ `fuser_node` executable in isolated `ROS_DOMAIN_ID=99` rather than interrupting live Gazebo sensor bridges.

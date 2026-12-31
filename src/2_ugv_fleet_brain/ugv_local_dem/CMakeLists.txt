@@ -62,6 +62,15 @@ ament_target_dependencies(dem_builder_node
   silent_sentry_interfaces
 )
 
+# 3. Pure C++ Production DEM Replay Harness (Zero ROS Headers)
+add_executable(dem_replay_cli
+  src/dem_replay_cli.cpp
+)
+target_link_libraries(dem_replay_cli
+  dem_builder_core
+  Eigen3::Eigen
+)
+
 # Install Rules
 install(TARGETS dem_builder_core
   EXPORT export_ugv_local_dem
@@ -71,7 +80,7 @@ install(TARGETS dem_builder_core
   INCLUDES DESTINATION include
 )
 
-install(TARGETS dem_builder_node
+install(TARGETS dem_builder_node dem_replay_cli
   DESTINATION lib/${PROJECT_NAME}
 )
 

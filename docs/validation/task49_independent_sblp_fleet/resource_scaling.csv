@@ -1,0 +1,11 @@
+group,session,n_robots,sim_s,wall_s,achieved_rtf,post_gz_pubs_json
+A,A1_alpha_s42,1,191.24,191.24,1.0,"{""alpha_imu"": 1, ""alpha_navsat"": 96}"
+A,A2_alpha_s101,1,624.03,624.05,1.0,"{""alpha_imu"": 1, ""alpha_navsat"": 97}"
+A,A3_alpha_s777,1,186.94,186.94,1.0,"{""alpha_imu"": 1, ""alpha_navsat"": 98}"
+B,B1_ab_42_101,2,240.03,243.8,0.9845,"{""alpha_imu"": 1, ""alpha_navsat"": 99, ""beta_imu"": 1, ""beta_navsat"": 24}"
+B,B2_ab_2026_777,2,240.03,244.0,0.9837,"{""alpha_imu"": 1, ""alpha_navsat"": 100, ""beta_imu"": 1, ""beta_navsat"": 25}"
+C,C1_42_101_2026,3,360.05,549.52,0.6552,"{""alpha_imu"": 1, ""alpha_navsat"": 101, ""beta_imu"": 1, ""beta_navsat"": 26, ""gamma_imu"": 1, ""gamma_navsat"": 17}"
+C,C2_101_2026_42,3,360.04,546.73,0.6585,"{""alpha_imu"": 1, ""alpha_navsat"": 102, ""beta_imu"": 1, ""beta_navsat"": 27, ""gamma_imu"": 1, ""gamma_navsat"": 18}"
+C,C3_2026_42_101,3,360.07,547.63,0.6575,"{""alpha_imu"": 1, ""alpha_navsat"": 103, ""beta_imu"": 1, ""beta_navsat"": 28, ""gamma_imu"": 1, ""gamma_navsat"": 19}"
+D,D1_ext_7_777_31415,3,600.05,904.61,0.6633,"{""alpha_imu"": 1, ""alpha_navsat"": 105, ""beta_imu"": 1, ""beta_navsat"": 30, ""gamma_imu"": 1, ""gamma_navsat"": 22}"
+E,E_faults,3,0.0,0.0,0.0,"{""alpha_imu"": 1, ""alpha_navsat"": 104, ""beta_imu"": 1, ""beta_navsat"": 29, ""gamma_imu"": 1, ""gamma_navsat"": 21}"

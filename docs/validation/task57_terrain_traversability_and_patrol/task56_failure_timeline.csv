@@ -1,0 +1,20 @@
+tag,robot,sim_t_s,event,wp_id,detail
+N1_t56_a6,beta,244889.0,DISPATCHED,N1_t56_a6_beta_seed2309_w001,"[9.2205, 11.9986]"
+N1_t56_a6,beta,244922.58,ABORTED,N1_t56_a6_beta_seed2309_w001,
+N1_t56_a6,beta,244923.0,DISPATCHED,N1_t56_a6_beta_seed2309_w002,"[10.3797, -13.8637]"
+N1_t56_a6,beta,244927.2,ABORTED,N1_t56_a6_beta_seed2309_w002,
+N1_t56_a6,beta,244928.0,DISPATCHED,N1_t56_a6_beta_seed2309_w003,"[27.2105, 6.2813]"
+N1_t56_a6,beta,244932.3,ABORTED,N1_t56_a6_beta_seed2309_w003,
+N1_t56_a6,beta,244933.0,DISPATCHED,N1_t56_a6_beta_seed2309_w004,"[3.742, -0.8523]"
+N2_t56_a6,beta,246061.0,DISPATCHED,N2_t56_a6_beta_seed2609_w001,"[-39.6315, 6.8245]"
+N2_t56_a6,beta,246232.19,ABORTED,N2_t56_a6_beta_seed2609_w001,
+N2_t56_a6,beta,246233.0,DISPATCHED,N2_t56_a6_beta_seed2609_w002,"[-49.2525, 6.7648]"
+N2_t56_a6,beta,246237.2,ABORTED,N2_t56_a6_beta_seed2609_w002,
+N2_t56_a6,beta,246238.0,DISPATCHED,N2_t56_a6_beta_seed2609_w003,"[-47.9109, 13.4121]"
+N2_t56_a6,beta,246242.5,ABORTED,N2_t56_a6_beta_seed2609_w003,
+N2_t56_a6,beta,246243.0,DISPATCHED,N2_t56_a6_beta_seed2609_w004,"[-33.5652, 2.6245]"
+N1_t56_a6,alpha,,FALSE_ARRIVAL_GT10M,N1_t56_a6_alpha_seed2203_w007,phys_err_m=16.8680
+N1_t56_a6,alpha,,FALSE_ARRIVAL_GT10M,N1_t56_a6_alpha_seed2203_w010,phys_err_m=32.7551
+N1_t56_a6,alpha,,FALSE_ARRIVAL_GT10M,N1_t56_a6_alpha_seed2203_w012,phys_err_m=50.9091
+N2_baseline,gamma,,FALSE_ARRIVAL_GT10M,N2_baseline_gamma_seed2711_w010,phys_err_m=13.3441
+N3_t56_a6,alpha,250232.0,NO_VALID_WP_LOOP,,"n=208 consec_vals=[1, 2, 3] rec_dispatches=0"

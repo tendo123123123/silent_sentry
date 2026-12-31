@@ -1,0 +1,2 @@
+last_pre_kill_imu_ns,sig_send_clk_ns,bridge_exit_clk_ns,shutdown_wall_s,post_signal_callbacks,queued_pre_kill,produced_during_shutdown,received_after_exit,final_stale_verdict,alpha_beta_alive,gamma_recovered,recovery_clean
+72007250000000,72007480000000,72012500000000,8.6559,391,0,391,0,False,"{""alpha"": true, ""beta"": true}",True,True

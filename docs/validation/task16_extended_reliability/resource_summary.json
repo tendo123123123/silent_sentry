@@ -1,0 +1,378 @@
+{
+  "task15_10phase": {
+    "supervisor_recorder": {
+      "pid": 2590236,
+      "rss_start_mib": 72.32,
+      "rss_end_mib": 72.52,
+      "rss_max_mib": 72.52,
+      "rss_delta_mib": 0.19,
+      "stat_rss_span_mib": 0.19,
+      "cpu_avg_pct_1core": 58.55
+    },
+    "dem_builder_node": {
+      "pid": 2589698,
+      "rss_start_mib": 50.37,
+      "rss_end_mib": 78.22,
+      "rss_max_mib": 78.22,
+      "rss_delta_mib": 27.86,
+      "stat_rss_span_mib": 27.86,
+      "cpu_avg_pct_1core": 20.74
+    },
+    "fuser_node": {
+      "pid": 2589699,
+      "rss_start_mib": 30.93,
+      "rss_end_mib": 40.53,
+      "rss_max_mib": 40.53,
+      "rss_delta_mib": 9.61,
+      "stat_rss_span_mib": 9.61,
+      "cpu_avg_pct_1core": 6.92
+    },
+    "trn_node": {
+      "pid": 2589700,
+      "rss_start_mib": 67.36,
+      "rss_end_mib": 67.52,
+      "rss_max_mib": 67.52,
+      "rss_delta_mib": 0.16,
+      "stat_rss_span_mib": 0.16,
+      "cpu_avg_pct_1core": 3.98
+    },
+    "terramechanic_odometry": {
+      "pid": 2589696,
+      "rss_start_mib": 71.85,
+      "rss_end_mib": 72.0,
+      "rss_max_mib": 72.0,
+      "rss_delta_mib": 0.15,
+      "stat_rss_span_mib": 0.15,
+      "cpu_avg_pct_1core": 37.45
+    }
+  },
+  "A_stationary_300s": {
+    "supervisor_recorder": {
+      "pid": 2596442,
+      "rss_start_mib": 72.6,
+      "rss_end_mib": 72.77,
+      "rss_max_mib": 73.18,
+      "rss_delta_mib": 0.17,
+      "stat_rss_span_mib": 0.87,
+      "cpu_avg_pct_1core": 64.18
+    },
+    "dem_builder_node": {
+      "pid": 2595685,
+      "rss_start_mib": 50.32,
+      "rss_end_mib": 76.97,
+      "rss_max_mib": 77.48,
+      "rss_delta_mib": 26.65,
+      "stat_rss_span_mib": 27.16,
+      "cpu_avg_pct_1core": 20.5
+    },
+    "fuser_node": {
+      "pid": 2595686,
+      "rss_start_mib": 31.17,
+      "rss_end_mib": 31.12,
+      "rss_max_mib": 31.67,
+      "rss_delta_mib": -0.05,
+      "stat_rss_span_mib": 0.86,
+      "cpu_avg_pct_1core": 3.52
+    },
+    "trn_node": {
+      "pid": 2595687,
+      "rss_start_mib": 67.32,
+      "rss_end_mib": 68.16,
+      "rss_max_mib": 68.16,
+      "rss_delta_mib": 0.84,
+      "stat_rss_span_mib": 0.84,
+      "cpu_avg_pct_1core": 3.1
+    },
+    "terramechanic_odometry": {
+      "pid": 2595683,
+      "rss_start_mib": 71.88,
+      "rss_end_mib": 71.84,
+      "rss_max_mib": 72.38,
+      "rss_delta_mib": -0.05,
+      "stat_rss_span_mib": 0.87,
+      "cpu_avg_pct_1core": 35.27
+    }
+  },
+  "B_low_speed_180s": {
+    "supervisor_recorder": {
+      "pid": 2618815,
+      "rss_start_mib": 72.58,
+      "rss_end_mib": 73.15,
+      "rss_max_mib": 73.15,
+      "rss_delta_mib": 0.57,
+      "stat_rss_span_mib": 0.57,
+      "cpu_avg_pct_1core": 58.62
+    },
+    "dem_builder_node": {
+      "pid": 2618244,
+      "rss_start_mib": 50.16,
+      "rss_end_mib": 77.82,
+      "rss_max_mib": 77.82,
+      "rss_delta_mib": 27.66,
+      "stat_rss_span_mib": 27.66,
+      "cpu_avg_pct_1core": 20.8
+    },
+    "fuser_node": {
+      "pid": 2618245,
+      "rss_start_mib": 31.25,
+      "rss_end_mib": 44.41,
+      "rss_max_mib": 44.41,
+      "rss_delta_mib": 13.17,
+      "stat_rss_span_mib": 13.17,
+      "cpu_avg_pct_1core": 6.68
+    },
+    "trn_node": {
+      "pid": 2618246,
+      "rss_start_mib": 67.35,
+      "rss_end_mib": 67.86,
+      "rss_max_mib": 67.86,
+      "rss_delta_mib": 0.51,
+      "stat_rss_span_mib": 0.51,
+      "cpu_avg_pct_1core": 3.77
+    },
+    "terramechanic_odometry": {
+      "pid": 2618242,
+      "rss_start_mib": 71.75,
+      "rss_end_mib": 72.25,
+      "rss_max_mib": 72.25,
+      "rss_delta_mib": 0.5,
+      "stat_rss_span_mib": 0.5,
+      "cpu_avg_pct_1core": 36.59
+    }
+  },
+  "C_steer_rev_180s": {
+    "supervisor_recorder": {
+      "pid": 2632770,
+      "rss_start_mib": 72.54,
+      "rss_end_mib": 73.07,
+      "rss_max_mib": 73.07,
+      "rss_delta_mib": 0.54,
+      "stat_rss_span_mib": 0.54,
+      "cpu_avg_pct_1core": 60.19
+    },
+    "dem_builder_node": {
+      "pid": 2632236,
+      "rss_start_mib": 50.18,
+      "rss_end_mib": 78.71,
+      "rss_max_mib": 78.71,
+      "rss_delta_mib": 28.54,
+      "stat_rss_span_mib": 28.54,
+      "cpu_avg_pct_1core": 21.07
+    },
+    "fuser_node": {
+      "pid": 2632237,
+      "rss_start_mib": 31.77,
+      "rss_end_mib": 45.93,
+      "rss_max_mib": 45.93,
+      "rss_delta_mib": 14.17,
+      "stat_rss_span_mib": 14.17,
+      "cpu_avg_pct_1core": 8.99
+    },
+    "trn_node": {
+      "pid": 2632238,
+      "rss_start_mib": 67.29,
+      "rss_end_mib": 67.8,
+      "rss_max_mib": 67.8,
+      "rss_delta_mib": 0.52,
+      "stat_rss_span_mib": 0.52,
+      "cpu_avg_pct_1core": 4.24
+    },
+    "terramechanic_odometry": {
+      "pid": 2632234,
+      "rss_start_mib": 71.79,
+      "rss_end_mib": 72.34,
+      "rss_max_mib": 72.34,
+      "rss_delta_mib": 0.55,
+      "stat_rss_span_mib": 0.55,
+      "cpu_avg_pct_1core": 37.32
+    }
+  },
+  "D_start_stop_180s": {
+    "supervisor_recorder": {
+      "pid": 2646818,
+      "rss_start_mib": 72.56,
+      "rss_end_mib": 73.12,
+      "rss_max_mib": 73.12,
+      "rss_delta_mib": 0.56,
+      "stat_rss_span_mib": 0.56,
+      "cpu_avg_pct_1core": 57.93
+    },
+    "dem_builder_node": {
+      "pid": 2646001,
+      "rss_start_mib": 50.2,
+      "rss_end_mib": 79.39,
+      "rss_max_mib": 79.39,
+      "rss_delta_mib": 29.19,
+      "stat_rss_span_mib": 29.19,
+      "cpu_avg_pct_1core": 21.08
+    },
+    "fuser_node": {
+      "pid": 2646002,
+      "rss_start_mib": 31.13,
+      "rss_end_mib": 43.43,
+      "rss_max_mib": 43.43,
+      "rss_delta_mib": 12.3,
+      "stat_rss_span_mib": 12.3,
+      "cpu_avg_pct_1core": 6.13
+    },
+    "trn_node": {
+      "pid": 2646003,
+      "rss_start_mib": 68.9,
+      "rss_end_mib": 68.93,
+      "rss_max_mib": 68.93,
+      "rss_delta_mib": 0.03,
+      "stat_rss_span_mib": 0.03,
+      "cpu_avg_pct_1core": 3.68
+    },
+    "terramechanic_odometry": {
+      "pid": 2645999,
+      "rss_start_mib": 71.86,
+      "rss_end_mib": 71.49,
+      "rss_max_mib": 72.36,
+      "rss_delta_mib": -0.38,
+      "stat_rss_span_mib": 0.87,
+      "cpu_avg_pct_1core": 36.08
+    }
+  },
+  "E_mixed_600s": {
+    "supervisor_recorder": {
+      "pid": 2661688,
+      "rss_start_mib": 72.08,
+      "rss_end_mib": 73.59,
+      "rss_max_mib": 73.83,
+      "rss_delta_mib": 1.51,
+      "stat_rss_span_mib": 1.51,
+      "cpu_avg_pct_1core": 60.59
+    },
+    "dem_builder_node": {
+      "pid": 2661128,
+      "rss_start_mib": 50.35,
+      "rss_end_mib": 81.52,
+      "rss_max_mib": 81.62,
+      "rss_delta_mib": 31.17,
+      "stat_rss_span_mib": 31.17,
+      "cpu_avg_pct_1core": 21.29
+    },
+    "fuser_node": {
+      "pid": 2661129,
+      "rss_start_mib": 31.77,
+      "rss_end_mib": 52.47,
+      "rss_max_mib": 52.47,
+      "rss_delta_mib": 20.71,
+      "stat_rss_span_mib": 20.71,
+      "cpu_avg_pct_1core": 7.97
+    },
+    "trn_node": {
+      "pid": 2661130,
+      "rss_start_mib": 67.21,
+      "rss_end_mib": 68.89,
+      "rss_max_mib": 68.89,
+      "rss_delta_mib": 1.68,
+      "stat_rss_span_mib": 1.68,
+      "cpu_avg_pct_1core": 3.86
+    },
+    "terramechanic_odometry": {
+      "pid": 2661126,
+      "rss_start_mib": 71.07,
+      "rss_end_mib": 70.98,
+      "rss_max_mib": 71.57,
+      "rss_delta_mib": -0.09,
+      "stat_rss_span_mib": 0.69,
+      "cpu_avg_pct_1core": 36.97
+    }
+  },
+  "F_mixed_repeat_600s": {
+    "supervisor_recorder": {
+      "pid": 2701848,
+      "rss_start_mib": 72.45,
+      "rss_end_mib": 73.86,
+      "rss_max_mib": 74.1,
+      "rss_delta_mib": 1.41,
+      "stat_rss_span_mib": 1.41,
+      "cpu_avg_pct_1core": 64.2
+    },
+    "dem_builder_node": {
+      "pid": 2701336,
+      "rss_start_mib": 50.61,
+      "rss_end_mib": 81.17,
+      "rss_max_mib": 83.11,
+      "rss_delta_mib": 30.56,
+      "stat_rss_span_mib": 30.56,
+      "cpu_avg_pct_1core": 21.25
+    },
+    "fuser_node": {
+      "pid": 2701337,
+      "rss_start_mib": 31.44,
+      "rss_end_mib": 53.91,
+      "rss_max_mib": 53.91,
+      "rss_delta_mib": 22.47,
+      "stat_rss_span_mib": 22.47,
+      "cpu_avg_pct_1core": 9.58
+    },
+    "trn_node": {
+      "pid": 2701338,
+      "rss_start_mib": 67.3,
+      "rss_end_mib": 68.98,
+      "rss_max_mib": 68.98,
+      "rss_delta_mib": 1.68,
+      "stat_rss_span_mib": 1.68,
+      "cpu_avg_pct_1core": 3.84
+    },
+    "terramechanic_odometry": {
+      "pid": 2701334,
+      "rss_start_mib": 70.84,
+      "rss_end_mib": 70.88,
+      "rss_max_mib": 71.46,
+      "rss_delta_mib": 0.03,
+      "stat_rss_span_mib": 0.63,
+      "cpu_avg_pct_1core": 36.56
+    }
+  },
+  "G_wide_explore_300s": {
+    "supervisor_recorder": {
+      "pid": 2743252,
+      "rss_start_mib": 72.4,
+      "rss_end_mib": 72.14,
+      "rss_max_mib": 72.99,
+      "rss_delta_mib": -0.26,
+      "stat_rss_span_mib": 0.07,
+      "cpu_avg_pct_1core": 64.33
+    },
+    "dem_builder_node": {
+      "pid": 2742532,
+      "rss_start_mib": 51.32,
+      "rss_end_mib": 83.22,
+      "rss_max_mib": 84.05,
+      "rss_delta_mib": 31.91,
+      "stat_rss_span_mib": 19.39,
+      "cpu_avg_pct_1core": 21.54
+    },
+    "fuser_node": {
+      "pid": 2742533,
+      "rss_start_mib": 30.84,
+      "rss_end_mib": 48.42,
+      "rss_max_mib": 48.99,
+      "rss_delta_mib": 17.58,
+      "stat_rss_span_mib": 0.02,
+      "cpu_avg_pct_1core": 12.87
+    },
+    "trn_node": {
+      "pid": 2742534,
+      "rss_start_mib": 67.29,
+      "rss_end_mib": 67.85,
+      "rss_max_mib": 67.85,
+      "rss_delta_mib": 0.55,
+      "stat_rss_span_mib": 0.04,
+      "cpu_avg_pct_1core": 5.03
+    },
+    "terramechanic_odometry": {
+      "pid": 2742530,
+      "rss_start_mib": 71.82,
+      "rss_end_mib": 71.55,
+      "rss_max_mib": 72.38,
+      "rss_delta_mib": -0.27,
+      "stat_rss_span_mib": 0.02,
+      "cpu_avg_pct_1core": 37.2
+    }
+  }
+}

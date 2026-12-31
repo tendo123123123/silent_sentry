@@ -1,0 +1,4 @@
+run,term,sim_s,last_phase,gt_x,gt_y,gt_z,map_x,map_y,cmd_v,cmd_w,gt_pitch_deg,gt_roll_deg,tail_max_pitch_deg,tail_max_roll_deg,tail_max_bl_rad_s,tail_max_br_rad_s,tail_max_fl_rad_s,tail_max_fr_rad_s,slip_ratio_last,stall_active_last
+T23_unseen_w_arc_420s,immobilized,57.23,leg_w_init,15.749,0.252,8.365,16.504,-0.365,0.42,0.0,-3.42,-10.15,3.94,10.19,2.4,2.4,2.392,2.373,0.95,True
+T23_unseen_nw_fig8_480s,oscillating_no_progress,139.2,arc_r_nnw,-35.43,3.315,8.692,-35.156,4.32,0.42,-0.09,0.05,-1.32,2.11,1.92,2.228,2.572,2.448,2.622,0.85,True
+T23_unseen_nw_long_540s,oscillating_no_progress,330.68,arc_r_nw,-12.812,14.112,7.816,-12.238,14.088,0.42,-0.07,12.88,-8.93,13.22,8.93,2.266,2.534,2.33,2.528,0.335,False

@@ -1,0 +1,49 @@
+{
+  "total_runs": 24,
+  "total_trn_matched": 1287,
+  "total_trn_unmatched": 0,
+  "group_b_waypoints": {
+    "total": 15,
+    "succeeded": 14,
+    "phys_le_1m": 5,
+    "phys_le_2m": 11,
+    "succ_and_phys_le_2m": 11
+  },
+  "group_c_waypoints": {
+    "total": 10,
+    "succeeded": 7,
+    "phys_le_1m": 2,
+    "phys_le_2m": 6,
+    "succ_and_phys_le_2m": 6
+  },
+  "group_f_unseen_waypoints": {
+    "total": 9,
+    "succeeded": 9,
+    "phys_le_1m": 3,
+    "phys_le_2m": 8,
+    "succ_and_phys_le_2m": 8
+  },
+  "all_continuous_waypoints": {
+    "total": 34,
+    "succeeded": 30,
+    "phys_le_1m": 10,
+    "phys_le_2m": 25,
+    "succ_and_phys_le_2m": 25
+  },
+  "geofence_gt_footprint_violations_total": 0,
+  "geofence_est_footprint_violations_total": 0,
+  "obstacle_contact_hits_total": 0,
+  "normal_stops_verified": 17,
+  "total_stop_sessions": 20,
+  "fallback_invoked_sessions": 3,
+  "post_term_dispatches_total": 0,
+  "tf_conflicts_total": 0,
+  "regression_totals": {
+    "tests": 288,
+    "passed": 288,
+    "failed": 0,
+    "skipped": 0,
+    "gtest_subtotal": 65,
+    "pytest_subtotal": 223
+  }
+}

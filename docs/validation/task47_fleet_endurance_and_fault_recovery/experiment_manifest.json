@@ -1,0 +1,11 @@
+{
+  "task": "Task 47 \u2014 Silent Sentry three-robot endurance and fault recovery",
+  "baseline_commit": "127fe9e81b7a0fe4260feb158d80d125c66f210c",
+  "m1_commit": "e8467354e4bd4445c5d297f86976d3c396d0f59b",
+  "runs": [
+    "T47_all_20261227T085621Z",
+    "T47_endurance_20261227T090924Z"
+  ],
+  "localization_profile": "task24",
+  "zero_delta_debounce_s": 0.1
+}

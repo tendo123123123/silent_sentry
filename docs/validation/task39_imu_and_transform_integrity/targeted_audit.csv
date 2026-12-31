@@ -1,0 +1,11 @@
+finding_id,finding,status,evidence
+P0.1,Task 38 IMU totals = 6048 raw / 2993 dup / 3055 unique,CONFIRMED,"raw=6048, dup=2993, uniq=3055"
+P0.2,MovingAuditNode uses BEST_EFFORT depth 40 with timestamps only,CONFIRMED,"task38_moving_campaign.py: sq depth=40 BEST_EFFORT, self.imu_ns.append(ns)"
+P0.3,Fuser subscribes /imu/data_filtered; SensorFreshnessState rejects dt==0,CONFIRMED,fuser_node.cpp subscribes /imu/data_filtered; fuser_stats.hpp dt==0.0 -> REJECTED_DUPLICATE_TIME
+P0.4,Task 38 rotational TF diff uses fixed 30 ms window on odom->base_footprint,CONFIRMED,"task38_moving_campaign.py: bisect_right(obf_ts, ns + 30_000_000) - 1"
+P0.5,Task 38 settling timeout continues into motion loop,CONFIRMED,task38_moving_campaign.py: no abort when settled_ok is False before MovingAuditNode
+P0.6,check_pose_settled accepts 5 invalid cases,CONFIRMED,"{""missing_recv_wall_s"": true, ""future_recv_wall_s"": true, ""dup_source_timestamps"": true, ""entity_id_change"": true, ""non_finite_z"": true}"
+P0.7,Task 38 discards vgm.valid/vab.valid and zeros confusion=None,CONFIRMED,task38_moving_campaign.py checks only va.valid and vb.valid; uses else 0 on None
+P0.8,M3_reverse 1-cell discrepancy lacks point-level causal reconstruction,CONFIRMED,"mode_a_disagree=1, mode_b_disagree=0, earlier_group_files=False"
+P0.9,Task 38 saves only last-group arrays,CONFIRMED,task38_moving_campaign.py: if gi == len(matched_ns) - 1
+P0.10,Scan rate from matched groups; latency from observer recv wall times,CONFIRMED,task38_moving_campaign.py: _rate_hz(matched_ns) & costmap.recv_wall_s - scan.recv_wall_s

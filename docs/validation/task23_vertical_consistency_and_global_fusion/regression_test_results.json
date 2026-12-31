@@ -1,0 +1,23 @@
+{
+  "task": "task23_vertical_consistency_and_global_fusion",
+  "ros_domain_id": 99,
+  "baseline_task22_true_unique_tests": 216,
+  "baseline_task22_note": "Task 22 reported 218 by counting 2 bot_navigation CTest wrappers inside unique tests (11 unique GTests + 2 wrappers = 13).",
+  "total_unique_tests": 224,
+  "total_ctest_wrappers_excluded": 7,
+  "delta_vs_task22_true_unique": 8,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {"package": "ugv_estimation", "runner": "gtest", "unique_passed": 20, "ctest_wrappers": 2, "failed": 0, "skipped": 0, "delta": "+1 (PartialTrnDimensions)"},
+    {"package": "ugv_local_dem", "runner": "gtest", "unique_passed": 14, "ctest_wrappers": 1, "failed": 0, "skipped": 0, "delta": "+4 (overflow, datum shift, reset, uphill/downhill/rev)"},
+    {"package": "ugv_obstacle", "runner": "gtest", "unique_passed": 6, "ctest_wrappers": 1, "failed": 0, "skipped": 0},
+    {"package": "ugv_trn", "runner": "gtest", "unique_passed": 13, "ctest_wrappers": 1, "failed": 0, "skipped": 0},
+    {"package": "bot_navigation", "runner": "gtest", "unique_passed": 11, "ctest_wrappers": 2, "failed": 0, "skipped": 0, "note": "8 APFTest + 3 AckermannAvoidance"},
+    {"package": "sim_test_supervisor", "runner": "pytest", "unique_passed": 75, "failed": 0, "skipped": 0, "delta": "+3 (test_launch_profiles.py)"},
+    {"package": "sblp_planner", "runner": "pytest", "unique_passed": 48, "failed": 0, "skipped": 0},
+    {"package": "silent_sentry_eval", "runner": "pytest", "unique_passed": 24, "failed": 0, "skipped": 0},
+    {"package": "silent_sentry_recorder", "runner": "pytest", "unique_passed": 13, "failed": 0, "skipped": 0}
+  ]
+}

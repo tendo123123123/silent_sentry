@@ -1,0 +1,10 @@
+interface,scope,owner,notes
+/clock,global_shared,fleet_clock_bridge,independent process; 1 publisher; survives alpha/beta/gamma removal
+"/{bot}/tf, /{bot}/tf_static",per_robot_isolated,"rsp,bridge,fuser,trn",direct per-robot observer subscriptions
+"/{bot}/imu, /{bot}/imu/data_filtered",per_robot_isolated,"bridge,madgwick",0 post-despawn native IMU leaks
+"/{bot}/scan, /scan/points, /scan/obstacles",per_robot_isolated,"bridge,ugv_obstacle",0 cross-talk
+"/{bot}/joint_states, /controller_manager",per_robot_isolated,ros2_control+Emcon,bot_name-scoped gz-transport
+"/{bot}/terramechanic_odom, /odometry/filtered",per_robot_isolated,"terra,fuser","task24, zero_delta_debounce_s=0.10"
+"/{bot}/cmd_vel, /navigate_to_pose",per_robot_isolated,Nav2,exactly 1 permanent cmd_vel publisher
+/{bot}/sblp/*,per_robot_isolated,sblp_goal_generator,/** root key unwrapped safely
+cyclonedds,shared_middleware,rmw_cyclonedds_cpp,MaxAutoParticipantIndex=400 on lo

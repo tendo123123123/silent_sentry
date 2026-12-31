@@ -1,0 +1,116 @@
+{
+  "positive_sand_drop": {
+    "name": "t33_contact_pos",
+    "pose": [
+      0.0,
+      0.0,
+      7.85
+    ],
+    "static": false,
+    "spawned": true,
+    "topic_advertised": true,
+    "bytes": 861913,
+    "contact_blocks": 261,
+    "terrain_hits": 261,
+    "sample_lines": [
+      "header {",
+      "stamp {",
+      "sec: 152991",
+      "nsec: 250000000",
+      "}",
+      "}",
+      "contact {",
+      "header {",
+      "stamp {",
+      "sec: 152991",
+      "nsec: 250000000",
+      "}",
+      "}",
+      "collision1 {",
+      "id: 6330",
+      "name: \"t33_contact_pos::link::col\"",
+      "}",
+      "collision2 {",
+      "id: 7",
+      "name: \"terrain_with_vegetation::terrain_with_vegetation_link::terrain_with_vegetation_collision\"",
+      "}",
+      "position {",
+      "x: 0.20006691490431355",
+      "y: 0.0057032471925387209",
+      "z: 7.1647819014204011",
+      "}",
+      "position {",
+      "x: -0.19952608935065658",
+      "y: 0.0056904234377785409",
+      "z: 7.1467445458864916"
+    ],
+    "collision_names_seen": [
+      "name: \"terrain_with_vegetation::terrain_with_vegetation_link::terrain_with_vegetation_collision\""
+    ]
+  },
+  "negative_hover": {
+    "name": "t33_contact_neg",
+    "pose": [
+      0.0,
+      0.0,
+      9.5
+    ],
+    "static": true,
+    "spawned": true,
+    "topic_advertised": true,
+    "bytes": 0,
+    "contact_blocks": 0,
+    "terrain_hits": 0,
+    "sample_lines": [],
+    "collision_names_seen": []
+  },
+  "natural_succulent_drop": {
+    "name": "t33_contact_succulent",
+    "pose": [
+      16.29,
+      0.86,
+      8.85
+    ],
+    "static": false,
+    "spawned": true,
+    "topic_advertised": true,
+    "bytes": 977155,
+    "contact_blocks": 218,
+    "terrain_hits": 218,
+    "sample_lines": [
+      "header {",
+      "stamp {",
+      "sec: 153003",
+      "nsec: 910000000",
+      "}",
+      "}",
+      "contact {",
+      "header {",
+      "stamp {",
+      "sec: 153003",
+      "nsec: 910000000",
+      "}",
+      "}",
+      "collision1 {",
+      "id: 6340",
+      "name: \"t33_contact_succulent::link::col\"",
+      "}",
+      "collision2 {",
+      "id: 7",
+      "name: \"terrain_with_vegetation::terrain_with_vegetation_link::terrain_with_vegetation_collision\"",
+      "}",
+      "position {",
+      "x: 16.060011301375802",
+      "y: 1.0063939025946687",
+      "z: 8.0300423021434817",
+      "}",
+      "position {",
+      "x: 16.007169079204232",
+      "y: 1.0135393470394871",
+      "z: 8.0265440963481467"
+    ],
+    "collision_names_seen": [
+      "name: \"terrain_with_vegetation::terrain_with_vegetation_link::terrain_with_vegetation_collision\""
+    ]
+  }
+}

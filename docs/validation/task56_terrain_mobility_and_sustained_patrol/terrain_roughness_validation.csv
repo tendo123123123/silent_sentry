@@ -1,0 +1,10 @@
+surface,raw_std_3m_m,detrended_rms_3m_m,pass
+smooth_plane_0deg,0.0,0.0,True
+smooth_plane_10deg,0.14397,0.0,True
+smooth_plane_20deg,0.29718,0.0,True
+smooth_plane_22deg,0.32989,0.0,True
+smooth_plane_22.5deg,0.3382,0.0,True
+smooth_plane_25deg,0.38074,0.0,True
+P06_vsteep_22.5,0.33822,0.003376,True
+P10_rough_22.0,0.33129,0.019956,True
+P07_boundary_25.8,0.39371,0.014158,True

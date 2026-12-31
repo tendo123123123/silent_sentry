@@ -1,0 +1,440 @@
+{
+  "verifier": "task55_replay_v14.py (v14)",
+  "sessions": [
+    {
+      "grp": "W3",
+      "variant": "baseline",
+      "ok": false,
+      "verifier": "task55_replay_v14.py (v14)",
+      "run_dir": "W3_baseline",
+      "errors": [
+        "beta:final_stop_not_verified",
+        "gamma:recovery_succeeded_missing_anchor"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 3,
+          "poses": 36451
+        },
+        "beta": {
+          "ok": false,
+          "errors": [
+            "final_stop_not_verified"
+          ],
+          "actions": 12,
+          "poses": 36320
+        },
+        "gamma": {
+          "ok": false,
+          "errors": [
+            "recovery_succeeded_missing_anchor"
+          ],
+          "actions": 12,
+          "poses": 35960
+        }
+      }
+    },
+    {
+      "grp": "W4",
+      "variant": "baseline",
+      "ok": true,
+      "verifier": "task55_replay_v14.py (v14)",
+      "run_dir": "W4_baseline",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 7,
+          "poses": 39512
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 2,
+          "poses": 39386
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 4,
+          "poses": 39242
+        }
+      }
+    },
+    {
+      "grp": "W4",
+      "variant": "tasblp",
+      "ok": false,
+      "verifier": "task55_replay_v14.py (v14)",
+      "run_dir": "W4_tasblp",
+      "errors": [
+        "beta:final_stop_not_verified"
+      ],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 6,
+          "poses": 44712
+        },
+        "beta": {
+          "ok": false,
+          "errors": [
+            "final_stop_not_verified"
+          ],
+          "actions": 10,
+          "poses": 42087
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 9,
+          "poses": 39016
+        }
+      }
+    },
+    {
+      "grp": "W5",
+      "variant": "tasblp",
+      "ok": true,
+      "verifier": "task55_replay_v14.py (v14)",
+      "run_dir": "W5_tasblp",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 1,
+          "poses": 71197
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 15,
+          "poses": 68793
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 5,
+          "poses": 68373
+        }
+      }
+    },
+    {
+      "grp": "F1_w5beta",
+      "variant": "baseline",
+      "ok": true,
+      "verifier": "task55_replay_v14.py (v14)",
+      "run_dir": "F1_w5beta_baseline",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 3,
+          "poses": 9801
+        }
+      }
+    },
+    {
+      "grp": "F1_w5beta",
+      "variant": "tasblp",
+      "ok": true,
+      "verifier": "task55_replay_v14.py (v14)",
+      "run_dir": "F1_w5beta_tasblp",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 2,
+          "poses": 9810
+        }
+      }
+    },
+    {
+      "grp": "W2",
+      "variant": "baseline",
+      "ok": true,
+      "verifier": "task55_replay_v14.py (v14)",
+      "run_dir": "W2_baseline",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 8,
+          "poses": 38945
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 3,
+          "poses": 38812
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 9,
+          "poses": 38667
+        }
+      }
+    },
+    {
+      "grp": "W2",
+      "variant": "tasblp",
+      "ok": true,
+      "verifier": "task55_replay_v14.py (v14)",
+      "run_dir": "W2_tasblp",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 8,
+          "poses": 36767
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 15,
+          "poses": 36398
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 11,
+          "poses": 34334
+        }
+      }
+    },
+    {
+      "grp": "W3",
+      "variant": "tasblp",
+      "ok": true,
+      "verifier": "task55_replay_v14.py (v14)",
+      "run_dir": "W3_tasblp",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 2,
+          "poses": 34915
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 2,
+          "poses": 34778
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 12,
+          "poses": 34631
+        }
+      }
+    },
+    {
+      "grp": "H1",
+      "variant": "baseline",
+      "ok": true,
+      "verifier": "task55_replay_v14.py (v14)",
+      "run_dir": "H1_baseline",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 11,
+          "poses": 35077
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 9,
+          "poses": 34954
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 7,
+          "poses": 34812
+        }
+      }
+    },
+    {
+      "grp": "H1",
+      "variant": "tasblp",
+      "ok": true,
+      "verifier": "task55_replay_v14.py (v14)",
+      "run_dir": "H1_tasblp",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 7,
+          "poses": 41215
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 13,
+          "poses": 38550
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 6,
+          "poses": 35911
+        }
+      }
+    },
+    {
+      "grp": "H2",
+      "variant": "baseline",
+      "ok": true,
+      "verifier": "task55_replay_v14.py (v14)",
+      "run_dir": "H2_baseline",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 8,
+          "poses": 39134
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 5,
+          "poses": 38987
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 5,
+          "poses": 38838
+        }
+      }
+    },
+    {
+      "grp": "H2",
+      "variant": "tasblp",
+      "ok": true,
+      "verifier": "task55_replay_v14.py (v14)",
+      "run_dir": "H2_tasblp",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 5,
+          "poses": 39134
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 6,
+          "poses": 38939
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 2,
+          "poses": 38789
+        }
+      }
+    },
+    {
+      "grp": "H3",
+      "variant": "baseline",
+      "ok": true,
+      "verifier": "task55_replay_v14.py (v14)",
+      "run_dir": "H3_baseline",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 5,
+          "poses": 34640
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 7,
+          "poses": 34496
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 10,
+          "poses": 34345
+        }
+      }
+    },
+    {
+      "grp": "H3",
+      "variant": "tasblp",
+      "ok": true,
+      "verifier": "task55_replay_v14.py (v14)",
+      "run_dir": "H3_tasblp",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 3,
+          "poses": 41712
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 9,
+          "poses": 39313
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 7,
+          "poses": 39160
+        }
+      }
+    },
+    {
+      "grp": "S0",
+      "variant": "tasblp",
+      "ok": true,
+      "verifier": "task55_replay_v14.py (v14)",
+      "run_dir": "S0_tasblp",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 4,
+          "poses": 8212
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 1,
+          "poses": 8083
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 2,
+          "poses": 7945
+        }
+      }
+    }
+  ]
+}

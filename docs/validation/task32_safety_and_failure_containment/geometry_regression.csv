@@ -1,0 +1,11 @@
+case,valid,intersects,exact_min_dist_m,reason
+counterexample_0p68_0,True,True,0.0,b_vertex_in_a
+separated,True,False,3.0,separated
+edge_contact,True,True,0.0,a_vertex_in_b
+corner_contact,True,True,0.0,a_vertex_in_b
+edge_cross_no_corner,True,True,0.0,edge_intersection
+obs_inside_vehicle,True,True,0.0,b_vertex_in_a
+vehicle_inside_obs,True,True,0.0,a_vertex_in_b
+rotated_intersect,True,True,0.0,b_vertex_in_a
+small_pos_clearance,True,False,0.05,separated
+degenerate,False,,,degenerate_or_non_finite

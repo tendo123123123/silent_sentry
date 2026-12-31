@@ -1,0 +1,202 @@
+{
+  "task15_10phase": {
+    "termination_reason": "completed",
+    "terminated_normally": true,
+    "direction_reversals_seen": 1,
+    "cleanup": {
+      "zero_cmd_attempts": 8,
+      "zero_cmd_successes": 8,
+      "zero_cmd_failures": 0,
+      "cleanup_errors": []
+    },
+    "wheel_stop": {
+      "verified": true,
+      "status": "verified_stopped",
+      "detail": "settled in 0.100s; final |wheel_vel|=0.0000 rad/s across 40 fresh samples",
+      "stop_cmd_wall_s": 429290.638841029,
+      "stop_cmd_sim_s": 23483.08,
+      "initial_max_wheel_vel_rad_s": 0.054705292846990536,
+      "settling_duration_s": 0.09999999999854481,
+      "first_stationary_sim_s": 23483.18,
+      "final_residual_wheel_vel_rad_s": 1.6731907772410599e-06,
+      "stop_timeout_s": 4.0,
+      "fresh_samples": 40,
+      "consecutive_stationary_samples": 19
+    }
+  },
+  "A_stationary_300s": {
+    "termination_reason": "completed",
+    "terminated_normally": true,
+    "direction_reversals_seen": 0,
+    "cleanup": {
+      "zero_cmd_attempts": 8,
+      "zero_cmd_successes": 8,
+      "zero_cmd_failures": 0,
+      "cleanup_errors": []
+    },
+    "wheel_stop": {
+      "verified": true,
+      "status": "verified_stopped",
+      "detail": "settled in 0.100s; final |wheel_vel|=0.0000 rad/s across 40 fresh samples",
+      "stop_cmd_wall_s": 429627.983314359,
+      "stop_cmd_sim_s": 23819.95,
+      "initial_max_wheel_vel_rad_s": 3.532917983344741e-06,
+      "settling_duration_s": 0.09999999999854481,
+      "first_stationary_sim_s": 23820.05,
+      "final_residual_wheel_vel_rad_s": 3.532917983344741e-06,
+      "stop_timeout_s": 4.0,
+      "fresh_samples": 40,
+      "consecutive_stationary_samples": 40
+    }
+  },
+  "B_low_speed_180s": {
+    "termination_reason": "completed",
+    "terminated_normally": true,
+    "direction_reversals_seen": 0,
+    "cleanup": {
+      "zero_cmd_attempts": 8,
+      "zero_cmd_successes": 8,
+      "zero_cmd_failures": 0,
+      "cleanup_errors": []
+    },
+    "wheel_stop": {
+      "verified": false,
+      "status": "stop_verification_timeout",
+      "detail": "wheels not stationary before 4.00s timeout (final |wheel_vel|=0.5020 rad/s)",
+      "stop_cmd_wall_s": 429860.228983011,
+      "stop_cmd_sim_s": 24051.63,
+      "initial_max_wheel_vel_rad_s": 0.502013874004521,
+      "settling_duration_s": null,
+      "first_stationary_sim_s": null,
+      "final_residual_wheel_vel_rad_s": 0.502013869386511,
+      "stop_timeout_s": 4.0,
+      "fresh_samples": 39,
+      "consecutive_stationary_samples": 0
+    }
+  },
+  "C_steer_rev_180s": {
+    "termination_reason": "completed",
+    "terminated_normally": true,
+    "direction_reversals_seen": 15,
+    "cleanup": {
+      "zero_cmd_attempts": 8,
+      "zero_cmd_successes": 8,
+      "zero_cmd_failures": 0,
+      "cleanup_errors": []
+    },
+    "wheel_stop": {
+      "verified": true,
+      "status": "verified_stopped",
+      "detail": "settled in 0.100s; final |wheel_vel|=0.0000 rad/s across 40 fresh samples",
+      "stop_cmd_wall_s": 430077.578692459,
+      "stop_cmd_sim_s": 24268.51,
+      "initial_max_wheel_vel_rad_s": 0.03604878549992818,
+      "settling_duration_s": 0.10000000000218279,
+      "first_stationary_sim_s": 24268.61,
+      "final_residual_wheel_vel_rad_s": 2.4757717766314463e-06,
+      "stop_timeout_s": 4.0,
+      "fresh_samples": 40,
+      "consecutive_stationary_samples": 40
+    }
+  },
+  "D_start_stop_180s": {
+    "termination_reason": "completed",
+    "terminated_normally": true,
+    "direction_reversals_seen": 0,
+    "cleanup": {
+      "zero_cmd_attempts": 8,
+      "zero_cmd_successes": 8,
+      "zero_cmd_failures": 0,
+      "cleanup_errors": []
+    },
+    "wheel_stop": {
+      "verified": true,
+      "status": "verified_stopped",
+      "detail": "settled in 0.100s; final |wheel_vel|=0.0000 rad/s across 40 fresh samples",
+      "stop_cmd_wall_s": 430294.957661218,
+      "stop_cmd_sim_s": 24485.42,
+      "initial_max_wheel_vel_rad_s": 2.517495390036233e-06,
+      "settling_duration_s": 0.10000000000218279,
+      "first_stationary_sim_s": 24485.52,
+      "final_residual_wheel_vel_rad_s": 2.517495390036233e-06,
+      "stop_timeout_s": 4.0,
+      "fresh_samples": 40,
+      "consecutive_stationary_samples": 40
+    }
+  },
+  "E_mixed_600s": {
+    "termination_reason": "completed",
+    "terminated_normally": true,
+    "direction_reversals_seen": 18,
+    "cleanup": {
+      "zero_cmd_attempts": 8,
+      "zero_cmd_successes": 8,
+      "zero_cmd_failures": 0,
+      "cleanup_errors": []
+    },
+    "wheel_stop": {
+      "verified": true,
+      "status": "verified_stopped",
+      "detail": "settled in 0.110s; final |wheel_vel|=0.0000 rad/s across 40 fresh samples",
+      "stop_cmd_wall_s": 430949.36673661,
+      "stop_cmd_sim_s": 25139.32,
+      "initial_max_wheel_vel_rad_s": 0.05756264174237085,
+      "settling_duration_s": 0.11000000000058208,
+      "first_stationary_sim_s": 25139.43,
+      "final_residual_wheel_vel_rad_s": 3.94126260122414e-06,
+      "stop_timeout_s": 4.0,
+      "fresh_samples": 40,
+      "consecutive_stationary_samples": 19
+    }
+  },
+  "F_mixed_repeat_600s": {
+    "termination_reason": "completed",
+    "terminated_normally": true,
+    "direction_reversals_seen": 18,
+    "cleanup": {
+      "zero_cmd_attempts": 8,
+      "zero_cmd_successes": 8,
+      "zero_cmd_failures": 0,
+      "cleanup_errors": []
+    },
+    "wheel_stop": {
+      "verified": true,
+      "status": "verified_stopped",
+      "detail": "settled in 0.100s; final |wheel_vel|=0.0274 rad/s across 40 fresh samples",
+      "stop_cmd_wall_s": 431586.873336282,
+      "stop_cmd_sim_s": 25776.36,
+      "initial_max_wheel_vel_rad_s": 0.032474788714632344,
+      "settling_duration_s": 0.09999999999854481,
+      "first_stationary_sim_s": 25776.46,
+      "final_residual_wheel_vel_rad_s": 0.02738921624839725,
+      "stop_timeout_s": 4.0,
+      "fresh_samples": 40,
+      "consecutive_stationary_samples": 40
+    }
+  },
+  "G_wide_explore_300s": {
+    "termination_reason": "immobilized",
+    "terminated_normally": false,
+    "direction_reversals_seen": 0,
+    "cleanup": {
+      "zero_cmd_attempts": 8,
+      "zero_cmd_successes": 8,
+      "zero_cmd_failures": 0,
+      "cleanup_errors": []
+    },
+    "wheel_stop": {
+      "verified": false,
+      "status": "stop_verification_timeout",
+      "detail": "wheels not stationary before 4.00s timeout (final |wheel_vel|=2.5478 rad/s)",
+      "stop_cmd_wall_s": 431838.588874351,
+      "stop_cmd_sim_s": 26027.59,
+      "initial_max_wheel_vel_rad_s": 2.547833294192491,
+      "settling_duration_s": null,
+      "first_stationary_sim_s": null,
+      "final_residual_wheel_vel_rad_s": 2.547755028528411,
+      "stop_timeout_s": 4.0,
+      "fresh_samples": 39,
+      "consecutive_stationary_samples": 0
+    }
+  }
+}

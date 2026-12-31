@@ -1,0 +1,13 @@
+{
+  "localization_profile": "task24",
+  "use_local_elevation": true,
+  "use_height_gate_post_align": true,
+  "height_min_m": -3.0,
+  "height_max_m": 3.0,
+  "rolling_dist_m": 10.0,
+  "use_trn_z_prior": false,
+  "use_trn_yaw_prior": true,
+  "align_trn_rp_to_ahrs": true,
+  "behavior_server_cmd_vel_remap": "cmd_vel_nav",
+  "xy_goal_tolerance_m": 2.0
+}

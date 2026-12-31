@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "code_commit": "4bee2c6567602afc7e1b289451970133425efffe",
+  "baseline_commit": "4bda5328f2c9d34df3dd13a9a4ba732667e8337c",
+  "sessions_total": 16,
+  "controlled_traversals": 24,
+  "aggregate_fleet_cmp": {
+    "baseline": {
+      "sessions": 6,
+      "stoch_n": 111,
+      "stoch_suc": 68,
+      "stoch_ab": 32,
+      "stoch_can": 11,
+      "stoch_s2": 49,
+      "stoch_s1": 13,
+      "rec_n": 16,
+      "rec_suc": 1,
+      "dur3": 1076.22,
+      "mw": 3125.29,
+      "cross": 0,
+      "sv": 0,
+      "emcon_rt": 0,
+      "sh_bots": 7,
+      "path_m": 1395.969,
+      "moving_s": 3893.0399999999995,
+      "stops_ok": 17,
+      "bots_total": 18
+    },
+    "tasblp": {
+      "sessions": 7,
+      "stoch_n": 134,
+      "stoch_suc": 85,
+      "stoch_ab": 41,
+      "stoch_can": 8,
+      "stoch_s2": 66,
+      "stoch_s1": 21,
+      "rec_n": 20,
+      "rec_suc": 0,
+      "dur3": 1966.5499999999997,
+      "mw": 4800.0,
+      "cross": 0,
+      "sv": 0,
+      "emcon_rt": 0,
+      "sh_bots": 10,
+      "path_m": 2048.079,
+      "moving_s": 5859.759999999999,
+      "stops_ok": 20,
+      "bots_total": 21
+    }
+  },
+  "replay_v14_pass": 14,
+  "replay_v14_total": 16,
+  "regressions": {
+    "total": 648,
+    "passed": 648,
+    "failed": 0,
+    "skipped": 0
+  },
+  "figures_count": 32
+}

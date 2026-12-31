@@ -1,0 +1,8 @@
+fixture,seed,session_id,waypoints_generated,waypoints_succeeded,waypoints_canceled,waypoints_aborted,waypoints_phys_1m,waypoints_phys_2m,path_length_gt_m,all_contained,min_clearance_m,max_excursion_m,term_stop_verified,term_stop_reason,cmd_vel_max_pubs_continuous,imu_dup_cnt,all_cleanup_clean
+PROD_s101_r1,101,PROD_s101_r1_20261226T145251Z,3,2,1,0,1,2,100.7413,True,68.58761,0.0,True,verified_stopped,1,0,True
+PROD_s2026_r1,2026,PROD_s2026_r1_20261226T145826Z,2,1,1,0,1,1,99.8458,True,70.79296,0.0,True,verified_stopped,1,0,True
+PROD_s42_r1,42,PROD_s42_r1_20261226T144715Z,3,2,1,0,0,0,109.6688,True,66.16198,0.0,True,verified_stopped,1,0,True
+PROD_s7_r1,7,PROD_s7_r1_20261226T150519Z,3,3,0,0,0,3,72.672,True,83.75658,0.0,True,verified_stopped,1,0,True
+PROD_s777_r1,777,PROD_s777_r1_20261226T150837Z,3,3,0,0,1,1,79.8368,True,118.64432,0.0,True,verified_stopped,1,0,True
+PROD_s42_r2,42,PROD_s42_r2_20261226T151233Z,3,2,1,0,0,0,110.2395,True,66.0407,0.0,True,verified_stopped,1,0,True
+PROD_s101_r2,101,PROD_s101_r2_20261226T151810Z,3,2,1,0,2,2,94.9849,True,72.95389,0.0,True,verified_stopped,1,0,True

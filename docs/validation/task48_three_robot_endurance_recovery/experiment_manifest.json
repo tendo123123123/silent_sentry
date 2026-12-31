@@ -1,0 +1,22 @@
+{
+  "task": "Task 48 \u2014 Three-Robot Endurance Recovery, Return-Manoeuvre Diagnosis and Fleet Supervision Integrity",
+  "baseline_commit": "b278b97d35987408b7208978ed6b37293696eb6e",
+  "m1_commit": "5d0f69e7ab5d4f8ff0aa25a09a375a161f6c1d95",
+  "m2_commit": "6b9db5b99bd0e1f28e27a3dd873aa1fe1e8168ce",
+  "runs": [
+    "T48_matrix_a_20261227T100352Z",
+    "T48_ab_20261227T101620Z",
+    "T48_matrix_b_20261227T102540Z",
+    "T48_endurance3_20261227T104532Z",
+    "T48_m12_20261227T105913Z",
+    "T48_bench_20261227T110120Z"
+  ],
+  "localization_profile": "task24",
+  "zero_delta_debounce_s": 0.1,
+  "clear_turn_config_candidate": {
+    "enable_clear_turn_speed": true,
+    "clear_turn_speed": 0.25,
+    "clear_turn_min_clearance": 0.5,
+    "clear_turn_heading_deg": 60.0
+  }
+}

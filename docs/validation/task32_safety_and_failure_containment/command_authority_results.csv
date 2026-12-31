@@ -1,0 +1,5 @@
+run,polls,violations,cmd_vel_msgs,tf_conflicts
+A1_stationary,15,6,69,0
+A2_short_straight,18,6,353,0
+A3_direct_goal,17,0,634,0
+A4_seq_goals,27,0,1171,0

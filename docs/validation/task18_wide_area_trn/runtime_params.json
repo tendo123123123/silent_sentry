@@ -1,0 +1,38 @@
+{
+  "commit": "fd31b99",
+  "trn_slam_node": {
+    "num_particles": 800,
+    "global_dem_flip_y": true,
+    "global_dem_res": 1.0,
+    "global_dem_origin": [
+      -450.0,
+      -150.0
+    ],
+    "robust_trim_fraction": 0.8,
+    "terrain_residual_sigma_m": 0.08,
+    "max_match_residual_m": 0.12,
+    "min_peak_quality": 0.6,
+    "entropy_threshold": 0.8,
+    "ess_threshold": 0.4,
+    "mode_radius_m": 3.0,
+    "min_mode_mass": 0.55,
+    "max_posterior_lambda_major": 2.0,
+    "max_posterior_anisotropy": 5.0,
+    "min_observation_translation_m": 0.5,
+    "min_observation_yaw_rad": 0.1
+  },
+  "factor_graph_fuser": {
+    "imu_accel_noise": 0.35,
+    "imu_gyro_noise": 0.08,
+    "imu_integration_noise": 0.01,
+    "imu_accel_bias_noise": 0.005,
+    "imu_gyro_bias_noise": 0.001,
+    "initial_pose_sigma": 1.0,
+    "slip_accel_threshold": 1.5,
+    "slip_cov_multiplier": 25.0,
+    "max_imu_preint_dt_s": 5.0,
+    "ahrs_yaw_sigma": 1000000.0,
+    "trn_cov_scale": 1.0,
+    "max_trn_innovation_mahal": 5.0
+  }
+}

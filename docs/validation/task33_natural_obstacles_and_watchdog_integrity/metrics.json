@@ -1,0 +1,33 @@
+{
+  "live_runs": 10,
+  "watchdog_enabled_runs": 5,
+  "post_term_dispatches_total": 0,
+  "normal_stops_verified": 8,
+  "total_stop_sessions": 10,
+  "fallback_verified": 2,
+  "glb_total_triangles": 56123490,
+  "glb_categories": {
+    "dracaena_trees": 32714620,
+    "boulders_rocks": 14569072,
+    "succulents": 4973804,
+    "bushes_shrubs": 2464092,
+    "desert_sand": 540000,
+    "unknown": 292608,
+    "other_vegetation": 258550,
+    "cholla": 137992,
+    "agave": 111600,
+    "yucca": 61152
+  },
+  "task13_14_3d_chassis_hits": 2,
+  "task31_b1_3d_hits_level": false,
+  "task31_c1_3d_hits_level": false,
+  "contact_pos_blocks": 261,
+  "contact_neg_blocks": 0,
+  "contact_succulent_blocks": 218,
+  "regression_totals": {
+    "passed": 325,
+    "failed": 0,
+    "skipped": 0,
+    "total": 325
+  }
+}

@@ -1,0 +1,6 @@
+run,n,chi2_le_1_frac,chi2_le_4_frac,chi2_le_9_frac,mean_nis,median_nis,maj_1sig_frac,min_1sig_frac,mean_z_maj,mean_z_min,med_axis_align_deg
+fixed_E_mixed_600s,174,0.592,0.983,1.0,1.197,0.752,1.0,0.615,0.18,0.942,15.66
+fixed_F_mixed_repeat_600s,176,0.608,0.96,1.0,1.258,0.8,1.0,0.625,0.213,0.946,17.7
+fixed_B_start_stop_rev_300s,62,0.758,1.0,1.0,0.782,0.851,1.0,0.758,0.095,0.848,16.71
+holdout_E_mixed_600s,112,0.036,0.196,0.411,15.271,11.632,0.464,0.036,1.683,2.723,7.9
+holdout_F_wide_360s,150,0.047,0.267,0.66,8.602,6.833,0.32,0.28,1.728,1.731,11.49

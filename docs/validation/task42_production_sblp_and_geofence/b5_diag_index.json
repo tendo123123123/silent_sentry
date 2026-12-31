@@ -1,0 +1,52 @@
+[
+  {
+    "exp_id": "B5_dracaena_diag_20261226T144618Z",
+    "fixture": "B5_dracaena_diag",
+    "code_commit": "dd091a8f10c2434da853be5c95eb930ab482cd07",
+    "preflight": {
+      "status": "PASS_WITH_WARNING",
+      "permitted": true,
+      "blockers": [],
+      "inconclusive": [],
+      "warnings": [
+        "unused_active_navsat_publishers_3"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_emission_state": "SILENT",
+      "imu_emitted_n": 0,
+      "navsat_pubs": 3,
+      "navsat_emission_state": "ACTIVE",
+      "navsat_emitted_n": 1
+    },
+    "req_start_xy": [
+      86.0,
+      58.0
+    ],
+    "req_goal_xy": [
+      94.0,
+      58.0
+    ],
+    "status": "ABORTED",
+    "path_length_gt_m": 0.0094,
+    "obs_pts_median": 813.0,
+    "obs_min_range_m": 0.977,
+    "fwd_corridor_pts_0_5m": 0,
+    "fwd_nearest_pt": null,
+    "max_cmd_v": 0.0,
+    "patience_log_lines": [
+      "[controller_server-2] [ERROR] [1798296394.246188266] [controller_server]: Controller patience exceeded",
+      "[controller_server-2] [WARN] [1798296394.246368012] [controller_server]: [follow_path] [ActionServer] Aborting handle.",
+      "[controller_server-2] [ERROR] [1798296397.885651016] [controller_server]: Controller patience exceeded",
+      "[controller_server-2] [WARN] [1798296397.885736862] [controller_server]: [follow_path] [ActionServer] Aborting handle.",
+      "[bt_navigator-5] [WARN] [1798296397.914277205] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.",
+      "[bt_navigator-5] [ERROR] [1798296397.914655660] [bt_navigator]: Goal failed"
+    ],
+    "term_stop_verified": true,
+    "wp_results": [],
+    "all_cleanup_clean": true
+  }
+]

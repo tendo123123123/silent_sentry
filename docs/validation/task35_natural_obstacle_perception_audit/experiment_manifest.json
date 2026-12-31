@@ -1,0 +1,17 @@
+{
+  "task": "Task 35 \u2014 Natural Obstacle Perception Audit, Simulation Sensor Fidelity and Measurement Closure",
+  "starting_commit": "acd7c5f139a82c4a35d05b4304e953622cb408cd",
+  "milestone1_commit": "097c14750646d5e94be06d4b0fd7aff8027a7ab2",
+  "world": "thar_desert",
+  "robot": "alpha",
+  "physics": "Bullet-Featherstone (step_size=10 ms, 100 Hz)",
+  "rviz_disabled": true,
+  "production_perception_modified": false,
+  "production_navigation_modified": false,
+  "gt_fed_into_production": false,
+  "reproduction_commands": [
+    "python3 tools/sim_test_supervisor/task35_contact_and_env.py",
+    "python3 tools/sim_test_supervisor/task35_live_perception_audit.py --capture-s 5.0",
+    "python3 tools/sim_test_supervisor/task35_report.py"
+  ]
+}

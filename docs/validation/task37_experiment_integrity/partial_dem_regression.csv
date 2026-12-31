@@ -1,0 +1,7 @@
+case,confidence,dem_covered,obstacle_mask,evidence_available,before_occupancy,after_occupancy
+Partial DEM outside (conf=1.0),1.0,0,0,0,0,-1
+Partial DEM outside (conf=0.5),0.5,0,1,1,100,100
+NaN inside DEM (conf=1.0),1.0,0,0,0,0,-1
+"Insufficient reg (<8 cells, conf=1.0)",1.0,1,0,0,0,-1
+Mixed free + no-evidence cell,1.0,mixed,0,mixed,0,-1
+"Valid negative (DEM+reg, conf=1.0)",1.0,1,0,1,0,0

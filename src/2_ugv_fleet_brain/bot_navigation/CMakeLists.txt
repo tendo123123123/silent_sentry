@@ -18,6 +18,7 @@ find_package(nav2_util REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(pluginlib REQUIRED)
@@ -59,6 +60,7 @@ ament_target_dependencies(apf_controller
   geometry_msgs
   nav_msgs
   sensor_msgs
+  std_msgs
   tf2
   tf2_ros
   pluginlib
@@ -87,6 +89,8 @@ if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_ackermann_avoidance test/test_ackermann_avoidance.cpp)
   target_include_directories(test_ackermann_avoidance PRIVATE include)
+  ament_add_gtest(test_geofence_supervisor test/test_geofence_supervisor.cpp)
+  target_include_directories(test_geofence_supervisor PRIVATE include)
   ament_add_gtest(test_apf_controller test/test_apf_controller.cpp)
   target_link_libraries(test_apf_controller apf_controller)
   ament_target_dependencies(test_apf_controller rclcpp nav2_core nav2_util

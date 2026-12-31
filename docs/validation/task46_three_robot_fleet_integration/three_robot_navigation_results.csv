@@ -1,0 +1,11 @@
+stage,robot_id,stage_pass,status,cancel_rc,phys_err_m,phys_err_settled_m,closest_action_m,stop_verified,mov_crossings,moving_together_s
+M1_alpha_only,alpha,True,SUCCEEDED,,1.9251,1.9108,1.9251,True,0,0.0
+M2_beta_only,beta,True,SUCCEEDED,,2.1038,2.0925,2.1038,True,0,0.0
+M3_gamma_only,gamma,True,SUCCEEDED,,1.3792,1.3651,1.3792,True,0,0.0
+M7_all_three_simultaneous_1,alpha,True,SUCCEEDED,,1.7729,1.7668,1.7766,True,0,8.74
+M7_all_three_simultaneous_1,beta,True,SUCCEEDED,,1.7386,1.7258,1.7386,True,0,8.74
+M7_all_three_simultaneous_1,gamma,True,SUCCEEDED,,1.2338,1.2289,1.2338,True,0,8.74
+M8_all_three_simultaneous_2,alpha,True,SUCCEEDED,,1.8028,1.7893,1.8028,True,0,7.64
+M8_all_three_simultaneous_2,beta,True,SUCCEEDED,,1.6909,1.6827,1.6909,True,0,7.64
+M8_all_three_simultaneous_2,gamma,True,SUCCEEDED,,0.9403,0.9267,0.9403,True,0,7.64
+M10_cancel_gamma,gamma,True,CANCELED,0,4.5853,4.5085,4.5853,True,0,0.0

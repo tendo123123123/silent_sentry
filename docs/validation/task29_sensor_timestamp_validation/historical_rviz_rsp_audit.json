@@ -1,0 +1,272 @@
+[
+  {
+    "camp": "T25",
+    "run": "A1_goal_6_6_rep1",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "A2_goal_6_6_rep2",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "A3_goal_6_6_rep3",
+    "rviz_start": 1,
+    "rviz_clean": 0,
+    "rviz_err": 1,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "A4_goal_straight_10_0",
+    "rviz_start": 1,
+    "rviz_clean": 0,
+    "rviz_err": 1,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "A5_goal_right_6_m6",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "A6_goal_cancel_mid",
+    "rviz_start": 1,
+    "rviz_clean": 0,
+    "rviz_err": 1,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "B1_seq_3goal_rep1",
+    "rviz_start": 1,
+    "rviz_clean": 0,
+    "rviz_err": 1,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "B2_seq_3goal_rep2",
+    "rviz_start": 1,
+    "rviz_clean": 0,
+    "rviz_err": 1,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "C1_term_seed42",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "C2_term_seed101",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "C3_term_seed2026",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "D1_comp_seed42",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "D2_comp_seed101",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "D3_comp_seed2026",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "D4_comp_seed7",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "D5_comp_seed777",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "E0_control_clear",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "E1_box_inline",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "E2_wall_blocked",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "diag_wrong_wheel_name_C1_term_seed42",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "diag_wrong_wheel_name_C2_term_seed101",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T25",
+    "run": "diag_wrong_wheel_name_C3_term_seed2026",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T27",
+    "run": "A1_goal_6_6_rep1",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T27",
+    "run": "B1_seq_3goal_rep1",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T27",
+    "run": "D1_comp_seed42",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T27",
+    "run": "D2_comp_seed101",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T27",
+    "run": "D4_comp_seed7",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T27",
+    "run": "E1_box_inline",
+    "rviz_start": 1,
+    "rviz_clean": 0,
+    "rviz_err": 1,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T27",
+    "run": "E2_wall_blocked",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  },
+  {
+    "camp": "T28",
+    "run": "live_probe",
+    "rviz_start": 1,
+    "rviz_clean": 1,
+    "rviz_err": 0,
+    "rsp_start": 1,
+    "rsp_clean": 1
+  }
+]

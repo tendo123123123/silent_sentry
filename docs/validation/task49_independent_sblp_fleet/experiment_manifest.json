@@ -1,0 +1,16 @@
+{
+  "task": "Task 49 \u2014 Independent Three-Robot SBLP Navigation, Autonomous Region Coverage and Asynchronous Fleet Operation",
+  "baseline_commit": "06635abca205dc32dffc9af3979c4348e7d625df",
+  "m1_commit": "c1e0b89e366ba5386d4a8f5cf2ea49b7f09877e2",
+  "m2_commit": "a868dc3164dd5cea6bad2b54102caa579f409c1a",
+  "runs": [
+    "T49_group_a_20261227T122502Z",
+    "T49_group_b_20261227T124423Z",
+    "T49_group_c_20261227T125515Z",
+    "T49_group_d_20261227T132947Z",
+    "T49_group_e_20261227T132738Z"
+  ],
+  "localization_profile": "task24",
+  "zero_delta_debounce_s": 0.1,
+  "enable_clear_turn_speed": true
+}

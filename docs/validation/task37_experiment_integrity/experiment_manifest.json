@@ -1,0 +1,18 @@
+{
+  "task": "Task 37 \u2014 Gazebo Viewpoint Integrity, Experiment Reproducibility and Independent Occupancy Measurement",
+  "reference_commit": "7955985140e93dabb071f2120d87f12c84cd34ee",
+  "milestone1_commit": "81aee3ffa0f5e09e1eee18589501dcbdf77c2ed8",
+  "world": "thar_desert",
+  "robot": "alpha",
+  "xy_acceptance_tolerance_m": 0.25,
+  "tolerance_justification": "Task 35 measured stationary settling XY errors 0.0082..0.1385 m (N7 16.5\u00b0 slope).",
+  "orders": [
+    "orderA_fwd (N0..N7 + N7_full_loc)",
+    "orderB_rev (N7..N0)"
+  ],
+  "reproduction_commands": [
+    "colcon build --packages-select ugv_obstacle",
+    "python3 tools/sim_test_supervisor/task37_live_runner.py --capture-s 3.5 --orders orderA_fwd orderB_rev",
+    "python3 tools/sim_test_supervisor/task37_report.py"
+  ]
+}

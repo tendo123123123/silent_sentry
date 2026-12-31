@@ -1,0 +1,20 @@
+component,interface_name,type,isolation_status,notes
+gazebo_bridge.yaml,/clock,rosgraph_msgs/Clock,global_shared,intentionally shared simulation clock
+gazebo_bridge.yaml,tf,tf2_msgs/TFMessage,bot_scoped_gz_relative_ros,/model/{bot_name}/tf -> tf
+gazebo_bridge.yaml,scan,sensor_msgs/LaserScan,bot_scoped_gz_relative_ros,/{bot_name}/scan -> scan
+gazebo_bridge.yaml,scan/points,sensor_msgs/PointCloud2,bot_scoped_gz_relative_ros,/{bot_name}/scan/points -> scan/points
+gazebo_bridge.yaml,imu,sensor_msgs/Imu,bot_scoped_gz_relative_ros,/{bot_name}/imu -> imu
+gazebo_bridge.yaml,navsat,sensor_msgs/NavSatFix,bot_scoped_gz_relative_ros,/{bot_name}/navsat -> navsat
+gazebo_bridge.yaml,ground_truth/pose,geometry_msgs/Pose,bot_scoped_gz_relative_ros,/model/{bot_name}/pose -> ground_truth/pose
+emcon_system_interface.cpp,/world/{w}/model/{bot}/joint_state,gz.msgs.Model,bot_scoped,isolated per bot_name
+emcon_system_interface.cpp,/model/{bot}/joint/{j}/cmd_*,gz.msgs.Double,bot_scoped,isolated per bot_name
+bot_controller.launch.py,/controller_manager,service_namespace,HARDCODED_ABSOLUTE_FIXED_IN_T44,spawner args & missing node namespace
+ackermann_twist_controller.py,"/cmd_vel,/forward_*_controller/commands",Twist/Float64MultiArray,HARDCODED_ABSOLUTE_FIXED_VIA_REMAP,remapped to relative in bot_controller.launch.py
+terramechanic_odometry.py,"/terramechanic_odom,/joint_states,/imu/data_filtered,/terramechanic/*",Odometry/JointState/Imu/etc,HARDCODED_ABSOLUTE_FIXED_VIA_REMAP,remapped to relative in terramechanic_localization.launch.py
+terramechanic_localization.launch.py,"/imu,/imu/mag,/scan/points,/imu/data_filtered,namespace=''",Imu/PointCloud2/Lifecycle,HARDCODED_ABSOLUTE_FIXED_IN_T44,namespace arg + relative remappings
+dem_builder_node.cpp,"/scan/points,/imu/data_filtered,/odometry/filtered,/elevation_map/*",PointCloud2/Imu/Odom/LocalDEM,HARDCODED_ABSOLUTE_FIXED_VIA_REMAP,remapped to relative in terramechanic_localization.launch.py
+fuser_node.cpp,"/imu/data_filtered,/terramechanic_odom,/trn/global_correction,/odometry/filtered,/fuser/*",Imu/Odom/PoseCov/String,HARDCODED_ABSOLUTE_FIXED_VIA_REMAP,remapped to relative in terramechanic_localization.launch.py
+trn_node.cpp,"/odometry/filtered,/elevation_map/local_dem,/trn/*",Odom/LocalDEM/PoseCov/Float64,HARDCODED_ABSOLUTE_FIXED_VIA_REMAP,remapped to relative in terramechanic_localization.launch.py
+obstacle_node.cpp,"/scan/points,/scan/obstacles,/trn/match_quality,/obstacle/*",PointCloud2/Float64/GridMap/OccupancyGrid,HARDCODED_ABSOLUTE_FIXED_DOCUMENTED,not launched in stationary P5
+nav2_trn.launch.py,/odometry/filtered,Odometry,HARDCODED_ABSOLUTE_DOCUMENTED,relative remap pending fleet nav phase
+sblp_goal_generator.py,"/sblp/* (5 topics, 2 services)",PoseStamped/String/Trigger,HARDCODED_ABSOLUTE_FIXED_IN_T44,leading slash dropped for namespace isolation

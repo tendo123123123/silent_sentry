@@ -37,10 +37,13 @@ TRNNode::TRNNode(const rclcpp::NodeOptions& options)
     this->declare_parameter<double>("motion_noise_yaw_frac", 0.05);
     this->declare_parameter<double>("terrain_residual_sigma_m", 0.6);
     this->declare_parameter<double>("max_match_residual_m", 0.9);
+    this->declare_parameter<double>("robust_trim_fraction", 1.0);
     this->declare_parameter<double>("min_observation_translation_m", 0.5);
     this->declare_parameter<double>("min_observation_yaw_rad", 0.1);
     this->declare_parameter<double>("mode_radius_m", 3.0);
     this->declare_parameter<double>("min_mode_mass", 0.55);
+    this->declare_parameter<double>("max_posterior_lambda_major", 0.0);
+    this->declare_parameter<double>("max_posterior_anisotropy", 0.0);
 
     this->declare_parameter<double>("base_search_radius", 15.0);
     this->declare_parameter<double>("max_search_radius", 30.0);
@@ -60,6 +63,7 @@ TRNNode::TRNNode(const rclcpp::NodeOptions& options)
     this->declare_parameter<std::string>("map_frame", "map");
     this->declare_parameter<std::string>("odom_frame", "odom");
     this->declare_parameter<std::string>("base_frame", "base_footprint");
+    this->declare_parameter<bool>("publish_diagnostics", false);
 }
 
 rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn
@@ -79,10 +83,13 @@ TRNNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("motion_noise_yaw_frac", config.motion_noise_yaw_frac);
     this->get_parameter("terrain_residual_sigma_m", config.terrain_residual_sigma_m);
     this->get_parameter("max_match_residual_m", config.max_match_residual_m);
+    this->get_parameter("robust_trim_fraction", config.robust_trim_fraction);
     this->get_parameter("min_observation_translation_m", config.min_observation_translation_m);
     this->get_parameter("min_observation_yaw_rad", config.min_observation_yaw_rad);
     this->get_parameter("mode_radius_m", config.mode_radius_m);
     this->get_parameter("min_mode_mass", config.min_mode_mass);
+    this->get_parameter("max_posterior_lambda_major", config.max_posterior_lambda_major);
+    this->get_parameter("max_posterior_anisotropy", config.max_posterior_anisotropy);
     this->get_parameter("base_search_radius", config.base_search_radius);
     this->get_parameter("max_search_radius", config.max_search_radius);
     this->get_parameter("initial_search_radius", config.initial_search_radius);
@@ -104,6 +111,7 @@ TRNNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("map_frame", map_frame_);
     this->get_parameter("odom_frame", odom_frame_);
     this->get_parameter("base_frame", base_frame_);
+    this->get_parameter("publish_diagnostics", publish_diagnostics_);
 
     // Create math engine (Layer 2)
     trn_core_ = std::make_unique<TRNCore>(config);
@@ -117,6 +125,9 @@ TRNNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     // Setup Publishers
     correction_pub_ = this->create_publisher<geometry_msgs::msg::PoseWithCovarianceStamped>("/trn/global_correction", 10);
     quality_pub_ = this->create_publisher<std_msgs::msg::Float64>("/trn/match_quality", 10);
+    if (publish_diagnostics_) {
+        eval_diag_pub_ = this->create_publisher<std_msgs::msg::String>("/trn/eval_diag", 20);
+    }
 
     // Setup TF Listener
     tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());
@@ -140,6 +151,9 @@ TRNNode::on_activate(const rclcpp_lifecycle::State& /*state*/)
     // Activate lifecycle publishers
     correction_pub_->on_activate();
     quality_pub_->on_activate();
+    if (eval_diag_pub_) {
+        eval_diag_pub_->on_activate();
+    }
 
     // Setup Topic Subscribers
     odom_sub_ = this->create_subscription<nav_msgs::msg::Odometry>(
@@ -174,6 +188,9 @@ TRNNode::on_deactivate(const rclcpp_lifecycle::State& /*state*/)
     // Deactivate publishers
     correction_pub_->on_deactivate();
     quality_pub_->on_deactivate();
+    if (eval_diag_pub_) {
+        eval_diag_pub_->on_deactivate();
+    }
 
     return rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn::SUCCESS;
 }
@@ -185,6 +202,7 @@ TRNNode::on_cleanup(const rclcpp_lifecycle::State& /*state*/)
     trn_core_.reset();
     correction_pub_.reset();
     quality_pub_.reset();
+    eval_diag_pub_.reset();
     tf_buffer_.reset();
     tf_listener_.reset();
     return rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn::SUCCESS;
@@ -275,6 +293,9 @@ void TRNNode::local_dem_callback(const silent_sentry_interfaces::msg::LocalDEM::
     }
 
     // Update local grid inside pure C++ core (Layer 1 -> Layer 2 boundary)
+    last_local_dem_stamp_ns_ =
+        static_cast<int64_t>(msg->header.stamp.sec) * 1000000000LL + msg->header.stamp.nanosec;
+    ++last_local_dem_grid_id_;
     trn_core_->update_local_dem(local_grid, msg->resolution, msg->origin_x, msg->origin_y);
 }
 
@@ -330,26 +351,123 @@ void TRNNode::match_timer_callback()
 
     // A skipped timer tick has no terrain measurement. Publishing zero here
     // creates a false oscillation because this timer runs faster than DEM input.
+    const auto diagnostic = trn_core_->get_last_match_diagnostics();
+    const rclcpp::Time eval_stamp = this->get_clock()->now();
+    const int64_t eval_ns = eval_stamp.nanoseconds();
+    // Compute one canonical strictly-unique publication timestamp before emitting
+    // either eval_diag or /trn/global_correction so both share the exact same key.
+    int64_t corr_pub_ns = 0;
+    uint64_t corr_id = 0;
+    if (matched) {
+        corr_pub_ns = (eval_ns > last_corr_pub_ns_) ? eval_ns : (last_corr_pub_ns_ + 1);
+        last_corr_pub_ns_ = corr_pub_ns;
+        corr_id = ++last_corr_id_;
+    }
+    if (eval_diag_pub_ && diagnostic.outcome != TRNMatchOutcome::REJECTED_NO_DATA) {
+        auto fmt_num = [](double v, int prec = 4) -> std::string {
+            if (!std::isfinite(v)) return "null";
+            char b[48];
+            std::snprintf(b, sizeof(b), "%.*f", prec, v);
+            return std::string(b);
+        };
+        std::string js;
+        js.reserve(896);
+        js += "{\"eval_id\":" + std::to_string(diagnostic.eval_id);
+        js += ",\"src_ns\":" + std::to_string(eval_ns);
+        js += ",\"eval_ns\":" + std::to_string(eval_ns);
+        js += ",\"corr_id\":" + (matched ? std::to_string(corr_id) : std::string("null"));
+        js += ",\"corr_pub_ns\":" + (matched ? std::to_string(corr_pub_ns) : std::string("null"));
+        js += ",\"grid_id\":" + std::to_string(last_local_dem_grid_id_);
+        js += ",\"grid_ns\":" + std::to_string(last_local_dem_stamp_ns_);
+        js += ",\"outcome\":\"" + std::string(trn_outcome_label(diagnostic.outcome)) + "\"";
+        js += ",\"published\":" + std::string(diagnostic.correction_published ? "true" : "false");
+        js += ",\"n_cells\":" + std::to_string(diagnostic.num_finite_cells);
+        js += ",\"elev_std\":" + fmt_num(diagnostic.elevation_std_m);
+        js += ",\"entropy\":" + fmt_num(diagnostic.entropy);
+        js += ",\"odom_dx\":" + fmt_num(diagnostic.odom_delta_dist_m);
+        js += ",\"odom_dyaw\":" + fmt_num(diagnostic.odom_delta_yaw_rad);
+        js += ",\"n_part\":" + std::to_string(diagnostic.particle_count);
+        js += ",\"n_valid\":" + std::to_string(diagnostic.valid_particle_count);
+        js += ",\"max_ncc\":" + fmt_num(diagnostic.max_ncc);
+        js += ",\"max_ncc_idx\":" + std::to_string(diagnostic.max_ncc_idx);
+        js += ",\"min_res\":" + fmt_num(diagnostic.best_residual_m);
+        js += ",\"min_res_idx\":" + std::to_string(diagnostic.min_residual_idx);
+        js += ",\"map_idx\":" + std::to_string(diagnostic.map_idx);
+        js += ",\"sel_res\":" + fmt_num(diagnostic.selected_residual_m);
+        js += ",\"sel_ncc\":" + fmt_num(diagnostic.selected_ncc);
+        js += ",\"lw_min\":" + fmt_num(diagnostic.log_weight_min, 3);
+        js += ",\"lw_max\":" + fmt_num(diagnostic.log_weight_max, 3);
+        js += ",\"ess\":" + fmt_num(diagnostic.ess_ratio);
+        js += ",\"mean_xyy\":[" + fmt_num(diagnostic.mean_x) + "," + fmt_num(diagnostic.mean_y) + "," + fmt_num(diagnostic.mean_yaw) + "]";
+        js += ",\"mean_zoff\":" + fmt_num(diagnostic.mean_z_offset);
+        js += ",\"map_xyy\":[" + fmt_num(diagnostic.map_x) + "," + fmt_num(diagnostic.map_y) + "," + fmt_num(diagnostic.map_yaw) + "]";
+        js += ",\"mode_xyy\":[" + fmt_num(diagnostic.mode_x) + "," + fmt_num(diagnostic.mode_y) + "," + fmt_num(diagnostic.mode_yaw) + "]";
+        js += ",\"mode_mass\":" + fmt_num(diagnostic.mode_mass);
+        js += ",\"mode_mass_map\":" + fmt_num(diagnostic.mode_mass_at_map);
+        js += ",\"mode2_mass\":" + fmt_num(diagnostic.second_mode_mass);
+        js += ",\"dom_m_ex\":" + fmt_num(diagnostic.dom_mode_mass_excl);
+        js += ",\"sec_m_ex\":" + fmt_num(diagnostic.sec_mode_mass_excl);
+        js += ",\"un_m_ex\":" + fmt_num(diagnostic.unassigned_mode_mass);
+        js += ",\"mean_res\":" + fmt_num(diagnostic.mean_pose_residual_m);
+        js += ",\"mean_ncc\":" + fmt_num(diagnostic.mean_pose_ncc);
+        js += ",\"mode_sep_m\":" + fmt_num(diagnostic.mode_separation_m);
+        js += ",\"cov\":[" + fmt_num(diagnostic.cov_xx) + "," + fmt_num(diagnostic.cov_yy) + "," + fmt_num(diagnostic.cov_xy) + "," + fmt_num(diagnostic.cov_yaw) + "]";
+        js += ",\"lam_maj\":" + fmt_num(diagnostic.lam_major);
+        js += ",\"lam_min\":" + fmt_num(diagnostic.lam_minor);
+        js += ",\"aniso\":" + fmt_num(diagnostic.anisotropy, 3);
+        js += ",\"lam_maj_p\":" + fmt_num(diagnostic.lam_major_pub);
+        js += ",\"lam_min_p\":" + fmt_num(diagnostic.lam_minor_pub);
+        js += ",\"aniso_p\":" + fmt_num(diagnostic.anisotropy_pub, 3);
+        js += ",\"maj_deg\":" + fmt_num(diagnostic.major_axis_deg, 2);
+        js += ",\"odom_xyy\":[" + fmt_num(last_odom_x_) + "," + fmt_num(last_odom_y_) + "," + fmt_num(last_odom_yaw_) + "]";
+        js += ",\"reason_flags\":" + std::to_string(diagnostic.reason_flags);
+        js += ",\"reasons\":[";
+        for (size_t ri = 0; ri < diagnostic.reason_labels.size(); ++ri) {
+            if (ri > 0) js += ",";
+            js += "\"" + diagnostic.reason_labels[ri] + "\"";
+        }
+        js += "]";
+        js += ",\"resampled\":" + std::string(diagnostic.resampled ? "true" : "false");
+        js += ",\"recovery\":" + std::string(diagnostic.recovery_triggered ? "true" : "false");
+        js += ",\"dur_ms\":" + fmt_num(diagnostic.update_duration_ms, 2) + "}";
+        std_msgs::msg::String dmsg;
+        dmsg.data = std::move(js);
+        eval_diag_pub_->publish(dmsg);
+    }
+
     if (std::isfinite(match_quality)) {
         std_msgs::msg::Float64 quality_msg;
         quality_msg.data = match_quality;
         quality_pub_->publish(quality_msg);
         if (!matched) {
-            const auto diagnostic = trn_core_->get_last_match_diagnostics();
+            auto fmt_diag = [](double val, bool evaluated, const char* unit) -> std::string {
+                if (!evaluated) {
+                    return "not evaluated";
+                }
+                if (!std::isfinite(val)) {
+                    return "non-finite";
+                }
+                char buf[48];
+                std::snprintf(buf, sizeof(buf), "%.3f%s", val, unit);
+                return std::string(buf);
+            };
             RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
-                "TRN match withheld: peak NCC=%.3f, best height residual=%.3f m, "
-                "mode mass=%.3f, ESS=%.3f",
-                match_quality, diagnostic.best_residual_m,
-                diagnostic.mode_mass, diagnostic.ess_ratio);
+                "TRN match withheld (%s): shifted NCC score=%.3f, best height residual=%s, "
+                "mode mass=%s, ESS=%s",
+                trn_outcome_label(diagnostic.outcome),
+                match_quality,
+                fmt_diag(diagnostic.best_residual_m, diagnostic.residual_evaluated, " m").c_str(),
+                fmt_diag(diagnostic.mode_mass, diagnostic.mode_mass_evaluated, "").c_str(),
+                fmt_diag(diagnostic.ess_ratio, diagnostic.ess_evaluated, "").c_str());
         }
     }
 
     if (matched) {
         RCLCPP_INFO(get_logger(), "TRN: Global DEM match success. Quality: %.4f. Publishing correction.", match_quality);
 
-        // Publish Pose with Covariance correction in map frame
+        // Publish Pose with Covariance correction in map frame using canonical unique corr_pub_ns
         geometry_msgs::msg::PoseWithCovarianceStamped corr_msg;
-        corr_msg.header.stamp = this->get_clock()->now();
+        corr_msg.header.stamp = rclcpp::Time(corr_pub_ns, eval_stamp.get_clock_type());
         corr_msg.header.frame_id = map_frame_;
 
         const auto& t = global_match_pose.translation();

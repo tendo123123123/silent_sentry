@@ -1,0 +1,12 @@
+variant,tag,clear_turn,target_deg,status,phys_err_m,phys_err_settled_m,arrived_1m,arrived_2m,dispatch_to_accept_s,accept_to_result_s,stop_verified,watchdog_verdict
+baseline,A1_0deg,False,0.0,SUCCEEDED,1.5929,1.5808,False,True,0.06,24.7,True,OK
+baseline,A2_45deg,False,45.0,SUCCEEDED,1.0458,1.0402,False,True,0.05,31.7,True,OK
+baseline,A3_90deg,False,90.0,CANCELED,2.7012,2.7024,False,False,0.05,120.09,True,OK
+baseline,A4_135deg,False,135.0,ABORTED,6.9466,6.9466,False,False,0.05,41.25,True,OK
+baseline,A5_orig_L3,False,148.0,CANCELED,5.1289,5.1149,False,False,0.05,120.05,True,OK
+baseline,A6_175deg,False,175.0,CANCELED,9.2374,9.2372,False,False,0.05,120.1,True,OK
+candidate_ct,CT_orig_r1,True,148.0,SUCCEEDED,2.2192,2.2192,False,False,0.05,68.02,True,OK
+candidate_ct,CT_orig_r2,True,148.0,SUCCEEDED,2.2113,2.2061,False,False,0.05,69.0,True,OK
+candidate_ct,CT_orig_r3,True,148.0,SUCCEEDED,2.1759,2.1699,False,False,0.05,69.78,True,OK
+candidate_ct,CT_heldout_135,True,135.0,ABORTED,7.0858,7.0858,False,False,0.05,45.65,True,OK
+candidate_ct,CT_heldout_175,True,175.0,SUCCEEDED,1.3331,1.3264,False,True,0.05,74.22,True,OK

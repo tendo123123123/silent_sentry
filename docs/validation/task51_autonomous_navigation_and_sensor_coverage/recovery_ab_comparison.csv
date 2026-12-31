@@ -1,0 +1,4 @@
+pair,robot,base_suc,base_ab,base_rec_att,base_rec_ok,cand_suc,cand_ab,cand_rec_att,cand_rec_ok,cand_safe_hold
+F1_beta_b2,beta,0,20,0,0,0,5,2,0,True
+F2_beta_close,beta,2,0,0,0,0,5,2,0,True
+F4_gamma_close,gamma,0,0,0,0,0,5,2,0,True

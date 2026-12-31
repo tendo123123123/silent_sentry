@@ -1,0 +1,9 @@
+case,map_world_rmse,filt_se2_rmse,init_yaw_err_deg,note
+T22_dev_E_mixed_600s (live),0.5852,0.3658,-4.087,"T22 z_loc, h=[-3,3] post-grav, d=10m"
+T22_dev_off_E_600s (live),0.4742,0.3549,-4.158,"T22 trn_node pub=180, fuser TRN OFF (0 factors)"
+replay:A_no_trn_pub,0.4741,,,"z_rel_rmse=0.038m, trn_kf=0, local_kf=302"
+replay:B_trn_off_native,0.4741,,,"z_rel_rmse=0.038m, trn_kf=0, local_kf=302"
+replay:C_trn_off_common_kf,0.3876,,,"z_rel_rmse=0.0658m, trn_kf=0, local_kf=405"
+replay:D_t22_xyz_yaw,0.5841,,,"z_rel_rmse=0.0941m, trn_kf=180, local_kf=225"
+replay:E_xy_only,0.5806,,,"z_rel_rmse=0.2988m, trn_kf=180, local_kf=225"
+replay:F_xy_yaw_noz,0.5809,,,"z_rel_rmse=0.1508m, trn_kf=180, local_kf=225"

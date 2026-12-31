@@ -1,0 +1,71 @@
+[WARN] [1797957635.456510382] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1797957635.456559302] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+/controller_server:
+  ros__parameters:
+    /bond_disable_heartbeat_timeout: true
+    FollowPath:
+      approach_distance: 4.0
+      avoidance_horizon: 6.0
+      avoidance_speed: 0.25
+      creep_speed: 0.08
+      ground_clearance: 0.3
+      imu_topic: /imu
+      influence_distance: 4.0
+      input_is_obstacle_cloud: true
+      k_att: 1.0
+      k_rep: 0.8
+      k_slope: 2.0
+      max_linear_vel: 0.5
+      min_turning_radius: 3.36
+      obstacle_height_max: 2.0
+      obstacle_height_min: 0.15
+      obstacle_range_max: 8.0
+      pitch_threshold: 0.21
+      plugin: bot_navigation::APFController
+      reverse_max_time: 10.0
+      reverse_speed: 0.15
+      scan_topic: /scan/obstacles
+      sensor_height: 0.84
+      sensor_timeout: 2.0
+      sensor_x_offset: 0.6
+      transform_tolerance: 2.0
+      wheelbase: 0.9
+    action_server_result_timeout: 10.0
+    autostart_node: false
+    bond_heartbeat_period: 0.1
+    controller_frequency: 10.0
+    controller_plugins:
+    - FollowPath
+    costmap_update_timeout: 0.3
+    enable_stamped_cmd_vel: false
+    failure_tolerance: 0.5
+    general_goal_checker:
+      plugin: nav2_controller::SimpleGoalChecker
+      stateful: true
+      symmetric_yaw_tolerance: false
+      xy_goal_tolerance: 2.0
+      yaw_goal_tolerance: 3.141592653589793
+    goal_checker_plugins:
+    - general_goal_checker
+    min_theta_velocity_threshold: 0.001
+    min_x_velocity_threshold: 0.001
+    min_y_velocity_threshold: 0.5
+    odom_topic: odom
+    progress_checker:
+      movement_time_allowance: 20.0
+      plugin: nav2_controller::SimpleProgressChecker
+      required_movement_radius: 0.3
+    progress_checker_plugins:
+    - progress_checker
+    publish_zero_velocity: true
+    qos_overrides:
+      /clock:
+        subscription:
+          depth: 1
+          durability: volatile
+          history: keep_last
+          reliability: best_effort
+    speed_limit_topic: speed_limit
+    start_type_description_service: true
+    use_realtime_priority: false
+    use_sim_time: true

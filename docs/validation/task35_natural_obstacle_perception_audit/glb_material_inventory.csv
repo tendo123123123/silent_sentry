@@ -1,0 +1,11 @@
+category,triangles,triangle_pct,note
+dracaena_trees,32714620,58.2904,Triangle share != physical object count or obstacle density
+boulders_rocks,14569072,25.959,Triangle share != physical object count or obstacle density
+succulents,4973804,8.8623,Triangle share != physical object count or obstacle density
+bushes_shrubs,2464092,4.3905,Triangle share != physical object count or obstacle density
+desert_sand,540000,0.9622,Triangle share != physical object count or obstacle density
+unknown,292608,0.5214,Triangle share != physical object count or obstacle density
+other_vegetation,258550,0.4607,Triangle share != physical object count or obstacle density
+cholla,137992,0.2459,Triangle share != physical object count or obstacle density
+agave,111600,0.1988,Triangle share != physical object count or obstacle density
+yucca,61152,0.109,Triangle share != physical object count or obstacle density

@@ -1,0 +1,4 @@
+run,group,mode,sim_s,end_reason,gt_2d_path_m,terra_path_m,path_ratio,global_xy_rmse_m,final_loc_disc_m,rpe_5s_trans_m,rpe_5s_rot_deg,trn_matched,normal_stop_ok,fallback_invoked,auth_violations,post_term_dispatches
+F1_unseen3_s314,F,sblp_observe,189.13,max_completed_waypoints,81.6792,76.4095,0.9355,2.1288,2.8751,0.145,0.6482,70,True,False,0,0
+F2_unseen3_s9001,F,sblp_observe,158.82,max_completed_waypoints,62.4443,58.9831,0.9446,1.3352,1.5142,0.1725,1.4129,58,True,False,0,0
+F3_unseen3_s1337,F,sblp_observe,172.88,max_completed_waypoints,50.8361,48.4166,0.9524,2.0167,1.7634,0.1629,0.9573,23,True,False,0,0

@@ -1,0 +1,4 @@
+window_duration_s,first_observed_stationary_t_s,final_stationary_interval_start_t_s,earliest_causal_verified_t_s,final_obs_t_s,fault_to_rest_latency_s,fault_to_earliest_verified_latency_s,fault_to_final_obs_duration_s
+2.0,0.5,0.5,1.5,2.0,0.5,1.5,2.0
+4.5,0.5,0.5,1.5,4.5,0.5,1.5,4.5
+7.5,0.5,0.5,1.5,7.5,0.5,1.5,7.5

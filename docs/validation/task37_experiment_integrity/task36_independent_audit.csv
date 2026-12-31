@@ -1,0 +1,10 @@
+label,req_x,req_y,rec_x,rec_y,err_t36_m,err_t35_m,incorrect_position,all_eids,despawn_count,respawn_count,max_gap_ms,orphan_create_wait_logged,conf_source,conf_val
+N0_bare_sand,0.0,0.0,0.003334,0.013299,0.0137,0.0142,False,7602|7728,0,0,30.0,False,received_trn_match_quality,0.978644
+N1_boulders,78.0,86.0,78.01451,85.974266,0.0295,0.0295,False,7644|7770,0,0,30.0,True,startup_default_1.0,1.0
+N2_bushes,74.0,-78.0,78.014515,85.97444,164.0236,0.0142,True,7812,0,0,30.0,False,startup_default_1.0,1.0
+N3_trees,90.0,58.0,90.00558,58.021954,0.0227,0.0226,False,7854,0,0,30.0,False,startup_default_1.0,1.0
+N4_succulents,42.0,-82.0,42.00633,-81.983442,0.0177,0.0177,False,7896|7980,0,0,40.0,True,startup_default_1.0,1.0
+N5_yucca_agave,-58.0,30.0,78.014517,85.974538,147.0819,0.0142,True,8022|8064,1,1,590.0,False,startup_default_1.0,1.0
+N6_mixed_veg,90.0,46.0,78.014512,85.974347,41.7325,0.0082,True,8106,0,0,30.0,False,startup_default_1.0,1.0
+N7_sloped_sand,-2.0,58.0,-1.916715,58.110779,0.1386,0.1385,False,8190,0,0,30.0,False,startup_default_1.0,1.0
+N7_sloped_sand_full_loc,-2.0,58.0,42.006431,-81.984056,146.7382,,True,8274,0,0,30.0,False,received_trn_match_quality,0.631039

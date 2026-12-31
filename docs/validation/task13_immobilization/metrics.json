@@ -1,0 +1,191 @@
+{
+  "experiment": "task13_immobilization",
+  "base_commit": "a1b7edaca736bdeae98679f00a1881154b59d9d4",
+  "trn_count_reconciliation": {
+    "task12_logged_acceptances": 69,
+    "task12_recorded_corrections": 68,
+    "cause": "First TRN publish logged at wall 1797765912.923s, 10.69s before driver started recording at wall 1797765923.613s."
+  },
+  "immobilization_root_cause": {
+    "status": "repeatable_low_level_physical_barrier_at_x_15_605m",
+    "world_location_m": {
+      "x_range": [
+        15.6035,
+        15.6051
+      ],
+      "y_range": [
+        0.8667,
+        0.9139
+      ],
+      "z_approx": 8.24
+    },
+    "confirmed_wheel_slip_evidence": "During forward stall, rear drive wheels rotated continuously at +2.571 rad/s while front passive wheels dropped to ~0 rad/s (-0.011 to +0.004 rad/s).",
+    "ruled_out": [
+      "steering joint constraint or turn_left command (reproduced identically with pure straight w=0.0)",
+      "controller command persistence or permanent joint lock (reverse v=-0.45 immediately freed robot with all 4 wheels rolling -2.57 to -2.58 rad/s)",
+      "tall obstacle/bush/wall in 3D LiDAR FOV (0 points in chassis_band [-0.2, 0.3]m and above 0.3m, matching unobstructed baseline)"
+    ],
+    "remaining_uncertainty": "No <contact> sensor is defined on alpha in bot.urdf.xacro, so the exact colliding link and sub-LiDAR terrain mesh triangle/seam in baked_world/meshes/terrain_with_vegetation.glb cannot be directly read from Gazebo contact topics."
+  },
+  "experiments": {
+    "B_stationary": {
+      "termination_reason": "timeout",
+      "terminated": true,
+      "detail": "wall duration 12.04s >= 12.00s",
+      "samples": 49,
+      "sim_span_s": 12.04,
+      "gt_distance_m": 0.0,
+      "stall_onset_sim_rel_s": null,
+      "detection_sim_rel_s": 12.04,
+      "termination_latency_s": null,
+      "start_gt": {
+        "x": 0.032,
+        "y": 0.0599,
+        "z": 7.3564,
+        "yaw_deg": 4.454
+      },
+      "end_gt": {
+        "x": 0.032,
+        "y": 0.0599,
+        "z": 7.3564,
+        "yaw_deg": 4.454
+      },
+      "front_z_bins_laser_link": {
+        "below_ground_lt_-0.6": 1144,
+        "wheel_band_-0.6_to_-0.2": 216,
+        "chassis_band_-0.2_to_0.3": 0,
+        "above_0.3": 0
+      }
+    },
+    "A_unobstructed": {
+      "termination_reason": "timeout",
+      "terminated": true,
+      "detail": "wall duration 18.03s >= 18.00s",
+      "samples": 73,
+      "sim_span_s": 18.03,
+      "gt_distance_m": 5.3707,
+      "stall_onset_sim_rel_s": null,
+      "detection_sim_rel_s": 18.03,
+      "termination_latency_s": null,
+      "start_gt": {
+        "x": 0.032,
+        "y": 0.0599,
+        "z": 7.3564,
+        "yaw_deg": 4.454
+      },
+      "end_gt": {
+        "x": 5.3881,
+        "y": 0.4533,
+        "z": 7.6325,
+        "yaw_deg": 3.512
+      },
+      "front_z_bins_laser_link": {
+        "below_ground_lt_-0.6": 1145,
+        "wheel_band_-0.6_to_-0.2": 217,
+        "chassis_band_-0.2_to_0.3": 0,
+        "above_0.3": 0
+      }
+    },
+    "C_task12_repro": {
+      "termination_reason": "immobilized",
+      "terminated": true,
+      "detail": "commanded (v=0.40, w=+0.08) for 4.02s with disp=0.1252m (<0.15m) and |dyaw|=1.22deg",
+      "samples": 163,
+      "sim_span_s": 40.67,
+      "gt_distance_m": 15.6051,
+      "stall_onset_sim_rel_s": 36.65,
+      "detection_sim_rel_s": 40.67,
+      "termination_latency_s": 4.02,
+      "start_gt": {
+        "x": 0.032,
+        "y": 0.0599,
+        "z": 7.3564,
+        "yaw_deg": 4.454
+      },
+      "end_gt": {
+        "x": 15.6035,
+        "y": 0.893,
+        "z": 8.2413,
+        "yaw_deg": -0.365
+      },
+      "front_z_bins_laser_link": {
+        "below_ground_lt_-0.6": 1131,
+        "wheel_band_-0.6_to_-0.2": 216,
+        "chassis_band_-0.2_to_0.3": 0,
+        "above_0.3": 0
+      }
+    }
+  },
+  "manual_isolation_probes": {
+    "forward_straight_from_stall_pose_5s": {
+      "start_gt_xy": [
+        15.6034,
+        0.8931
+      ],
+      "end_gt_xy": [
+        15.6041,
+        0.9004
+      ],
+      "cmd_v": 0.45,
+      "cmd_w": 0.0,
+      "bl_wheel_rad_s": 2.571,
+      "fl_wheel_rad_s_range": [
+        -0.011,
+        -0.001
+      ],
+      "result": "remained_immobilized"
+    },
+    "reverse_straight_from_stall_pose_3_5s": {
+      "start_gt_xy": [
+        15.6041,
+        0.9008
+      ],
+      "end_gt_xy": [
+        14.0253,
+        0.9466
+      ],
+      "cmd_v": -0.45,
+      "cmd_w": 0.0,
+      "bl_wheel_rad_s": -2.571,
+      "fl_wheel_rad_s": -2.582,
+      "fr_wheel_rad_s": -2.578,
+      "result": "freed_immediately_all_4_wheels_rolling"
+    },
+    "reapproach_pure_straight_w0_from_14_03m": {
+      "start_gt_xy": [
+        14.0253,
+        0.9466
+      ],
+      "stall_gt_xy": [
+        15.6048,
+        0.908
+      ],
+      "end_gt_xy": [
+        15.6051,
+        0.9139
+      ],
+      "cmd_v": 0.45,
+      "cmd_w": 0.0,
+      "bl_wheel_rad_s": 2.571,
+      "fl_wheel_rad_s_at_stall": -0.003,
+      "fr_wheel_rad_s_at_stall": 0.004,
+      "result": "re_immobilized_at_same_x_15_605m"
+    }
+  },
+  "watchdog_regression_tests": {
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0
+  },
+  "odom_visualizer_shutdown": {
+    "clean_sigint_runs": 3,
+    "total_runs": 3,
+    "exception_visibility_all_passed": true
+  },
+  "remaining_defects": [
+    "ackermann_twist_controller-9 exited with code 1 in Task 12 robot log (ExternalShutdownException + RCLError: rcl_shutdown already called).",
+    "ackermann_twist_controller.py line 67 negates angular.z relative to standard ROS convention.",
+    "alpha URDF has no <contact> sensor, preventing direct Gazebo contact-force/link inspection.",
+    "Low-height physical barrier/seam at world x~15.605m, y~0.87-0.91m in baked_world/meshes/terrain_with_vegetation.glb blocks forward motion while allowing reverse."
+  ]
+}

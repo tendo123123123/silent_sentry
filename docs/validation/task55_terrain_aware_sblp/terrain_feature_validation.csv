@@ -1,0 +1,12 @@
+test_name,expected,actual,pass
+planar_uphill_0deg,11.3099,11.3099,True
+planar_downhill_180deg,-11.3099,-11.3099,True
+planar_cross_90deg,-11.3099,-11.3099,True
+ridge_crest_score_gt_0,>0.0,1.0,True
+depression_score_gt_0,>0.0,1.0,True
+step_roughness_gt_0.5m,>0.5,0.9428,True
+nan_terrain_class_unknown,UNKNOWN,UNKNOWN,True
+p07_swept_fp_rejects,False:terrain_lethal_footprint,False:terrain_lethal_footprint,True
+p08_diag_swept_rejects,False:terrain_lethal_footprint,False:terrain_lethal_footprint,True
+boundary_touch_not_hit,False,False,True
+neg_coords_flipy_rejects,False,False,True

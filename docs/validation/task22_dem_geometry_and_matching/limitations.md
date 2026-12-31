@@ -1,0 +1,10 @@
+# Task 22 — Known Limitations
+
+1. **Single simulated world:** All validation occurred in `thar_desert` (Gazebo Harmonic, Bullet-Featherstone, 100 Hz). Cross-world generalization and real-sensor testing remain future work.
+2. **Terrain snags / watchdog halts:** 4 of 11 clean Task 22 runs halted before planned end (`ho_n2` `302.9 s`, `fresh_sw` `211.9 s`, `unseen_nw_serp` `370.4 s`, `unseen_ne_long` `330.5 s` — 7/11 completed; 1/3 unseen routes completed full planned duration while all 3 beat `filt_se2` by `36.6–68.2%`). All 11/11 achieved `verified_stopped` for both wheels and chassis.
+3. **Genuine ridge ambiguity persists (`fresh_sw`):** Even after P1 eliminated `192→0` residual rejections on `fresh_sw`, `93` evaluations failed `anisotropy <= 5.0` (leaving `18` accepted updates and `2.0264 vs 1.9494 m` RMSE). Correcting DEM geometry reveals, rather than cures, 1D dune-ridge ambiguity.
+4. **`E_mixed_600s` calibration trade-off:** `T22_dev_E_mixed_600s` regressed modestly vs T21 (`0.3827→0.5852 m`, `fin=0.1676 m`) despite `max_min_res` dropping `0.0601→0.0341 m` (`-43.3%`) and `amb` dropping `1→0`. On low-relief loops, `d=10 m` provides slightly less spatial context than `50 m` and smoother residuals soften the posterior slightly.
+5. **High temporal correlation in posterior covariance:** Lag-1 NEES autocorrelation is `+0.89` to `+0.99` on moving runs because consecutive `LocalDEM` grids share **`97.4–97.5%` weighted historical support**. Empirical 95% XY coverage is `~57–82%` on wide routes (`fig38`), indicating mild overconfidence from correlated rolling updates.
+6. **Passive front-wheel steep-slope physics:** On `>=25°` pitch / `9°` roll slopes, the unbraked passive front wheels allow chassis downhill sliding even when the driven rear wheels are locked at `0 rad/s` (reproduced in P0 probe).
+7. **Fuser RSS growth over time:** `fuser_node` retains the full iSAM2 graph (`38→52 MiB` over 600 s); fixed-lag smoothing is not yet enabled.
+8. **No dynamic obstacle / multi-robot validation:** Single-robot `alpha` localization only; no navigation/SBLP obstacle trials in Task 22.

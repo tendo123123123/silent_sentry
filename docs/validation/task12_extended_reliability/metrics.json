@@ -1,0 +1,139 @@
+{
+  "experiment": "task12_extended_reliability",
+  "sim_span_s": 179.82,
+  "gt_distance_m": 15.697,
+  "max_tf_step_m": 0.882,
+  "tf_conflicts": {},
+  "msg_counts": {
+    "imu": 18001,
+    "imu_filt": 18001,
+    "wheel": 9001,
+    "odom": 9001,
+    "gt": 9000,
+    "trn_corr": 68
+  },
+  "bad_counts": {},
+  "trn_accepted_log": 69,
+  "trn_withheld_log": 0,
+  "unexpected_errors_count": 3,
+  "terramechanic_odometry_exit": [
+    "[INFO] [terramechanic_odometry-2]: process has finished cleanly [pid 2126032]"
+  ],
+  "errors_m": {
+    "map_tf_vs_gt": {
+      "rmse": 14.642,
+      "max": 27.369,
+      "final": 27.341
+    },
+    "odom_se2_spawn_aligned_vs_gt": {
+      "rmse": 13.877,
+      "max": 26.329,
+      "final": 26.329
+    },
+    "odom_unaligned_vs_gt": {
+      "rmse": 14.091,
+      "max": 26.629,
+      "final": 26.629
+    }
+  },
+  "timing_skew_ms": {
+    "imu": {
+      "mean_ms": 1.03,
+      "min_ms": 0.0,
+      "max_ms": 10.0
+    },
+    "odom": {
+      "mean_ms": 8.38,
+      "min_ms": 0.0,
+      "max_ms": 20.0
+    },
+    "wheel": {
+      "mean_ms": 7.21,
+      "min_ms": 0.0,
+      "max_ms": 20.0
+    }
+  },
+  "resources": {
+    "dem_builder_node": {
+      "pid": 2126036,
+      "rss_start_mib": 55.78,
+      "rss_end_mib": 77.34,
+      "rss_max_mib": 79.73,
+      "rss_delta_stat_mid_mib": 0.08,
+      "rss_delta_stat_end_mib": -1.75,
+      "cpu_avg_pct_1core": 21.41,
+      "corr_rss_vs_trn_keyframes": 0.455,
+      "slope_mib_per_trn_keyframe": 0.0683
+    },
+    "fuser_node": {
+      "pid": 2126037,
+      "rss_start_mib": 31.56,
+      "rss_end_mib": 44.73,
+      "rss_max_mib": 45.32,
+      "rss_delta_stat_mid_mib": 0.08,
+      "rss_delta_stat_end_mib": 0.18,
+      "cpu_avg_pct_1core": 8.05,
+      "corr_rss_vs_trn_keyframes": 0.862,
+      "slope_mib_per_trn_keyframe": 0.1654
+    },
+    "trn_node": {
+      "pid": 2126038,
+      "rss_start_mib": 67.59,
+      "rss_end_mib": 68.12,
+      "rss_max_mib": 68.12,
+      "rss_delta_stat_mid_mib": 0.08,
+      "rss_delta_stat_end_mib": 0.05,
+      "cpu_avg_pct_1core": 4.19,
+      "corr_rss_vs_trn_keyframes": 0.9876,
+      "slope_mib_per_trn_keyframe": 0.0069
+    }
+  },
+  "free_motion_window_0_to_54_6s": {
+    "note": "Blind open-loop /cmd_vel stalled at t~55.1s near GT=(15.605, 0.867); this window isolates actual free motion.",
+    "sim_end_s": 54.6,
+    "gt_distance_m": 15.4177,
+    "odom_distance_m": 14.4274,
+    "map_distance_m": 15.4776,
+    "errors_m": {
+      "map_tf_vs_gt": {
+        "rmse": 0.2461,
+        "max": 0.429,
+        "final": 0.2614,
+        "n": 109
+      },
+      "odom_se2_spawn_aligned_vs_gt": {
+        "rmse": 0.4417,
+        "max": 0.993,
+        "final": 0.993,
+        "n": 109
+      },
+      "odom_unaligned_vs_gt": {
+        "rmse": 0.7717,
+        "max": 1.6502,
+        "final": 1.6502,
+        "n": 109
+      }
+    }
+  },
+  "post_stall_window_55_1_to_179_8s": {
+    "gt_x_range_m": [
+      15.6032,
+      15.6065
+    ],
+    "gt_y_range_m": [
+      0.8667,
+      0.9636
+    ],
+    "gt_x_span_m": 0.0033,
+    "gt_y_span_m": 0.0969,
+    "odom_distance_m": 27.312,
+    "map_distance_m": 29.6657,
+    "trn_corrections_seen_start": 23,
+    "trn_corrections_seen_end": 68
+  },
+  "shutdown_notes": {
+    "all_six_loc_nodes_finished_cleanly": true,
+    "terramechanic_odometry_tracebacks": 0,
+    "odom_visualizer_thread_exception": "ExternalShutdownException in Thread-1 (spin) on SIGINT teardown (minor remaining defect)"
+  }
+}

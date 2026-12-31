@@ -1,0 +1,2 @@
+group,session,robot_id,event,sim_t_s,polygon_version,error
+E,E_faults,alpha,GEOFENCE_UPDATE_REJECTED,84861.5,0,polygon must have at least 3 vertices

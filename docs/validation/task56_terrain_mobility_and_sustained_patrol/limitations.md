@@ -1,0 +1,12 @@
+# Task 56 Limitations & Honest Findings
+
+- Single Gazebo Harmonic environment (`thar_desert`) with static 3-robot fleet (`alpha`, `beta`, `gamma`); no autonomous or dynamic region allocation was implemented or justified.
+- **Confirmed edge-case defect (`N3_t56_a6/alpha`, `nw = 208`):** `_consec_no_wp >= 3` called `_send_goal(..., goal_kind='recovery')` while `session.state` remained `ACTIVE` (not `RECOVERY_PENDING`), so `begin_goal()` silently returned `None` and `_consec_no_wp` reset to `0`, repeating every 2 s for ~414 s. Left untouched in frozen `eb829e6` evidence for honesty; fix is straightforward in a follow-up (transition state or dispatch an explicit `no_wp_escape` kind).
+- **Replay v15 (`9/10` pass):** `N2_baseline` failed with `beta:final_stop_not_verified` (1 error). All `5/5` `t56_a6` sessions passed `Replay v15` completely (`3,717/3,717` candidate proposals archived, `0` missing, `0` truncated).
+- **Matched vs unseen trade-offs (1,800.0 s exact per variant per split):**
+  - *Matched `W3+W5`:* `t56_a6` strongly improved arrivals (`56/72` vs `26/41`, `<=2 m`: `44` vs `18`, `<=1 m`: `13` vs `4`) and physical path (`976.1 m` vs `618.4 m`), eliminated `no_valid_wp` loops (`0` vs `8` and Task 55's `510`), while `baseline` had higher simultaneous `mov3` (`22.1%` vs `5.5%`) due to early `alpha` `SAFE_HOLD`.
+  - *Unseen `N1–N3`:* `t56_a6` improved `plan3` (`44.1%` vs `29.8%`), `mov3` (`19.1%` vs `15.2%`), and `<=1 m` precision (`12` vs `7`), while `baseline` had higher physical path (`1,025.4 m` vs `817.5 m`), `<=2 m` arrivals (`32` vs `29`), and fewer aborts (`13` vs `24`).
+- **Four `>10 m` physical arrival outliers** remain across the 10-session campaign (down from `6` in Task 55), consistent with wheel-spin odometry drift on steep rough terrain (reproduced directly in P4 `C06_rough_P10_22p0:A_to_B`, where `status=SUCCEEDED` occurred at `along_track=0.01 m`, `slip_proxy=0.99`).
+- P4 `B_to_A` reverse legs on `C05` (`52.75°`) and `C06` (`36.94°`) begin on steeper local slopes than their `A_to_B` endpoints (`25.85°` / `22.0°`); both endpoint slope and corridor roughness affect completion.
+- `StraightLineSlipDetector` is unit/scenario-verified (`9/9`) in `sblp_planner`, while live localization wheel-spin gating remains separate to avoid unvalidated estimator regressions.
+- Projected LiDAR coverage uses estimated TF poses alongside dual GT-reprojected reference checks; localization error during wheel spin can shift estimated cell boundaries.

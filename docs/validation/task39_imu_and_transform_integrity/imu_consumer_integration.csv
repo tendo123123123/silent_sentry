@@ -1,0 +1,14 @@
+fixture,bot,madgwick_total,madgwick_huge_az,terramech_diag_total,terramech_diag_unique,terramech_diag_accepted,fuser_rx,fuser_init,fuser_integrate,fuser_dup_rejected,fuser_rev_rejected,fuser_invalid,fuser_reanchor,fuser_sum_dt_s,fuser_elapsed_valid_s
+S0_raw_bridge_alpha,alpha,0,0,0,0,0,,,,,,,,,
+S0_raw_bridge_beta,beta,0,0,0,0,0,,,,,,,,,
+S1_loc_alpha,alpha,1002,501,1002,501,1002,3502,1,1750,1751,0,0,0,17.5,17.5
+S1_loc_beta,beta,501,0,501,501,501,1750,1,1749,0,0,0,0,17.49,17.49
+S2_nav_idle_alpha,alpha,801,400,798,399,798,3702,1,1850,1851,0,0,0,18.5,18.5
+S3_reduced_load_alpha,alpha,0,0,0,0,0,,,,,,,,,
+M1_straight_baseline,alpha,1402,701,1400,700,1400,3902,1,1950,1951,0,0,0,19.5,19.5
+M2_start_stop_baseline,alpha,1402,701,1402,701,1402,3902,1,1950,1951,0,0,0,19.5,19.5
+M3_reverse_baseline,alpha,1265,632,1238,619,1238,3802,1,1900,1901,0,0,0,19.0,19.0
+M4_curved_baseline,alpha,1402,701,1402,701,1402,3900,1,1949,1950,0,0,0,19.49,19.49
+M4_curved_acq_tf,alpha,1402,701,1400,700,1400,3900,1,1949,1950,0,0,0,19.49,19.49
+M4_curved_repeat_baseline,alpha,1402,701,1401,701,1401,3900,1,1949,1950,0,0,0,19.49,19.49
+M5_inclined_stationary,alpha,0,0,0,0,0,,,,,,,,,

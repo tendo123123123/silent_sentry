@@ -1,0 +1,458 @@
+{
+  "verifier": "task54_replay_v13.py (v13)",
+  "t54_runs": [
+    {
+      "grp": "F2L",
+      "ok": true,
+      "verifier": "task54_replay_v13.py (v13)",
+      "run_dir": "F2L_A0B0C0_r1",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 3,
+          "poses": 6690
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "grp": "F2L",
+      "ok": true,
+      "verifier": "task54_replay_v13.py (v13)",
+      "run_dir": "F2L_A0B0C1_r1",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 3,
+          "poses": 6734
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "grp": "F2L",
+      "ok": true,
+      "verifier": "task54_replay_v13.py (v13)",
+      "run_dir": "F2L_A0B1C0_r1",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 22,
+          "poses": 6625
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "grp": "F2L",
+      "ok": true,
+      "verifier": "task54_replay_v13.py (v13)",
+      "run_dir": "F2L_A0B1C1_r1",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 5,
+          "poses": 8887
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "grp": "F2L",
+      "ok": true,
+      "verifier": "task54_replay_v13.py (v13)",
+      "run_dir": "F2L_A1B0C0_r1",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 3,
+          "poses": 6679
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "grp": "F2L",
+      "ok": true,
+      "verifier": "task54_replay_v13.py (v13)",
+      "run_dir": "F2L_A1B0C1_r1",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 3,
+          "poses": 8974
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "grp": "F2L",
+      "ok": true,
+      "verifier": "task54_replay_v13.py (v13)",
+      "run_dir": "F2L_A1B1C0_r1",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 22,
+          "poses": 8892
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "grp": "F2L",
+      "ok": true,
+      "verifier": "task54_replay_v13.py (v13)",
+      "run_dir": "F2L_A1B1C1_r1",
+      "errors": [],
+      "robots": {
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 5,
+          "poses": 6647
+        }
+      },
+      "max_pair_sync_gap_s": {}
+    },
+    {
+      "grp": "U",
+      "ok": true,
+      "verifier": "task54_replay_v13.py (v13)",
+      "run_dir": "U1_post_emcon_17_23_37",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 13,
+          "poses": 40767
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 10,
+          "poses": 40636
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 11,
+          "poses": 40333
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 3.03,
+        "alpha_gamma": 5.78,
+        "beta_gamma": 2.75
+      }
+    },
+    {
+      "grp": "U",
+      "ok": true,
+      "verifier": "task54_replay_v13.py (v13)",
+      "run_dir": "U2_post_emcon_53_89_149",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 6,
+          "poses": 39286
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 7,
+          "poses": 39134
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 8,
+          "poses": 38986
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 3.33,
+        "alpha_gamma": 6.69,
+        "beta_gamma": 3.36
+      }
+    },
+    {
+      "grp": "J10",
+      "ok": true,
+      "verifier": "task54_replay_v13.py (v13)",
+      "run_dir": "J10_gamma_fault",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 2,
+          "poses": 7723
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 4,
+          "poses": 5308
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 3,
+          "poses": 5147
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 52.93,
+        "alpha_gamma": 56.49,
+        "beta_gamma": 3.56
+      }
+    },
+    {
+      "grp": "W0",
+      "ok": true,
+      "verifier": "task54_replay_v13.py (v13)",
+      "run_dir": "W0_fullmap_smoke",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 1,
+          "poses": 3902
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 2,
+          "poses": 3769
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 1,
+          "poses": 3631
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 2.98,
+        "alpha_gamma": 6.14,
+        "beta_gamma": 3.16
+      }
+    },
+    {
+      "grp": "W1",
+      "ok": true,
+      "verifier": "task54_replay_v13.py (v13)",
+      "run_dir": "W1_shared_boundary",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 5,
+          "poses": 13964
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 6,
+          "poses": 13827
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 5,
+          "poses": 13681
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 3.02,
+        "alpha_gamma": 6.32,
+        "beta_gamma": 3.3
+      }
+    },
+    {
+      "grp": "W2",
+      "ok": true,
+      "verifier": "task54_replay_v13.py (v13)",
+      "run_dir": "W2_fullmap_211_307_401",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 5,
+          "poses": 41430
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 3,
+          "poses": 39038
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 9,
+          "poses": 38907
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 57.44,
+        "alpha_gamma": 60.6,
+        "beta_gamma": 3.16
+      }
+    },
+    {
+      "grp": "W3",
+      "ok": true,
+      "verifier": "task54_replay_v13.py (v13)",
+      "run_dir": "W3_fullmap_503_607_709",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 3,
+          "poses": 41126
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 9,
+          "poses": 40987
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 7,
+          "poses": 40621
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 3.3,
+        "alpha_gamma": 6.63,
+        "beta_gamma": 3.33
+      }
+    },
+    {
+      "grp": "W4",
+      "ok": true,
+      "verifier": "task54_replay_v13.py (v13)",
+      "run_dir": "W4_heldout_809_907_997",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 7,
+          "poses": 34594
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 9,
+          "poses": 34443
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 11,
+          "poses": 34241
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 3.39,
+        "alpha_gamma": 7.69,
+        "beta_gamma": 4.3
+      }
+    },
+    {
+      "grp": "W5",
+      "ok": true,
+      "verifier": "task54_replay_v13.py (v13)",
+      "run_dir": "W5_endurance_1013_1103_1201",
+      "errors": [],
+      "robots": {
+        "alpha": {
+          "ok": true,
+          "errors": [],
+          "actions": 14,
+          "poses": 67906
+        },
+        "beta": {
+          "ok": true,
+          "errors": [],
+          "actions": 5,
+          "poses": 67790
+        },
+        "gamma": {
+          "ok": true,
+          "errors": [],
+          "actions": 15,
+          "poses": 67654
+        }
+      },
+      "max_pair_sync_gap_s": {
+        "alpha_beta": 2.81,
+        "alpha_gamma": 5.92,
+        "beta_gamma": 3.11
+      }
+    }
+  ],
+  "t53_reprocess": [
+    {
+      "session": "B1_ab_42_101",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "session": "B2_ab_2026_777",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "session": "U1_hist_17_23_37",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "session": "U2_hist_53_89_149",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "session": "V1_heldout_131_197_257",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "session": "V2_heldout_311_409_521",
+      "ok": true,
+      "errors": []
+    },
+    {
+      "session": "V3_heldout_613_733_887",
+      "ok": true,
+      "errors": []
+    }
+  ]
+}

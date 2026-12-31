@@ -1,0 +1,4 @@
+cohort,total,succeeded,aborted,canceled,total_le_2m,succeeded_le_2m
+T50_all,198,108,0,0,71,70
+T51_all,239,143,59,37,84,83
+T52_all,239,127,94,18,75,71

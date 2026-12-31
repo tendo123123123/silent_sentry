@@ -1,0 +1,26 @@
+{
+  "J1_baseline": {
+    "ok": true,
+    "errors": []
+  },
+  "J1_t58_a5": {
+    "ok": true,
+    "errors": []
+  },
+  "J2_baseline": {
+    "ok": true,
+    "errors": []
+  },
+  "J2_t58_a5": {
+    "ok": true,
+    "errors": []
+  },
+  "J3_baseline": {
+    "ok": true,
+    "errors": []
+  },
+  "J3_t58_a5": {
+    "ok": true,
+    "errors": []
+  }
+}

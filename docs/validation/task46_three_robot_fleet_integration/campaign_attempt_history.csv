@@ -1,0 +1,2 @@
+run_id,mode,t_passed,t_total,m_passed,m_total,note
+T46_all_20261227T080553Z,all,6,6,6,7,First full 3-robot attempt; M12 drained 130 queued IMU msgs without receive-queue drain (preserved honestly)

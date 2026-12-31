@@ -1,0 +1,4 @@
+robot_id,req_x,req_y,obs_x,obs_y,obs_z,entity_id,post_absent
+alpha,0.0,0.0,-0.0,-0.0,7.87,3330,True
+beta,30.0,-10.0,30.0,-10.0,10.593,3372,True
+gamma,60.0,-20.0,60.0,-20.0,8.421,3414,True

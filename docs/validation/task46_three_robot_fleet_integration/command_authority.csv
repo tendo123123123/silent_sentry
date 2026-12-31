@@ -1,0 +1,11 @@
+stage,robot_id,cmd_vel_max_pubs,action_uuid,cancel_uuid
+M1_alpha_only,alpha,1,36bbab24572b4de6a1e80858d4971792,
+M2_beta_only,beta,1,3dffd87b187c4ff3955e3bef8a8bd5a7,
+M3_gamma_only,gamma,1,f9f331adfdc1447b9714b321e3bd3a04,
+M7_all_three_simultaneous_1,alpha,1,71aee52690a9469d9eb27577e5a92dcb,
+M7_all_three_simultaneous_1,beta,1,01483ee0d722437194d8f6e8a1c03051,
+M7_all_three_simultaneous_1,gamma,1,f9c57e877bc146998d2061688e79d1b1,
+M8_all_three_simultaneous_2,alpha,1,377a6929554d46b3a28397ac5c7bb1c3,
+M8_all_three_simultaneous_2,beta,1,b15bec4f1e8244f7941761c948781da2,
+M8_all_three_simultaneous_2,gamma,1,2fa98599e96a4caba2b992f61b78b3aa,
+M10_cancel_gamma,gamma,1,f94972b7b1c443d6a7c94d12034f7b3a,f94972b7b1c443d6a7c94d12034f7b3a

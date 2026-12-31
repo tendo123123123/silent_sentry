@@ -1,0 +1,287 @@
+{
+  "verifier": "task44_replay_verify.py (v3)",
+  "passed": 5,
+  "total": 5,
+  "runs": [
+    {
+      "exp_id": "T44_s101_r1_20261227T055258Z",
+      "rc": 0,
+      "pass": true,
+      "detail": {
+        "exp_id": "T44_s101_r1_20261227T055258Z",
+        "fixture": "T44_s101_r1",
+        "ok": true,
+        "errors": [],
+        "stop_verifier_executions": 1,
+        "stop_replay_verified": true,
+        "stop_replay_reason": "verified_stopped",
+        "recomputed_counts": {
+          "generated": 3,
+          "succeeded": 3,
+          "canceled": 0,
+          "aborted": 0,
+          "rejected": 0,
+          "phys_1m": 1,
+          "phys_2m": 3
+        },
+        "path_replay_m": 102.9452,
+        "gt_samples": 16825,
+        "wp_checks": [
+          {
+            "wp_id": "T44_s101_r1_20261227T055258Z_w001",
+            "errors": [],
+            "recomputed_phys_err_m": 1.6938,
+            "recomputed_est_err_m": 1.9326
+          },
+          {
+            "wp_id": "T44_s101_r1_20261227T055258Z_w002",
+            "errors": [],
+            "recomputed_phys_err_m": 1.4949,
+            "recomputed_est_err_m": 1.9764
+          },
+          {
+            "wp_id": "T44_s101_r1_20261227T055258Z_w003",
+            "errors": [],
+            "recomputed_phys_err_m": 0.6093,
+            "recomputed_est_err_m": 1.9626
+          }
+        ],
+        "containment_replay": {
+          "sample_count": 16825,
+          "min_signed_clearance_m": 69.39602,
+          "max_excursion_m": 0.0,
+          "duration_outside_s": 0.0,
+          "boundary_intersection_events": 0,
+          "update_induced_exclusions": 0,
+          "movement_induced_crossings": 0,
+          "all_samples_contained": true,
+          "outside_samples": 0
+        }
+      }
+    },
+    {
+      "exp_id": "T44_s2026_r1_20261227T055851Z",
+      "rc": 0,
+      "pass": true,
+      "detail": {
+        "exp_id": "T44_s2026_r1_20261227T055851Z",
+        "fixture": "T44_s2026_r1",
+        "ok": true,
+        "errors": [],
+        "stop_verifier_executions": 1,
+        "stop_replay_verified": true,
+        "stop_replay_reason": "verified_stopped",
+        "recomputed_counts": {
+          "generated": 3,
+          "succeeded": 3,
+          "canceled": 0,
+          "aborted": 0,
+          "rejected": 0,
+          "phys_1m": 1,
+          "phys_2m": 3
+        },
+        "path_replay_m": 114.7706,
+        "gt_samples": 18950,
+        "wp_checks": [
+          {
+            "wp_id": "T44_s2026_r1_20261227T055851Z_w001",
+            "errors": [],
+            "recomputed_phys_err_m": 0.3958,
+            "recomputed_est_err_m": 1.9555
+          },
+          {
+            "wp_id": "T44_s2026_r1_20261227T055851Z_w002",
+            "errors": [],
+            "recomputed_phys_err_m": 1.6156,
+            "recomputed_est_err_m": 1.988
+          },
+          {
+            "wp_id": "T44_s2026_r1_20261227T055851Z_w003",
+            "errors": [],
+            "recomputed_phys_err_m": 1.1622,
+            "recomputed_est_err_m": 2.1621
+          }
+        ],
+        "containment_replay": {
+          "sample_count": 18950,
+          "min_signed_clearance_m": 71.58908,
+          "max_excursion_m": 0.0,
+          "duration_outside_s": 0.0,
+          "boundary_intersection_events": 0,
+          "update_induced_exclusions": 0,
+          "movement_induced_crossings": 0,
+          "all_samples_contained": true,
+          "outside_samples": 0
+        }
+      }
+    },
+    {
+      "exp_id": "T44_s42_r1_20261227T054502Z",
+      "rc": 0,
+      "pass": true,
+      "detail": {
+        "exp_id": "T44_s42_r1_20261227T054502Z",
+        "fixture": "T44_s42_r1",
+        "ok": true,
+        "errors": [],
+        "stop_verifier_executions": 1,
+        "stop_replay_verified": true,
+        "stop_replay_reason": "verified_stopped",
+        "recomputed_counts": {
+          "generated": 3,
+          "succeeded": 2,
+          "canceled": 1,
+          "aborted": 0,
+          "rejected": 0,
+          "phys_1m": 1,
+          "phys_2m": 2
+        },
+        "path_replay_m": 147.7872,
+        "gt_samples": 22703,
+        "wp_checks": [
+          {
+            "wp_id": "T44_s42_r1_20261227T054502Z_w001",
+            "errors": [],
+            "recomputed_phys_err_m": 0.4235,
+            "recomputed_est_err_m": 1.9511
+          },
+          {
+            "wp_id": "T44_s42_r1_20261227T054502Z_w002",
+            "errors": [],
+            "recomputed_phys_err_m": 1.4375,
+            "recomputed_est_err_m": 1.9784
+          },
+          {
+            "wp_id": "T44_s42_r1_20261227T054502Z_w003",
+            "errors": [],
+            "recomputed_phys_err_m": 13.3355,
+            "recomputed_est_err_m": 10.6734
+          }
+        ],
+        "containment_replay": {
+          "sample_count": 22703,
+          "min_signed_clearance_m": 8.61708,
+          "max_excursion_m": 0.0,
+          "duration_outside_s": 0.0,
+          "boundary_intersection_events": 0,
+          "update_induced_exclusions": 0,
+          "movement_induced_crossings": 0,
+          "all_samples_contained": true,
+          "outside_samples": 0
+        }
+      }
+    },
+    {
+      "exp_id": "T44_s777_r1_20261227T060852Z",
+      "rc": 0,
+      "pass": true,
+      "detail": {
+        "exp_id": "T44_s777_r1_20261227T060852Z",
+        "fixture": "T44_s777_r1",
+        "ok": true,
+        "errors": [],
+        "stop_verifier_executions": 1,
+        "stop_replay_verified": true,
+        "stop_replay_reason": "verified_stopped",
+        "recomputed_counts": {
+          "generated": 3,
+          "succeeded": 3,
+          "canceled": 0,
+          "aborted": 0,
+          "rejected": 0,
+          "phys_1m": 1,
+          "phys_2m": 1
+        },
+        "path_replay_m": 77.933,
+        "gt_samples": 10454,
+        "wp_checks": [
+          {
+            "wp_id": "T44_s777_r1_20261227T060852Z_w001",
+            "errors": [],
+            "recomputed_phys_err_m": 0.2152,
+            "recomputed_est_err_m": 1.9676
+          },
+          {
+            "wp_id": "T44_s777_r1_20261227T060852Z_w002",
+            "errors": [],
+            "recomputed_phys_err_m": 2.4871,
+            "recomputed_est_err_m": 1.9842
+          },
+          {
+            "wp_id": "T44_s777_r1_20261227T060852Z_w003",
+            "errors": [],
+            "recomputed_phys_err_m": 2.2974,
+            "recomputed_est_err_m": 1.9868
+          }
+        ],
+        "containment_replay": {
+          "sample_count": 10454,
+          "min_signed_clearance_m": 119.03189,
+          "max_excursion_m": 0.0,
+          "duration_outside_s": 0.0,
+          "boundary_intersection_events": 0,
+          "update_induced_exclusions": 0,
+          "movement_induced_crossings": 0,
+          "all_samples_contained": true,
+          "outside_samples": 0
+        }
+      }
+    },
+    {
+      "exp_id": "T44_s7_r1_20261227T060541Z",
+      "rc": 0,
+      "pass": true,
+      "detail": {
+        "exp_id": "T44_s7_r1_20261227T060541Z",
+        "fixture": "T44_s7_r1",
+        "ok": true,
+        "errors": [],
+        "stop_verifier_executions": 1,
+        "stop_replay_verified": true,
+        "stop_replay_reason": "verified_stopped",
+        "recomputed_counts": {
+          "generated": 3,
+          "succeeded": 3,
+          "canceled": 0,
+          "aborted": 0,
+          "rejected": 0,
+          "phys_1m": 1,
+          "phys_2m": 3
+        },
+        "path_replay_m": 70.2077,
+        "gt_samples": 8673,
+        "wp_checks": [
+          {
+            "wp_id": "T44_s7_r1_20261227T060541Z_w001",
+            "errors": [],
+            "recomputed_phys_err_m": 1.3778,
+            "recomputed_est_err_m": 1.9999
+          },
+          {
+            "wp_id": "T44_s7_r1_20261227T060541Z_w002",
+            "errors": [],
+            "recomputed_phys_err_m": 1.4199,
+            "recomputed_est_err_m": 2.1773
+          },
+          {
+            "wp_id": "T44_s7_r1_20261227T060541Z_w003",
+            "errors": [],
+            "recomputed_phys_err_m": 0.5171,
+            "recomputed_est_err_m": 1.9721
+          }
+        ],
+        "containment_replay": {
+          "sample_count": 8673,
+          "min_signed_clearance_m": 85.55879,
+          "max_excursion_m": 0.0,
+          "duration_outside_s": 0.0,
+          "boundary_intersection_events": 0,
+          "update_induced_exclusions": 0,
+          "movement_induced_crossings": 0,
+          "all_samples_contained": true,
+          "outside_samples": 0
+        }
+      }
+    }
+  ]
+}

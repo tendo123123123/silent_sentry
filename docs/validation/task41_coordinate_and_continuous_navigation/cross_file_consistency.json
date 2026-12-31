@@ -1,0 +1,6 @@
+{
+  "single_zero_imu_dups": true,
+  "single_obs_pipeline_unique": true,
+  "all_sblp_zero_imu_dups": true,
+  "regression_all_passed": true
+}

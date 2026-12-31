@@ -1,0 +1,82 @@
+{
+  "task": "task27_navigation_measurement_integrity",
+  "ros_domain_id": 99,
+  "total_unique_tests": 263,
+  "total_failed": 0,
+  "total_errors": 0,
+  "total_skipped": 0,
+  "excluded_ctest_wrappers": 7,
+  "delta_vs_task26": 9,
+  "cpp_gtest_subtotal": 65,
+  "pytest_subtotal": 198,
+  "suites": [
+    {
+      "package": "ugv_estimation",
+      "runner": "gtest",
+      "unique_passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "package": "ugv_local_dem",
+      "runner": "gtest",
+      "unique_passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "package": "ugv_obstacle",
+      "runner": "gtest",
+      "unique_passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "package": "ugv_trn",
+      "runner": "gtest",
+      "unique_passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "package": "bot_navigation",
+      "runner": "gtest",
+      "unique_passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "package": "sim_test_supervisor",
+      "runner": "pytest",
+      "unique_passed": 107,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "package": "sblp_planner",
+      "runner": "pytest",
+      "unique_passed": 54,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "package": "silent_sentry_eval",
+      "runner": "pytest",
+      "unique_passed": 24,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "package": "silent_sentry_recorder",
+      "runner": "pytest",
+      "unique_passed": 13,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "notes": [
+    "Isolated execution on ROS_DOMAIN_ID=99; live thar_desert runs untouched on ROS_DOMAIN_ID=0.",
+    "New Task 27 tests: tools/sim_test_supervisor/test_task27_integrity.py (9 deterministic tests, incl. msg_stamp_s source-timestamp preference).",
+    "All 7 CTest wrapper entries excluded from unique count to avoid double-counting GTest binaries."
+  ]
+}

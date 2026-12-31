@@ -1,0 +1,23 @@
+group,session,n_robots,sim_dur_s,wall_dur_s,achieved_rtf,end_reason,min_pair_clearance
+A,A1_alpha_s42,1,180.07,180.07,1.0,target_duration_reached,{}
+A,A2_alpha_s101,1,180.02,180.02,1.0,target_duration_reached,{}
+A,A3_alpha_s777,1,180.06,180.06,1.0,target_duration_reached,{}
+A,A4_beta_s777,1,180.02,180.02,1.0,target_duration_reached,{}
+A,A5_beta_s2026,1,180.03,180.03,1.0,target_duration_reached,{}
+A,A6_gamma_s42,1,180.07,180.07,1.0,target_duration_reached,{}
+B,B1_ab_42_101,2,240.08,285.6,0.8406,target_duration_reached,{'alpha_beta': 41.4319}
+B,B2_ab_2026_777,2,240.05,259.66,0.9245,target_duration_reached,{'alpha_beta': 86.1877}
+C,C1_42_101_2026,3,600.01,942.85,0.6364,target_duration_reached,"{'alpha_beta': 40.5893, 'alpha_gamma': 62.3179, 'beta_gamma': 74.6705}"
+C,C2_101_2026_42,3,600.06,938.82,0.6392,target_duration_reached,"{'alpha_beta': 94.8131, 'alpha_gamma': 58.3518, 'beta_gamma': 122.8283}"
+C,C3_2026_42_101,3,600.0,921.96,0.6508,target_duration_reached,"{'alpha_beta': 56.6482, 'alpha_gamma': 66.9032, 'beta_gamma': 77.972}"
+D,D1_ext_7_777_31415,3,1200.01,1888.84,0.6353,target_duration_reached,"{'alpha_beta': 50.9214, 'alpha_gamma': 60.2867, 'beta_gamma': 110.0059}"
+E,E_faults,3,20.9,37.68,0.5547,fault_test_complete,{}
+F,F1_beta_b2_baseline,1,120.05,120.05,1.0,target_duration_reached,{}
+F,F1_beta_b2_candidate,1,120.06,120.06,1.0,target_duration_reached,{}
+F,F4_gamma_c2_baseline,1,120.02,120.02,1.0,target_duration_reached,{}
+F,F4_gamma_c2_candidate,1,120.04,120.04,1.0,target_duration_reached,{}
+T,T1_alpha_solo,1,45.03,45.03,1.0,target_duration_reached,{}
+T,T2_beta_solo,1,45.0,45.0,0.9999,target_duration_reached,{}
+T,T3_gamma_solo,1,45.04,45.04,1.0001,target_duration_reached,{}
+T,T4_order_abg,3,45.0,68.62,0.6558,target_duration_reached,"{'alpha_beta': 94.761, 'alpha_gamma': 78.5005, 'beta_gamma': 114.5065}"
+T,T5_order_gba,3,45.0,68.53,0.6566,target_duration_reached,"{'alpha_beta': 94.8012, 'alpha_gamma': 78.3955, 'beta_gamma': 114.5134}"

@@ -1,0 +1,7 @@
+run_id,mode,outcome,notes
+T49_group_a_20261227T122107Z,group_a,FAILED_EARLY,KeyError: target fixed immediately
+T49_group_a_20261227T122502Z,group_a,COMPLETED,commit=c1e0b89
+T49_group_b_20261227T124423Z,group_b,COMPLETED,commit=c1e0b89
+T49_group_c_20261227T125515Z,group_c,COMPLETED,commit=a868dc3
+T49_group_d_20261227T132947Z,group_d,COMPLETED,commit=a868dc3
+T49_group_e_20261227T132738Z,group_e,COMPLETED,commit=a868dc3

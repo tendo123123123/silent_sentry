@@ -43,6 +43,56 @@ struct DEMBuilderConfig {
     double min_range;                ///< Inner lidar blind range (meters)
     double max_range;                ///< Outer active range limit (meters)
     double spawn_elevation;          ///< Metric elevation offset at spawn
+    size_t max_submap_chunks = 200;  ///< Hard ceiling on retained chunks (prevents unbounded stationary growth)
+    bool track_provenance = false;   ///< Optional read-only per-cell provenance accounting (disabled by default)
+    bool height_gate_after_gravity = false; ///< Task 22 P1: apply ground height gate in gravity-aligned frame
+};
+
+/**
+ * @struct CellProvenanceSummary
+ * @brief Read-only provenance statistics for one published LocalDEM grid.
+ *
+ * Task 22 P2 mutually exclusive cell categories:
+ *   - new_only:          direct splat support strictly from scans with scan_id > last_published_scan_id
+ *   - mixed:             direct splat support from BOTH new and historical scans
+ *   - retained_only:     direct splat support strictly from historical scans (scan_id <= last_published_scan_id)
+ *   - filled_morph:      filled from neighbors by morph_close (no direct splat support)
+ *   - unobserved:        NaN (includes rejected_obstacle_cells, counted separately too)
+ */
+struct CellProvenanceSummary {
+    uint64_t scan_id_latest = 0;
+    uint64_t last_published_scan_id = 0;
+    int total_cells = 0;
+    int newly_observed_cells = 0;   ///< Legacy alias: new_only + mixed
+    int new_only_cells = 0;
+    int mixed_cells = 0;
+    int retained_cells = 0;         ///< retained_only
+    int filled_morph_cells = 0;
+    int rejected_obstacle_cells = 0;
+    int unobserved_cells = 0;
+    double mean_cell_age_scans = 0.0;
+    double p50_cell_age_scans = 0.0;
+    double p95_cell_age_scans = 0.0;
+    double max_cell_age_scans = 0.0;
+    double mean_cell_age_s = 0.0;
+    double max_cell_age_s = 0.0;
+    double reuse_fraction = 0.0;              ///< (retained_only + filled_morph) / valid_fin (legacy definition)
+    double retained_only_fraction = 0.0;      ///< retained_only / valid_fin
+    double mixed_fraction = 0.0;              ///< mixed / valid_fin
+    double weighted_historical_frac = 0.0;    ///< hist_splat_weight / (hist_splat_weight + new_splat_weight)
+    double mean_unique_scans_per_cell = 0.0;  ///< Count of unique scan_ids contributing to each cell (exact iff unique_scans_exact)
+    double max_unique_scans_per_cell = 0.0;
+    bool unique_scan_overflow = false;        ///< True if >256 unique scan IDs appeared in one ROI
+    bool unique_scans_exact = true;           ///< False when capacity overflow prevented exact unique-scan counting
+    int overflow_unique_scan_count = 0;       ///< Number of distinct scan IDs beyond the 256-bit capacity
+    size_t chunk_count = 0;                   ///< Total retained submap chunks at build_dem() time
+    bool chunk_limit_hit = false;             ///< True if chunk_count >= max_submap_chunks
+    double retained_travel_span_m = 0.0;      ///< Travel distance span between oldest and newest retained chunk
+    double mean_source_scans_per_cell = 0.0;  ///< Legacy voxel-point hit count (NOT unique scans)
+    double oldest_scan_stamp_s = 0.0;
+    double newest_scan_stamp_s = 0.0;
+    double representative_scan_stamp_s = 0.0; ///< Weighted mean contributing scan timestamp
+    std::vector<uint8_t> cell_tag; ///< 0=unobserved, 1=new_only, 2=retained_only, 3=filled_morph, 4=mixed
 };
 
 /**
@@ -52,6 +102,8 @@ struct DEMBuilderConfig {
 struct SubmapChunk {
     Eigen::MatrixXf points;          ///< (N, 3) coordinates in map/odom frame
     Eigen::VectorXf weights;         ///< (N, 1) confidence weights [0.0, 1.0]
+    uint64_t scan_id = 0;            ///< Monotonic scan observation identifier
+    double scan_stamp_s = -1.0;      ///< Source acquisition timestamp (seconds, -1 if unavailable)
 };
 
 /**
@@ -89,6 +141,16 @@ public:
     void update_body_velocity(const Eigen::Vector3f& linear, const Eigen::Vector3f& angular);
 
     /**
+     * @brief Current count of retained rolling submap chunks (thread-safe).
+     */
+    size_t submap_chunk_count() const;
+
+    /**
+     * @brief Read-only provenance summary from the latest build_dem() call (when track_provenance=true).
+     */
+    CellProvenanceSummary get_last_provenance_summary() const;
+
+    /**
      * @brief Queue a raw 3D scan points array for background processing.
      * @param points Matrix of (N, 3) raw point coordinates in LiDAR sensor frame.
      */
@@ -107,8 +169,19 @@ public:
         const Eigen::Vector3f& sensor_origin,
         const Eigen::Vector3f& robot_pose_odom,
         double odom_travel,
-        double robot_elevation = 0.0
+        double robot_elevation = 0.0,
+        double scan_stamp_s = -1.0
     );
+
+    /**
+     * @brief Reset internal travel and chunk buffers (e.g. on lifecycle reactivation).
+     */
+    void reset_state();
+
+    /**
+     * @brief Acquisition timestamp window of chunks contributing to the latest build_dem().
+     */
+    bool get_last_acquisition_window(double& oldest_s, double& newest_s, double& representative_s) const;
 
     /**
      * @brief Retrieve, rasterize, smooth, and export the rolling local elevation map.
@@ -187,7 +260,7 @@ private:
     /**
      * @brief Index ground points into spatial hash bins.
      */
-    void index_submap_chunk(double travel, const Eigen::MatrixXf& points_odom, const Eigen::VectorXf& weights);
+    void index_submap_chunk(double travel, const Eigen::MatrixXf& points_odom, const Eigen::VectorXf& weights, double scan_stamp_s = -1.0);
 
     /**
      * @brief Discard old submap chunks beyond horizontal rolling boundary distance.
@@ -216,6 +289,12 @@ private:
 
     // Rolling Submap Buffers
     uint64_t next_chunk_id_;                   ///< Global counter of chunk IDs
+    uint64_t next_scan_id_ = 0;                ///< Monotonic scan identifier for optional provenance tracking
+    uint64_t last_published_scan_id_ = 0;      ///< Highest scan_id present at the previous build_dem() call
+    CellProvenanceSummary last_provenance_;    ///< Read-only provenance summary from last build_dem()
+    double last_acq_oldest_s_ = -1.0;
+    double last_acq_newest_s_ = -1.0;
+    double last_acq_repr_s_ = -1.0;
     double cumulative_travel_;                 ///< Track total odometric movement
     Eigen::Vector2f last_chunk_pose_xy_;       ///< Tracks increments
     bool last_chunk_pose_initialized_;         ///< Flag

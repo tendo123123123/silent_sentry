@@ -1,0 +1,448 @@
+{
+  "A1_goal_6_6": {
+    "samples": 14,
+    "rss_max_mib": {
+      "fuser_node": 46.42,
+      "trn_node": 71.32,
+      "dem_builder_node": 86.43,
+      "terramechanic_odometry": 74.07,
+      "controller_server": 37.2
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 19.5,
+      "trn_node": 5.0,
+      "dem_builder_node": 27.3,
+      "terramechanic_odometry": 37.6,
+      "controller_server": 6.4
+    }
+  },
+  "A2_seq_3goal": {
+    "samples": 41,
+    "rss_max_mib": {
+      "fuser_node": 50.88,
+      "trn_node": 70.37,
+      "dem_builder_node": 87.55,
+      "terramechanic_odometry": 74.26,
+      "controller_server": 37.57
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 23.0,
+      "trn_node": 5.6,
+      "dem_builder_node": 28.8,
+      "terramechanic_odometry": 40.3,
+      "controller_server": 6.2
+    }
+  },
+  "A3_sblp1_s42": {
+    "samples": 90,
+    "rss_max_mib": {
+      "fuser_node": 59.44,
+      "trn_node": 70.97,
+      "dem_builder_node": 92.51,
+      "terramechanic_odometry": 74.53,
+      "controller_server": 38.61,
+      "sblp_goal_generator": 117.45
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 30.8,
+      "trn_node": 5.8,
+      "dem_builder_node": 29.6,
+      "terramechanic_odometry": 39.6,
+      "controller_server": 6.9,
+      "sblp_goal_generator": 45.5
+    }
+  },
+  "A4_sblp1_s2026": {
+    "samples": 137,
+    "rss_max_mib": {
+      "fuser_node": 60.08,
+      "trn_node": 71.44,
+      "dem_builder_node": 97.36,
+      "terramechanic_odometry": 74.65,
+      "controller_server": 41.14,
+      "sblp_goal_generator": 117.19
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 27.7,
+      "trn_node": 5.6,
+      "dem_builder_node": 31.9,
+      "terramechanic_odometry": 40.4,
+      "controller_server": 9.3,
+      "sblp_goal_generator": 46.1
+    }
+  },
+  "A5_sblp1_s777": {
+    "samples": 39,
+    "rss_max_mib": {
+      "fuser_node": 49.36,
+      "trn_node": 70.45,
+      "dem_builder_node": 93.29,
+      "terramechanic_odometry": 73.44,
+      "controller_server": 39.29,
+      "sblp_goal_generator": 117.48
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 19.1,
+      "trn_node": 5.6,
+      "dem_builder_node": 29.1,
+      "terramechanic_odometry": 39.6,
+      "controller_server": 7.8,
+      "sblp_goal_generator": 44.8
+    }
+  },
+  "B1_patrol3_s42": {
+    "samples": 291,
+    "rss_max_mib": {
+      "fuser_node": 72.36,
+      "trn_node": 72.85,
+      "dem_builder_node": 113.09,
+      "terramechanic_odometry": 74.57,
+      "controller_server": 39.41,
+      "sblp_goal_generator": 118.29
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 29.6,
+      "trn_node": 6.1,
+      "dem_builder_node": 32.4,
+      "terramechanic_odometry": 41.0,
+      "controller_server": 6.8,
+      "sblp_goal_generator": 42.4
+    }
+  },
+  "B2_patrol3_s101": {
+    "samples": 163,
+    "rss_max_mib": {
+      "fuser_node": 66.79,
+      "trn_node": 71.68,
+      "dem_builder_node": 94.14,
+      "terramechanic_odometry": 74.53,
+      "controller_server": 38.68,
+      "sblp_goal_generator": 118.1
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 47.7,
+      "trn_node": 5.3,
+      "dem_builder_node": 29.9,
+      "terramechanic_odometry": 40.1,
+      "controller_server": 7.5,
+      "sblp_goal_generator": 43.2
+    }
+  },
+  "B3_patrol3_s2026": {
+    "samples": 188,
+    "rss_max_mib": {
+      "fuser_node": 66.09,
+      "trn_node": 71.73,
+      "dem_builder_node": 98.03,
+      "terramechanic_odometry": 74.95,
+      "controller_server": 41.55,
+      "sblp_goal_generator": 118.2
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 33.7,
+      "trn_node": 5.6,
+      "dem_builder_node": 31.9,
+      "terramechanic_odometry": 40.4,
+      "controller_server": 11.0,
+      "sblp_goal_generator": 43.0
+    }
+  },
+  "B4_patrol3_s7": {
+    "samples": 80,
+    "rss_max_mib": {
+      "fuser_node": 56.58,
+      "trn_node": 71.92,
+      "dem_builder_node": 89.41,
+      "terramechanic_odometry": 73.65,
+      "controller_server": 38.11,
+      "sblp_goal_generator": 117.59
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 25.7,
+      "trn_node": 5.9,
+      "dem_builder_node": 30.1,
+      "terramechanic_odometry": 40.3,
+      "controller_server": 7.4,
+      "sblp_goal_generator": 40.0
+    }
+  },
+  "B5_patrol3_s777": {
+    "samples": 106,
+    "rss_max_mib": {
+      "fuser_node": 51.51,
+      "trn_node": 71.18,
+      "dem_builder_node": 96.4,
+      "terramechanic_odometry": 73.74,
+      "controller_server": 41.12,
+      "sblp_goal_generator": 116.06
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 13.5,
+      "trn_node": 5.6,
+      "dem_builder_node": 31.6,
+      "terramechanic_odometry": 40.5,
+      "controller_server": 11.3,
+      "sblp_goal_generator": 42.9
+    }
+  },
+  "C1_endure5_s42": {
+    "samples": 493,
+    "rss_max_mib": {
+      "fuser_node": 75.51,
+      "trn_node": 71.62,
+      "dem_builder_node": 114.45,
+      "terramechanic_odometry": 75.29,
+      "controller_server": 39.1,
+      "sblp_goal_generator": 117.64
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 20.3,
+      "trn_node": 7.3,
+      "dem_builder_node": 32.6,
+      "terramechanic_odometry": 41.4,
+      "controller_server": 6.7,
+      "sblp_goal_generator": 44.8
+    }
+  },
+  "C2_endure5_s7": {
+    "samples": 112,
+    "rss_max_mib": {
+      "fuser_node": 62.48,
+      "trn_node": 72.24,
+      "dem_builder_node": 92.47,
+      "terramechanic_odometry": 74.51,
+      "controller_server": 38.23,
+      "sblp_goal_generator": 117.46
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 40.3,
+      "trn_node": 5.9,
+      "dem_builder_node": 30.3,
+      "terramechanic_odometry": 39.3,
+      "controller_server": 7.2,
+      "sblp_goal_generator": 42.5
+    }
+  },
+  "D1_geofence_rect": {
+    "samples": 41,
+    "rss_max_mib": {
+      "fuser_node": 49.67,
+      "trn_node": 70.58,
+      "dem_builder_node": 86.56,
+      "terramechanic_odometry": 73.51,
+      "controller_server": 37.6,
+      "sblp_goal_generator": 116.98
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 16.7,
+      "trn_node": 4.8,
+      "dem_builder_node": 29.3,
+      "terramechanic_odometry": 39.6,
+      "controller_server": 6.6,
+      "sblp_goal_generator": 40.0
+    }
+  },
+  "D2_geofence_concave": {
+    "samples": 37,
+    "rss_max_mib": {
+      "fuser_node": 50.14,
+      "trn_node": 70.41,
+      "dem_builder_node": 87.21,
+      "terramechanic_odometry": 73.57,
+      "controller_server": 38.11,
+      "sblp_goal_generator": 117.42
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 22.2,
+      "trn_node": 5.7,
+      "dem_builder_node": 29.5,
+      "terramechanic_odometry": 40.0,
+      "controller_server": 6.5,
+      "sblp_goal_generator": 44.5
+    }
+  },
+  "D5_invalid_update": {
+    "samples": 6,
+    "rss_max_mib": {
+      "fuser_node": 43.97,
+      "trn_node": 70.03,
+      "dem_builder_node": 86.35,
+      "terramechanic_odometry": 73.14,
+      "controller_server": 37.39,
+      "sblp_goal_generator": 117.04
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 14.7,
+      "trn_node": 4.5,
+      "dem_builder_node": 26.4,
+      "terramechanic_odometry": 34.5,
+      "controller_server": 5.6,
+      "sblp_goal_generator": 31.5
+    }
+  },
+  "D6_shrink_invalidates": {
+    "samples": 7,
+    "rss_max_mib": {
+      "fuser_node": 42.12,
+      "trn_node": 71.16,
+      "dem_builder_node": 85.91,
+      "terramechanic_odometry": 74.01,
+      "controller_server": 37.45,
+      "sblp_goal_generator": 117.38
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 9.5,
+      "trn_node": 3.1,
+      "dem_builder_node": 25.6,
+      "terramechanic_odometry": 35.1,
+      "controller_server": 5.2,
+      "sblp_goal_generator": 28.2
+    }
+  },
+  "D7_no_valid_candidate": {
+    "samples": 8,
+    "rss_max_mib": {
+      "fuser_node": 42.76,
+      "trn_node": 69.94,
+      "dem_builder_node": 84.21,
+      "terramechanic_odometry": 73.13,
+      "controller_server": 36.9,
+      "sblp_goal_generator": 116.9
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 8.2,
+      "trn_node": 3.1,
+      "dem_builder_node": 24.9,
+      "terramechanic_odometry": 34.5,
+      "controller_server": 5.2,
+      "sblp_goal_generator": 27.3
+    }
+  },
+  "E1_box_inline": {
+    "samples": 30,
+    "rss_max_mib": {
+      "fuser_node": 48.03,
+      "trn_node": 70.3,
+      "dem_builder_node": 89.83,
+      "terramechanic_odometry": 73.91,
+      "controller_server": 39.61
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 14.7,
+      "trn_node": 4.3,
+      "dem_builder_node": 29.2,
+      "terramechanic_odometry": 39.4,
+      "controller_server": 7.5
+    }
+  },
+  "E2_wall_blocked": {
+    "samples": 34,
+    "rss_max_mib": {
+      "fuser_node": 48.2,
+      "trn_node": 70.41,
+      "dem_builder_node": 92.91,
+      "terramechanic_odometry": 72.98,
+      "controller_server": 39.45
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 14.7,
+      "trn_node": 4.9,
+      "dem_builder_node": 31.0,
+      "terramechanic_odometry": 41.0,
+      "controller_server": 8.0
+    }
+  },
+  "E3_cancel_mid": {
+    "samples": 8,
+    "rss_max_mib": {
+      "fuser_node": 44.15,
+      "trn_node": 70.09,
+      "dem_builder_node": 86.27,
+      "terramechanic_odometry": 73.79,
+      "controller_server": 37.26
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 12.5,
+      "trn_node": 4.3,
+      "dem_builder_node": 26.5,
+      "terramechanic_odometry": 34.1,
+      "controller_server": 5.7
+    }
+  },
+  "E5_repeat_term": {
+    "samples": 6,
+    "rss_max_mib": {
+      "fuser_node": 43.84,
+      "trn_node": 70.14,
+      "dem_builder_node": 85.66,
+      "terramechanic_odometry": 73.94,
+      "controller_server": 37.27,
+      "sblp_goal_generator": 117.0
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 13.8,
+      "trn_node": 3.8,
+      "dem_builder_node": 25.6,
+      "terramechanic_odometry": 33.6,
+      "controller_server": 5.3,
+      "sblp_goal_generator": 30.4
+    }
+  },
+  "F1_unseen3_s314": {
+    "samples": 96,
+    "rss_max_mib": {
+      "fuser_node": 58.8,
+      "trn_node": 71.0,
+      "dem_builder_node": 93.33,
+      "terramechanic_odometry": 74.5,
+      "controller_server": 37.94,
+      "sblp_goal_generator": 115.88
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 27.6,
+      "trn_node": 5.7,
+      "dem_builder_node": 31.0,
+      "terramechanic_odometry": 39.9,
+      "controller_server": 6.9,
+      "sblp_goal_generator": 41.7
+    }
+  },
+  "F2_unseen3_s9001": {
+    "samples": 81,
+    "rss_max_mib": {
+      "fuser_node": 56.34,
+      "trn_node": 70.8,
+      "dem_builder_node": 91.52,
+      "terramechanic_odometry": 74.51,
+      "controller_server": 39.13,
+      "sblp_goal_generator": 117.36
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 30.3,
+      "trn_node": 5.4,
+      "dem_builder_node": 31.2,
+      "terramechanic_odometry": 39.7,
+      "controller_server": 8.5,
+      "sblp_goal_generator": 39.5
+    }
+  },
+  "F3_unseen3_s1337": {
+    "samples": 88,
+    "rss_max_mib": {
+      "fuser_node": 50.23,
+      "trn_node": 70.99,
+      "dem_builder_node": 96.56,
+      "terramechanic_odometry": 74.46,
+      "controller_server": 41.48,
+      "sblp_goal_generator": 117.21
+    },
+    "cpu_mean_pct": {
+      "fuser_node": 13.0,
+      "trn_node": 5.1,
+      "dem_builder_node": 32.2,
+      "terramechanic_odometry": 40.7,
+      "controller_server": 10.2,
+      "sblp_goal_generator": 44.8
+    }
+  }
+}

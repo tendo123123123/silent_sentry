@@ -1,0 +1,9 @@
+session_id,group,seed,wp_id,action_uuid,x,y,step_len_m,source,dispatch_t_s,accept_t_s,cancel_req_t_s,result_t_s,terminal_status,cancel_reason,last_remaining_m,last_map_dist_m,recoveries,window_class
+C1_term_seed42,C,42,C1_term_seed42_w001,0596d1a9477343bfb5b68570ed05c513,75.8728,-25.5901,80.0,levy_flight,0.79,0.79,120.0,120.02,CANCELED,service_request,23.13,23.14,0,in_window
+C2_term_seed101,C,101,C2_term_seed101_w001,ddcc47a49c4045eb8ff6c99b7917c595,-15.7254,0.4966,15.772,levy_flight,1.16,1.17,120.0,120.03,CANCELED,service_request,8.04,10.01,0,in_window
+C3_term_seed2026,C,2026,C3_term_seed2026_w001,385f0f3c05b047bab8252025e9a07414,-74.4419,-29.3109,80.0,levy_flight,1.37,1.37,120.0,120.03,CANCELED,service_request,67.88,68.35,0,in_window
+D1_comp_seed42,D,42,D1_comp_seed42_w001,a6221aff93dc48e6806150d03fb77b3d,75.9238,-25.4173,80.0,levy_flight,0.86,0.86,,193.49,SUCCEEDED,,2.0,1.98,0,in_window
+D2_comp_seed101,D,101,D2_comp_seed101_w001,47ced1a10d5e4247984974fcbb4d1dc5,-15.7282,0.5912,15.772,levy_flight,1.05,1.05,,138.69,SUCCEEDED,,1.61,1.97,0,in_window
+D3_comp_seed2026,D,2026,D3_comp_seed2026_w001,17474d058a79429ab53b9b279adfd5e3,-74.438,-29.329,80.0,levy_flight,0.64,0.64,360.0,360.02,CANCELED,service_request,0.0,6.53,0,in_window
+D4_comp_seed7,D,7,D4_comp_seed7_w001,bf14bb4a94184a47afe6b3726a4c43d2,31.1746,-10.0826,32.704,levy_flight,1.1,1.1,,68.23,SUCCEEDED,,2.0,1.97,0,in_window
+D5_comp_seed777,D,777,D5_comp_seed777_w001,0919dc12c27a48248f24e18f10e3c5a3,21.4617,22.616,31.218,levy_flight,0.92,0.92,,72.36,SUCCEEDED,,2.0,1.99,0,in_window

@@ -1,0 +1,38 @@
+{
+  "J1_baseline": {
+    "ok": true,
+    "ta_expected": 0,
+    "ta_audited": 0,
+    "errors": []
+  },
+  "J1_t58_a5": {
+    "ok": true,
+    "ta_expected": 10,
+    "ta_audited": 10,
+    "errors": []
+  },
+  "J2_baseline": {
+    "ok": true,
+    "ta_expected": 0,
+    "ta_audited": 0,
+    "errors": []
+  },
+  "J2_t58_a5": {
+    "ok": true,
+    "ta_expected": 21,
+    "ta_audited": 21,
+    "errors": []
+  },
+  "J3_baseline": {
+    "ok": true,
+    "ta_expected": 0,
+    "ta_audited": 0,
+    "errors": []
+  },
+  "J3_t58_a5": {
+    "ok": true,
+    "ta_expected": 23,
+    "ta_audited": 23,
+    "errors": []
+  }
+}

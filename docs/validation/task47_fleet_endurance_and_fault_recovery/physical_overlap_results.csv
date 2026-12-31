@@ -1,0 +1,7 @@
+stage,pass,common_dur_s,phys_ov_common_s,longest_common_s,excluded_s,ov_003_s,ov_005_s,ov_010_s,phys_ov_full_s
+E1_L1_all_three,True,10.62,8.1,8.1,0.0,8.1,8.1,8.1,8.4
+E1_L2_all_three,True,13.4,13.3,13.3,0.0,13.3,13.3,13.2,13.6
+E1_L3_all_three,False,117.68,117.4,117.4,0.0,117.5,117.4,16.8,117.4
+E2_L1_all_three,True,28.35,28.1,28.1,0.0,28.2,28.1,19.1,28.4
+E2_L2_all_three,True,16.85,16.6,16.6,0.0,16.7,16.6,16.6,16.9
+E2_L3_all_three,False,59.7,59.5,59.5,0.0,59.5,59.5,0.0,59.7

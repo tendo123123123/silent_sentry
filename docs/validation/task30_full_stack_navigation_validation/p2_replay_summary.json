@@ -1,0 +1,54 @@
+{
+  "A1_goal_6_6": {
+    "run": "A1_goal_6_6",
+    "total_events": 6397,
+    "odom_out_count": 1278,
+    "live_path_m": 7.366547,
+    "prod_replay_path_m": 7.366541,
+    "external_src_replay_path_m": 7.366541,
+    "legacy_recv_replay_path_m": 7.366541,
+    "prod_max_err_vs_live_m": 7e-06,
+    "prod_mean_err_vs_live_m": 4e-06,
+    "external_src_max_err_vs_live_m": 7e-06,
+    "legacy_recv_max_err_vs_live_m": 7e-06,
+    "determinism_max_diff_m": 0.0,
+    "final_live_xy": [
+      5.77768,
+      4.03346
+    ],
+    "final_prod_replay_xy": [
+      5.777678,
+      4.033456
+    ],
+    "final_legacy_replay_xy": [
+      5.777678,
+      4.033456
+    ]
+  },
+  "A1_goal_6_6_legacy": {
+    "run": "A1_goal_6_6_legacy",
+    "total_events": 6585,
+    "odom_out_count": 1315,
+    "live_path_m": 7.368237,
+    "prod_replay_path_m": 7.368238,
+    "external_src_replay_path_m": 7.368238,
+    "legacy_recv_replay_path_m": 7.368238,
+    "prod_max_err_vs_live_m": 7e-06,
+    "prod_mean_err_vs_live_m": 3e-06,
+    "external_src_max_err_vs_live_m": 7e-06,
+    "legacy_recv_max_err_vs_live_m": 7e-06,
+    "determinism_max_diff_m": 0.0,
+    "final_live_xy": [
+      5.84147,
+      3.99289
+    ],
+    "final_prod_replay_xy": [
+      5.841469,
+      3.992893
+    ],
+    "final_legacy_replay_xy": [
+      5.841469,
+      3.992893
+    ]
+  }
+}

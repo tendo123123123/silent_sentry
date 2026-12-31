@@ -1,0 +1,119 @@
+[
+  {
+    "fixture": "A1_clear_short_latest",
+    "group": "A",
+    "straight_m": 4.1549,
+    "path_m": 4.1709,
+    "excess_m": 0.016,
+    "obs_min_range_m": 1.003,
+    "classification": "proximity_only"
+  },
+  {
+    "fixture": "A1_clear_short_acq_tf",
+    "group": "A",
+    "straight_m": 4.0969,
+    "path_m": 4.1134,
+    "excess_m": 0.0165,
+    "obs_min_range_m": 1.003,
+    "classification": "proximity_only"
+  },
+  {
+    "fixture": "A2_clear_curved_latest",
+    "group": "A",
+    "straight_m": 4.7259,
+    "path_m": 4.8939,
+    "excess_m": 0.168,
+    "obs_min_range_m": 0.965,
+    "classification": "curved_or_avoidance"
+  },
+  {
+    "fixture": "A2_clear_curved_acq_tf",
+    "group": "A",
+    "straight_m": 4.6949,
+    "path_m": 4.8617,
+    "excess_m": 0.1668,
+    "obs_min_range_m": 0.962,
+    "classification": "curved_or_avoidance"
+  },
+  {
+    "fixture": "A3_sloped_sand",
+    "group": "A",
+    "straight_m": 4.4056,
+    "path_m": 4.5503,
+    "excess_m": 0.1447,
+    "obs_min_range_m": 0.739,
+    "classification": "proximity_only"
+  },
+  {
+    "fixture": "B1_boulders",
+    "group": "B",
+    "straight_m": 6.5542,
+    "path_m": 6.5636,
+    "excess_m": 0.0094,
+    "obs_min_range_m": 0.996,
+    "classification": "proximity_only"
+  },
+  {
+    "fixture": "B2_bushes",
+    "group": "B",
+    "straight_m": 6.4859,
+    "path_m": 6.5011,
+    "excess_m": 0.0152,
+    "obs_min_range_m": 5.362,
+    "classification": "proximity_only"
+  },
+  {
+    "fixture": "B3_succulents",
+    "group": "B",
+    "straight_m": 6.5266,
+    "path_m": 6.5897,
+    "excess_m": 0.0631,
+    "obs_min_range_m": 5.865,
+    "classification": "proximity_only"
+  },
+  {
+    "fixture": "B4_yucca_agave",
+    "group": "B",
+    "straight_m": 6.4766,
+    "path_m": 6.4828,
+    "excess_m": 0.0062,
+    "obs_min_range_m": 1.241,
+    "classification": "proximity_only"
+  },
+  {
+    "fixture": "B5_dracaena",
+    "group": "B",
+    "straight_m": 0.0017,
+    "path_m": 0.0104,
+    "excess_m": 0.0087,
+    "obs_min_range_m": 0.975,
+    "classification": "abort_before_motion"
+  },
+  {
+    "fixture": "B6_mixed_veg",
+    "group": "B",
+    "straight_m": 6.4794,
+    "path_m": 6.4947,
+    "excess_m": 0.0153,
+    "obs_min_range_m": 0.987,
+    "classification": "proximity_only"
+  },
+  {
+    "fixture": "C1_task13_region",
+    "group": "C",
+    "straight_m": 4.2551,
+    "path_m": 4.3355,
+    "excess_m": 0.0804,
+    "obs_min_range_m": 0.909,
+    "classification": "proximity_only"
+  },
+  {
+    "fixture": "C2_clear_short_repeat",
+    "group": "C",
+    "straight_m": 4.1833,
+    "path_m": 4.1997,
+    "excess_m": 0.0164,
+    "obs_min_range_m": 1.001,
+    "classification": "proximity_only"
+  }
+]

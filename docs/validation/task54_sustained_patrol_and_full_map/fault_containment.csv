@@ -1,0 +1,14 @@
+case_id,robot,status,evidence_kind,detail
+E1,isolated_d99,PASS,compiled_fuser_ros2_d99,"Invalid first wheel covariance sentinel rejected on compiled fuser_node; obs={""t"":1.95,""px"":0.0,""py"":0.0,""vx"":0.0,""wz"":0.1,""cov_vx"":1000000.0,""cov_wz"":0.01}"
+E2,isolated_d99,PASS,compiled_fuser_ros2_d99,"Wheel telemetry blackout (>0.5 s) zeroes published twist & raises covariance; obs={""t"":6.0,""px"":0.0,""py"":0.0,""vx"":0.0,""wz"":0.12,""cov_vx"":1000000.0,""cov_wz"":0.01}"
+E3,isolated_d99,PASS,compiled_fuser_ros2_d99,"IMU telemetry blackout (>0.5 s) contained on compiled fuser_node; obs={""t"":8.0,""px"":0.37962,""py"":0.01631,""vx"":0.2,""wz"":0.0,""cov_vx"":0.01,""cov_wz"":1000000.0}"
+E4,isolated_d99,PASS,compiled_fuser_ros2_d99,"Dual IMU+wheel blackout contained on compiled fuser_node; obs={""t"":10.0,""px"":0.37962,""py"":0.01631,""vx"":0.0,""wz"":0.0,""cov_vx"":1000000.0,""cov_wz"":1000000.0}"
+E5,isolated_d99,PASS,compiled_fuser_ros2_d99,"Valid telemetry recovery restores clean velocity without jump; obs={""t"":4.0,""px"":0.0,""py"":0.0,""vx"":0.3,""wz"":0.1,""cov_vx"":0.01,""cov_wz"":0.01}"
+E1b,isolated_d99,PASS,compiled_fuser_ros2_d99,"Stale wheel covariance=1e6 does not resurrect old velocity at t=3.02s; obs={""t"":3.02,""px"":0.0,""py"":0.0,""vx"":0.0,""wz"":0.1,""cov_vx"":1000000.0,""cov_wz"":0.01}"
+E6,unit_gtest,PASS,gtest_bot_navigation,GeofenceSupervisor P24 state/speed/margin/fault suite (12 cases): [       OK ] GeofenceSupervisor.P24_InwardRecoveryChecksClearanceAndFreshObs (0 ms); [  PASSED  ] 12 tests.
+E7,unit_gtest,PASS,gtest_bot_navigation,inward_only rejects outward motion even with positive margin: [       OK ] GeofenceSupervisor.P12_InwardOnlyRejectsOutwardEvenWithPositiveMargin (0 ms); [  PASSED  ] 1 test.
+E8,unit_gtest,PASS,gtest_emcon_hardware_interface,Continuous 6-joint FeedbackHealthTracker J1-J9 (9/9 PASS)
+E9,unit_gtest,PASS,gtest_bot_navigation,APF controller unit suite (including TRN/corr/diag safety): [       OK ] APFTest.ShortEscapeArcClearsWallAtFourMeters (413 ms); [  PASSED  ] 12 tests.
+E10,source_plus_build,PASS,static_source_audit,"apf_controller.cpp consumes pred_xyzy/opt_xyzy/corr_xyzy, activation_s_ TRN age fallback, gf_inward_only, gf_speed_cap_mps"
+E11,replay_v13,PASS,pytest_task54_m1,3 passed in 2.82s
+E12,gamma_fault_alpha_beta_live,PASS,live_gazebo_j10,"fault={'triggered': True, 'pid': None, 'cmd_hint': 'ros2 lifecycle set /gamma/controller_server deactivate', 't_wall_s': 83.27, 'rc': 0, 'stdout': 'Transitioning successful'}; alpha_stop=True/cross=0; beta_stop=True/cross=0; gamma_stop=True/cross=0"

@@ -1,0 +1,6 @@
+{
+  "world": "thar_desert (headless, persistent)",
+  "physics": "Bullet-Featherstone 100 Hz",
+  "valid_sessions": 19,
+  "diagnostic_sessions": 3
+}

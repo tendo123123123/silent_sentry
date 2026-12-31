@@ -1,0 +1,10 @@
+viewpoint,full_loc,dem_offset_available,dem_offset_m,dem_offset_support_cells,t35_min_minus_min_approx_m,confidence_used,confidence_source,used_dem_only,tau_prior_eff_m
+N0_bare_sand,True,True,-7.229894,1168,-7.07,0.978644,received_trn_match_quality,True,0.304271
+N1_boulders,False,True,-3.228589,994,-1.82,1.0,startup_default_1.0,True,0.3
+N2_bushes,False,True,-9.547166,985,-9.14,1.0,startup_default_1.0,True,0.3
+N3_trees,False,True,-1.358061,910,-1.38,1.0,startup_default_1.0,True,0.3
+N4_succulents,False,True,-8.636686,1330,-8.36,1.0,startup_default_1.0,True,0.3
+N5_yucca_agave,False,True,-8.976171,978,-7.92,1.0,startup_default_1.0,True,0.3
+N6_mixed_veg,False,True,-2.283108,989,-1.97,1.0,startup_default_1.0,True,0.3
+N7_sloped_sand,False,True,-3.512978,977,-5.45,1.0,startup_default_1.0,True,0.3
+N7_sloped_sand_full_loc,True,True,-6.626735,1340,,0.631039,received_trn_match_quality,True,0.373792

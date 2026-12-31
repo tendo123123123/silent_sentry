@@ -1,0 +1,14 @@
+fixture,bot,spawn_ok,settled_ok,settled_reason,motion_executed,nonzero_cmds_published,travel_gt_eval_m,all_cleanup_clean,absent_confirmed,pre_gz_imu_pubs,post_gz_imu_pubs,pre_gz_navsat_pubs,post_gz_navsat_pubs
+S0_raw_bridge_alpha,alpha,True,True,settled,True,0,0.0139,True,True,1,1,33,34
+S0_raw_bridge_beta,beta,True,True,settled,True,0,0.0135,True,True,0,0,1,2
+S1_loc_alpha,alpha,True,True,settled,True,0,0.0145,True,True,1,1,34,35
+S1_loc_beta,beta,True,True,settled,True,0,0.0145,True,True,0,0,2,3
+S2_nav_idle_alpha,alpha,True,True,settled,True,0,0.0145,True,True,1,1,35,36
+S3_reduced_load_alpha,alpha,True,True,settled,True,0,0.0134,False,False,1,1,36,37
+M1_straight_baseline,alpha,True,True,settled,True,35,1.9999,True,True,1,1,37,38
+M2_start_stop_baseline,alpha,True,True,settled,True,26,1.746,False,False,1,1,38,39
+M3_reverse_baseline,alpha,True,True,settled,True,28,1.6017,True,True,1,1,39,40
+M4_curved_baseline,alpha,True,True,settled,True,33,2.1974,True,True,1,1,40,41
+M4_curved_acq_tf,alpha,True,True,settled,True,35,2.0458,True,True,1,1,41,42
+M4_curved_repeat_baseline,alpha,True,True,settled,True,33,2.0406,True,True,1,1,42,43
+M5_inclined_stationary,alpha,True,True,settled,True,0,0.1434,True,True,1,1,43,44

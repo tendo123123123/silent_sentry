@@ -1,0 +1,14 @@
+fixture,matched_groups,incomplete_groups,replay_groups_saved,replay_npz_exists,replay_npz_bytes,complete_100pct
+S0_raw_bridge_alpha,0,0,0,False,0,True
+S0_raw_bridge_beta,0,0,0,False,0,True
+S1_loc_alpha,49,1,49,True,6644733,True
+S1_loc_beta,50,0,50,True,6774093,True
+S2_nav_idle_alpha,38,2,38,True,5151274,True
+S3_reduced_load_alpha,0,0,0,False,0,True
+M1_straight_baseline,69,1,69,True,9297501,True
+M2_start_stop_baseline,67,3,67,True,9029931,True
+M3_reverse_baseline,63,2,63,True,8543474,True
+M4_curved_baseline,68,2,68,True,9212994,True
+M4_curved_acq_tf,64,6,64,True,8694501,True
+M4_curved_repeat_baseline,66,4,66,True,8941537,True
+M5_inclined_stationary,38,2,38,True,5593112,True

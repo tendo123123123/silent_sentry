@@ -1,0 +1,7 @@
+fixture,matched_groups,incomplete_groups,total_cell_obs,confidence_sources
+M0_stationary,58,2,1484800,"{""received_trn_match_quality"": 58}"
+M1_straight,66,4,1689600,"{""received_trn_match_quality"": 66}"
+M2_start_stop,70,0,1792000,"{""received_trn_match_quality"": 70}"
+M3_reverse,58,3,1484800,"{""received_trn_match_quality"": 58}"
+M4_curved,69,1,1766400,"{""received_trn_match_quality"": 69}"
+M5_inclined_stationary,40,0,1024000,"{""startup_default_1.0"": 40}"

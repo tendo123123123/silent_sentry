@@ -1,0 +1,39 @@
+{
+  "task": "Task 50 \u2014 Persistent Navigation Failure Recovery, Geofence Enforcement and Three-Robot Fleet Reliability",
+  "baseline_commit": "a1afd566fc0728ca2951ad753a4957b2b7ebc16a",
+  "m1_commit": "3bbd0cc4179b42c67fe5777778b629ab1277659e",
+  "m2_commit": "1d19ddea6c46a1487cb469528143ad22ef03ca6c",
+  "sessions": [
+    "A/A1_alpha_s42",
+    "A/A2_alpha_s101",
+    "A/A3_alpha_s777",
+    "A/A4_beta_s777",
+    "A/A5_beta_s2026",
+    "A/A6_gamma_s42",
+    "B/B1_ab_42_101",
+    "B/B2_ab_2026_777",
+    "C/C1_42_101_2026",
+    "C/C2_101_2026_42",
+    "C/C3_2026_42_101",
+    "D/D1_ext_7_777_31415",
+    "E/E_faults",
+    "F/F1_beta_b2_baseline",
+    "F/F1_beta_b2_candidate",
+    "F/F4_gamma_c2_baseline",
+    "F/F4_gamma_c2_candidate",
+    "T/T1_alpha_solo",
+    "T/T2_beta_solo",
+    "T/T3_gamma_solo",
+    "T/T4_order_abg",
+    "T/T5_order_gba"
+  ],
+  "frozen_config": {
+    "localization_profile": "task24",
+    "zero_delta_debounce_s": 0.1,
+    "enable_clear_turn_speed": true,
+    "enable_failure_recovery": true,
+    "enable_geofence_protection": true,
+    "enable_curved_reverse": true,
+    "goal_tolerance_m": 2.0
+  }
+}

@@ -1,0 +1,1243 @@
+[
+  {
+    "exp_id": "M0_stationary_20261223T202026Z",
+    "fixture": "M0_stationary",
+    "bot": "alpha",
+    "is_static_tf": false,
+    "full_loc": true,
+    "code_commit": "e7fb7e7651bb09143486f3b5c8ec353a86b33837",
+    "preflight": {
+      "ok": true,
+      "reasons": [],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_subs": 0,
+      "imu_emitted_while_absent": 0,
+      "navsat_pubs": 0,
+      "navsat_subs": 0
+    },
+    "spawned_gz_imu_pubs": 1,
+    "post_gz_imu_pubs": 0,
+    "post_gz_imu_silent": true,
+    "post_gz_navsat_pubs": 1,
+    "ros_imu_pub_count_measured": 1,
+    "obs_pipeline_ok": true,
+    "obs_pub_count_measured": 1,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "travel_gt_eval_m": 0.0145,
+    "imu_raw": {
+      "total": 501,
+      "null_stamps": 0,
+      "unique_stamps": 501,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 501
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          500
+        ]
+      ],
+      "recv_dt_median_ms": 8.936,
+      "recv_dt_p95_ms": 11.518,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 100.0,
+      "t_start_ns": 67100000000,
+      "t_end_ns": 72100000000
+    },
+    "imu_filtered": {
+      "total": 501,
+      "null_stamps": 0,
+      "unique_stamps": 501,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 501
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          500
+        ]
+      ],
+      "recv_dt_median_ms": 8.908,
+      "recv_dt_p95_ms": 11.605,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 100.0,
+      "t_start_ns": 67100000000,
+      "t_end_ns": 72100000000
+    },
+    "terramech_imu_status_counts": {
+      "accepted_integrated": 501
+    },
+    "fuser_stats_first": {
+      "sim_s": 67.48,
+      "rx": 1400,
+      "init": 1,
+      "integrate": 1399,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 13.99,
+      "elapsed_valid_s": 13.99
+    },
+    "fuser_stats_last": {
+      "sim_s": 71.98,
+      "rx": 1850,
+      "init": 1,
+      "integrate": 1849,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 18.49,
+      "elapsed_valid_s": 18.49
+    },
+    "fuser_stats_window_delta": {
+      "window_s": 4.5,
+      "rx": 450,
+      "integrate": 450,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "sum_dt_s": 4.5,
+      "elapsed_valid_s": 4.5
+    },
+    "matched_groups": 50,
+    "incomplete_groups": 0,
+    "replay_groups_saved": 50,
+    "replay_npz_exists": true,
+    "tf_age_median_ms": 40.0,
+    "tf_age_max_ms": 40.0,
+    "tf_trans_err_max_m": 1.4e-05,
+    "tf_rot_err_max_deg": 0.0009,
+    "common_grid_summary": {
+      "groups": 50,
+      "pt_class_changed_total": 5,
+      "obs_to_non_obs_pts": 0,
+      "non_obs_to_obs_pts": 5,
+      "obs_same_class_moved_cell_pts": 1,
+      "common_grid_changed_cells": 9,
+      "sensor_centered_changed_cells": 6,
+      "both_obs_pts": 7792
+    },
+    "cleanup_report": {
+      "obstacle": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "M1_straight_20261223T202138Z",
+    "fixture": "M1_straight",
+    "bot": "alpha",
+    "is_static_tf": false,
+    "full_loc": true,
+    "code_commit": "e7fb7e7651bb09143486f3b5c8ec353a86b33837",
+    "preflight": {
+      "ok": false,
+      "reasons": [
+        "contaminated_navsat_publishers_1"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_subs": 0,
+      "imu_emitted_while_absent": 0,
+      "navsat_pubs": 1,
+      "navsat_subs": 0
+    },
+    "spawned_gz_imu_pubs": 1,
+    "post_gz_imu_pubs": 0,
+    "post_gz_imu_silent": true,
+    "post_gz_navsat_pubs": 2,
+    "ros_imu_pub_count_measured": 1,
+    "obs_pipeline_ok": true,
+    "obs_pub_count_measured": 1,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "travel_gt_eval_m": 2.1506,
+    "imu_raw": {
+      "total": 702,
+      "null_stamps": 0,
+      "unique_stamps": 702,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 702
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          701
+        ]
+      ],
+      "recv_dt_median_ms": 8.729,
+      "recv_dt_p95_ms": 11.281,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 100.0,
+      "t_start_ns": 137810000000,
+      "t_end_ns": 144820000000
+    },
+    "imu_filtered": {
+      "total": 702,
+      "null_stamps": 0,
+      "unique_stamps": 702,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 702
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          701
+        ]
+      ],
+      "recv_dt_median_ms": 8.512,
+      "recv_dt_p95_ms": 11.402,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 100.0,
+      "t_start_ns": 137810000000,
+      "t_end_ns": 144820000000
+    },
+    "terramech_imu_status_counts": {
+      "accepted_integrated": 702
+    },
+    "fuser_stats_first": {
+      "sim_s": 138.1,
+      "rx": 1300,
+      "init": 1,
+      "integrate": 1299,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 12.99,
+      "elapsed_valid_s": 12.99
+    },
+    "fuser_stats_last": {
+      "sim_s": 144.6,
+      "rx": 1950,
+      "init": 1,
+      "integrate": 1949,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 19.49,
+      "elapsed_valid_s": 19.49
+    },
+    "fuser_stats_window_delta": {
+      "window_s": 6.5,
+      "rx": 650,
+      "integrate": 650,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "sum_dt_s": 6.5,
+      "elapsed_valid_s": 6.5
+    },
+    "matched_groups": 68,
+    "incomplete_groups": 2,
+    "replay_groups_saved": 68,
+    "replay_npz_exists": true,
+    "tf_age_median_ms": 40.0,
+    "tf_age_max_ms": 40.0,
+    "tf_trans_err_max_m": 0.016499,
+    "tf_rot_err_max_deg": 0.1855,
+    "common_grid_summary": {
+      "groups": 68,
+      "pt_class_changed_total": 258,
+      "obs_to_non_obs_pts": 103,
+      "non_obs_to_obs_pts": 155,
+      "obs_same_class_moved_cell_pts": 471,
+      "common_grid_changed_cells": 5293,
+      "sensor_centered_changed_cells": 1387,
+      "both_obs_pts": 10125
+    },
+    "cleanup_report": {
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "obstacle": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "M2_start_stop_20261223T202304Z",
+    "fixture": "M2_start_stop",
+    "bot": "alpha",
+    "is_static_tf": false,
+    "full_loc": true,
+    "code_commit": "e7fb7e7651bb09143486f3b5c8ec353a86b33837",
+    "preflight": {
+      "ok": false,
+      "reasons": [
+        "contaminated_navsat_publishers_2"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_subs": 0,
+      "imu_emitted_while_absent": 0,
+      "navsat_pubs": 2,
+      "navsat_subs": 0
+    },
+    "spawned_gz_imu_pubs": 1,
+    "post_gz_imu_pubs": 0,
+    "post_gz_imu_silent": true,
+    "post_gz_navsat_pubs": 3,
+    "ros_imu_pub_count_measured": 1,
+    "obs_pipeline_ok": true,
+    "obs_pub_count_measured": 1,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "travel_gt_eval_m": 1.638,
+    "imu_raw": {
+      "total": 702,
+      "null_stamps": 0,
+      "unique_stamps": 702,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 702
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          701
+        ]
+      ],
+      "recv_dt_median_ms": 7.981,
+      "recv_dt_p95_ms": 11.559,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 100.0,
+      "t_start_ns": 223210000000,
+      "t_end_ns": 230220000000
+    },
+    "imu_filtered": {
+      "total": 702,
+      "null_stamps": 0,
+      "unique_stamps": 702,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 702
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          701
+        ]
+      ],
+      "recv_dt_median_ms": 7.979,
+      "recv_dt_p95_ms": 11.699,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 100.0,
+      "t_start_ns": 223210000000,
+      "t_end_ns": 230220000000
+    },
+    "terramech_imu_status_counts": {
+      "accepted_integrated": 702
+    },
+    "fuser_stats_first": {
+      "sim_s": 223.64,
+      "rx": 1300,
+      "init": 1,
+      "integrate": 1299,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 12.99,
+      "elapsed_valid_s": 12.99
+    },
+    "fuser_stats_last": {
+      "sim_s": 230.15,
+      "rx": 1951,
+      "init": 1,
+      "integrate": 1950,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 19.5,
+      "elapsed_valid_s": 19.5
+    },
+    "fuser_stats_window_delta": {
+      "window_s": 6.51,
+      "rx": 651,
+      "integrate": 651,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "sum_dt_s": 6.51,
+      "elapsed_valid_s": 6.51
+    },
+    "matched_groups": 69,
+    "incomplete_groups": 1,
+    "replay_groups_saved": 69,
+    "replay_npz_exists": true,
+    "tf_age_median_ms": 50.0,
+    "tf_age_max_ms": 50.0,
+    "tf_trans_err_max_m": 0.075681,
+    "tf_rot_err_max_deg": 1.2024,
+    "common_grid_summary": {
+      "groups": 69,
+      "pt_class_changed_total": 795,
+      "obs_to_non_obs_pts": 329,
+      "non_obs_to_obs_pts": 466,
+      "obs_same_class_moved_cell_pts": 760,
+      "common_grid_changed_cells": 6336,
+      "sensor_centered_changed_cells": 2584,
+      "both_obs_pts": 13938
+    },
+    "cleanup_report": {
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "obstacle": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "M3_reverse_20261223T202432Z",
+    "fixture": "M3_reverse",
+    "bot": "alpha",
+    "is_static_tf": false,
+    "full_loc": true,
+    "code_commit": "e7fb7e7651bb09143486f3b5c8ec353a86b33837",
+    "preflight": {
+      "ok": false,
+      "reasons": [
+        "contaminated_navsat_publishers_3"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_subs": 0,
+      "imu_emitted_while_absent": 0,
+      "navsat_pubs": 3,
+      "navsat_subs": 0
+    },
+    "spawned_gz_imu_pubs": 1,
+    "post_gz_imu_pubs": 0,
+    "post_gz_imu_silent": true,
+    "post_gz_navsat_pubs": 4,
+    "ros_imu_pub_count_measured": 1,
+    "obs_pipeline_ok": true,
+    "obs_pub_count_measured": 1,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "travel_gt_eval_m": 1.5877,
+    "imu_raw": {
+      "total": 651,
+      "null_stamps": 0,
+      "unique_stamps": 651,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 651
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          650
+        ]
+      ],
+      "recv_dt_median_ms": 6.765,
+      "recv_dt_p95_ms": 11.654,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 100.0,
+      "t_start_ns": 309890000000,
+      "t_end_ns": 316390000000
+    },
+    "imu_filtered": {
+      "total": 651,
+      "null_stamps": 0,
+      "unique_stamps": 651,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 651
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          650
+        ]
+      ],
+      "recv_dt_median_ms": 6.686,
+      "recv_dt_p95_ms": 11.676,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 100.0,
+      "t_start_ns": 309890000000,
+      "t_end_ns": 316390000000
+    },
+    "terramech_imu_status_counts": {
+      "accepted_integrated": 645
+    },
+    "fuser_stats_first": {
+      "sim_s": 310.22,
+      "rx": 1300,
+      "init": 1,
+      "integrate": 1299,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 12.99,
+      "elapsed_valid_s": 12.99
+    },
+    "fuser_stats_last": {
+      "sim_s": 316.22,
+      "rx": 1900,
+      "init": 1,
+      "integrate": 1899,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 18.99,
+      "elapsed_valid_s": 18.99
+    },
+    "fuser_stats_window_delta": {
+      "window_s": 6.0,
+      "rx": 600,
+      "integrate": 600,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "sum_dt_s": 6.0,
+      "elapsed_valid_s": 6.0
+    },
+    "matched_groups": 63,
+    "incomplete_groups": 2,
+    "replay_groups_saved": 63,
+    "replay_npz_exists": true,
+    "tf_age_median_ms": 40.0,
+    "tf_age_max_ms": 60.0,
+    "tf_trans_err_max_m": 0.019913,
+    "tf_rot_err_max_deg": 0.1735,
+    "common_grid_summary": {
+      "groups": 63,
+      "pt_class_changed_total": 305,
+      "obs_to_non_obs_pts": 174,
+      "non_obs_to_obs_pts": 131,
+      "obs_same_class_moved_cell_pts": 363,
+      "common_grid_changed_cells": 4010,
+      "sensor_centered_changed_cells": 1000,
+      "both_obs_pts": 10083
+    },
+    "cleanup_report": {
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "obstacle": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "M4_curved_20261223T202554Z",
+    "fixture": "M4_curved",
+    "bot": "alpha",
+    "is_static_tf": false,
+    "full_loc": true,
+    "code_commit": "e7fb7e7651bb09143486f3b5c8ec353a86b33837",
+    "preflight": {
+      "ok": false,
+      "reasons": [
+        "contaminated_navsat_publishers_4"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_subs": 0,
+      "imu_emitted_while_absent": 0,
+      "navsat_pubs": 4,
+      "navsat_subs": 0
+    },
+    "spawned_gz_imu_pubs": 1,
+    "post_gz_imu_pubs": 0,
+    "post_gz_imu_silent": true,
+    "post_gz_navsat_pubs": 5,
+    "ros_imu_pub_count_measured": 1,
+    "obs_pipeline_ok": true,
+    "obs_pub_count_measured": 1,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "travel_gt_eval_m": 2.0405,
+    "imu_raw": {
+      "total": 701,
+      "null_stamps": 0,
+      "unique_stamps": 701,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 701
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          700
+        ]
+      ],
+      "recv_dt_median_ms": 8.704,
+      "recv_dt_p95_ms": 11.259,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 100.0,
+      "t_start_ns": 391760000000,
+      "t_end_ns": 398760000000
+    },
+    "imu_filtered": {
+      "total": 701,
+      "null_stamps": 0,
+      "unique_stamps": 701,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 701
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          700
+        ]
+      ],
+      "recv_dt_median_ms": 8.424,
+      "recv_dt_p95_ms": 11.402,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 100.0,
+      "t_start_ns": 391760000000,
+      "t_end_ns": 398760000000
+    },
+    "terramech_imu_status_counts": {
+      "accepted_integrated": 701
+    },
+    "fuser_stats_first": {
+      "sim_s": 392.07,
+      "rx": 1300,
+      "init": 1,
+      "integrate": 1299,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 12.99,
+      "elapsed_valid_s": 12.99
+    },
+    "fuser_stats_last": {
+      "sim_s": 398.57,
+      "rx": 1950,
+      "init": 1,
+      "integrate": 1949,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 19.49,
+      "elapsed_valid_s": 19.49
+    },
+    "fuser_stats_window_delta": {
+      "window_s": 6.5,
+      "rx": 650,
+      "integrate": 650,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "sum_dt_s": 6.5,
+      "elapsed_valid_s": 6.5
+    },
+    "matched_groups": 69,
+    "incomplete_groups": 2,
+    "replay_groups_saved": 69,
+    "replay_npz_exists": true,
+    "tf_age_median_ms": 50.0,
+    "tf_age_max_ms": 50.0,
+    "tf_trans_err_max_m": 0.075944,
+    "tf_rot_err_max_deg": 1.0884,
+    "common_grid_summary": {
+      "groups": 69,
+      "pt_class_changed_total": 1728,
+      "obs_to_non_obs_pts": 955,
+      "non_obs_to_obs_pts": 773,
+      "obs_same_class_moved_cell_pts": 2054,
+      "common_grid_changed_cells": 18916,
+      "sensor_centered_changed_cells": 16538,
+      "both_obs_pts": 12504
+    },
+    "cleanup_report": {
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "obstacle": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "M4_curved_repeat_20261223T202721Z",
+    "fixture": "M4_curved_repeat",
+    "bot": "alpha",
+    "is_static_tf": false,
+    "full_loc": true,
+    "code_commit": "e7fb7e7651bb09143486f3b5c8ec353a86b33837",
+    "preflight": {
+      "ok": false,
+      "reasons": [
+        "contaminated_navsat_publishers_5"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_subs": 0,
+      "imu_emitted_while_absent": 0,
+      "navsat_pubs": 5,
+      "navsat_subs": 0
+    },
+    "spawned_gz_imu_pubs": 1,
+    "post_gz_imu_pubs": 0,
+    "post_gz_imu_silent": true,
+    "post_gz_navsat_pubs": 6,
+    "ros_imu_pub_count_measured": 1,
+    "obs_pipeline_ok": true,
+    "obs_pub_count_measured": 1,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "travel_gt_eval_m": 2.0406,
+    "imu_raw": {
+      "total": 701,
+      "null_stamps": 0,
+      "unique_stamps": 701,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 701
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          700
+        ]
+      ],
+      "recv_dt_median_ms": 8.488,
+      "recv_dt_p95_ms": 11.347,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 100.0,
+      "t_start_ns": 478010000000,
+      "t_end_ns": 485010000000
+    },
+    "imu_filtered": {
+      "total": 701,
+      "null_stamps": 0,
+      "unique_stamps": 701,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 701
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          700
+        ]
+      ],
+      "recv_dt_median_ms": 8.388,
+      "recv_dt_p95_ms": 11.42,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 100.0,
+      "t_start_ns": 478010000000,
+      "t_end_ns": 485010000000
+    },
+    "terramech_imu_status_counts": {
+      "accepted_integrated": 701
+    },
+    "fuser_stats_first": {
+      "sim_s": 478.34,
+      "rx": 1300,
+      "init": 1,
+      "integrate": 1299,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 12.99,
+      "elapsed_valid_s": 12.99
+    },
+    "fuser_stats_last": {
+      "sim_s": 484.84,
+      "rx": 1950,
+      "init": 1,
+      "integrate": 1949,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "reanchor": 0,
+      "clock_reset": 0,
+      "sum_dt_s": 19.49,
+      "elapsed_valid_s": 19.49
+    },
+    "fuser_stats_window_delta": {
+      "window_s": 6.5,
+      "rx": 650,
+      "integrate": 650,
+      "dup": 0,
+      "rev": 0,
+      "invalid": 0,
+      "sum_dt_s": 6.5,
+      "elapsed_valid_s": 6.5
+    },
+    "matched_groups": 70,
+    "incomplete_groups": 0,
+    "replay_groups_saved": 70,
+    "replay_npz_exists": true,
+    "tf_age_median_ms": 40.0,
+    "tf_age_max_ms": 60.0,
+    "tf_trans_err_max_m": 0.023441,
+    "tf_rot_err_max_deg": 0.3561,
+    "common_grid_summary": {
+      "groups": 70,
+      "pt_class_changed_total": 1568,
+      "obs_to_non_obs_pts": 909,
+      "non_obs_to_obs_pts": 659,
+      "obs_same_class_moved_cell_pts": 1967,
+      "common_grid_changed_cells": 16282,
+      "sensor_centered_changed_cells": 14869,
+      "both_obs_pts": 13487
+    },
+    "cleanup_report": {
+      "controller": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "obstacle": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "loc": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  },
+  {
+    "exp_id": "M5_inclined_stationary_20261223T202849Z",
+    "fixture": "M5_inclined_stationary",
+    "bot": "alpha",
+    "is_static_tf": true,
+    "full_loc": false,
+    "code_commit": "e7fb7e7651bb09143486f3b5c8ec353a86b33837",
+    "preflight": {
+      "ok": false,
+      "reasons": [
+        "contaminated_navsat_publishers_6"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_subs": 0,
+      "imu_emitted_while_absent": 0,
+      "navsat_pubs": 6,
+      "navsat_subs": 0
+    },
+    "spawned_gz_imu_pubs": 1,
+    "post_gz_imu_pubs": 0,
+    "post_gz_imu_silent": true,
+    "post_gz_navsat_pubs": 7,
+    "ros_imu_pub_count_measured": 1,
+    "obs_pipeline_ok": true,
+    "obs_pub_count_measured": 1,
+    "settled_ok": true,
+    "settled_reason": "settled",
+    "travel_gt_eval_m": 0.1434,
+    "imu_raw": {
+      "total": 400,
+      "null_stamps": 0,
+      "unique_stamps": 400,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {
+        "1": 400
+      },
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": 10.0,
+      "src_dt_max_ms": 10.0,
+      "src_dt_top5_ms": [
+        [
+          10.0,
+          399
+        ]
+      ],
+      "recv_dt_median_ms": 8.974,
+      "recv_dt_p95_ms": 11.401,
+      "uniq_rate_hz": 100.0,
+      "raw_rate_hz": 100.0,
+      "t_start_ns": 559220000000,
+      "t_end_ns": 563210000000
+    },
+    "imu_filtered": {
+      "total": 0,
+      "null_stamps": 0,
+      "unique_stamps": 0,
+      "dup_excess": 0,
+      "reversals": 0,
+      "mult_hist": {},
+      "same_payload_stamps": 0,
+      "diff_payload_stamps": 0,
+      "total_huge_az_gt100": 0,
+      "dup_first_huge": 0,
+      "dup_second_huge": 0,
+      "missing_intervals_gt15ms": 0,
+      "src_dt_median_ms": null,
+      "src_dt_max_ms": null,
+      "src_dt_top5_ms": [],
+      "recv_dt_median_ms": null,
+      "recv_dt_p95_ms": null,
+      "uniq_rate_hz": null,
+      "raw_rate_hz": null,
+      "t_start_ns": null,
+      "t_end_ns": null
+    },
+    "terramech_imu_status_counts": {},
+    "fuser_stats_first": null,
+    "fuser_stats_last": null,
+    "fuser_stats_window_delta": null,
+    "matched_groups": 38,
+    "incomplete_groups": 2,
+    "replay_groups_saved": 38,
+    "replay_npz_exists": true,
+    "tf_age_median_ms": null,
+    "tf_age_max_ms": null,
+    "tf_trans_err_max_m": 0.0,
+    "tf_rot_err_max_deg": 0.0,
+    "common_grid_summary": {
+      "groups": 38,
+      "pt_class_changed_total": 0,
+      "obs_to_non_obs_pts": 0,
+      "non_obs_to_obs_pts": 0,
+      "obs_same_class_moved_cell_pts": 0,
+      "common_grid_changed_cells": 0,
+      "sensor_centered_changed_cells": 0,
+      "both_obs_pts": 63633
+    },
+    "cleanup_report": {
+      "obstacle": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "static_tf": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "bridge": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      },
+      "rsp": {
+        "clean": true,
+        "surviving_pids": [],
+        "remaining_now": []
+      }
+    },
+    "removal_report": {
+      "service_true": true,
+      "already_absent_verified": false,
+      "absent_confirmed": true,
+      "query_status": "ok",
+      "raw": "data: true"
+    },
+    "all_cleanup_clean": true
+  }
+]

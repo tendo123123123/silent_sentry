@@ -1,0 +1,30 @@
+{
+  "task": "task39_imu_and_transform_integrity",
+  "code_commit": "9812f1d0cd9e29610d8ccd0df667e99d7ac7d52a",
+  "fixtures_total": 13,
+  "fixtures_settled_ok": 13,
+  "fixtures_cleanup_clean": 11,
+  "total_matched_groups": 572,
+  "total_replay_groups_saved": 572,
+  "total_cell_observations": 14643200,
+  "total_pair_invalid": 0,
+  "total_pair_missing": 0,
+  "total_pair_disagreements": 0,
+  "tf_ab_total_changed_cells": 51202,
+  "tf_ab_total_cells": 14643200,
+  "tf_ab_max_trans_err_m": 0.076909,
+  "tf_ab_max_rot_err_deg": 0.8739,
+  "regression_total_unique": 411,
+  "regression_total_passed": 411,
+  "regression_total_failed": 0,
+  "m3_boundary_synthetic": {
+    "label": "deterministic_synthetic_boundary_fixture_NOT_historical_proof",
+    "tau_prior_m": 0.3,
+    "offset_exact_m": -7.0,
+    "offset_perturbed_m": -7.000002,
+    "delta_offset_m": -2e-06,
+    "obs_pts_exact": 0,
+    "obs_pts_perturbed": 2,
+    "changed_cells": 1
+  }
+}

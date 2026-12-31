@@ -1,0 +1,9 @@
+topic,entity,category,active_in_task37_stationary,note
+/scan/obstacles,apf_controller,config_and_source,False,Active ONLY when nav2_trn.launch.py runs
+/scan/obstacles,global_costmap obstacle_layer,config_only_absent,False,nav2_params.yaml:278; not launched
+/scan/obstacles,task37_sync_all_recorder,recorder,True,Evaluation-only recorder
+/obstacle/grid,none (optional RViz),none_runtime,False,0 production subscribers
+/obstacle/grid,task37_sync_all_recorder,recorder,True,Evaluation-only recorder
+/obstacle/costmap,RViz Map display (gz.rviz:264),optional_visualization,False,launch_rviz:=false disables it
+/obstacle/costmap,task37_sync_all_recorder,recorder,True,Evaluation-only recorder
+/obstacle/diagnostics,task37_sync_all_recorder,recorder,True,Evaluation-only diagnostics

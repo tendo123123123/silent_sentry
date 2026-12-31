@@ -1,0 +1,4 @@
+region_id,robot_id,x_min_m,x_max_m,y_min_m,y_max_m,area_m2,spawn_x_m,spawn_y_m,spawn_pgm_min,spawn_pgm_med,lethal_pct,clear_ge220_pct,terrain_profile,min_gap_to_peer_m
+Region_A,alpha,-25.0,50.0,-35.0,40.0,5625.0,0.0,0.0,236,247,14.7,47.6,Central-west mixed desert/vegetation,10.0
+Region_B,beta,60.0,140.0,-55.0,20.0,6000.0,95.0,-15.0,238,246,15.2,47.3,East dune/scrub relief,10.0
+Region_C,gamma,-30.0,50.0,50.0,120.0,5600.0,10.0,80.0,236,248,3.5,74.7,North-central open basin,10.0

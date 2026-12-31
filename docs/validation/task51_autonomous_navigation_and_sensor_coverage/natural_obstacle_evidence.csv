@@ -1,0 +1,7 @@
+tag,robot,min_obs_dist_m,apf_frames
+F1_beta_b2_baseline,beta,,38
+F1_beta_b2_candidate,beta,,49
+F2_beta_close_baseline,beta,,238
+F2_beta_close_candidate,beta,,27
+F4_gamma_close_baseline,gamma,,230
+F4_gamma_close_candidate,gamma,,109

@@ -1,0 +1,6 @@
+stream,frame_id,fields,point_step_bytes,classification
+/scan/points,laser_link,x|y|z|intensity|ring,32,input_sensor
+/scan/obstacles,laser_link,x|y|z,16,intentional_xyz_only_reduction
+/obstacle/grid,map,elevation|elevation_prior|obstacle|traversability|elevation_prior_aligned|support|evidence,n/a,float32_nan_unknown
+/obstacle/costmap,map,int8_data(-1/0/100),1,tristate_occupancy
+/imu,imu_link,orientation|angular_velocity|linear_acceleration,n/a,capped_by_10ms_physics_step

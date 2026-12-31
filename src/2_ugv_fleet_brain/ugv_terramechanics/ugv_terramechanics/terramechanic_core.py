@@ -54,6 +54,7 @@ class TerramechanicConfig:
     velocity_filter_alpha: float
     max_wheel_accel: float
     deadzone: float
+    zero_delta_debounce_s: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -148,6 +149,31 @@ class TerramechanicOdometryCore:
 
         self.debug_counter = 0
 
+        # Read-only timing & diagnostic accounting (Task 29 P2/P3; zero math impact)
+        self.last_accel_limited = {'left': False, 'right': False}
+        self.last_js_dt_s: Optional[float] = None
+        self.last_js_reject_reason = 'none'
+        self.last_js_wheel_complete = False
+        self.last_odom_dt_s: Optional[float] = None
+        self.accel_limit_count_left = 0
+        self.accel_limit_count_right = 0
+        self.js_accepted_count = 0
+        self.js_rejected_count = 0
+        self.clock_reset_count = 0
+
+        # Task 30 P1: explicit sensor freshness tracking (distinct from ZUPT)
+        self.joint_state_stale_timeout_s = 0.5
+        self.imu_stale_timeout_s = 0.5
+        self.last_valid_js_time: Optional[float] = None
+        self.last_valid_imu_time: Optional[float] = None
+        self.joint_state_stale = False
+        self.imu_stale = False
+        self.last_odom_valid = False
+        self.stale_js_event_count = 0
+        self.stale_imu_event_count = 0
+        self.zero_delta_skipped_count = 0
+        self._zero_delta_since_time: Optional[float] = None
+
     def _log_info(self, message: str):
         if self.logger is not None:
             self.logger.info(message)
@@ -186,16 +212,58 @@ class TerramechanicOdometryCore:
         angular_velocity: np.ndarray,
         linear_acceleration: np.ndarray,
         current_time_s: float,
-    ):
-        self.imu_orientation_q = np.asarray(orientation_q, dtype=np.float64)
+    ) -> dict:
+        self.imu_rx_count = getattr(self, 'imu_rx_count', 0) + 1
+        if not math.isfinite(current_time_s):
+            self.imu_invalid_count = getattr(self, 'imu_invalid_count', 0) + 1
+            self.last_imu_status = 'rejected_non_finite_time'
+            self.last_imu_accepted = False
+            self.last_imu_integrated = False
+            return {'accepted': False, 'integrated': False, 'status': self.last_imu_status}
+        q_arr = np.asarray(orientation_q, dtype=np.float64)
+        w_arr = np.asarray(angular_velocity, dtype=np.float64)
+        a_arr = np.asarray(linear_acceleration, dtype=np.float64)
+        if not (np.all(np.isfinite(q_arr)) and np.all(np.isfinite(w_arr)) and np.all(np.isfinite(a_arr))):
+            self.imu_invalid_count = getattr(self, 'imu_invalid_count', 0) + 1
+            self.last_imu_status = 'rejected_invalid_payload'
+            self.last_imu_accepted = False
+            self.last_imu_integrated = False
+            return {'accepted': False, 'integrated': False, 'status': self.last_imu_status}
+
+        is_init = self.last_imu_time is None
+        clock_reset = False
+        dt_imu = None
+        if self.last_imu_time is not None:
+            dt_imu = current_time_s - self.last_imu_time
+            if dt_imu < -1.0:
+                # Simulated clock reset: re-anchor without integrating across reset jump
+                self.v_true_imu = 0.0
+                self.clock_reset_count += 1
+                clock_reset = True
+            elif dt_imu == 0.0:
+                # Task 39/40: reject duplicate-timestamp IMU payloads BEFORE overwriting
+                # live orientation, angular velocity, or gravity-compensated acceleration.
+                self.imu_dup_count = getattr(self, 'imu_dup_count', 0) + 1
+                self.last_imu_status = 'rejected_duplicate'
+                self.last_imu_accepted = False
+                self.last_imu_integrated = False
+                return {'accepted': False, 'integrated': False, 'status': self.last_imu_status}
+            elif dt_imu < 0.0:
+                self.imu_rev_count = getattr(self, 'imu_rev_count', 0) + 1
+                self.last_imu_status = 'rejected_reversed'
+                self.last_imu_accepted = False
+                self.last_imu_integrated = False
+                return {'accepted': False, 'integrated': False, 'status': self.last_imu_status}
+
+        self.imu_orientation_q = q_arr
 
         roll, pitch, _ = euler_from_quaternion(self.imu_orientation_q.tolist())
         self.ahrs_roll = roll
         self.ahrs_pitch = pitch
 
-        self.imu_gyro_yaw_rate = float(angular_velocity[2]) * self.yaw_sign
+        self.imu_gyro_yaw_rate = float(w_arr[2]) * self.yaw_sign
 
-        a_body = np.asarray(linear_acceleration, dtype=np.float64)
+        a_body = a_arr
         g_world = np.array([0.0, 0.0, 9.81], dtype=np.float64)
         g_body = self._rotate_vector_by_quaternion_inverse(
             g_world,
@@ -205,26 +273,43 @@ class TerramechanicOdometryCore:
         a_true = a_body - g_body
         self.imu_linear_accel_body = a_true
 
-        if self.last_imu_time is not None:
-            dt_imu = current_time_s - self.last_imu_time
-            if 0.0 < dt_imu < 0.1:
-                a_forward = a_true[0] - self.imu_accel_bias
-                if self.is_zupt and abs(a_forward) < self.zupt_accel_threshold:
-                    self.v_true_imu = 0.0
-                    self.imu_accel_bias += self.imu_accel_bias_alpha * a_forward
-                else:
-                    self.v_true_imu += a_forward * dt_imu
+        integrated = False
+        if (not clock_reset) and dt_imu is not None and 0.0 < dt_imu < 0.1:
+            integrated = True
+            a_forward = a_true[0] - self.imu_accel_bias
+            if self.is_zupt and abs(a_forward) < self.zupt_accel_threshold:
+                self.v_true_imu = 0.0
+                self.imu_accel_bias += self.imu_accel_bias_alpha * a_forward
+            else:
+                self.v_true_imu += a_forward * dt_imu
 
-                self.v_true_imu = float(
-                    np.clip(
-                        self.v_true_imu,
-                        -self.max_imu_velocity,
-                        self.max_imu_velocity,
-                    )
+            self.v_true_imu = float(
+                np.clip(
+                    self.v_true_imu,
+                    -self.max_imu_velocity,
+                    self.max_imu_velocity,
                 )
+            )
 
+        self.imu_accepted_count = getattr(self, 'imu_accepted_count', 0) + 1
+        if integrated:
+            self.imu_integrated_count = getattr(self, 'imu_integrated_count', 0) + 1
         self.last_imu_time = current_time_s
+        self.last_valid_imu_time = current_time_s
+        self.imu_stale = False
         self.imu_received = True
+        if clock_reset:
+            status = 'clock_reset_reanchor'
+        elif is_init:
+            status = 'accepted_init'
+        elif integrated:
+            status = 'accepted_integrated'
+        else:
+            status = 'accepted_gap_no_integrate'
+        self.last_imu_status = status
+        self.last_imu_accepted = True
+        self.last_imu_integrated = integrated
+        return {'accepted': True, 'integrated': integrated, 'status': status}
 
     @staticmethod
     def _rotate_vector_by_quaternion_inverse(
@@ -411,6 +496,15 @@ class TerramechanicOdometryCore:
         positions: Sequence[float],
         current_time_s: float,
     ) -> bool:
+        self.last_js_reject_reason = 'none'
+        self.last_js_dt_s = None
+        self.last_accel_limited = {'left': False, 'right': False}
+        self.last_js_wheel_complete = False
+        if not math.isfinite(current_time_s):
+            self.last_js_reject_reason = 'non_finite_timestamp'
+            self.js_rejected_count += 1
+            return False
+
         if not self.initialized:
             self.joint_names = list(joint_names)
             self._log_info(f'Available joints: {self.joint_names}')
@@ -422,20 +516,35 @@ class TerramechanicOdometryCore:
                 self.right_steering_joint,
             ]
             missing = [name for name in required if name not in self.joint_names]
+            self.last_js_wheel_complete = len(missing) == 0
             if missing:
                 self._log_warn(f'Missing joints: {missing}')
+                self.last_js_reject_reason = 'missing_joints'
+                self.js_rejected_count += 1
                 return False
 
             try:
                 left_index = self.joint_names.index(self.left_wheel_joint)
                 right_index = self.joint_names.index(self.right_wheel_joint)
-                self.last_wheel_pos['left'] = positions[left_index]
-                self.last_wheel_pos['right'] = positions[right_index]
+                lp0 = float(positions[left_index])
+                rp0 = float(positions[right_index])
+                if not (math.isfinite(lp0) and math.isfinite(rp0)):
+                    self.last_js_reject_reason = 'non_finite_joint_position'
+                    self.js_rejected_count += 1
+                    return False
+                self.last_wheel_pos['left'] = lp0
+                self.last_wheel_pos['right'] = rp0
                 self.last_time = current_time_s
+                self.last_valid_js_time = current_time_s
+                self.joint_state_stale = False
                 self.initialized = True
+                self.last_js_reject_reason = 'initialized_anchor'
                 self._log_info('Terramechanic odometry initialized')
+                return False
             except (ValueError, IndexError) as exc:
                 self._log_error(f'Init failed: {exc}')
+                self.last_js_reject_reason = 'init_error'
+                self.js_rejected_count += 1
                 return False
 
         dt = current_time_s - self.last_time
@@ -447,12 +556,42 @@ class TerramechanicOdometryCore:
             left_steer_index = self.joint_names.index(self.left_steering_joint)
             right_steer_index = self.joint_names.index(self.right_steering_joint)
 
-            left_pos = positions[left_index]
-            right_pos = positions[right_index]
+            left_pos = float(positions[left_index])
+            right_pos = float(positions[right_index])
+            left_steer_raw = float(positions[left_steer_index])
+            right_steer_raw = float(positions[right_steer_index])
+            if not (math.isfinite(left_pos) and math.isfinite(right_pos) and math.isfinite(left_steer_raw) and math.isfinite(right_steer_raw)):
+                self.last_js_reject_reason = 'non_finite_joint_position'
+                self.js_rejected_count += 1
+                return False
+            self.last_js_wheel_complete = True
+            self.last_js_dt_s = dt
             # Invert steering polarity: On this machine's URDF/Gazebo setup, positive 
             # joint states mean a RIGHT turn, but kinematics expect positive for LEFT.
-            left_steer = -positions[left_steer_index]
-            right_steer = -positions[right_steer_index]
+            left_steer = -left_steer_raw
+            right_steer = -right_steer_raw
+
+            if dt < -1.0:
+                # Explicit simulated clock reset handling: re-anchor cleanly
+                self.last_wheel_pos['left'] = left_pos
+                self.last_wheel_pos['right'] = right_pos
+                self.last_time = current_time_s
+                self.last_odom_time = None
+                self.last_imu_time = None
+                self.clock_reset_count += 1
+                self.last_js_reject_reason = 'clock_reset_reanchor'
+                self.js_rejected_count += 1
+                return False
+
+            if dt <= 0.001:
+                if dt < 0.0:
+                    self.last_js_reject_reason = 'timestamp_reversal'
+                elif dt == 0.0:
+                    self.last_js_reject_reason = 'duplicate_timestamp'
+                else:
+                    self.last_js_reject_reason = 'dt_below_min_0.001s'
+                self.js_rejected_count += 1
+                return False
 
             if dt > 0.001:
                 delta_left = left_pos - self.last_wheel_pos['left']
@@ -462,6 +601,28 @@ class TerramechanicOdometryCore:
                 # spikes when Gazebo continuous joints wrap at pi or -pi.
                 delta_left = math.atan2(math.sin(delta_left), math.cos(delta_left))
                 delta_right = math.atan2(math.sin(delta_right), math.cos(delta_right))
+
+                # Task 44 P4: configurable debounce preventing out-of-phase joint_state_broadcaster
+                # zero-delta ticks from triggering spurious ZUPT wipes and subsequent 2x-step
+                # max_wheel_accel clipping. Disabled (0.0) by default for exact legacy compatibility.
+                debounce_s = float(getattr(self, 'zero_delta_debounce_s', 0.0))
+                if (
+                    debounce_s > 0.0
+                    and not self.is_zupt
+                    and abs(self.current_linear_velocity) > self.deadzone
+                    and abs(delta_left) <= 1e-9
+                    and abs(delta_right) <= 1e-9
+                ):
+                    if self._zero_delta_since_time is None:
+                        self._zero_delta_since_time = self.last_time
+                    if (current_time_s - self._zero_delta_since_time) < debounce_s:
+                        self.last_valid_js_time = current_time_s
+                        self.joint_state_stale = False
+                        self.zero_delta_skipped_count += 1
+                        self.last_js_reject_reason = 'zero_delta_debounced'
+                        return False
+                else:
+                    self._zero_delta_since_time = None
 
                 omega_left = delta_left / dt
                 omega_right = delta_right / dt
@@ -480,9 +641,12 @@ class TerramechanicOdometryCore:
                             max_dv,
                             delta_vel,
                         )
+                        self.last_accel_limited[side] = True
                         if side == 'left':
+                            self.accel_limit_count_left += 1
                             raw_left_vel = limited
                         else:
+                            self.accel_limit_count_right += 1
                             raw_right_vel = limited
 
                 alpha = self.velocity_filter_alpha
@@ -577,9 +741,15 @@ class TerramechanicOdometryCore:
                 self.last_wheel_pos['left'] = left_pos
                 self.last_wheel_pos['right'] = right_pos
                 self.last_time = current_time_s
+                self.last_valid_js_time = current_time_s
+                self.joint_state_stale = False
+                self.js_accepted_count += 1
                 return True
         except (ValueError, IndexError) as exc:
             self._log_warn(f'Joint not found: {exc}')
+            self.last_js_wheel_complete = False
+            self.last_js_reject_reason = 'missing_joints'
+            self.js_rejected_count += 1
 
         return False
 
@@ -595,6 +765,45 @@ class TerramechanicOdometryCore:
             return None
 
         dt = current_time_s - self.last_odom_time
+        self.last_odom_dt_s = dt
+        if dt < -1.0:
+            self.clock_reset_count += 1
+            self.last_odom_time = current_time_s
+            self.last_odom_valid = False
+            return None
+
+        # Task 30 P1 Defect A: NEVER integrate stale wheel velocity when /joint_states stops!
+        js_stale = (
+            self.last_valid_js_time is None
+            or (current_time_s - self.last_valid_js_time) > self.joint_state_stale_timeout_s
+        )
+        imu_stale = (
+            self.last_valid_imu_time is None
+            or (current_time_s - self.last_valid_imu_time) > self.imu_stale_timeout_s
+        )
+        self.joint_state_stale = js_stale
+        self.imu_stale = imu_stale
+        if imu_stale:
+            self.stale_imu_event_count += 1
+        if js_stale:
+            self.stale_js_event_count += 1
+            self.last_odom_time = current_time_s
+            self.last_odom_valid = False
+            return TerramechanicOdometryOutput(
+                x=self.x,
+                y=self.y,
+                theta=self.theta,
+                linear_velocity=0.0,
+                lateral_velocity=0.0,
+                angular_velocity=0.0,
+                pos_var=1e6,
+                orient_var=1e6,
+                vel_var=1e6,
+                vel_lateral_var=1e6,
+                vel_vertical_var=1e6,
+            )
+
+        self.last_odom_valid = True
         if 0.001 < dt < 0.1:
             dx = self.current_linear_velocity * math.cos(self.theta) * dt
             dy = self.current_linear_velocity * math.sin(self.theta) * dt

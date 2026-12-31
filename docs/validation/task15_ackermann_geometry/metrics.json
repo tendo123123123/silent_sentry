@@ -1,0 +1,261 @@
+{
+  "experiment": "task15_ackermann_geometry",
+  "base_commit": "0a1f008c92ac07e2dc4567af393c75063ffdc9fc",
+  "baseline": {
+    "label": "baseline",
+    "termination_reason": "immobilized",
+    "sim_span_s": 19.95,
+    "samples": 87,
+    "cleanup": {
+      "zero_cmd_attempts": 8,
+      "zero_cmd_successes": 8,
+      "zero_cmd_failures": 0,
+      "last_error": null
+    },
+    "wheel_stop": {
+      "verified": false,
+      "status": "wheels_still_moving",
+      "detail": "max |wheel_vel|=1.5377 rad/s > 0.0500 rad/s",
+      "max_abs_wheel_vel_rad_s": 1.5377311289105642,
+      "fresh_samples": 20
+    },
+    "phases": {
+      "stationary": {
+        "cmd_v": 0.0,
+        "cmd_w": 0.0,
+        "cmd_steer_j0_deg": 0.0,
+        "cmd_steer_j1_deg": 0.0,
+        "meas_steer_j0_deg": 0.071,
+        "meas_steer_j1_deg": -0.054,
+        "max_abs_cmd_steer_deg": 0.0,
+        "cmd_wheel_j0_rads": 0.0,
+        "cmd_wheel_j1_rads": 0.0,
+        "meas_wheel_j0_rads": 0.0,
+        "meas_wheel_j1_rads": 0.0,
+        "gt_dyaw_deg": 0.0,
+        "mean_imu_gz_rads": -0.0,
+        "odom_dyaw_deg": 0.0
+      },
+      "straight": {
+        "cmd_v": 0.25,
+        "cmd_w": 0.0,
+        "cmd_steer_j0_deg": 0.0,
+        "cmd_steer_j1_deg": 0.0,
+        "meas_steer_j0_deg": 0.094,
+        "meas_steer_j1_deg": -0.064,
+        "max_abs_cmd_steer_deg": 0.0,
+        "cmd_wheel_j0_rads": 1.429,
+        "cmd_wheel_j1_rads": 1.429,
+        "meas_wheel_j0_rads": 1.429,
+        "meas_wheel_j1_rads": 1.429,
+        "gt_dyaw_deg": -0.09,
+        "mean_imu_gz_rads": -0.0,
+        "odom_dyaw_deg": 0.091
+      },
+      "left_gentle": {
+        "cmd_v": 0.25,
+        "cmd_w": 0.04,
+        "cmd_steer_j0_deg": -7.783,
+        "cmd_steer_j1_deg": -8.652,
+        "meas_steer_j0_deg": -7.711,
+        "meas_steer_j1_deg": -8.67,
+        "max_abs_cmd_steer_deg": 8.652,
+        "cmd_wheel_j0_rads": 1.505,
+        "cmd_wheel_j1_rads": 1.352,
+        "meas_wheel_j0_rads": 1.505,
+        "meas_wheel_j1_rads": 1.352,
+        "gt_dyaw_deg": 8.597,
+        "mean_imu_gz_rads": 0.04,
+        "odom_dyaw_deg": 7.606
+      },
+      "left_saturate": {
+        "cmd_v": 0.25,
+        "cmd_w": 0.1,
+        "cmd_steer_j0_deg": -13.684,
+        "cmd_steer_j1_deg": -16.561,
+        "meas_steer_j0_deg": -12.854,
+        "meas_steer_j1_deg": -14.989,
+        "max_abs_cmd_steer_deg": 16.561,
+        "cmd_wheel_j0_rads": 1.571,
+        "cmd_wheel_j1_rads": 1.286,
+        "meas_wheel_j0_rads": 1.571,
+        "meas_wheel_j1_rads": 1.286,
+        "gt_dyaw_deg": 15.347,
+        "mean_imu_gz_rads": 0.07,
+        "odom_dyaw_deg": 12.825
+      },
+      "right_saturate": {
+        "cmd_v": 0.25,
+        "cmd_w": -0.1,
+        "cmd_steer_j0_deg": 16.561,
+        "cmd_steer_j1_deg": 13.684,
+        "meas_steer_j0_deg": 14.989,
+        "meas_steer_j1_deg": 13.613,
+        "max_abs_cmd_steer_deg": 16.561,
+        "cmd_wheel_j0_rads": 1.286,
+        "cmd_wheel_j1_rads": 1.571,
+        "meas_wheel_j0_rads": 1.286,
+        "meas_wheel_j1_rads": 1.571,
+        "gt_dyaw_deg": -13.13,
+        "mean_imu_gz_rads": -0.068,
+        "odom_dyaw_deg": -12.439
+      },
+      "reverse_left_wz": {
+        "cmd_v": -0.25,
+        "cmd_w": 0.05,
+        "cmd_steer_j0_deg": 10.92,
+        "cmd_steer_j1_deg": 9.575,
+        "meas_steer_j0_deg": 11.036,
+        "meas_steer_j1_deg": 9.524,
+        "max_abs_cmd_steer_deg": 16.561,
+        "cmd_wheel_j0_rads": -1.333,
+        "cmd_wheel_j1_rads": -1.524,
+        "meas_wheel_j0_rads": -1.333,
+        "meas_wheel_j1_rads": -1.524,
+        "gt_dyaw_deg": 4.844,
+        "mean_imu_gz_rads": 0.05,
+        "odom_dyaw_deg": 4.247
+      }
+    }
+  },
+  "corrected": {
+    "label": "corrected",
+    "termination_reason": "immobilized",
+    "sim_span_s": 19.91,
+    "samples": 88,
+    "cleanup": {
+      "zero_cmd_attempts": 8,
+      "zero_cmd_successes": 8,
+      "zero_cmd_failures": 0,
+      "last_error": null
+    },
+    "wheel_stop": {
+      "verified": false,
+      "status": "wheels_still_moving",
+      "detail": "max |wheel_vel|=1.5214 rad/s > 0.0500 rad/s",
+      "max_abs_wheel_vel_rad_s": 1.5213971876015848,
+      "fresh_samples": 20
+    },
+    "phases": {
+      "stationary": {
+        "cmd_v": 0.0,
+        "cmd_w": 0.0,
+        "cmd_steer_j0_deg": 0.0,
+        "cmd_steer_j1_deg": 0.0,
+        "meas_steer_j0_deg": 0.071,
+        "meas_steer_j1_deg": -0.054,
+        "max_abs_cmd_steer_deg": 0.0,
+        "cmd_wheel_j0_rads": 0.0,
+        "cmd_wheel_j1_rads": 0.0,
+        "meas_wheel_j0_rads": 0.0,
+        "meas_wheel_j1_rads": 0.0,
+        "gt_dyaw_deg": 0.0,
+        "mean_imu_gz_rads": 0.0,
+        "odom_dyaw_deg": 0.0
+      },
+      "straight": {
+        "cmd_v": 0.25,
+        "cmd_w": 0.0,
+        "cmd_steer_j0_deg": 0.0,
+        "cmd_steer_j1_deg": 0.0,
+        "meas_steer_j0_deg": 0.094,
+        "meas_steer_j1_deg": -0.064,
+        "max_abs_cmd_steer_deg": 0.0,
+        "cmd_wheel_j0_rads": 1.429,
+        "cmd_wheel_j1_rads": 1.429,
+        "meas_wheel_j0_rads": 1.429,
+        "meas_wheel_j1_rads": 1.429,
+        "gt_dyaw_deg": -0.094,
+        "mean_imu_gz_rads": -0.001,
+        "odom_dyaw_deg": 0.093
+      },
+      "left_gentle": {
+        "cmd_v": 0.25,
+        "cmd_w": 0.04,
+        "cmd_steer_j0_deg": -7.777,
+        "cmd_steer_j1_deg": -8.659,
+        "meas_steer_j0_deg": -7.693,
+        "meas_steer_j1_deg": -8.675,
+        "max_abs_cmd_steer_deg": 8.659,
+        "cmd_wheel_j0_rads": 1.505,
+        "cmd_wheel_j1_rads": 1.352,
+        "meas_wheel_j0_rads": 1.505,
+        "meas_wheel_j1_rads": 1.352,
+        "gt_dyaw_deg": 8.209,
+        "mean_imu_gz_rads": 0.04,
+        "odom_dyaw_deg": 7.559
+      },
+      "left_saturate": {
+        "cmd_v": 0.25,
+        "cmd_w": 0.1,
+        "cmd_steer_j0_deg": -12.554,
+        "cmd_steer_j1_deg": -14.989,
+        "meas_steer_j0_deg": -12.179,
+        "meas_steer_j1_deg": -14.926,
+        "max_abs_cmd_steer_deg": 14.989,
+        "cmd_wheel_j0_rads": 1.558,
+        "cmd_wheel_j1_rads": 1.299,
+        "meas_wheel_j0_rads": 1.558,
+        "meas_wheel_j1_rads": 1.299,
+        "gt_dyaw_deg": 13.959,
+        "mean_imu_gz_rads": 0.065,
+        "odom_dyaw_deg": 12.162
+      },
+      "right_saturate": {
+        "cmd_v": 0.25,
+        "cmd_w": -0.1,
+        "cmd_steer_j0_deg": 14.989,
+        "cmd_steer_j1_deg": 12.554,
+        "meas_steer_j0_deg": 14.989,
+        "meas_steer_j1_deg": 12.493,
+        "max_abs_cmd_steer_deg": 14.989,
+        "cmd_wheel_j0_rads": 1.299,
+        "cmd_wheel_j1_rads": 1.558,
+        "meas_wheel_j0_rads": 1.299,
+        "meas_wheel_j1_rads": 1.558,
+        "gt_dyaw_deg": -13.014,
+        "mean_imu_gz_rads": -0.068,
+        "odom_dyaw_deg": -11.44
+      },
+      "reverse_left_wz": {
+        "cmd_v": -0.25,
+        "cmd_w": 0.05,
+        "cmd_steer_j0_deg": 10.931,
+        "cmd_steer_j1_deg": 9.567,
+        "meas_steer_j0_deg": 11.013,
+        "meas_steer_j1_deg": 9.525,
+        "max_abs_cmd_steer_deg": 10.931,
+        "cmd_wheel_j0_rads": -1.333,
+        "cmd_wheel_j1_rads": -1.524,
+        "meas_wheel_j0_rads": -1.333,
+        "meas_wheel_j1_rads": -1.524,
+        "gt_dyaw_deg": 4.81,
+        "mean_imu_gz_rads": 0.05,
+        "odom_dyaw_deg": 4.042
+      }
+    }
+  },
+  "regression_tests": {
+    "test_ackermann_geometry": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "test_shutdown": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "watchdog_v1_v2": {
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    "total": {
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "watchdog_note": "Both baseline (19.95s) and corrected (19.91s) tripped Watchdog v2 `immobilized` during the immediate forward-to-reverse switch (`reverse_left_wz`) because net displacement crossed back within 0.10 m over 4 s. wheel_stop reported `wheels_still_moving` because max(|vel|) was taken across all 20 post-stop samples including the initial ~0.1 s deceleration sample from 1.52 rad/s; both runs were preserved unmodified."
+}

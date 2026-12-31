@@ -1,0 +1,21 @@
+{
+  "task": "task31_continuous_patrol_and_geofence",
+  "frozen_before_group_f": true,
+  "milestone1_commit": "eff838e2985d23a0f66594a469ca28e51435e2ca",
+  "starting_commit": "160e267a9bb941f54f8a38910da65415e4be90e5",
+  "world": "thar_desert",
+  "robot": "alpha",
+  "localization_profile": "task24",
+  "timestamp_source": "header_stamp",
+  "launch_rviz": false,
+  "launch_visualizer": false,
+  "xy_goal_tolerance_m": 2.0,
+  "group_f_unseen_seeds": [314, 9001, 1337],
+  "group_b_seeds": [42, 101, 2026, 7, 777],
+  "group_c_seeds": [42, 7],
+  "group_b_budget_s": 1200,
+  "group_c_budget_s": 1800,
+  "emergency_pub_period_s": 0.05,
+  "min_sustained_stop_s": 1.0,
+  "alpha_footprint_bounds_m": [-0.685, 0.685, -0.405, 0.405]
+}

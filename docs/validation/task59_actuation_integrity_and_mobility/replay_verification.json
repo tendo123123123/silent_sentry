@@ -1,0 +1,49 @@
+{
+  "verifier": "task59_replay_v18.py",
+  "fresh_subprocess": true,
+  "all_ok": true,
+  "sessions": {
+    "J1_baseline": {
+      "ok": true,
+      "expected_from_trace": 0,
+      "audited_from_events": 0,
+      "errors": [],
+      "verifier": "task59_replay_v18.py (fresh subprocess)"
+    },
+    "J1_t59_a3": {
+      "ok": true,
+      "expected_from_trace": 29,
+      "audited_from_events": 29,
+      "errors": [],
+      "verifier": "task59_replay_v18.py (fresh subprocess)"
+    },
+    "J2_t59_a3": {
+      "ok": true,
+      "expected_from_trace": 27,
+      "audited_from_events": 27,
+      "errors": [],
+      "verifier": "task59_replay_v18.py (fresh subprocess)"
+    },
+    "J2_baseline": {
+      "ok": true,
+      "expected_from_trace": 0,
+      "audited_from_events": 0,
+      "errors": [],
+      "verifier": "task59_replay_v18.py (fresh subprocess)"
+    },
+    "J3_baseline": {
+      "ok": true,
+      "expected_from_trace": 0,
+      "audited_from_events": 0,
+      "errors": [],
+      "verifier": "task59_replay_v18.py (fresh subprocess)"
+    },
+    "J3_t59_a3": {
+      "ok": true,
+      "expected_from_trace": 22,
+      "audited_from_events": 22,
+      "errors": [],
+      "verifier": "task59_replay_v18.py (fresh subprocess)"
+    }
+  }
+}

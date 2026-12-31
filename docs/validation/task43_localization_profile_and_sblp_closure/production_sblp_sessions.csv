@@ -1,0 +1,8 @@
+fixture,profile,seed,waypoints_generated,waypoints_succeeded,waypoints_canceled,waypoints_phys_1m,waypoints_phys_2m,path_length_gt_m,map_rmse_m,term_reason_cls,fuser_applied_trn,fuser_gated_trn,movement_crossings,term_stop_verified,all_cleanup_clean
+T43_s42_r1,task24,42,3,2,0,0,0,170.8975,8.4429,target_waypoints_reached,110,0,0,True,True
+T43_s101_r1,task24,101,3,3,0,1,2,78.8687,1.7912,target_waypoints_reached,87,0,0,True,True
+T43_s2026_r1,task24,2026,3,3,0,0,0,125.1907,6.9075,target_waypoints_reached,23,0,0,True,True
+T43_s7_r1,task24,7,3,3,0,2,3,73.083,2.3235,target_waypoints_reached,98,0,0,True,True
+T43_s777_r1,task24,777,3,2,0,0,0,52.2662,3.9058,target_waypoints_reached,26,0,0,True,True
+T43_s42_r2,task24,42,3,2,1,0,0,191.6209,4.1834,watchdog_oscillating_no_progress,129,0,0,True,True
+T43_s101_r2,task24,101,3,3,0,1,2,118.6405,2.6015,target_waypoints_reached,133,0,0,True,True

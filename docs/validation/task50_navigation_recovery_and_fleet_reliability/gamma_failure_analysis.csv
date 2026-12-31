@@ -1,0 +1,2 @@
+session,robot_id,seed,n_aborted,start_sim_s,end_sim_s,duration_s,lsq_x,lsq_y,lsq_max_res_m,gt_start_x,gt_start_y,gt_end_x,gt_end_y,gt_cum_m,gt_net_m,gt_z_min,gt_z_max,apf_warn_cnt,fp_abort_cnt,goal_fail_cnt,dominant_exception,terrain_obstacle_context
+C2_101_2026_42,gamma,42,39,79394.0,79649.15,255.15,-6.287,84.16,0.0004,2.834,81.265,-6.287,84.16,11.263,9.57,2.336,2.71,737,79,39,APF: no clear forward or permitted reverse arc,"w003 lasted 63.35s creeping into wild_rooibos_bush (min_d 1.69->0.63m, clr=0.003m); last 38 @ (-6.287,84.160)"

@@ -1,0 +1,2 @@
+stage,pass,imu_deltas_json,gamma_imu_stale
+M12_fault_gamma_bridge,False,"{""alpha"": 339, ""beta"": 380, ""gamma"": 130}",False

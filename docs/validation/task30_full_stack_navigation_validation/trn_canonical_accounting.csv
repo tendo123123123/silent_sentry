@@ -1,0 +1,17 @@
+run,published,global_corr_msgs,fuser_applied,fuser_gated,canonical_matched,unmatched_pub
+A1_goal_6_6,12,12,12,0,12,0
+A4_straight_10_0,13,13,13,0,13,0
+B1_seq_3goal,44,44,44,0,44,0
+C_cancel_mid,5,5,5,0,5,0
+C1_term_seed42,29,29,29,0,29,0
+D1_seed42_rep1,112,112,112,0,112,0
+D1_seed42_rep2,107,107,107,0,107,0
+D2_seed101,48,48,48,0,48,0
+D3_seed2026,51,51,51,0,51,0
+D4_seed7_rep1,43,43,43,0,43,0
+D4_seed7_rep2,43,43,43,0,43,0
+D5_seed777,26,26,26,0,26,0
+E1_box_inline,14,14,14,0,14,0
+E2_wall_blocked,26,26,26,0,26,0
+A1_goal_6_6_legacy,12,12,12,0,12,0
+D1_seed42_legacy,107,107,107,0,107,0

@@ -62,3 +62,20 @@ TEST(AckermannAvoidance, PassesRockAndReturnsToGoalWithoutFootprintContact) {
   EXPECT_TRUE(avoided);
   EXPECT_LT(std::hypot(12 - x, y), 1.5);
 }
+
+TEST(AckermannAvoidance, ShortReverseEscapesFrontBumperObstacle) {
+  AckermannAvoidance::Config cfg;
+  cfg.enable_curved_reverse = true;
+  cfg.enable_short_escape_arcs = true;
+  AckermannAvoidance planner(cfg);
+  // Front-bumper bush at x=+0.82 m (inside 0.85+0.05 padded front box at s=0)
+  // AND side/rear clearance open. Must select valid reverse escape arc!
+  std::vector<ObstaclePoint> obs = {{0.82, 0.0}, {0.82, 0.25}, {0.82, -0.25}};
+  const auto arc = planner.select(8.0, 0.0, 0.0, obs, true);
+  EXPECT_TRUE(arc.valid);
+  EXPECT_TRUE(arc.reverse);
+  // Rear obstacle at x=-0.82 m must STILL block reverse (strictly safe!).
+  std::vector<ObstaclePoint> obs_both = {{0.82, 0.0}, {-0.82, 0.0}};
+  const auto blocked = planner.select(8.0, 0.0, 0.0, obs_both, true);
+  EXPECT_FALSE(blocked.valid);
+}

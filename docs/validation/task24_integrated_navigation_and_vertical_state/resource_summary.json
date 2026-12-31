@@ -1,0 +1,7 @@
+{
+  "task": "task24_integrated_navigation_and_vertical_state",
+  "world": "thar_desert (headless, persistent)",
+  "physics": "Bullet-Featherstone 100 Hz",
+  "note": "Closed-loop Nav2/SBLP runs executed under launch_visualizer:=false with single robot alpha and verified teardown between sessions.",
+  "nav_sessions_completed": 11
+}

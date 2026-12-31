@@ -1,0 +1,4 @@
+finding_id,tag,robot,gap_after_term_s,dispatched,no_valid_wp,patrol_s,detail
+P0.3,W5_tasblp,alpha,1020.06,1,510,1200.0,TA-SBLP candidate exhaustion after 64 draws ({'terrain_lethal': 64})
+P0.4,H2_tasblp,gamma,520.54,2,261,600.0,"TA-SBLP candidate exhaustion after 64 draws ({'terrain_lethal_footprint': 25, 'terrain_lethal': 39})"
+P0.5,W5_tasblp,gamma,980.14,5,0,169.5,[sblp_goal_generator-1] [INFO] [1798536779.947546636] [gamma.sblp_goal_generator]: SBLP: goal [W5_tasblp_gamma_seed1201_

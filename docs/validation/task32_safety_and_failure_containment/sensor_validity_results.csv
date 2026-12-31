@@ -1,0 +1,10 @@
+case,pass,t_s,px,vx,cov_vx,wz,cov_wz
+B4_invalid_first_wheel,True,1.95,0.0,0.0,1000000.0,0.1,0.01
+healthy_valid_init,True,2.0,0.0,0.5,0.01,0.1,0.01
+B4_stale_2p60,True,2.6,0.0,0.0,1000000.0,0.1,0.01
+B0_resurrect_check_3p02,True,3.02,0.0,0.0,1000000.0,0.1,0.01
+B0_resurrect_check_3p06,True,3.06,0.0,0.0,1000000.0,0.1,0.01
+B5_recovery_no_jump,True,4.0,0.0,0.3,0.01,0.1,0.01
+B1_wheel_blackout_2s,True,6.0,0.0,0.0,1000000.0,0.12,0.01
+B2_imu_blackout_2s,True,8.0,0.37962,0.2,0.01,0.0,1000000.0
+B3_both_blackout_2s,True,10.0,0.37962,0.0,1000000.0,0.0,1000000.0

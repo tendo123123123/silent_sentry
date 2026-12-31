@@ -16,8 +16,10 @@
 #include <gtsam/geometry/Rot3.h>
 
 #include <Eigen/Dense>
+#include <limits>
 #include <memory>
 #include <mutex>
+#include <string>
 
 namespace ugv_estimation {
 
@@ -41,9 +43,46 @@ struct FuserConfig {
     double initial_bias_sigma;   ///< Standard deviation for initial bias prior
 
     double slip_accel_threshold; ///< Slip gate trigger threshold (m/s^2)
-    double slip_cov_multiplier;  ///< Factor by which wheel covariance is inflated during slip
+    double slip_cov_multiplier;  ///< Std-dev multiplier during slip (variance multiplied by multiplier^2)
+    bool gravity_compensate_slip = true; ///< Remove gravity projection from IMU accel_x ONLY for slip gating
+    double gravity_mps2 = 9.81;  ///< Gravity magnitude used in slip-gate compensation (m/s^2)
+    double max_imu_preint_dt_s = 5.0; ///< Skip IMU factor across long gaps to avoid quadratic drift blowup
+    double ahrs_yaw_sigma = 1e6;      ///< Yaw prior sigma for local AHRS (1e6 keeps non-mag yaw decoupled from map frame)
+    double nonholonomic_sigma_y = 0.50; ///< Shared lateral non-holonomic constraint on wheel BetweenFactor (m); >=1e5 disables
+    double continuity_sigma_yaw = 0.25; ///< Shared yaw continuity constraint on wheel BetweenFactor (rad); >=1e5 disables
+    double continuity_sigma_z = 0.50;   ///< Shared vertical continuity constraint during IMU gaps (m); >=1e5 disables
+    bool enable_trn_factors = true;
+    bool align_trn_rp_to_ahrs = false;   ///< Set false for controlled terrain-disabled ablation baseline
 
     Eigen::Matrix<double, 6, 1> odom_sigmas; ///< Base standard deviations for wheel factors [rot, trans]
+};
+
+struct CorrectionDiagnostics {
+    uint64_t keyframe_idx = 0;
+    size_t factor_count = 0;
+    double prev_opt_x = 0.0, prev_opt_y = 0.0, prev_opt_z = 0.0, prev_opt_yaw = 0.0;
+    double pred_x = 0.0, pred_y = 0.0, pred_z = 0.0, pred_yaw = 0.0;
+    double pred_vx = 0.0, pred_vy = 0.0, pred_vz = 0.0;
+    double prev_vx = 0.0, prev_vy = 0.0, prev_vz = 0.0;
+    double imu_preint_dt_s = 0.0;
+    uint64_t imu_sample_count = 0;
+    double opt_x = 0.0, opt_y = 0.0, opt_z = 0.0, opt_yaw = 0.0;
+    double opt_vx = 0.0, opt_vy = 0.0, opt_vz = 0.0;
+    double bias_ax = 0.0, bias_ay = 0.0, bias_az = 0.0;
+    double bias_gx = 0.0, bias_gy = 0.0, bias_gz = 0.0;
+    double mean_wheel_accel = 0.0;
+    double mean_imu_accel = 0.0;
+    double slip_accel_diff = 0.0;
+    double wheel_sigma_x = 0.0;
+    double opt_duration_ms = 0.0;
+    bool slip_active = false;
+    bool imu_gap_guarded = false;
+    bool imu_gap_vel_from_wheel = false;
+    bool trn_factor_enabled = true;
+    bool has_trn_prior = false;
+    bool all_finite = true;
+    std::string gap_vel_source = "imu_factor";
+    std::string solver_error;
 };
 
 /**
@@ -78,7 +117,9 @@ public:
      *   \mathbf{x}_0 \sim \mathcal{N}(\mathbf{0}, \Sigma_0)
      * \f]
      */
-    void initialize_graph(const gtsam::Rot3& initial_rotation = gtsam::Rot3());
+    void initialize_graph(
+        const gtsam::Rot3& initial_rotation = gtsam::Rot3(),
+        const gtsam::Point3& initial_position = gtsam::Point3(0.0, 0.0, 0.0));
 
     /**
      * @brief Integrate a high-frequency IMU sample into the preintegration buffer.
@@ -122,7 +163,18 @@ public:
         const gtsam::Pose3& wheel_delta,
         double wheel_accel_x,
         double imu_accel_x,
-        const gtsam::Rot3& ahrs_rotation
+        const gtsam::Rot3& ahrs_rotation,
+        double terminal_wheel_vx = std::numeric_limits<double>::quiet_NaN(),
+        bool wheel_vx_valid = true
+    );
+
+    gtsam::Pose3 add_local_keyframe(
+        const gtsam::Pose3& wheel_delta,
+        double wheel_accel_x,
+        double imu_accel_x,
+        const gtsam::Rot3& ahrs_rotation,
+        double terminal_wheel_vx = std::numeric_limits<double>::quiet_NaN(),
+        bool wheel_vx_valid = true
     );
 
     /**
@@ -142,6 +194,7 @@ public:
      * @brief Retrieve optimized IMU biases.
      */
     gtsam::imuBias::ConstantBias get_current_bias() const;
+    CorrectionDiagnostics get_last_correction_diagnostics() const;
 
     /**
      * @brief Reset the preintegration buffer and velocity to zero (used when robot is stationary).
@@ -154,6 +207,18 @@ public:
     void update_config(const FuserConfig& config);
 
 private:
+    gtsam::Pose3 optimize_keyframe(
+        bool has_trn_prior,
+        const gtsam::Pose3& trn_pose,
+        const Eigen::Matrix<double, 6, 6>& trn_covariance,
+        const gtsam::Pose3& wheel_delta,
+        double wheel_accel_x,
+        double imu_accel_x,
+        const gtsam::Rot3& ahrs_rotation,
+        double terminal_wheel_vx,
+        bool wheel_vx_valid
+    );
+
     FuserConfig config_;                    ///< Configuration parameters
     mutable std::mutex mtx_;                ///< Thread-safety guard
 
@@ -172,6 +237,8 @@ private:
     // IMU Preintegration Handle
     PreintegrationParamsPtr imu_params_;
     std::unique_ptr<gtsam::PreintegratedImuMeasurements> pim_;
+    uint64_t imu_sample_count_ = 0;
+    CorrectionDiagnostics last_corr_diag_;
 };
 
 } // namespace ugv_estimation

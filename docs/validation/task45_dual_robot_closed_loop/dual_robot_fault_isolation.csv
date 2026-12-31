@@ -1,0 +1,4 @@
+stage,pass,detail_json
+R6_isolated_sblp_terminate,True,"{""alpha_accepted"": true, ""beta_accepted"": true, ""term_b_ok"": true, ""alpha_state"": ""ACTIVE"", ""beta_state"": ""TERMINATED""}"
+R7_beta_stream_interrupt,True,"{""alpha_deltas"": {""imu"": 312, ""imu_filt"": 312, ""js"": 314, ""odom"": 150, ""scan_obs"": 29}, ""beta_deltas"": {""imu"": 0, ""imu_filt"": 0, ""js"": 324, ""odom"": 151, ""scan_obs"": 0}}"
+R8_despawn_and_reintroduce_beta,True,"{""d5_alpha_imu"": 364, ""d5_gz"": {""b_imu_post_remove"": 0, ""b_navsat_post_remove"": 9}, ""d6_alpha_imu"": 300, ""d6_beta_imu"": 300, ""d6_gz"": {""a_imu"": 1, ""b_imu"": 1}}"

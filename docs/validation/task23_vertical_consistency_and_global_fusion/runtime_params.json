@@ -1,0 +1,34 @@
+{
+  "recommended_launch_command": "ros2 launch ugv_localization terramechanic_localization.launch.py bot_name:=alpha use_sim_time:=true localization_profile:=task22",
+  "experimental_task23_command": "ros2 launch ugv_localization terramechanic_localization.launch.py bot_name:=alpha use_sim_time:=true localization_profile:=task23",
+  "profiles": {
+    "legacy_t21": {
+      "use_local_elevation_tracking": false,
+      "height_gate_after_gravity": false,
+      "ground_height_min": -0.5,
+      "ground_height_max": 1.5,
+      "rolling_submap_distance": 50.0,
+      "use_trn_z_prior": true,
+      "use_trn_yaw_prior": true
+    },
+    "task22": {
+      "use_local_elevation_tracking": true,
+      "height_gate_after_gravity": true,
+      "ground_height_min": -3.0,
+      "ground_height_max": 3.0,
+      "rolling_submap_distance": 10.0,
+      "use_trn_z_prior": true,
+      "use_trn_yaw_prior": true
+    },
+    "task23": {
+      "use_local_elevation_tracking": true,
+      "height_gate_after_gravity": true,
+      "ground_height_min": -3.0,
+      "ground_height_max": 3.0,
+      "rolling_submap_distance": 10.0,
+      "use_trn_z_prior": false,
+      "use_trn_yaw_prior": true
+    }
+  },
+  "note": "task22 remains recommended default until a genuine map-frame elevation anchor replaces mean_z_offset; task23 cleanly isolates use_trn_z_prior:=false and beat task22 on ext_nw (1.0373 vs 1.0885-1.1188 m) while exposing 1.52 m unanchored Z drift on steep ho_n2 in replay."
+}

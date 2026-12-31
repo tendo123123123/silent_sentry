@@ -1,0 +1,89 @@
+[
+  {
+    "exp_id": "GEOFENCE_G1_G10_20261226T144535Z",
+    "fixture": "GEOFENCE_G1_G10",
+    "code_commit": "dd091a8f10c2434da853be5c95eb930ab482cd07",
+    "preflight": {
+      "status": "PASS_WITH_WARNING",
+      "permitted": true,
+      "blockers": [],
+      "inconclusive": [],
+      "warnings": [
+        "unused_silent_navsat_advertisements_2"
+      ],
+      "world_query_reason": "ok",
+      "models": [
+        "terrain_with_vegetation"
+      ],
+      "imu_pubs": 0,
+      "imu_emission_state": "SILENT",
+      "imu_emitted_n": 0,
+      "navsat_pubs": 2,
+      "navsat_emission_state": "SILENT",
+      "navsat_emitted_n": 0
+    },
+    "path_length_gt_m": 1.9494,
+    "fixtures": [
+      {
+        "id": "G1_valid_unchanged",
+        "pass": true,
+        "last_event": "geofence_updated_valid",
+        "version": 1
+      },
+      {
+        "id": "G2_valid_expansion",
+        "pass": true,
+        "last_event": "geofence_updated_valid",
+        "version": 2
+      },
+      {
+        "id": "G6_invalid_atomic_rollback",
+        "pass": true,
+        "last_event": "geofence_update_rejected",
+        "version": 2
+      },
+      {
+        "id": "G3_shrink_retain_goal",
+        "pass": true,
+        "last_event": "geofence_updated_valid",
+        "version": 3
+      },
+      {
+        "id": "G4_shrink_invalidate_goal",
+        "pass": true,
+        "events": [
+          "CANCEL_REQUESTED",
+          "CANCEL_RESPONSE",
+          "CANCELED",
+          "NO_VALID_WAYPOINT"
+        ]
+      },
+      {
+        "id": "G10_no_feasible_waypoint",
+        "pass": true,
+        "events": [
+          "NO_VALID_WAYPOINT"
+        ]
+      },
+      {
+        "id": "G5_exclude_current_footprint",
+        "pass": true,
+        "hold_reason": "footprint_outside_geofence",
+        "last_event": "footprint_outside_geofence"
+      },
+      {
+        "id": "G9_update_during_after_terminate",
+        "pass": false,
+        "term_resp": {
+          "ok": true,
+          "message": "session=GEOFENCE_G1_G10_20261226T144535Z state=TERMINATED"
+        },
+        "events": []
+      }
+    ],
+    "term_stop_verified": true,
+    "term_stop_reason": "verified_stopped",
+    "all_cleanup_clean": true,
+    "wp_results": []
+  }
+]

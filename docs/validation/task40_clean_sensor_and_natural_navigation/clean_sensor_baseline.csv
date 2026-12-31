@@ -1,0 +1,8 @@
+fixture,is_static_tf,preflight_imu_pubs,preflight_navsat_pubs,spawned_gz_imu_pubs,post_gz_imu_pubs,post_gz_navsat_pubs,ros_imu_pub_count_measured,obs_pub_count_measured,settled_ok,travel_gt_eval_m,imu_raw_total,imu_raw_unique,imu_dup_excess,imu_uniq_hz,imu_huge_az,tf_age_median_ms,tf_trans_err_max_m,tf_rot_err_max_deg,matched_groups,incomplete_groups,replay_groups_saved,all_cleanup_clean
+M0_stationary,False,0,0,1,0,1,1,1,True,0.0145,501,501,0,100.0,0,40.0,1.4e-05,0.0009,50,0,50,True
+M1_straight,False,0,1,1,0,2,1,1,True,2.1506,702,702,0,100.0,0,40.0,0.016499,0.1855,68,2,68,True
+M2_start_stop,False,0,2,1,0,3,1,1,True,1.638,702,702,0,100.0,0,50.0,0.075681,1.2024,69,1,69,True
+M3_reverse,False,0,3,1,0,4,1,1,True,1.5877,651,651,0,100.0,0,40.0,0.019913,0.1735,63,2,63,True
+M4_curved,False,0,4,1,0,5,1,1,True,2.0405,701,701,0,100.0,0,50.0,0.075944,1.0884,69,2,69,True
+M4_curved_repeat,False,0,5,1,0,6,1,1,True,2.0406,701,701,0,100.0,0,40.0,0.023441,0.3561,70,0,70,True
+M5_inclined_stationary,True,0,6,1,0,7,1,1,True,0.1434,400,400,0,100.0,0,N/A,0.0,0.0,38,2,38,True

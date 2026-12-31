@@ -1,0 +1,114 @@
+{
+  "all_pass": true,
+  "cases": {
+    "B4_invalid_first_wheel": {
+      "pass": true,
+      "obs": {
+        "t": 1.95,
+        "px": 0.0,
+        "py": 0.0,
+        "vx": 0.0,
+        "wz": 0.1,
+        "cov_vx": 1000000.0,
+        "cov_wz": 0.01
+      }
+    },
+    "healthy_valid_init": {
+      "pass": true,
+      "obs": {
+        "t": 2.0,
+        "px": 0.0,
+        "py": 0.0,
+        "vx": 0.5,
+        "wz": 0.1,
+        "cov_vx": 0.01,
+        "cov_wz": 0.01
+      }
+    },
+    "B4_stale_2p60": {
+      "pass": true,
+      "obs": {
+        "t": 2.6,
+        "px": 0.0,
+        "py": 0.0,
+        "vx": 0.0,
+        "wz": 0.1,
+        "cov_vx": 1000000.0,
+        "cov_wz": 0.01
+      }
+    },
+    "B0_resurrect_check_3p02": {
+      "pass": true,
+      "obs": {
+        "t": 3.02,
+        "px": 0.0,
+        "py": 0.0,
+        "vx": 0.0,
+        "wz": 0.1,
+        "cov_vx": 1000000.0,
+        "cov_wz": 0.01
+      }
+    },
+    "B0_resurrect_check_3p06": {
+      "pass": true,
+      "obs": {
+        "t": 3.06,
+        "px": 0.0,
+        "py": 0.0,
+        "vx": 0.0,
+        "wz": 0.1,
+        "cov_vx": 1000000.0,
+        "cov_wz": 0.01
+      }
+    },
+    "B5_recovery_no_jump": {
+      "pass": true,
+      "px_before": 0.0,
+      "obs": {
+        "t": 4.0,
+        "px": 0.0,
+        "py": 0.0,
+        "vx": 0.3,
+        "wz": 0.1,
+        "cov_vx": 0.01,
+        "cov_wz": 0.01
+      }
+    },
+    "B1_wheel_blackout_2s": {
+      "pass": true,
+      "obs": {
+        "t": 6.0,
+        "px": 0.0,
+        "py": 0.0,
+        "vx": 0.0,
+        "wz": 0.12,
+        "cov_vx": 1000000.0,
+        "cov_wz": 0.01
+      }
+    },
+    "B2_imu_blackout_2s": {
+      "pass": true,
+      "obs": {
+        "t": 8.0,
+        "px": 0.37962,
+        "py": 0.01631,
+        "vx": 0.2,
+        "wz": 0.0,
+        "cov_vx": 0.01,
+        "cov_wz": 1000000.0
+      }
+    },
+    "B3_both_blackout_2s": {
+      "pass": true,
+      "obs": {
+        "t": 10.0,
+        "px": 0.37962,
+        "py": 0.01631,
+        "vx": 0.0,
+        "wz": 0.0,
+        "cov_vx": 1000000.0,
+        "cov_wz": 1000000.0
+      }
+    }
+  }
+}

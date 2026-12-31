@@ -1,0 +1,74 @@
+{
+  "experiment": "task11_dynamic_sensor",
+  "checkpoint_before_fix": "c9e73b7",
+  "fix_commit": "70079bf",
+  "sim_span_s": 51.84,
+  "sample_count": 259,
+  "valid_sample_count": 258,
+  "tf_conflicts_before": {
+    "imu_link": ["lidar_base", "odom"]
+  },
+  "tf_conflicts_after": {},
+  "msg_counts": {
+    "imu": 5200,
+    "imu_filt": 5200,
+    "wheel": 2600,
+    "odom": 2600,
+    "gt": 2600
+  },
+  "bad_counts": {},
+  "trn_accepted_corrections": 22,
+  "trn_withheld": 0,
+  "distance_reconciliation_m": {
+    "overall_gt_dist": 13.745518,
+    "sum_within_phase": 13.566500,
+    "sum_cross_boundary": 0.179018,
+    "residual": 1.78e-15,
+    "phase_distances": {
+      "stationary_init": 0.0,
+      "straight": 6.8354,
+      "turn": 5.5750,
+      "decel": 1.1558,
+      "stationary_end": 0.0002
+    },
+    "cross_boundary_steps": [
+      {"from": "stationary_init", "to": "straight", "sim_start_s": 7.84, "sim_end_s": 8.04, "dist_m": 0.0},
+      {"from": "straight", "to": "turn", "sim_start_s": 21.9, "sim_end_s": 22.1, "dist_m": 0.0993},
+      {"from": "turn", "to": "decel", "sim_start_s": 35.96, "sim_end_s": 36.16, "dist_m": 0.0790},
+      {"from": "decel", "to": "stationary_end", "sim_start_s": 41.99, "sim_end_s": 42.19, "dist_m": 0.0007}
+    ]
+  },
+  "initial_alignment": {
+    "first_valid_sim_rel_s": 0.20,
+    "gt_xy_yaw_deg": [0.0320, 0.0599, 4.454],
+    "map_tf_xy_yaw_deg": [0.0404, -0.0005, 0.014],
+    "odom_xy_yaw_deg": [0.0, 0.0, -0.001],
+    "initial_yaw_alignment_applied_to_raw_odom_in_task11": false,
+    "offset_gt_minus_tf": {"dx_m": -0.0084, "dy_m": 0.0604, "dyaw_deg": 4.440},
+    "offset_gt_minus_odom": {"dx_m": 0.0320, "dy_m": 0.0599, "dyaw_deg": 4.455}
+  },
+  "errors_m": {
+    "map_tf_vs_gt": {
+      "overall": {"rmse": 0.691, "max": 1.0193, "max_sim_rel_s": 41.18, "max_phase": "decel", "final": 1.0180, "final_sim_rel_s": 51.84},
+      "stationary": {"n": 89, "rmse": 0.7608, "mae": 0.5939, "max": 1.0182, "end": 1.0180},
+      "moving": {"n": 170, "rmse": 0.6512, "mae": 0.5839, "max": 1.0193, "end": 1.0180}
+    },
+    "odom_unaligned_vs_gt": {
+      "overall": {"rmse": 1.204, "max": 1.7269, "max_sim_rel_s": 40.98, "max_phase": "decel", "final": 1.7243},
+      "stationary": {"n": 89, "rmse": 1.2875, "mae": 0.9902, "max": 1.7244, "end": 1.7243},
+      "moving": {"n": 170, "rmse": 1.1582, "mae": 1.0186, "max": 1.7269, "end": 1.7241}
+    },
+    "odom_se2_spawn_aligned_vs_gt": {
+      "overall": {"rmse": 0.6564, "max": 0.9394, "final": 0.9122},
+      "stationary": {"n": 89, "rmse": 0.6807, "mae": 0.5079, "max": 0.9124, "end": 0.9122},
+      "moving": {"n": 170, "rmse": 0.6434, "mae": 0.5703, "max": 0.9394, "end": 0.9120}
+    }
+  },
+  "timing_skew_ms": {
+    "imu_sim_minus_src": {"mean": 2.17, "min": 0.0, "max": 10.0},
+    "odom_sim_minus_src": {"mean": 10.19, "min": 0.0, "max": 30.0},
+    "wheel_sim_minus_src": {"mean": 13.95, "min": 0.0, "max": 20.0}
+  },
+  "max_tf_step_m": 0.205,
+  "note": "Initial SE(2) spawn alignment (+4.455 deg yaw) was NOT applied in Task 11's raw /odometry/filtered comparison; once properly aligned, map TF (0.691 m RMSE) and continuous /odometry/filtered (0.656 m RMSE) performed similarly on this 13.75 m open-loop route."
+}

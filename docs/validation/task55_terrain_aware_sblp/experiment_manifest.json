@@ -1,0 +1,301 @@
+{
+  "code_commit": "4bee2c6567602afc7e1b289451970133425efffe",
+  "sessions": [
+    {
+      "grp": "W3",
+      "variant": "baseline",
+      "tag": "W3_baseline",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 503,
+        "beta": 607,
+        "gamma": 709
+      },
+      "target_sim_s": 600.0,
+      "mw_s": 125.29,
+      "v14_ok": false,
+      "rel_dir": "runs/T55_custom_20261229T075753Z/W3_baseline"
+    },
+    {
+      "grp": "W4",
+      "variant": "baseline",
+      "tag": "W4_baseline",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 809,
+        "beta": 907,
+        "gamma": 997
+      },
+      "target_sim_s": 600.0,
+      "mw_s": 600.0,
+      "v14_ok": true,
+      "rel_dir": "runs/T55_custom_20261229T075753Z/W4_baseline"
+    },
+    {
+      "grp": "W4",
+      "variant": "tasblp",
+      "tag": "W4_tasblp",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 809,
+        "beta": 907,
+        "gamma": 997
+      },
+      "target_sim_s": 600.0,
+      "mw_s": 600.0,
+      "v14_ok": false,
+      "rel_dir": "runs/T55_custom_20261229T075753Z/W4_tasblp"
+    },
+    {
+      "grp": "W5",
+      "variant": "tasblp",
+      "tag": "W5_tasblp",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 1013,
+        "beta": 1103,
+        "gamma": 1201
+      },
+      "target_sim_s": 1200.0,
+      "mw_s": 1200.0,
+      "v14_ok": true,
+      "rel_dir": "runs/T55_custom_20261229T075753Z/W5_tasblp"
+    },
+    {
+      "grp": "F1_w5beta",
+      "variant": "baseline",
+      "tag": "F1_w5beta_baseline",
+      "robots": [
+        "beta"
+      ],
+      "seeds": {
+        "beta": 1103
+      },
+      "target_sim_s": 180.0,
+      "mw_s": 180.0,
+      "v14_ok": true,
+      "rel_dir": "runs/T55_f1_w5beta_20261229T063131Z/F1_w5beta_baseline"
+    },
+    {
+      "grp": "F1_w5beta",
+      "variant": "tasblp",
+      "tag": "F1_w5beta_tasblp",
+      "robots": [
+        "beta"
+      ],
+      "seeds": {
+        "beta": 1103
+      },
+      "target_sim_s": 180.0,
+      "mw_s": 180.0,
+      "v14_ok": true,
+      "rel_dir": "runs/T55_f1_w5beta_20261229T063131Z/F1_w5beta_tasblp"
+    },
+    {
+      "grp": "W2",
+      "variant": "baseline",
+      "tag": "W2_baseline",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 211,
+        "beta": 307,
+        "gamma": 401
+      },
+      "target_sim_s": 600.0,
+      "mw_s": 600.0,
+      "v14_ok": true,
+      "rel_dir": "runs/T55_group_b_matched_20261229T064048Z/W2_baseline"
+    },
+    {
+      "grp": "W2",
+      "variant": "tasblp",
+      "tag": "W2_tasblp",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 211,
+        "beta": 307,
+        "gamma": 401
+      },
+      "target_sim_s": 600.0,
+      "mw_s": 600.0,
+      "v14_ok": true,
+      "rel_dir": "runs/T55_group_b_matched_20261229T064048Z/W2_tasblp"
+    },
+    {
+      "grp": "W3",
+      "variant": "tasblp",
+      "tag": "W3_tasblp",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 503,
+        "beta": 607,
+        "gamma": 709
+      },
+      "target_sim_s": 600.0,
+      "mw_s": 600.0,
+      "v14_ok": true,
+      "rel_dir": "runs/T55_group_b_matched_20261229T064048Z/W3_tasblp"
+    },
+    {
+      "grp": "H1",
+      "variant": "baseline",
+      "tag": "H1_baseline",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 1301,
+        "beta": 1409,
+        "gamma": 1511
+      },
+      "target_sim_s": 600.0,
+      "mw_s": 600.0,
+      "v14_ok": true,
+      "rel_dir": "runs/T55_group_c_heldout_20261229T101741Z/H1_baseline"
+    },
+    {
+      "grp": "H1",
+      "variant": "tasblp",
+      "tag": "H1_tasblp",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 1301,
+        "beta": 1409,
+        "gamma": 1511
+      },
+      "target_sim_s": 600.0,
+      "mw_s": 600.0,
+      "v14_ok": true,
+      "rel_dir": "runs/T55_group_c_heldout_20261229T101741Z/H1_tasblp"
+    },
+    {
+      "grp": "H2",
+      "variant": "baseline",
+      "tag": "H2_baseline",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 1601,
+        "beta": 1709,
+        "gamma": 1801
+      },
+      "target_sim_s": 600.0,
+      "mw_s": 600.0,
+      "v14_ok": true,
+      "rel_dir": "runs/T55_group_c_heldout_20261229T101741Z/H2_baseline"
+    },
+    {
+      "grp": "H2",
+      "variant": "tasblp",
+      "tag": "H2_tasblp",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 1601,
+        "beta": 1709,
+        "gamma": 1801
+      },
+      "target_sim_s": 600.0,
+      "mw_s": 600.0,
+      "v14_ok": true,
+      "rel_dir": "runs/T55_group_c_heldout_20261229T101741Z/H2_tasblp"
+    },
+    {
+      "grp": "H3",
+      "variant": "baseline",
+      "tag": "H3_baseline",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 1901,
+        "beta": 2003,
+        "gamma": 2111
+      },
+      "target_sim_s": 600.0,
+      "mw_s": 600.0,
+      "v14_ok": true,
+      "rel_dir": "runs/T55_group_c_heldout_20261229T101741Z/H3_baseline"
+    },
+    {
+      "grp": "H3",
+      "variant": "tasblp",
+      "tag": "H3_tasblp",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 1901,
+        "beta": 2003,
+        "gamma": 2111
+      },
+      "target_sim_s": 600.0,
+      "mw_s": 600.0,
+      "v14_ok": true,
+      "rel_dir": "runs/T55_group_c_heldout_20261229T101741Z/H3_tasblp"
+    },
+    {
+      "grp": "S0",
+      "variant": "tasblp",
+      "tag": "S0_tasblp",
+      "robots": [
+        "alpha",
+        "beta",
+        "gamma"
+      ],
+      "seeds": {
+        "alpha": 1013,
+        "beta": 1103,
+        "gamma": 1201
+      },
+      "target_sim_s": 90.0,
+      "mw_s": 90.0,
+      "v14_ok": true,
+      "rel_dir": "runs/T55_ta_smoke_20261229T062530Z/S0_tasblp"
+    }
+  ]
+}

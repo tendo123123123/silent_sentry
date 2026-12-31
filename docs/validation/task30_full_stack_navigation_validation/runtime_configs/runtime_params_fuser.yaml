@@ -1,0 +1,56 @@
+[WARN] [1797957629.886354896] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1797957629.886413457] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+/factor_graph_fuser:
+  ros__parameters:
+    accumulate_mahal_dist_across_local_kfs: true
+    ahrs_yaw_sigma: 1000000.0
+    align_trn_rp_to_ahrs: true
+    base_frame: base_footprint
+    continuity_sigma_yaw: 0.25
+    continuity_sigma_z: 0.5
+    enable_trn_factors: true
+    gravity_compensate_slip: true
+    gravity_mps2: 9.81
+    imu_accel_bias_noise: 0.005
+    imu_accel_noise: 0.35
+    imu_gyro_bias_noise: 0.001
+    imu_gyro_noise: 0.08
+    imu_integration_noise: 0.01
+    initial_bias_sigma: 0.0001
+    initial_pose_sigma: 1.0
+    initial_vel_sigma: 0.0001
+    local_keyframe_period_s: 2.0
+    map_frame: map
+    max_imu_preint_dt_s: 5.0
+    max_trn_innovation_mahal: 5.0
+    nonholonomic_sigma_y: 0.5
+    odom_frame: odom
+    odom_sigmas:
+    - 1000.0
+    - 1000.0
+    - 1000.0
+    - 0.25
+    - 1000.0
+    - 1000.0
+    publish_diagnostics: true
+    qos_overrides:
+      /clock:
+        subscription:
+          depth: 1
+          durability: volatile
+          history: keep_last
+          reliability: best_effort
+      /tf:
+        publisher:
+          depth: 100
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+    slip_accel_threshold: 1.5
+    slip_cov_multiplier: 25.0
+    start_type_description_service: true
+    trn_cov_scale: 1.0
+    use_sim_time: true
+    use_trn_yaw_prior: true
+    use_trn_z_prior: false
+    wheel_stale_timeout_s: 0.5

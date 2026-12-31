@@ -1,0 +1,39 @@
+{
+  "task": 51,
+  "code_commit": "907a378a85397e9222c478fa284444e1db06a7ad",
+  "groups": [
+    "A:A1_alpha_s42",
+    "A:A2_alpha_s101",
+    "A:A3_alpha_s777",
+    "A:A4_beta_s777",
+    "A:A5_beta_s2026",
+    "A:A6_gamma_s42",
+    "B:B1_ab_42_101",
+    "B:B2_ab_2026_777",
+    "C:C1_42_101_2026",
+    "C:C2_101_2026_42",
+    "C:C3_2026_42_101",
+    "D:D1_ext_7_777_31415",
+    "E:E_faults",
+    "F:F1_beta_b2_baseline",
+    "F:F1_beta_b2_candidate",
+    "F:F2_beta_close_baseline",
+    "F:F2_beta_close_candidate",
+    "F:F4_gamma_close_baseline",
+    "F:F4_gamma_close_candidate",
+    "U:U1_holdout_17_23_37",
+    "RB:RB_off_alpha_beta",
+    "RB:RB_on_alpha_beta"
+  ],
+  "frozen_config": {
+    "localization_profile": "task24",
+    "zero_delta_debounce_s": 0.1,
+    "enable_clear_turn_speed": true,
+    "enable_short_escape_arcs": true,
+    "geofence_margin_m": 1.0,
+    "geofence_uncertainty_gain": 0.5,
+    "geofence_max_margin_m": 2.5,
+    "goal_tolerance_m": 2.0
+  },
+  "regression_summary": 593
+}

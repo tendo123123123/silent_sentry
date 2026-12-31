@@ -1,0 +1,11 @@
+suite,kind,total,passed,failed,skipped
+ugv_estimation,gtest,39,39,0,0
+ugv_local_dem,gtest,14,14,0,0
+ugv_obstacle,gtest,14,14,0,0
+ugv_trn,gtest,13,13,0,0
+bot_navigation,gtest,29,29,0,0
+emcon_hardware_interface,gtest,7,7,0,0
+sim_test_supervisor,pytest,427,427,0,0
+sblp_planner,pytest,54,54,0,0
+silent_sentry_eval,pytest,24,24,0,0
+silent_sentry_recorder,pytest,13,13,0,0

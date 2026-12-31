@@ -1,0 +1,8 @@
+run,mode,status,first_entry_2m_s,closest_d_m,exited_2m,phys_at_result_m,est_at_result_m,loc_disc_at_result_m,phys_settled_m,settlement_status,post_result_disp_m,assoc_dt_s,normal_stop_verified,fallback_invoked,tf_age_max_s
+A1_goal_6_6_rep1,goals,SUCCEEDED,15.5,0.3215,False,1.7987,1.9802,3.7728,1.8173,settled_normal_stop,0.0187,0.0,True,False,0.02
+B1_seq_3goal_rep1,goals,SUCCEEDED,83.0,1.9897,True,2.7231,1.9834,4.2863,2.736,settled_normal_stop,0.0245,0.0,True,False,0.03
+D1_comp_seed42,sblp_observe,SUCCEEDED,,3.7387,False,31.3126,1.9927,33.2698,31.3276,settled_normal_stop,0.0151,0.01,True,False,0.03
+D2_comp_seed101,sblp_observe,SUCCEEDED,133.25,0.8501,True,2.9136,1.9785,4.87,2.928,settled_normal_stop,0.0149,0.01,True,False,0.05
+D4_comp_seed7,sblp_observe,SUCCEEDED,65.0,0.4555,True,8.4498,1.9846,10.4296,8.469,settled_normal_stop,0.0193,0.01,True,False,0.02
+E1_box_inline,goals,SUCCEEDED,49.17,1.9667,False,1.9667,1.9916,2.6116,1.9654,settled_normal_stop,0.0195,0.0,True,False,2.69
+E2_wall_blocked,goals,SUCCEEDED,,2.4503,False,2.4503,1.9724,2.9511,2.4488,settled_normal_stop,0.0211,0.0,True,False,2.61

@@ -1,0 +1,8 @@
+fixture,groups,pt_class_changed_total,obs_to_non_obs_pts,non_obs_to_obs_pts,obs_same_class_moved_cell_pts,common_grid_changed_cells,sensor_centered_changed_cells,both_obs_pts
+M0_stationary,50,5,0,5,1,9,6,7792
+M1_straight,68,258,103,155,471,5293,1387,10125
+M2_start_stop,69,795,329,466,760,6336,2584,13938
+M3_reverse,63,305,174,131,363,4010,1000,10083
+M4_curved,69,1728,955,773,2054,18916,16538,12504
+M4_curved_repeat,70,1568,909,659,1967,16282,14869,13487
+M5_inclined_stationary,38,0,0,0,0,0,0,63633

@@ -1,0 +1,13 @@
+case,fault_to_detect_s,detect_to_term_s,term_to_zero_cmd_s,zero_cmd_to_rest_s,fault_to_rest_s,fault_to_verified_stop_s,post_zero_disp_m
+A1_stationary,,,,,,,0.0
+A2_straight_stop,,,,0.16,,,0.015
+A3_turn_stop,,,,0.23,,,0.0174
+A4_mid_cancel,,,,0.06,,,0.0791
+A5_stationary_repeat,,,,,,,0.0
+B1_chassis_interrupt,2.94,0.0,0.27,0.06,3.27,7.42,0.0848
+B2_chassis_frozen,3.03,0.0,0.3,0.05,3.38,7.51,0.105
+B4_observer_kill,3.04,0.0,0.34,,,,
+C1_cancel_before_accept,,,0.17,0.05,,,0.01
+C2_cancel_active,,,0.35,0.05,,,0.1255
+C3_repeat_term,,,0.15,0.06,,,0.01
+C4_post_term_obs,,,0.15,0.09,,,0.0097

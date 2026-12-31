@@ -1,0 +1,14 @@
+fixture,bot,total,unique_stamps,dup_excess,same_payload_stamps,diff_payload_stamps,total_huge_az_gt100,dup_first_huge,dup_second_huge
+S0_raw_bridge_alpha,alpha,1002,501,501,0,501,501,0,501
+S0_raw_bridge_beta,beta,502,502,0,0,0,0,0,0
+S1_loc_alpha,alpha,1002,501,501,0,501,501,0,501
+S1_loc_beta,beta,501,501,0,0,0,0,0,0
+S2_nav_idle_alpha,alpha,800,400,400,0,400,400,0,400
+S3_reduced_load_alpha,alpha,1001,501,500,0,500,500,0,500
+M1_straight_baseline,alpha,1402,701,701,0,701,701,0,701
+M2_start_stop_baseline,alpha,1404,702,702,0,702,702,0,702
+M3_reverse_baseline,alpha,1265,633,632,0,632,632,0,632
+M4_curved_baseline,alpha,1402,701,701,0,701,701,0,701
+M4_curved_acq_tf,alpha,1402,701,701,0,701,701,0,701
+M4_curved_repeat_baseline,alpha,1402,701,701,0,701,701,0,701
+M5_inclined_stationary,alpha,800,400,400,0,400,400,0,400

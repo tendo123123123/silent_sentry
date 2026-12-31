@@ -1,0 +1,14 @@
+{
+  "reference_run": "T22_dev_ext_nw_480s",
+  "trn_latency_note": "Task 22 fig43 mixed skipped rejected_motion_gate ticks (0.01 ms) with real matching evals (35.88-39.96 ms p50).",
+  "trn_real_match_latency_ms": {
+    "T22_dev_E_mixed_600s": {"n": 180, "p50": 39.96, "p95": 41.965},
+    "T22_dev_ext_nw_480s": {"n": 273, "p50": 37.47, "p95": 41.0},
+    "T22_dev_ho_n2_360s": {"n": 162, "p50": 38.30},
+    "T22_dev_ho_ne_420s": {"n": 223, "p50": 38.88},
+    "T22_dev_fresh_sw_420s": {"n": 111, "p50": 37.80}
+  },
+  "trn_skipped_motion_gate_median_ms": 0.01,
+  "dem_cpp_replay_build_ms_mean": {"A_T21_baseline": 29.49, "F_T22_prod_200": 25.54, "F_T22_max20_cmp": 12.82},
+  "rss_growth_note": "dem_builder plateaus ~86-91 MiB (max_submap_chunks=200); fuser grows from ~38 to ~62 MiB over 480 s due to retained iSAM2 graph states (finite-duration growth; fixed-lag smoothing not enabled)."
+}

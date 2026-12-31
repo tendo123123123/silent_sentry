@@ -1,0 +1,44 @@
+grp,tag,robot,apf_frames,rejections_json,rev_frames
+F2,F2_A0B0C0_r1,beta,94,"{""no_clear_arc"": 20}",27
+F2,F2_A0B0C0_r2,beta,92,"{""no_clear_arc"": 13}",30
+F2,F2_A0B0C0_r3,beta,90,"{""no_clear_arc"": 49}",38
+F2,F2_A0B0C1_r1,beta,90,{},22
+F2,F2_A0B0C1_r2,beta,90,"{""no_clear_arc"": 10}",31
+F2,F2_A0B0C1_r3,beta,94,"{""no_clear_arc"": 22}",31
+F2,F2_A0B1C0_r1,beta,112,"{""no_clear_arc"": 90}",3
+F2,F2_A0B1C0_r2,beta,112,"{""no_clear_arc"": 88}",5
+F2,F2_A0B1C0_r3,beta,110,"{""no_clear_arc"": 87}",6
+F2,F2_A0B1C1_r1,beta,86,"{""no_clear_arc"": 69}",1
+F2,F2_A0B1C1_r2,beta,91,"{""no_clear_arc"": 68}",5
+F2,F2_A0B1C1_r3,beta,93,"{""no_clear_arc"": 68}",7
+F2,F2_A1B0C0_r1,beta,89,{},22
+F2,F2_A1B0C0_r2,beta,88,{},17
+F2,F2_A1B0C0_r3,beta,89,{},23
+F2,F2_A1B0C1_r1,beta,90,{},18
+F2,F2_A1B0C1_r2,beta,89,{},17
+F2,F2_A1B0C1_r3,beta,89,{},16
+F2,F2_A1B1C0_r1,beta,116,"{""no_clear_arc"": 89}",10
+F2,F2_A1B1C0_r2,beta,113,"{""no_clear_arc"": 86}",8
+F2,F2_A1B1C0_r3,beta,114,"{""no_clear_arc"": 87}",7
+F2,F2_A1B1C1_r1,beta,96,"{""no_clear_arc"": 69}",9
+F2,F2_A1B1C1_r2,beta,92,"{""no_clear_arc"": 66}",10
+F2,F2_A1B1C1_r3,beta,94,"{""no_clear_arc"": 68}",7
+B,B1_ab_42_101,alpha,426,{},0
+B,B1_ab_42_101,beta,424,{},4
+B,B2_ab_2026_777,alpha,427,{},9
+B,B2_ab_2026_777,beta,426,{},0
+U,U1_hist_17_23_37,alpha,928,"{""LOCALIZATION_UNCERTAIN"": 95}",0
+U,U1_hist_17_23_37,beta,395,{},0
+U,U1_hist_17_23_37,gamma,531,"{""geofence_blocks_all_arcs"": 96}",19
+U,U2_hist_53_89_149,alpha,454,"{""LOCALIZATION_UNCERTAIN"": 97}",68
+U,U2_hist_53_89_149,beta,323,"{""no_clear_arc"": 101}",0
+U,U2_hist_53_89_149,gamma,394,{},0
+V,V1_heldout_131_197_257,alpha,303,"{""no_clear_arc"": 98}",0
+V,V1_heldout_131_197_257,beta,211,{},0
+V,V1_heldout_131_197_257,gamma,1148,{},0
+V,V2_heldout_311_409_521,alpha,697,"{""LOCALIZATION_UNCERTAIN"": 96}",43
+V,V2_heldout_311_409_521,beta,1154,{},0
+V,V2_heldout_311_409_521,gamma,605,"{""geofence_blocks_all_arcs"": 59}",118
+V,V3_heldout_613_733_887,alpha,1190,"{""no_clear_arc"": 97}",9
+V,V3_heldout_613_733_887,beta,748,"{""geofence_blocks_all_arcs"": 58}",119
+V,V3_heldout_613_733_887,gamma,1019,"{""LOCALIZATION_UNCERTAIN"": 96}",0

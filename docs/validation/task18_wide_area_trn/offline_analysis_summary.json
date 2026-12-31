@@ -1,0 +1,86 @@
+{
+  "covariance_calibration": [
+    {
+      "run": "fixed_E_mixed_600s",
+      "n": 174,
+      "chi2_le_1_frac": 0.592,
+      "chi2_le_4_frac": 0.983,
+      "chi2_le_9_frac": 1.0,
+      "mean_nis": 1.197,
+      "median_nis": 0.752,
+      "maj_1sig_frac": 1.0,
+      "min_1sig_frac": 0.615,
+      "mean_z_maj": 0.18,
+      "mean_z_min": 0.942,
+      "med_axis_align_deg": 15.66
+    },
+    {
+      "run": "fixed_F_mixed_repeat_600s",
+      "n": 176,
+      "chi2_le_1_frac": 0.608,
+      "chi2_le_4_frac": 0.96,
+      "chi2_le_9_frac": 1.0,
+      "mean_nis": 1.258,
+      "median_nis": 0.8,
+      "maj_1sig_frac": 1.0,
+      "min_1sig_frac": 0.625,
+      "mean_z_maj": 0.213,
+      "mean_z_min": 0.946,
+      "med_axis_align_deg": 17.7
+    },
+    {
+      "run": "fixed_B_start_stop_rev_300s",
+      "n": 62,
+      "chi2_le_1_frac": 0.758,
+      "chi2_le_4_frac": 1.0,
+      "chi2_le_9_frac": 1.0,
+      "mean_nis": 0.782,
+      "median_nis": 0.851,
+      "maj_1sig_frac": 1.0,
+      "min_1sig_frac": 0.758,
+      "mean_z_maj": 0.095,
+      "mean_z_min": 0.848,
+      "med_axis_align_deg": 16.71
+    },
+    {
+      "run": "holdout_E_mixed_600s",
+      "n": 112,
+      "chi2_le_1_frac": 0.036,
+      "chi2_le_4_frac": 0.196,
+      "chi2_le_9_frac": 0.411,
+      "mean_nis": 15.271,
+      "median_nis": 11.632,
+      "maj_1sig_frac": 0.464,
+      "min_1sig_frac": 0.036,
+      "mean_z_maj": 1.683,
+      "mean_z_min": 2.723,
+      "med_axis_align_deg": 7.9
+    },
+    {
+      "run": "holdout_F_wide_360s",
+      "n": 150,
+      "chi2_le_1_frac": 0.047,
+      "chi2_le_4_frac": 0.267,
+      "chi2_le_9_frac": 0.66,
+      "mean_nis": 8.602,
+      "median_nis": 6.833,
+      "maj_1sig_frac": 0.32,
+      "min_1sig_frac": 0.28,
+      "mean_z_maj": 1.728,
+      "mean_z_min": 1.731,
+      "med_axis_align_deg": 11.49
+    }
+  ],
+  "memory_fit": {
+    "n_samples": 988,
+    "intercept_mib": 36.972,
+    "slope_mib_per_kf": 0.159,
+    "r2": 0.9124,
+    "est_1hr_mib_at_0p3hz": 208.7,
+    "est_1hr_mib_at_0p1hz": 94.2,
+    "note": "Extrapolation assuming linear keyframe growth without fixed-lag smoothing."
+  },
+  "n_anisotropy_rows": 674,
+  "n_terrain_rows": 674,
+  "n_coupling_rows": 42
+}

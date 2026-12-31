@@ -1,0 +1,13 @@
+fixture,group,acq_tf_enabled,preflight_status,initial_map_prior,diag_first_xy,status,phys_err_m,est_err_m,loc_disc_m,phys_arrived_1m,phys_arrived_2m,stop_verified,stop_reason,obs_pts_median,obs_pub_count,cmd_vel_pub_count,imu_dup_cnt,tf_drops,all_cleanup_clean
+A1_clear_short_latest,A,False,PASS_WITH_WARNING,"[0.0, 0.0, 0.0, 0.0]","[0.607033057, 0.031703894]",SUCCEEDED,1.8509,1.9614,0.1934,False,True,True,verified_stopped,173.5,1,1,0,0,True
+A1_clear_short_acq_tf,A,True,PASS_WITH_WARNING,"[0.0, 0.0, 0.0, 0.0]","[0.607393473, 0.036148399]",SUCCEEDED,1.8189,1.9566,0.2158,False,True,True,verified_stopped,165.5,1,1,0,2,True
+A2_clear_curved_latest,A,False,PASS_WITH_WARNING,"[0.0, 0.0, 0.0, 0.0]","[0.60745798, 0.039370827]",SUCCEEDED,1.354,1.9685,0.7586,False,True,True,verified_stopped,243.5,1,1,0,0,True
+A2_clear_curved_acq_tf,A,True,PASS_WITH_WARNING,"[0.0, 0.0, 0.0, 0.0]","[0.592374111, 0.042790522]",SUCCEEDED,1.2829,1.9577,0.7942,False,True,True,verified_stopped,252.5,1,1,0,3,True
+A3_sloped_sand,A,False,PASS_WITH_WARNING,"[-2.0, 58.0, 0.0, 0.0]","[-1.504963376, 57.717826695]",SUCCEEDED,1.7569,1.95,1.119,False,True,True,verified_stopped,165.0,1,1,0,0,True
+B1_boulders,B,False,PASS_WITH_WARNING,"[74.0, 86.0, 0.0, 0.0]","[74.580766864, 85.78661598]",SUCCEEDED,1.5608,1.9586,0.7727,False,True,True,verified_stopped,26.0,1,1,0,0,True
+B2_bushes,B,False,PASS_WITH_WARNING,"[70.0, -78.0, 0.0, 0.0]","[70.589693422, -78.194106392]",SUCCEEDED,1.3884,1.9622,0.7427,False,True,True,verified_stopped,92.0,1,1,0,0,True
+B3_succulents,B,False,PASS_WITH_WARNING,"[38.0, -82.0, 0.0, 0.0]","[38.578176515, -81.947720767]",SUCCEEDED,1.3557,1.9587,0.6547,False,True,True,verified_stopped,314.0,1,1,0,0,True
+B4_yucca_agave,B,False,PASS_WITH_WARNING,"[-62.0, 30.0, 0.0, 0.0]","[-61.494677846, 30.009073023]",SUCCEEDED,1.9236,1.8105,1.0259,False,True,True,verified_stopped,172.0,1,1,0,0,True
+B5_dracaena,B,False,PASS_WITH_WARNING,"[86.0, 58.0, 0.0, 0.0]","[86.637210714, 57.990333192]",ABORTED,8.002,8.1744,0.2644,False,False,True,verified_stopped,787.0,1,1,0,0,True
+B6_mixed_veg,B,False,PASS_WITH_WARNING,"[86.0, 46.0, 0.0, 0.0]","[86.610979171, 45.749632946]",SUCCEEDED,1.4509,1.9696,0.7109,False,True,True,verified_stopped,51.0,1,1,0,0,True
+C1_task13_region,C,False,PASS_WITH_WARNING,"[11.0, 0.9, 0.0, 0.0]","[11.588508095, 0.96845542]",SUCCEEDED,2.0354,1.9879,0.6435,False,False,True,verified_stopped,312.0,1,1,0,0,True

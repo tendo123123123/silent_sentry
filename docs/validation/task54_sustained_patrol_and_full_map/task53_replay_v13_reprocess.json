@@ -1,0 +1,37 @@
+[
+  {
+    "session": "B1_ab_42_101",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "session": "B2_ab_2026_777",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "session": "U1_hist_17_23_37",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "session": "U2_hist_53_89_149",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "session": "V1_heldout_131_197_257",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "session": "V2_heldout_311_409_521",
+    "ok": true,
+    "errors": []
+  },
+  {
+    "session": "V3_heldout_613_733_887",
+    "ok": true,
+    "errors": []
+  }
+]

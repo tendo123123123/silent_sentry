@@ -1,0 +1,13 @@
+case,source_normal_verified,source_normal_reason,observer_normal_verified,observer_normal_reason,fallback_invoked,fallback_verified,post_zero_disp_m
+A1_stationary,True,verified_stopped,True,verified_stopped,False,,0.0
+A2_straight_stop,True,verified_stopped,True,verified_stopped,False,,0.015
+A3_turn_stop,True,verified_stopped,True,verified_stopped,False,,0.0174
+A4_mid_cancel,True,verified_stopped,True,verified_stopped,False,,0.0791
+A5_stationary_repeat,True,verified_stopped,True,verified_stopped,False,,0.0
+B1_chassis_interrupt,True,verified_stopped,True,verified_stopped,False,,0.0848
+B2_chassis_frozen,True,verified_stopped,True,verified_stopped,False,,0.105
+B4_observer_kill,False,missing_post_zero_telemetry,True,verified_stopped,False,,
+C1_cancel_before_accept,True,verified_stopped,True,verified_stopped,False,,0.01
+C2_cancel_active,True,verified_stopped,True,verified_stopped,False,,0.1255
+C3_repeat_term,True,verified_stopped,True,verified_stopped,False,,0.01
+C4_post_term_obs,True,verified_stopped,True,verified_stopped,False,,0.0097

@@ -1,0 +1,9 @@
+stage,robot_id,verified,verify_latency_s,stop_request_s,first_zero_cmd_s,sustained_rest_s,verified_stop_s
+R10_simultaneous_nav_2,alpha,True,1.01,58746.94,58746.95,58746.96,58747.95
+R10_simultaneous_nav_2,beta,True,1.26,58746.94,58747.02,58747.08,58748.2
+R2_alpha_move_beta_stat,alpha,True,1.19,58375.84,58375.93,58375.98,58377.03
+R3_beta_move_alpha_stat,beta,True,1.25,58394.44,58394.52,58394.58,58395.69
+R4_alpha_cancel,alpha,True,1.36,58402.14,58402.44,58402.5,58403.5
+R5_beta_cancel,beta,True,1.43,58410.2,58410.5,58410.53,58411.63
+R9_simultaneous_nav_1,alpha,True,1.19,58732.12,58732.19,58732.34,58733.31
+R9_simultaneous_nav_1,beta,True,1.22,58732.12,58732.12,58732.14,58733.34

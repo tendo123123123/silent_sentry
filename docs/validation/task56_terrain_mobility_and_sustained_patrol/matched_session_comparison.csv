@@ -1,0 +1,7 @@
+group,variant,sessions,window_s,plan_3_s,plan_3_pct,mov_3_s,mov_3_pct,stoch_total,stoch_suc,stoch_ab,stoch_suc_le2m,stoch_suc_le1m,no_valid_wp_events,phys_path_m,phys_moving_s,safe_hold_count,emcon_runtime_faults,crossings,speed_cap_violations
+ALL_W,baseline,2,1800.0,603.73,33.54,398.25,22.12,41,26,13,18,4,8,618.39,1937.37,5,0,0,0
+ALL_W,t56_a6,2,1800.0,470.34,26.13,99.72,5.54,72,56,15,44,13,0,976.11,2492.19,4,0,0,0
+W3,baseline,1,600.0,316.44,52.74,190.61,31.77,19,13,4,10,4,8,319.02,1003.89,2,0,0,0
+W3,t56_a6,1,600.0,190.17,31.7,42.56,7.09,26,17,9,14,2,0,250.75,681.35,2,0,0,0
+W5,baseline,1,1200.0,287.29,23.94,207.64,17.3,22,13,9,8,0,0,299.38,933.48,3,0,0,0
+W5,t56_a6,1,1200.0,280.17,23.35,57.16,4.76,46,39,6,30,11,0,725.36,1810.84,2,0,0,0

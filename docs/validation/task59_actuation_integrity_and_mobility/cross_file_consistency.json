@@ -1,0 +1,31 @@
+{
+  "all_ok": true,
+  "consistency_v3_all_ok": true,
+  "replay_v18_all_ok": true,
+  "sessions": {
+    "J1_baseline": {
+      "ok": true,
+      "errors": []
+    },
+    "J1_t59_a3": {
+      "ok": true,
+      "errors": []
+    },
+    "J2_t59_a3": {
+      "ok": true,
+      "errors": []
+    },
+    "J2_baseline": {
+      "ok": true,
+      "errors": []
+    },
+    "J3_baseline": {
+      "ok": true,
+      "errors": []
+    },
+    "J3_t59_a3": {
+      "ok": true,
+      "errors": []
+    }
+  }
+}

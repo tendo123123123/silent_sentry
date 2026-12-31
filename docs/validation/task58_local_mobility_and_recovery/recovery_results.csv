@@ -1,0 +1,17 @@
+tag,group,variant,robot,wp_id,status,is_action_succeeded,phys_err_m,genuine_escape_le2m
+J1_baseline,J1,baseline,gamma,J1_baseline_gamma_seed4211_w005,ABORTED,False,4.283,False
+J1_baseline,J1,baseline,gamma,J1_baseline_gamma_seed4211_w006,ABORTED,False,6.9167,False
+J1_t58_a5,J1,t58_a5,beta,J1_t58_a5_beta_seed4111_w004,ABORTED,False,3.9297,False
+J1_t58_a5,J1,t58_a5,beta,J1_t58_a5_beta_seed4111_w005,ABORTED,False,4.0753,False
+J2_t58_a5,J2,t58_a5,alpha,J2_t58_a5_alpha_seed4327_w004,ABORTED,False,4.2733,False
+J2_t58_a5,J2,t58_a5,alpha,J2_t58_a5_alpha_seed4327_w005,ABORTED,False,3.7293,False
+J3_baseline,J3,baseline,beta,J3_baseline_beta_seed4721_w006,ABORTED,False,4.5836,False
+J3_baseline,J3,baseline,beta,J3_baseline_beta_seed4721_w007,ABORTED,False,7.2884,False
+J3_baseline,J3,baseline,gamma,J3_baseline_gamma_seed4813_w007,ABORTED,False,19.5911,False
+J3_baseline,J3,baseline,gamma,J3_baseline_gamma_seed4813_w008,ABORTED,False,15.8461,False
+J3_t58_a5,J3,t58_a5,alpha,J3_t58_a5_alpha_seed4621_w013,ABORTED,False,5.2575,False
+J3_t58_a5,J3,t58_a5,alpha,J3_t58_a5_alpha_seed4621_w014,ABORTED,False,7.8905,False
+J3_t58_a5,J3,t58_a5,beta,J3_t58_a5_beta_seed4721_w004,ABORTED,False,4.696,False
+J3_t58_a5,J3,t58_a5,beta,J3_t58_a5_beta_seed4721_w005,ABORTED,False,3.3279,False
+J3_t58_a5,J3,t58_a5,gamma,J3_t58_a5_gamma_seed4813_w009,ABORTED,False,8.6156,False
+J3_t58_a5,J3,t58_a5,gamma,J3_t58_a5_gamma_seed4813_w010,ABORTED,False,8.5563,False
