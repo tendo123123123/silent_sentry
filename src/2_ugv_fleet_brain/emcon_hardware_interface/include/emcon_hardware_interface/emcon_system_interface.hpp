@@ -48,6 +48,9 @@ struct JointData
   uint64_t skipped_invalid_pub = 0;
   uint64_t failed_publish = 0;
   uint64_t nonfinite_cmd_rejected = 0;
+  uint64_t pre_act_nonfinite_rejected = 0;
+  uint64_t runtime_nonfinite_rejected = 0;
+  bool ever_finite_cmd = false;
   uint64_t actual_vel_clamps = 0;
   uint64_t nonzero_cmd_cycles = 0;
   uint64_t nonzero_pub_cycles = 0;

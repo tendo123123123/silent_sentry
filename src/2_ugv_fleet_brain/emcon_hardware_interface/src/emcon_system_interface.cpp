@@ -429,17 +429,33 @@ hardware_interface::return_type EmconSystemInterface::write(
 
     if (!std::isfinite(joint.command)) {
       ++joint.nonfinite_cmd_rejected;
-      joint.last_clamp_reason = "nonfinite_cmd";
+      if (joint.ever_finite_cmd) {
+        ++joint.runtime_nonfinite_rejected;
+        joint.last_clamp_reason = "runtime_nonfinite_cmd";
+        // Task 60 P3: Never allow a previous nonzero command to persist after a runtime NaN/Inf.
+        if (joint.pub.Valid() && joint.command_interface_type == hardware_interface::HW_IF_VELOCITY) {
+          gz::msgs::Double zmsg;
+          zmsg.set_data(0.0);
+          joint.pub.Publish(zmsg);
+          joint.last_out_cmd = 0.0;
+        }
+      } else {
+        ++joint.pre_act_nonfinite_rejected;
+        joint.last_clamp_reason = "pre_act_nonfinite_cmd";
+      }
       if (!warned_nonfinite_cmd_) {
         warned_nonfinite_cmd_ = true;
         RCLCPP_ERROR(
           get_logger(),
-          "[EMCON_DIAG] Rejected non-finite command on '%s/%s' (count=%lu)",
+          "[EMCON_DIAG] Rejected non-finite command on '%s/%s' (count=%lu, pre_act=%lu, runtime=%lu)",
           bot_name_.c_str(), joint.name.c_str(),
-          static_cast<unsigned long>(joint.nonfinite_cmd_rejected));
+          static_cast<unsigned long>(joint.nonfinite_cmd_rejected),
+          static_cast<unsigned long>(joint.pre_act_nonfinite_rejected),
+          static_cast<unsigned long>(joint.runtime_nonfinite_rejected));
       }
       continue;
     }
+    joint.ever_finite_cmd = true;
 
     if (std::abs(joint.command) > 1e-3) {
       ++joint.nonzero_cmd_cycles;
@@ -460,15 +476,17 @@ hardware_interface::return_type EmconSystemInterface::write(
       continue;
     }
 
-    // Fail-safe: never drive rear wheels unless feedback is healthy AND all
-    // commanded drive/steering publishers have active gz-transport connections.
+    // Task 60 P3 (fixes P0.12): Directly enforce asnap.drive_permitted on final output!
+    // Never drive rear wheels when feedback is unhealthy, any commanded pub is disconnected,
+    // a zero-cmd re-arm is pending, or ACTUATION_FAULT / SAFE_HOLD is latched.
     double out_cmd = joint.command;
-    if ((!hsnap.healthy || !all_pubs_conn) &&
+    if ((!hsnap.healthy || !all_pubs_conn || !asnap.drive_permitted) &&
       joint.command_interface_type == hardware_interface::HW_IF_VELOCITY)
     {
       ++joint.actual_vel_clamps;
       joint.last_clamp_reason = !hsnap.healthy ? hsnap.fault_reason :
-        (!all_drive_conn ? "drive_pub_disconnected" : "steer_pub_disconnected");
+        (!all_drive_conn ? "drive_pub_disconnected" :
+        (!all_steer_conn ? "steer_pub_disconnected" : asnap.reason));
       if (std::abs(joint.command) > 1e-3) {
         RCLCPP_WARN_THROTTLE(
           get_logger(), *get_clock(), 5000,

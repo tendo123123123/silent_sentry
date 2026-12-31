@@ -114,4 +114,101 @@ TEST(ActuationHealth, SimPausedNeverFaultsAndSafeHoldLatches) {
   auto s = h.update(in);
   EXPECT_EQ(s.state, ActuationState::SAFE_HOLD);
   EXPECT_FALSE(s.drive_permitted);
+  EXPECT_TRUE(s.fault_latched);
+}
+
+TEST(ActuationHealth, FaultLatchesAcrossZeroCmdAndOppositeDirectionDetected) {
+  ActuationHealthConfig cfg;
+  cfg.no_response_suspect_s = 2.0;
+  cfg.no_response_fault_s = 6.0;
+  EmconActuationHealth h(cfg);
+
+  ActuationInput in;
+  in.feedback_healthy = true;
+  in.all_drive_pubs_connected = true;
+  in.all_steer_pubs_connected = true;
+  in.now_wall_s = 0.0;
+  in.cmd_bl_rad_s = 2.0;
+  in.cmd_br_rad_s = 2.0;
+  in.vel_bl_rad_s = -2.0;  // opposite direction!
+  in.vel_br_rad_s = 2.0;
+
+  EXPECT_EQ(h.update(in).state, ActuationState::COMMAND_PENDING);
+  in.now_wall_s = 3.0;
+  auto s_sus = h.update(in);
+  EXPECT_EQ(s_sus.state, ActuationState::ACTUATION_SUSPECT);
+  EXPECT_EQ(s_sus.reason, "bl_wheel_wrong_direction_yet");
+
+  in.now_wall_s = 7.0;
+  auto s_flt = h.update(in);
+  EXPECT_EQ(s_flt.state, ActuationState::ACTUATION_FAULT);
+  EXPECT_EQ(s_flt.reason, "bl_wheel_wrong_direction");
+  EXPECT_FALSE(s_flt.drive_permitted);
+  EXPECT_TRUE(s_flt.fault_latched);
+
+  // Zero command MUST NOT clear latched fault (fixes P0.13)!
+  in.now_wall_s = 8.0;
+  in.cmd_bl_rad_s = 0.0;
+  in.cmd_br_rad_s = 0.0;
+  auto s_z = h.update(in);
+  EXPECT_EQ(s_z.state, ActuationState::ACTUATION_FAULT);
+  EXPECT_FALSE(s_z.drive_permitted);
+
+  // Explicit clear requires zero command before re-arming nonzero drive
+  h.clearFaultAfterVerification();
+  in.now_wall_s = 9.0;
+  in.cmd_bl_rad_s = 1.5;
+  in.cmd_br_rad_s = 1.5;
+  in.vel_bl_rad_s = 1.5;
+  in.vel_br_rad_s = 1.5;
+  auto s_rearm = h.update(in);
+  EXPECT_FALSE(s_rearm.drive_permitted);
+  EXPECT_TRUE(s_rearm.awaiting_zero_rearm);
+
+  in.now_wall_s = 9.5;
+  in.cmd_bl_rad_s = 0.0;
+  in.cmd_br_rad_s = 0.0;
+  EXPECT_TRUE(h.update(in).drive_permitted);
+  in.now_wall_s = 10.0;
+  in.cmd_bl_rad_s = 1.5;
+  in.cmd_br_rad_s = 1.5;
+  EXPECT_EQ(h.update(in).state, ActuationState::RESPONDING);
+}
+
+TEST(ActuationHealth, ReconnectBlocksStaleNonzeroCommandUntilZeroSeen) {
+  EmconActuationHealth h;
+  ActuationInput in;
+  in.now_wall_s = 0.0;
+  in.feedback_healthy = true;
+  in.all_drive_pubs_connected = true;
+  in.all_steer_pubs_connected = true;
+  EXPECT_EQ(h.update(in).state, ActuationState::READY);
+
+  // Interrupt
+  in.now_wall_s = 1.0;
+  in.all_drive_pubs_connected = false;
+  EXPECT_FALSE(h.update(in).drive_permitted);
+
+  // Reconnect with stale nonzero cmd -> blocked!
+  in.now_wall_s = 2.0;
+  in.all_drive_pubs_connected = true;
+  in.cmd_bl_rad_s = 2.0;
+  in.cmd_br_rad_s = 2.0;
+  in.vel_bl_rad_s = 2.0;
+  in.vel_br_rad_s = 2.0;
+  auto s = h.update(in);
+  EXPECT_FALSE(s.drive_permitted);
+  EXPECT_TRUE(s.awaiting_zero_rearm);
+
+  // Zero clears rearm -> fresh cmd allowed!
+  in.now_wall_s = 2.5;
+  in.cmd_bl_rad_s = 0.0;
+  in.cmd_br_rad_s = 0.0;
+  EXPECT_TRUE(h.update(in).drive_permitted);
+  in.now_wall_s = 3.0;
+  in.cmd_bl_rad_s = 1.0;
+  in.cmd_br_rad_s = 1.0;
+  in.vel_bl_rad_s = 1.0;
+  in.vel_br_rad_s = 1.0;
+  EXPECT_EQ(h.update(in).state, ActuationState::RESPONDING);
 }
