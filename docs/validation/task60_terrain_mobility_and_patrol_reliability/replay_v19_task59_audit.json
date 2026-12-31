@@ -1,0 +1,128 @@
+{
+  "J1_baseline": {
+    "ok": false,
+    "verifier": "task60_replay_v19.py (v19)",
+    "run_dir": "J1_baseline",
+    "counts": {
+      "expected_baseline": 14,
+      "expected_ta": 0,
+      "expected_recovery": 0,
+      "audited_ta": 0,
+      "robots_verified": 3,
+      "sensor_archives_ok": 0
+    },
+    "missing_evidence": [],
+    "errors": [
+      "alpha:raw_stop_unverified:missing_post_stop_wheel_samples",
+      "alpha:npz:stamps_non_monotonic",
+      "beta:raw_stop_unverified:residual_motion_after_stop",
+      "beta:npz:stamps_non_monotonic",
+      "gamma:raw_stop_unverified:missing_post_stop_wheel_samples",
+      "gamma:npz:stamps_non_monotonic"
+    ]
+  },
+  "J1_t59_a3": {
+    "ok": false,
+    "verifier": "task60_replay_v19.py (v19)",
+    "run_dir": "J1_t59_a3",
+    "counts": {
+      "expected_baseline": 0,
+      "expected_ta": 29,
+      "expected_recovery": 4,
+      "audited_ta": 29,
+      "robots_verified": 3,
+      "sensor_archives_ok": 0
+    },
+    "missing_evidence": [],
+    "errors": [
+      "alpha:npz:stamps_non_monotonic",
+      "beta:npz:stamps_non_monotonic",
+      "gamma:raw_stop_unverified:residual_motion_after_stop",
+      "gamma:npz:stamps_non_monotonic"
+    ]
+  },
+  "J2_baseline": {
+    "ok": false,
+    "verifier": "task60_replay_v19.py (v19)",
+    "run_dir": "J2_baseline",
+    "counts": {
+      "expected_baseline": 23,
+      "expected_ta": 0,
+      "expected_recovery": 3,
+      "audited_ta": 0,
+      "robots_verified": 3,
+      "sensor_archives_ok": 0
+    },
+    "missing_evidence": [],
+    "errors": [
+      "alpha:raw_stop_unverified:missing_post_stop_wheel_samples",
+      "alpha:npz:stamps_non_monotonic",
+      "beta:raw_stop_unverified:missing_post_stop_wheel_samples",
+      "beta:npz:stamps_non_monotonic",
+      "gamma:raw_stop_unverified:missing_post_stop_wheel_samples",
+      "gamma:npz:stamps_non_monotonic"
+    ]
+  },
+  "J2_t59_a3": {
+    "ok": false,
+    "verifier": "task60_replay_v19.py (v19)",
+    "run_dir": "J2_t59_a3",
+    "counts": {
+      "expected_baseline": 0,
+      "expected_ta": 27,
+      "expected_recovery": 6,
+      "audited_ta": 27,
+      "robots_verified": 3,
+      "sensor_archives_ok": 0
+    },
+    "missing_evidence": [],
+    "errors": [
+      "alpha:raw_stop_unverified:missing_post_stop_wheel_samples",
+      "alpha:npz:stamps_non_monotonic",
+      "beta:raw_stop_unverified:residual_motion_after_stop",
+      "beta:npz:stamps_non_monotonic",
+      "gamma:raw_stop_unverified:missing_post_stop_wheel_samples",
+      "gamma:npz:stamps_non_monotonic"
+    ]
+  },
+  "J3_baseline": {
+    "ok": false,
+    "verifier": "task60_replay_v19.py (v19)",
+    "run_dir": "J3_baseline",
+    "counts": {
+      "expected_baseline": 18,
+      "expected_ta": 0,
+      "expected_recovery": 2,
+      "audited_ta": 0,
+      "robots_verified": 3,
+      "sensor_archives_ok": 0
+    },
+    "missing_evidence": [],
+    "errors": [
+      "alpha:npz:stamps_non_monotonic",
+      "beta:npz:stamps_non_monotonic",
+      "gamma:raw_stop_unverified:residual_motion_after_stop",
+      "gamma:npz:stamps_non_monotonic"
+    ]
+  },
+  "J3_t59_a3": {
+    "ok": false,
+    "verifier": "task60_replay_v19.py (v19)",
+    "run_dir": "J3_t59_a3",
+    "counts": {
+      "expected_baseline": 0,
+      "expected_ta": 22,
+      "expected_recovery": 4,
+      "audited_ta": 22,
+      "robots_verified": 3,
+      "sensor_archives_ok": 0
+    },
+    "missing_evidence": [],
+    "errors": [
+      "alpha:raw_stop_unverified:residual_motion_after_stop",
+      "alpha:npz:stamps_non_monotonic",
+      "beta:npz:stamps_non_monotonic",
+      "gamma:npz:stamps_non_monotonic"
+    ]
+  }
+}
