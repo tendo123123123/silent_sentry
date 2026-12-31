@@ -1,0 +1,48 @@
+{
+  "schema_version": "task63_metrics_v1",
+  "reference_commit": "a2a09811dc97890eca439a5c1c9ab74011f10a7b",
+  "counterexamples_caught_after_patch": 7,
+  "counterexamples_total": 7,
+  "mode_a_same_interval_wheel_motion": 5,
+  "mode_a_intervals_total": 5,
+  "mode_b_target_interval": {
+    "session": "J3_t60_a3",
+    "robot": "gamma",
+    "start_s": "528.09",
+    "end_s": "548.59",
+    "dur_s": "20.5",
+    "gt_samples": "1025",
+    "gt_max_gap_s": "0.03",
+    "gt_net_m": "7.341",
+    "gt_path_m": "7.346",
+    "tf_path_m": "0.067",
+    "tf_net_m": "0.038",
+    "est_map_path_m": "0.067",
+    "odom_path_m": "0.0",
+    "terra_path_m": "7.464",
+    "wheel_samples": "1223",
+    "wheel_mean_rad_s": "2.413",
+    "wheel_max_rad_s": "2.721",
+    "err_entry_m": "7.6942",
+    "err_exit_m": "10.1816",
+    "err_delta_m": "2.4874",
+    "n_fallback_tf": "0"
+  },
+  "replay_v21_on_t60": {
+    "PARTIAL": 5,
+    "PASS": 2,
+    "FAIL": 2
+  },
+  "p6_multi_timestamp_ok": true,
+  "p6_all_3_sensors_observed": true,
+  "p6_all_3_absent_verified": true,
+  "regression_passed": 831,
+  "regression_total": 831,
+  "regression_commit": "1e337f9e53e0d23c3ddef0276c167c4ac21387bd",
+  "figures": [
+    "01_mode_a_stationary_same_interval.png",
+    "02_mode_b_gamma_multi_stream.png",
+    "03_gamma_485_555_cumulative_path.png",
+    "04_replay_counterexamples_before_after.png"
+  ]
+}

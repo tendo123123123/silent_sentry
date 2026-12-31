@@ -1,0 +1,130 @@
+{
+  "schema_version": "task63_p6_multi_ts_v2",
+  "spawn_method": "xacro + ros_gz_sim create (isolated headless coordinates, no RViz, no shared controller_manager)",
+  "world_stats_check": {
+    "ok": true,
+    "dt_s": 0.82,
+    "d_iter": 82
+  },
+  "pre_models": {
+    "ok": true,
+    "world": "thar_desert",
+    "models": [
+      "terrain_with_vegetation"
+    ],
+    "attempts": 1
+  },
+  "during_models": {
+    "ok": true,
+    "world": "thar_desert",
+    "models": [
+      "terrain_with_vegetation",
+      "alpha",
+      "beta",
+      "gamma"
+    ],
+    "attempts": 1
+  },
+  "pose_capture_errors": 0,
+  "per_robot": {
+    "alpha": {
+      "spawn": {
+        "x": -330.0,
+        "y": 0.0,
+        "z": 9.117,
+        "rc": 0,
+        "created": true
+      },
+      "raw_sha256": "5e7fa4a5f6edfc6ef0e9d2e1f2103668191353f0341c946e65ad7beb746d1795",
+      "total_records": 11,
+      "distinct_timestamps": 10,
+      "span_s": 3.2,
+      "first_stamp_ns": 376604010000000,
+      "last_stamp_ns": 376607210000000,
+      "first_x_m": -329.756,
+      "reversals": 0,
+      "sensor_msgs": {
+        "imu": 2,
+        "imu_first_stamp_ns": 376607410000000,
+        "imu_distinct_stamps": 2,
+        "scan/points": 1,
+        "scan/points_first_stamp_ns": 376607600000000,
+        "scan/points_distinct_stamps": 1
+      }
+    },
+    "beta": {
+      "spawn": {
+        "x": 5.0,
+        "y": 0.0,
+        "z": 8.168,
+        "rc": 0,
+        "created": true
+      },
+      "raw_sha256": "f3c8589fa86de337a389ef308c47dc418abf369526316687ff4566511a26956c",
+      "total_records": 11,
+      "distinct_timestamps": 10,
+      "span_s": 3.2,
+      "first_stamp_ns": 376604010000000,
+      "last_stamp_ns": 376607210000000,
+      "first_x_m": 5.018,
+      "reversals": 0,
+      "sensor_msgs": {
+        "imu": 2,
+        "imu_first_stamp_ns": 376607890000000,
+        "imu_distinct_stamps": 2,
+        "scan/points": 1,
+        "scan/points_first_stamp_ns": 376608000000000,
+        "scan/points_distinct_stamps": 1
+      }
+    },
+    "gamma": {
+      "spawn": {
+        "x": 300.0,
+        "y": 0.0,
+        "z": 9.758,
+        "rc": 0,
+        "created": true
+      },
+      "raw_sha256": "083370e8eb5ba5a2505538e9fd1a074a04bf8befac0cb8fd53cdf2a2cae499c7",
+      "total_records": 11,
+      "distinct_timestamps": 10,
+      "span_s": 3.2,
+      "first_stamp_ns": 376604010000000,
+      "last_stamp_ns": 376607210000000,
+      "first_x_m": 300.002,
+      "reversals": 0,
+      "sensor_msgs": {
+        "imu": 2,
+        "imu_first_stamp_ns": 376608310000000,
+        "imu_distinct_stamps": 2,
+        "scan/points": 1,
+        "scan/points_first_stamp_ns": 376608400000000,
+        "scan/points_distinct_stamps": 1
+      }
+    }
+  },
+  "all_3_multi_timestamp_ok": true,
+  "all_3_sensors_observed": true,
+  "remove_service_ok": {
+    "alpha": true,
+    "beta": true,
+    "gamma": false
+  },
+  "post_models": {
+    "ok": true,
+    "world": "thar_desert",
+    "models": [
+      "terrain_with_vegetation"
+    ],
+    "attempts": 2
+  },
+  "all_3_absent_verified": true,
+  "post_cleanup_gz_pubs": {
+    "alpha_imu": 0,
+    "alpha_navsat": 353,
+    "beta_imu": 0,
+    "beta_navsat": 191,
+    "gamma_imu": 0,
+    "gamma_navsat": 163
+  }
+}

@@ -1,0 +1,8 @@
+finding,verdict,source_ref,evidence_summary
+P0.1,CONFIRMED,docs/validation/task62_localization_error_attribution/live_recording_integrity.json,"original_count=18, dedup_count=1, duplicate_timestamps=17, first_stamp_ns==last_stamp_ns==373164450000000. Single header.stamp was reused across all 18 records from 6 Pose_V blocks (3 entities each)."
+P0.2,CONFIRMED,docs/validation/task62_localization_error_attribution/live_recording_integrity.json,"live_sensor_messages recorded only /alpha/imu (3) and /alpha/scan/points (2); beta and gamma streams were not independently observed."
+P0.3,CONFIRMED,tools/sim_test_supervisor/task61_replay_v20.py;task62_replay_v21.py,"P03a (single wheel @20s): v20=FAIL, v21=FAIL. P03b (single wheel @30s, req=20s): v20=PASS, v21=FAIL."
+P0.4,CONFIRMED,tools/sim_test_supervisor/task62_replay_v21.py;task62_measurement.py,"All 5/5 silently returned v21=PASS: P04a (wp_id w999), P04b (DISPATCHED no terminal), P04c (pose ends 20.1s / wheel starts 23.0s; v20=FAIL, v21=PASS!), P04d (missing yaw defaulted to yaw0), P04e (late 2 rad yaw excursion @28-30s)."
+P0.5,CONFIRMED,tools/sim_test_supervisor/task62_analyze.py,"Attribution aggregated stat_max_accum and stat_max_wheel independently across intervals. Same-interval check confirms all 5 winning intervals had wheel motion within the same interval (w_mean=0.2295-2.1944, w_max=1.5579-2.8910 rad/s)."
+P0.6,CONFIRMED,tools/sim_test_supervisor/task51_fleet_runner.py:568;585;594,"tf_provenance stores round(req_s,4) and round(ret_s,4) (0.1 ms precision floats), not exact integer nanoseconds."
+P0.7,CONFIRMED,moving_interval_analysis.csv (J3_t60_a3/gamma),"Exact match: positive-only accumulation = 14.2537 m (~14.254 m); signed sum = 10.4280 m (~10.428 m)."

@@ -1,0 +1,9 @@
+case,v20_before,v21_before,v21_after,rec,comp,phys
+positive_control,PASS,PASS,PASS,PASS,PASS,PASS
+P03a_single_wheel_at_20s,FAIL,FAIL,FAIL,PASS,FAIL,PASS
+P03b_single_wheel_at_30s,PASS,FAIL,FAIL,PASS,FAIL,PASS
+P04a_term_event_wp_w999,PASS,PASS,FAIL,FAIL,PASS,PASS
+P04b_dispatched_no_terminal,PASS,PASS,FAIL,FAIL,PASS,PASS
+P04c_pose_ends_20_1_wheel_starts_23_0,FAIL,PASS,FAIL,PASS,FAIL,PASS
+P04d_missing_yaw_every_pose,PASS,PASS,FAIL,PASS,FAIL,PASS
+P04e_late_yaw_excursion_28_30s,PASS,PASS,FAIL,PASS,PASS,FAIL
