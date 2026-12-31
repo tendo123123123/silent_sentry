@@ -104,6 +104,12 @@ def test_p08_deterministic_roles():
         "missing_robot_trace",
         "reordered_pose",
         "wrong_role_label",
+        "p03b_single_wheel_30s",
+        "p04a_term_event_wp_w999",
+        "p04b_dispatched_no_terminal",
+        "p04c_pose_wheel_no_overlap",
+        "p04d_missing_yaw_every_pose",
+        "p04e_late_yaw_28_30s",
     ],
 )
 def test_v21_rejects_all_counterexamples_and_corruptions(tmp_path: Path, case: str):
@@ -156,6 +162,28 @@ def test_v21_rejects_all_counterexamples_and_corruptions(tmp_path: Path, case: s
         res = verify_session_v21(rd2)
         assert res["overall_verdict"] == "FAIL"
         return
+    elif case == "p03b_single_wheel_30s":
+        tr["wheel_mag_hist"] = [[30.0, 0.0]]
+    elif case == "p04a_term_event_wp_w999":
+        ep.write_text(json.dumps({"event": "SUCCEEDED", "wp_id": "w999", "action_uuid": "u1"}) + "\n")
+    elif case == "p04b_dispatched_no_terminal":
+        ep.write_text(json.dumps({"event": "DISPATCHED", "wp_id": "w001", "action_uuid": "u1"}) + "\n")
+    elif case == "p04c_pose_wheel_no_overlap":
+        rows = [json.loads(l) for l in pp.read_text().splitlines() if l.strip() and json.loads(l)["stamp_ns"] <= 20_100_000_000]
+        pp.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        tr["wheel_mag_hist"] = [[23.0 + i * 0.1, 0.0] for i in range(30)]
+    elif case == "p04d_missing_yaw_every_pose":
+        rows = [json.loads(l) for l in pp.read_text().splitlines() if l.strip()]
+        for r in rows:
+            r.pop("yaw", None)
+        pp.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    elif case == "p04e_late_yaw_28_30s":
+        rows = [json.loads(l) for l in pp.read_text().splitlines() if l.strip()]
+        for r in rows:
+            t = r["stamp_ns"] * 1e-9
+            if 28.0 <= t <= 30.0:
+                r["yaw"] = 2.0 * (t - 28.0) / 2.0
+        pp.write_text("".join(json.dumps(r) + "\n" for r in rows))
     tp.write_text(json.dumps(tr))
     sp.write_text(json.dumps(summ))
     res = verify_session_v21(rd)

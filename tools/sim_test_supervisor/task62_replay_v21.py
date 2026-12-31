@@ -211,21 +211,20 @@ def verify_session_v21(run_dir: Path, *, max_pose_gap_s: float = 2.0, exact_tf_t
             if st not in TERMINAL_STATUSES:
                 rec_errs.append(f"{bot}:non_terminal_status:{wid}:{st}")
 
-            # CE2 & CE3: Strict cross-check against terminal event for this wp_id!
+            # CE2, CE3, P0.4a, P0.4b: Require an exact matching terminal event by wp_id + action_uuid + status!
             evs_w = term_ev_by_wp.get(wid, [])
-            if evs_w:
-                if len(evs_w) != 1:
-                    rec_errs.append(f"{bot}:ambiguous_terminal_events:{wid}:{len(evs_w)}")
-                else:
-                    ev0 = evs_w[0]
-                    ev_st = str(ev0.get("event") or "")
-                    ev_uid = str(ev0.get("action_uuid") or "").strip()
-                    if ev_st != st:
-                        rec_errs.append(f"{bot}:event_status_mismatch:{wid}:{ev_st}!={st}")
-                    if ev_uid and uid and ev_uid != uid:
-                        rec_errs.append(f"{bot}:event_uuid_mismatch:{wid}:{ev_uid}!={uid}")
-                    if ev_st in TERMINAL_STATUSES and not ev_uid:
-                        rec_errs.append(f"{bot}:terminal_event_missing_uuid:{wid}")
+            if len(evs_w) != 1:
+                rec_errs.append(f"{bot}:missing_or_ambiguous_terminal_event:{wid}:{len(evs_w)}")
+            else:
+                ev0 = evs_w[0]
+                ev_st = str(ev0.get("event") or "")
+                ev_uid = str(ev0.get("action_uuid") or "").strip()
+                if ev_st != st:
+                    rec_errs.append(f"{bot}:event_status_mismatch:{wid}:{ev_st}!={st}")
+                if not ev_uid:
+                    rec_errs.append(f"{bot}:terminal_event_missing_uuid:{wid}")
+                elif uid and ev_uid != uid:
+                    rec_errs.append(f"{bot}:event_uuid_mismatch:{wid}:{ev_uid}!={uid}")
 
             rs = a.get("result_sim_s")
             if not is_finite_num(rs):
