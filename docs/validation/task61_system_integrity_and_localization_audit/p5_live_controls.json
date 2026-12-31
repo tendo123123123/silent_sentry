@@ -1,0 +1,78 @@
+{
+  "mode": "bounded_live_gazebo_p5",
+  "world": "thar_desert",
+  "controls": [
+    {
+      "name": "world_stats_advancing",
+      "ok": true,
+      "samples": [
+        {
+          "sim_ns": 660000000000000000,
+          "iterations": 36355466
+        },
+        {
+          "sim_ns": 840000000000000000,
+          "iterations": 36355584
+        }
+      ]
+    },
+    {
+      "name": "three_robot_spawn_isolation",
+      "ok": false,
+      "present": {
+        "alpha": false,
+        "beta": false,
+        "gamma": false
+      },
+      "dynamic_pose_blocks": 240
+    },
+    {
+      "name": "immutable_pose_recording",
+      "ok": true,
+      "summary": {
+        "available": true,
+        "path": "alpha_live_pose.jsonl",
+        "raw_sha256": "be5cb27ec840a14ae4def473c0f6e216b08ad95b73c27821e321266e45c81bf3",
+        "sorted_sha256": "be5cb27ec840a14ae4def473c0f6e216b08ad95b73c27821e321266e45c81bf3",
+        "dedup_sha256": "be5cb27ec840a14ae4def473c0f6e216b08ad95b73c27821e321266e45c81bf3",
+        "original_count": 2,
+        "valid_count": 2,
+        "sorted_count": 2,
+        "dedup_count": 2,
+        "duplicate_timestamps": 0,
+        "reversed_timestamps": 0,
+        "missing_timestamps": 0,
+        "reordered_samples": 0,
+        "rejected_samples": 0,
+        "max_gap_s": 180000000.0,
+        "gaps_over_1s": 1,
+        "first_stamp_ns": 660000000000000000,
+        "last_stamp_ns": 840000000000000000,
+        "acquisition_order_preserved": true
+      }
+    },
+    {
+      "name": "immutable_npz_recording",
+      "ok": true,
+      "manifest": {
+        "raw_file": "alpha_live_scans.npz",
+        "raw_sha256": "6c26d531572989c9751aaabeed1bb8ec02b4cfba8e7e8c846d885e16fdb65682",
+        "sorted_file": "alpha_live_scans.sorted.npz",
+        "sorted_sha256": "6c26d531572989c9751aaabeed1bb8ec02b4cfba8e7e8c846d885e16fdb65682",
+        "original_count": 1,
+        "reversed_timestamps": 0,
+        "duplicate_timestamps": 0,
+        "reordered_samples": 0,
+        "acquisition_order_preserved": true
+      }
+    }
+  ],
+  "post_cleanup_gz_pubs": {
+    "alpha_imu": 0,
+    "alpha_navsat": 273,
+    "beta_imu": 0,
+    "beta_navsat": 108,
+    "gamma_imu": 0,
+    "gamma_navsat": 161
+  }
+}

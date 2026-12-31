@@ -1,0 +1,11 @@
+session,robot,first_gt2_t_s,first_gt2_dist_m,first_gt5_t_s,first_gt5_dist_m,first_gt10_t_s,first_gt10_dist_m,max_err_t_from_ws_s,max_err_m,classification
+J1_baseline,gamma,254.54,86.11,315.29,94.82,341.29,94.96,418.19,24.6204,terrain_matching_or_odom_divergence
+J1_t60_a3,beta,,,,,,,459.77,1.5982,nominal_bounded_error
+J2_baseline,alpha,75.16,17.94,90.66,18.04,127.16,20.38,191.66,23.522,terrain_matching_or_odom_divergence
+J2_baseline,beta,,,,,,,138.39,1.9981,nominal_bounded_error
+J2_t60_a3,alpha,169.61,54.65,362.11,122.25,372.61,122.29,599.61,39.9292,terrain_matching_or_odom_divergence
+J3_baseline,alpha,171.59,41.7,196.09,42.15,217.59,42.25,259.59,18.7433,terrain_matching_or_odom_divergence
+J3_baseline,gamma,172.19,49.14,,,,,562.49,4.0566,nominal_bounded_error
+J3_t60_a3,alpha,387.39,144.48,453.39,145.18,463.89,145.2,555.39,17.6597,terrain_matching_or_odom_divergence
+J3_t60_a3,beta,,,,,,,260.19,0.7252,nominal_bounded_error
+J3_t60_a3,gamma,231.09,48.8,333.29,77.23,359.29,82.47,383.79,15.1606,terrain_matching_or_odom_divergence

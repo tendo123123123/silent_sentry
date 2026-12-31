@@ -1,0 +1,408 @@
+{
+  "BETA1_t59_a3": {
+    "verifier": "task61_replay_v20.py (v20)",
+    "run_dir": "BETA1_t59_a3",
+    "overall_verdict": "PARTIAL",
+    "ok": false,
+    "domains": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "sensor_archive_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "action_accounting": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_endpoint_recomputation": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_stop_verification": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "mission_window_completeness": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "localization_measurement_availability": {
+        "status": "PARTIAL",
+        "ok": false,
+        "errors": []
+      }
+    }
+  },
+  "BETA2_t60_a2": {
+    "verifier": "task61_replay_v20.py (v20)",
+    "run_dir": "BETA2_t60_a2",
+    "overall_verdict": "PASS",
+    "ok": true,
+    "domains": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "sensor_archive_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "action_accounting": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_endpoint_recomputation": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_stop_verification": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "mission_window_completeness": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "localization_measurement_availability": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      }
+    }
+  },
+  "BETA3_t60_a3": {
+    "verifier": "task61_replay_v20.py (v20)",
+    "run_dir": "BETA3_t60_a3",
+    "overall_verdict": "PASS",
+    "ok": true,
+    "domains": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "sensor_archive_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "action_accounting": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_endpoint_recomputation": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_stop_verification": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "mission_window_completeness": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "localization_measurement_availability": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      }
+    }
+  },
+  "J1_baseline": {
+    "verifier": "task61_replay_v20.py (v20)",
+    "run_dir": "J1_baseline",
+    "overall_verdict": "FAIL",
+    "ok": false,
+    "domains": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "sensor_archive_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "action_accounting": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_endpoint_recomputation": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_stop_verification": {
+        "status": "FAIL",
+        "ok": false,
+        "errors": [
+          "alpha:raw_stop_failed:missing_post_stop_wheel_samples/missing_post_stop_wheel_samples"
+        ]
+      },
+      "mission_window_completeness": {
+        "status": "FAIL",
+        "ok": false,
+        "errors": [
+          "gamma:pose_gap_exceeds_limit:7.86s"
+        ]
+      },
+      "localization_measurement_availability": {
+        "status": "PARTIAL",
+        "ok": false,
+        "errors": []
+      }
+    }
+  },
+  "J1_t60_a3": {
+    "verifier": "task61_replay_v20.py (v20)",
+    "run_dir": "J1_t60_a3",
+    "overall_verdict": "FAIL",
+    "ok": false,
+    "domains": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "sensor_archive_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "action_accounting": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_endpoint_recomputation": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_stop_verification": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "mission_window_completeness": {
+        "status": "FAIL",
+        "ok": false,
+        "errors": [
+          "alpha:pose_gap_exceeds_limit:40.44s",
+          "beta:pose_gap_exceeds_limit:109.67s",
+          "gamma:pose_gap_exceeds_limit:293.25s"
+        ]
+      },
+      "localization_measurement_availability": {
+        "status": "PARTIAL",
+        "ok": false,
+        "errors": []
+      }
+    }
+  },
+  "J2_baseline": {
+    "verifier": "task61_replay_v20.py (v20)",
+    "run_dir": "J2_baseline",
+    "overall_verdict": "FAIL",
+    "ok": false,
+    "domains": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "sensor_archive_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "action_accounting": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_endpoint_recomputation": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_stop_verification": {
+        "status": "FAIL",
+        "ok": false,
+        "errors": [
+          "alpha:raw_stop_failed:missing_post_stop_wheel_samples/missing_post_stop_wheel_samples",
+          "beta:raw_stop_failed:residual_motion_after_stop/missing_post_stop_wheel_samples"
+        ]
+      },
+      "mission_window_completeness": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "localization_measurement_availability": {
+        "status": "PARTIAL",
+        "ok": false,
+        "errors": []
+      }
+    }
+  },
+  "J2_t60_a3": {
+    "verifier": "task61_replay_v20.py (v20)",
+    "run_dir": "J2_t60_a3",
+    "overall_verdict": "FAIL",
+    "ok": false,
+    "domains": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "sensor_archive_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "action_accounting": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_endpoint_recomputation": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_stop_verification": {
+        "status": "FAIL",
+        "ok": false,
+        "errors": [
+          "beta:raw_stop_failed:missing_post_stop_wheel_samples/missing_post_stop_wheel_samples",
+          "gamma:raw_stop_failed:missing_post_stop_wheel_samples/missing_post_stop_wheel_samples"
+        ]
+      },
+      "mission_window_completeness": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "localization_measurement_availability": {
+        "status": "PARTIAL",
+        "ok": false,
+        "errors": []
+      }
+    }
+  },
+  "J3_baseline": {
+    "verifier": "task61_replay_v20.py (v20)",
+    "run_dir": "J3_baseline",
+    "overall_verdict": "FAIL",
+    "ok": false,
+    "domains": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "sensor_archive_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "action_accounting": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_endpoint_recomputation": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_stop_verification": {
+        "status": "FAIL",
+        "ok": false,
+        "errors": [
+          "beta:raw_stop_failed:residual_motion_after_stop/missing_post_stop_wheel_samples",
+          "gamma:raw_stop_failed:residual_motion_after_stop/missing_post_stop_wheel_samples"
+        ]
+      },
+      "mission_window_completeness": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "localization_measurement_availability": {
+        "status": "PARTIAL",
+        "ok": false,
+        "errors": []
+      }
+    }
+  },
+  "J3_t60_a3": {
+    "verifier": "task61_replay_v20.py (v20)",
+    "run_dir": "J3_t60_a3",
+    "overall_verdict": "FAIL",
+    "ok": false,
+    "domains": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "sensor_archive_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "action_accounting": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_endpoint_recomputation": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_stop_verification": {
+        "status": "FAIL",
+        "ok": false,
+        "errors": [
+          "gamma:raw_stop_failed:residual_motion_after_stop/missing_post_stop_wheel_samples"
+        ]
+      },
+      "mission_window_completeness": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "localization_measurement_availability": {
+        "status": "PARTIAL",
+        "ok": false,
+        "errors": []
+      }
+    }
+  }
+}

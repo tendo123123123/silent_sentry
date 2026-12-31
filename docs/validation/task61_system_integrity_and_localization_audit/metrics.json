@@ -1,0 +1,66 @@
+{
+  "schema_version": "task61_metrics_v1",
+  "reference_commit": "ccd4030ecf0c1fe91ef71158b7c59be03459202b",
+  "task60_strict_v19_pass": {
+    "total": "4/9",
+    "fleet": "1/6",
+    "beta": "3/3"
+  },
+  "task60_stop_reconciliation": {
+    "all_21": {
+      "legacy": 21,
+      "stop_v5": 13,
+      "v19_stop": 13
+    },
+    "fleet_18": {
+      "legacy": 18,
+      "stop_v5": 10,
+      "v19_stop": 10
+    },
+    "genuine_stopping_defects": 0,
+    "braking_transients": 4,
+    "wheel_teardown_gaps": 4
+  },
+  "j2_j3_excluding_j1": {
+    "baseline": {
+      "stoch_total": 42,
+      "stoch_succeeded": 29,
+      "le2": 27,
+      "cov_m2": 11236.0,
+      "safe_hold_s": 175.94,
+      "path_m": 752.225
+    },
+    "t60_a3": {
+      "stoch_total": 47,
+      "stoch_succeeded": 34,
+      "le2": 22,
+      "cov_m2": 9624.0,
+      "safe_hold_s": 876.9,
+      "path_m": 753.524
+    }
+  },
+  "replay_v20_on_t60": {
+    "PASS": 2,
+    "PARTIAL": 1,
+    "FAIL": 6
+  },
+  "p5_live_controls_ok": false,
+  "regression_passed": 806,
+  "regression_total": 806,
+  "requirements_status": {
+    "PARTIALLY SUPPORTED": 8,
+    "SUPPORTED": 4,
+    "IMPLEMENTED_NOT_VALIDATED": 2
+  },
+  "figures": [
+    "01_physical_stop_timelines.png",
+    "02_recording_completeness.png",
+    "03_estimated_vs_ref_trajectories.png",
+    "04_localization_error_vs_time.png",
+    "05_localization_error_vs_distance.png",
+    "06_moving_vs_stationary_error.png",
+    "07_exact_vs_fallback_tf.png",
+    "08_physical_arrival_discrepancies.png",
+    "09_system_requirements_status.png"
+  ]
+}

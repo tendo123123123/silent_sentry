@@ -1,0 +1,13 @@
+finding,verdict,source_ref,evidence_summary
+P0.1,CONFIRMED,tools/sim_test_supervisor/task60_report.py:44-46;502,"_run_fresh_v19() passed only --require-sensor; neither --require-raw-pose nor --require-stop-recompute was enabled."
+P0.2,CONFIRMED,tools/sim_test_supervisor/task60_replay_v19.py:318-322,"Strict v19 (--require-sensor --require-raw-pose --require-stop-recompute) passed 4/9 sessions (BETA1-BETA3=3/3, fleet=1/6 only J1_t60_a3); 5 fleet sessions failed stop recompute."
+P0.3,CONFIRMED,task60_summary.json + strict v19,"All n=21 robot-runs: legacy=21/21, stop_v5=13/21, v19_stop=13/21. Fleet n=18: legacy=18/18, stop_v5=10/18, v19_stop=10/18. Sessions strict pass: 4/9."
+P0.4,CONFIRMED,tools/sim_test_supervisor/task60_runner.py:328;445,"_sort_npz_scans_monotonic() overwrote *_lidar_scans.npz in place before replay. Original pre-sort acquisition order is unrecoverable for Task 60 runs."
+P0.5,CONFIRMED,tools/sim_test_supervisor/task60_runner.py;task60_report.py,"split_action_windows() is never called in runner or report. Independent count found spanning/outside actions: J1_t60_a3 (span=3, out=9), J2_baseline (1,1), J2_t60_a3 (1,0), J3_baseline (2,2), J3_t60_a3 (1,1), BETA2 (1,0)."
+P0.6,CONFIRMED,J1_t60_a3/{alpha,beta,gamma}_pose.jsonl,"NOT delayed recorder startup: alpha first=ws-235.34s (max_gap=40.44s), beta first=ws-66.18s (max_gap=109.67s), gamma first=ws+0.00s (max_gap=293.25s, single gap!). Zero reversals, zero duplicates, clean entity IDs."
+P0.7,CONFIRMED,J2+J3 task60_summary.json,"Exact match: baseline tot=42 suc=29 le2=27 cov=11236.0m2 safe_hold=175.94s path=752.225m; t60_a3 tot=47 suc=34 le2=22 cov=9624.0m2 safe_hold=876.90s path=753.524m."
+P0.8,CONFIRMED,J3_t60_a3/gamma_trace.json:w002;w003,"w002 (recovery_corridor_retrace_verified, 3.387m) SUCCEEDED (map_d=1.99m) with GT end error=2.94308m (>2m). w003 (ta_levy_flight) subsequently dispatched and SUCCEEDED (phys_err=2.125474m)."
+P0.9,CONFIRMED,J3_t60_a3/gamma_trace.json:w009,"w009 (ta_levy_flight, 25.41m) SUCCEEDED (map_d=1.99m, rem=2.0m) while GT min=9.275991m, end=10.000361m (~8.0m localization error at completion)."
+P0.10,CONFIRMED,regression_test_results.json;campaign_summary.json,"regression_test_results.json ran at 16a45fa; T60_campaign_20261231T041829Z ran at 86ebdab."
+P0.11,CONFIRMED,task60_runner.py:526;tf_provenance,"all_available_combined mixes exact and fallback TF (1-7 fallback samples/run, e.g., J1_baseline/alpha 1210/7, J2_t60_a3/alpha 1210/6) plus all phases."
+P0.12,CONFIRMED,task60_runner.py:569,"reported_crossings=0 lacks continuous trajectory proof during missing-pose gaps (e.g., J1_t60_a3 gamma 293.25s, beta 109.67s)."

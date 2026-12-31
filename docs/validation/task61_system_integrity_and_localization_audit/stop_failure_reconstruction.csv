@@ -1,0 +1,9 @@
+session,robot,stop_v5_reason,last_nz_cmd_s,stop_req_s,first_zero_cmd_after_sr_s,earliest_rest_s,legacy_verified_stop_s,wh_post_count,wh_post_max_rad_s,wh_gap_max_around_sr_s,wh_last_s,wh_last_rad_s,pose_last_s,v5_raw_drift_m,post_settle_drift_m,post_settle_wheel_max_rad_s,classification
+J1_baseline,alpha,missing_post_stop_wheel_samples,353130.4,353542.67,,353542.67,353543.69,364,1e-05,0.02,353613.78,1.1e-05,353719.29,,1.5e-05,1.1e-05,MISSING_OR_TRUNCATED_WHEEL_RECORD
+J2_baseline,alpha,missing_post_stop_wheel_samples,357439.24,357628.5,,357628.5,357629.51,359,0.0,0.01,357698.78,0.0,357801.51,,2e-06,0.0,MISSING_OR_TRUNCATED_WHEEL_RECORD
+J2_baseline,beta,residual_motion_after_stop,357632.06,357628.5,,357628.75,357629.81,55,2.73218,0.13,357630.07,1e-06,357801.97,0.05122,0.000103,5e-06,NORMAL_BRAKING_TRANSIENT_THEN_STOPPED
+J2_t60_a3,beta,missing_post_stop_wheel_samples,356485.75,356416.1,,356416.5,356417.51,68,1.80511,0.13,356483.77,5e-06,356589.39,,0.000125,0.022539,MISSING_OR_TRUNCATED_WHEEL_RECORD
+J2_t60_a3,gamma,missing_post_stop_wheel_samples,356054.0,356416.1,,356416.11,356417.15,107,4e-05,0.09,356483.72,3.3e-05,356589.69,,5.5e-05,4e-05,MISSING_OR_TRUNCATED_WHEEL_RECORD
+J3_baseline,beta,residual_motion_after_stop,358924.32,358920.7,358923.04,358921.11,358922.13,60,3.12416,0.18,358922.32,7.2e-05,358982.37,0.06879,0.00017,0.041656,NORMAL_BRAKING_TRANSIENT_THEN_STOPPED
+J3_baseline,gamma,residual_motion_after_stop,358922.8,358920.7,358922.8,358921.04,358922.05,162,1.51403,0.04,358922.32,0.0,358982.77,0.00019,9e-05,0.044871,NORMAL_BRAKING_TRANSIENT_THEN_STOPPED
+J3_t60_a3,gamma,residual_motion_after_stop,360016.6,360014.1,360016.6,360014.5,360015.51,119,3.12299,0.06,360015.72,0.0,360081.69,0.06485,1.1e-05,0.039492,NORMAL_BRAKING_TRANSIENT_THEN_STOPPED
