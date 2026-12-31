@@ -1,0 +1,9 @@
+case,v20_verdict,v21_verdict,v21_rec,v21_comp,v21_phys
+positive_control,PASS,PASS,PASS,PASS,PASS
+CE1_empty_events_file,PASS,FAIL,FAIL,PASS,PASS
+CE2_event_aborted_trace_succeeded,PASS,FAIL,FAIL,PASS,PASS
+CE3_event_different_uuid,PASS,FAIL,FAIL,PASS,PASS
+CE4_negative_min_phys_err,PASS,FAIL,PASS,PASS,FAIL
+CE5_tf_returned_ts_mismatch_exact,PASS,FAIL,FAIL,PASS,PASS
+CE6_single_post_stop_wheel_sample,FAIL,FAIL,PASS,FAIL,PASS
+CE7_two_rad_yaw_change_at_stop,PASS,FAIL,PASS,PASS,FAIL

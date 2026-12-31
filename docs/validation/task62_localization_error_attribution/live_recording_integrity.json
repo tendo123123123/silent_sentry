@@ -1,0 +1,100 @@
+{
+  "schema_version": "task62_p6_live_v1",
+  "world_stats_check": {
+    "ok": true,
+    "samples": [
+      {
+        "ok": true,
+        "sim_sec": 373151,
+        "sim_nsec": 550000000,
+        "sim_ns": 373151550000000,
+        "iterations": 37315155,
+        "step_size_ns": 10000000
+      },
+      {
+        "ok": true,
+        "sim_sec": 373152,
+        "sim_nsec": 740000000,
+        "sim_ns": 373152740000000,
+        "iterations": 37315274,
+        "step_size_ns": 10000000
+      }
+    ],
+    "dt_s": 1.19,
+    "d_iter": 119,
+    "expected_dt_s": 1.19
+  },
+  "pre_models": {
+    "ok": true,
+    "world": "thar_desert",
+    "models": [
+      "terrain_with_vegetation"
+    ],
+    "attempts": 2
+  },
+  "during_models": {
+    "ok": true,
+    "world": "thar_desert",
+    "models": [
+      "terrain_with_vegetation",
+      "alpha",
+      "gamma",
+      "beta"
+    ],
+    "attempts": 1
+  },
+  "all_3_present_during": true,
+  "pose_records_count": 18,
+  "pose_entities_seen": [
+    "alpha",
+    "beta",
+    "gamma"
+  ],
+  "live_sensor_messages": {
+    "/alpha/imu": 3,
+    "/alpha/scan/points": 2
+  },
+  "immutable_pose_audit": {
+    "available": true,
+    "path": "live_pose_raw.jsonl",
+    "raw_sha256": "ab32e20087baf3bf03281ef4539ce60ed24febffab668e6f5c4d77ff9dbb6ec3",
+    "sorted_sha256": "ab32e20087baf3bf03281ef4539ce60ed24febffab668e6f5c4d77ff9dbb6ec3",
+    "dedup_sha256": "98359873fae732c2b2774ddc53b9018252657977edf9caa22f8ebed1aa807eb6",
+    "original_count": 18,
+    "valid_count": 18,
+    "sorted_count": 18,
+    "dedup_count": 1,
+    "duplicate_timestamps": 17,
+    "reversed_timestamps": 0,
+    "missing_timestamps": 0,
+    "reordered_samples": 0,
+    "rejected_samples": 0,
+    "max_gap_s": null,
+    "gaps_over_1s": 0,
+    "first_stamp_ns": 373164450000000,
+    "last_stamp_ns": 373164450000000,
+    "acquisition_order_preserved": true
+  },
+  "remove_service_ok": {
+    "alpha": true,
+    "beta": false,
+    "gamma": true
+  },
+  "post_models": {
+    "ok": true,
+    "world": "thar_desert",
+    "models": [
+      "terrain_with_vegetation"
+    ],
+    "attempts": 1
+  },
+  "all_3_absent_verified": true,
+  "post_cleanup_gz_pubs": {
+    "alpha_imu": 0,
+    "alpha_navsat": 360,
+    "beta_imu": 0,
+    "beta_navsat": 255,
+    "gamma_imu": 0,
+    "gamma_navsat": 161
+  }
+}

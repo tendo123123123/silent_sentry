@@ -1,0 +1,50 @@
+{
+  "schema_version": "task62_metrics_v1",
+  "reference_commit": "838bec94a0c8e0b03760706e4b84f93a128bc38b",
+  "replay_counterexamples_caught": {
+    "v20": 1,
+    "v21": 7,
+    "total": 7
+  },
+  "stop_reconciliation_all_21": {
+    "VERIFIED_REST": 13,
+    "OBSERVED_BRAKING_THEN_REST": 8
+  },
+  "stop_reconciliation_fleet_18": {
+    "VERIFIED_REST": 11,
+    "OBSERVED_BRAKING_THEN_REST": 7
+  },
+  "stop_with_later_wheel_gap": 4,
+  "attribution_counts_high_error_6": {
+    "ERROR_ACCUMULATED_STATIONARY_WHEELS_SPINNING": 5,
+    "ERROR_ACCUMULATED_DURING_MOVING": 1
+  },
+  "attribution_counts_control_4": {
+    "NOMINAL_BOUNDED": 4
+  },
+  "transform_audit_totals": {
+    "exact_zero_dt": 22789,
+    "exact_dt_le_50ms": 0,
+    "exact_dt_gt_50ms": 0,
+    "fallback": 43
+  },
+  "max_frame_rotation_diff_m": 10.15,
+  "replay_v21_on_t60": {
+    "PARTIAL": 5,
+    "PASS": 2,
+    "FAIL": 2
+  },
+  "p6_live_recording_ok": true,
+  "regression_passed": 825,
+  "regression_total": 825,
+  "regression_commit": "eb954d8cfcacbabb4c33601b9fc62ad8a26c57e0",
+  "figures": [
+    "01_moving_vs_stationary_accum.png",
+    "02_stationary_entry_vs_exit.png",
+    "03_est_vs_ref_displacement.png",
+    "04_six_high_error_timelines.png",
+    "05_transform_timestamp_audit.png",
+    "06_physical_stop_evidence.png",
+    "07_replay_v20_vs_v21_counterexamples.png"
+  ]
+}
