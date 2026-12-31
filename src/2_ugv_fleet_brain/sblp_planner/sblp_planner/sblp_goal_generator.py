@@ -111,6 +111,8 @@ class SBLPGoalGenerator(Node):
         self.declare_parameter('enable_traversal_memory', False)
         self.declare_parameter('enable_length_conditioned_selection', False)
         self.declare_parameter('reject_infeasible_initial_arc', False)
+        self.declare_parameter('enable_manoeuvre_aware_departure', False)
+        self.declare_parameter('allow_reverse_departure', False)
         self.declare_parameter('obstacle_cloud_topic', 'scan/obstacles')
         self.declare_parameter('candidate_log_path', '')
 
@@ -154,6 +156,8 @@ class SBLPGoalGenerator(Node):
             terrain_enable_traversal_memory=bool(gp('enable_traversal_memory').value),
             terrain_enable_length_conditioned_selection=bool(gp('enable_length_conditioned_selection').value),
             terrain_reject_infeasible_initial_arc=bool(gp('reject_infeasible_initial_arc').value),
+            terrain_enable_manoeuvre_aware_departure=bool(gp('enable_manoeuvre_aware_departure').value),
+            terrain_allow_reverse_departure=bool(gp('allow_reverse_departure').value),
         )
 
         terrain_fn = None
@@ -240,7 +244,7 @@ class SBLPGoalGenerator(Node):
 
         # ── I/O (relative names resolve identically at root and isolate under namespace) ──
         self.create_subscription(String, 'sblp/micro_burst', self._micro_burst_cb, 10)
-        if bool(gp('enable_local_obstacle_evidence').value):
+        if bool(gp('enable_local_obstacle_evidence').value) or bool(gp('enable_manoeuvre_aware_departure').value):
             self.create_subscription(PointCloud2, str(gp('obstacle_cloud_topic').value), self._obs_cb, 5)
         self._wp_pub = self.create_publisher(PoseStamped, 'sblp/current_waypoint', 10)
         self._status_pub = self.create_publisher(String, 'sblp/status', 10)
@@ -487,6 +491,67 @@ class SBLPGoalGenerator(Node):
           3. Falls back to diverse radial escape directions across [3, 5, 8, 12] m.
         """
         corridor = getattr(self, '_recent_corridor', [])
+        use_ma = bool(getattr(self.core.cfg, 'terrain_enable_manoeuvre_aware_departure', False))
+        fmap = getattr(self.core, 'terrain_feature_map', None)
+        obs_pts = getattr(self, '_obs_points_world', None)
+        obs_age = (self._sim_now_s() - self._obs_stamp_s) if getattr(self, '_obs_stamp_s', None) is not None else None
+        if use_ma and fmap is not None:
+            # Task 60 P7: Sensor-supported escape recovery! Evaluate bounded curved departure primitives
+            # against live obstacle points first so recovery NEVER blindly dispatches into a no_clear_arc wall.
+            from sblp_planner.terrain_route_evaluator import RouteEvalConfig, evaluate_departure_primitives
+            from sblp_planner.terrain_traversability import TraversabilityConfig
+            rcfg = RouteEvalConfig(
+                trav=TraversabilityConfig(lethal_cost_threshold=float(self.core.cfg.terrain_cost_threshold)),
+                footprint_bounds=self.core.cfg.footprint_bounds,
+                enable_local_obs_overlay=True,
+                enable_manoeuvre_aware_departure=True,
+                allow_reverse_departure=bool(getattr(self.core.cfg, 'terrain_allow_reverse_departure', False)),
+            )
+            # 1. Prefer clear recently traversed corridor points whose curved departure is NOT OBSERVED_BLOCKED.
+            if corridor:
+                for idx in range(len(corridor) - 1, -1, -1):
+                    cx, cy, _cyaw = corridor[idx]
+                    dist = math.hypot(cx - x, cy - y)
+                    if 3.0 <= dist <= 10.0 and not self._is_failed_recovery_target(cx, cy, x, y):
+                        h = math.atan2(cy - y, cx - x)
+                        seg_ok = True
+                        for k in range(idx, len(corridor)):
+                            px, py, pyaw = corridor[k]
+                            ok_k, _ = self.core._route_check_detail(x, y, px, py, target_yaw=pyaw)
+                            if not ok_k:
+                                seg_ok = False
+                                break
+                        if not seg_ok:
+                            continue
+                        prims = evaluate_departure_primitives(
+                            fmap, self.core.polygon, x, y, yaw, cx, cy,
+                            cfg=rcfg, local_obs_points_world=obs_pts, local_obs_age_s=obs_age,
+                        )
+                        if any(p['ok'] for p in prims):
+                            return Waypoint(cx, cy, h, 'recovery_corridor_retrace_verified', 1, dist, 0.0, {}, 'PASS')
+            # 2. Sensor-verified curved escape primitive endpoints extended along their exit heading.
+            prims = evaluate_departure_primitives(
+                fmap, self.core.polygon, x, y, yaw, None, None,
+                cfg=rcfg, local_obs_points_world=obs_pts, local_obs_age_s=obs_age,
+            )
+            rank = {'VERIFIED_FEASIBLE': 3, 'FEASIBLE_WITH_UNCERTAINTY': 2, 'INSUFFICIENT_EVIDENCE': 1}
+            good = [p for p in prims if p['ok']]
+            good.sort(key=lambda p: (rank.get(p['status'], 0), p['clearance_m']), reverse=True)
+            for p in good:
+                ex, ey = p['end_xy']
+                eh = float(p['end_yaw_rad'])
+                dsgn = -1.0 if p['direction'] == 'reverse' else 1.0
+                for ext in (1.5, 3.0, 0.0):
+                    cx = ex + dsgn * ext * math.cos(eh)
+                    cy = ey + dsgn * ext * math.sin(eh)
+                    step = math.hypot(cx - x, cy - y)
+                    if step < 1.5 or self._is_failed_recovery_target(cx, cy, x, y):
+                        continue
+                    ok, _ = self.core._route_check_detail(ex, ey, cx, cy, target_yaw=eh)
+                    if ok:
+                        src = 'recovery_sensor_escape_rev' if dsgn < 0 else 'recovery_sensor_escape'
+                        return Waypoint(cx, cy, eh, src, 1, step, 0.0, {}, 'PASS')
+            return None
         if corridor:
             for idx in range(len(corridor) - 1, -1, -1):
                 cx, cy, _cyaw = corridor[idx]

@@ -151,11 +151,285 @@ class RouteEvalConfig:
     ref_approach_turn_rad: float = math.pi
     allow_occupied_start_escape: bool = False  # Task 56 P0.3/P0.4 recovery aid when start grazes lethal edge
     reject_infeasible_initial_arc: bool = False  # Task 59 P5: opt-in hard gate on initial departure feasibility
+    enable_manoeuvre_aware_departure: bool = False  # Task 60 P6: swept curved obstacle + connectivity check
+    allow_reverse_departure: bool = False  # Task 60 P6: only when authorized & sensor-supported
+    obs_clearance_margin_m: float = 0.15  # Inflation margin around rotated footprint for obstacle checks
 
 
     def __post_init__(self) -> None:
         if self.trav is None:
             self.trav = TraversabilityConfig()
+
+
+def _point_in_obs_footprint(
+    ox: float, oy: float, px: float, py: float, pyaw: float,
+    bounds: tuple[float, float, float, float], margin_m: float,
+) -> tuple[bool, bool]:
+    """Return (inside_core_footprint, inside_inflated_margin)."""
+    dx, dy = ox - px, oy - py
+    cy, sy = math.cos(pyaw), math.sin(pyaw)
+    lx = cy * dx + sy * dy
+    ly = -sy * dx + cy * dy
+    x0, x1, y0, y1 = bounds
+    in_core = (x0 <= lx <= x1) and (y0 <= ly <= y1)
+    in_marg = ((x0 - margin_m) <= lx <= (x1 + margin_m)) and ((y0 - margin_m) <= ly <= (y1 + margin_m))
+    return in_core, in_marg
+
+
+def _sample_primitive_poses(
+    x: float, y: float, yaw: float,
+    *, sgn: float, dphi: float, radius_m: float, straight_dist_m: float = 0.0,
+) -> list[tuple[float, float, float]]:
+    """Sample poses (px, py, pyaw) along a straight or Ackermann arc primitive."""
+    if abs(straight_dist_m) > _SAT_EPS:
+        n_seg = max(4, math.ceil(abs(straight_dist_m) / 0.35))
+        return [
+            (
+                x + straight_dist_m * (k / n_seg) * math.cos(yaw),
+                y + straight_dist_m * (k / n_seg) * math.sin(yaw),
+                yaw,
+            )
+            for k in range(n_seg + 1)
+        ]
+    n_seg = max(4, math.ceil(abs(dphi) / 0.08), math.ceil(abs(dphi * radius_m) / 0.35))
+    cx_arc = x - sgn * radius_m * math.sin(yaw)
+    cy_arc = y + sgn * radius_m * math.cos(yaw)
+    poses: list[tuple[float, float, float]] = []
+    for k in range(n_seg + 1):
+        ang = yaw + sgn * dphi * (k / n_seg)
+        poses.append((
+            cx_arc + sgn * radius_m * math.sin(ang),
+            cy_arc - sgn * radius_m * math.cos(ang),
+            ang,
+        ))
+    return poses
+
+
+def _check_obs_along_poses(
+    poses: list[tuple[float, float, float]],
+    obs_points_world: list[tuple[float, float]] | None,
+    *,
+    local_obs_age_s: float | None,
+    stale_timeout_s: float,
+    bounds: tuple[float, float, float, float],
+    margin_m: float,
+    direction_sign: float = 1.0,
+    max_sensor_range_m: float = 10.0,
+) -> dict[str, Any]:
+    """Check finite, fresh, direction-relevant obstacle points against EVERY pose along a primitive.
+
+    Fixes Task 59 P0.18 (curved-obstacle miss) and P0.19 (behind/NaN/empty -> OBSERVED_FREE).
+    """
+    if obs_points_world is None or local_obs_age_s is None:
+        return {"obs_status": "UNAVAILABLE", "core_hits": 0, "margin_cells": 0, "relevant_pts": 0}
+    if local_obs_age_s < -0.5 or local_obs_age_s > stale_timeout_s:
+        return {"obs_status": "STALE", "core_hits": 0, "margin_cells": 0, "relevant_pts": 0}
+
+    sx, sy, syaw = poses[0]
+    cy, sy_s = math.cos(syaw), math.sin(syaw)
+    relevant = 0
+    core_hits = 0
+    marg_cells: set[tuple[int, int]] = set()
+
+    for pt in obs_points_world:
+        if len(pt) < 2:
+            continue
+        ox, oy = pt[0], pt[1]
+        if not (isinstance(ox, (int, float)) and isinstance(oy, (int, float)) and math.isfinite(ox) and math.isfinite(oy)):
+            continue
+        dx, dy = float(ox) - sx, float(oy) - sy
+        if dx * dx + dy * dy > max_sensor_range_m * max_sensor_range_m:
+            continue
+        lx0 = cy * dx + sy_s * dy
+        # Only count points in the direction of motion as valid sensor evidence!
+        # Points strictly behind the robot when driving forward cannot certify the forward path free.
+        if direction_sign * lx0 < -0.05:
+            continue
+        relevant += 1
+        hit_core = False
+        hit_marg = False
+        # Skip pose[0] (current resting pose) when testing swept departure clearance; check poses[1:]
+        for px, py, pyaw in poses[1:]:
+            ic, im = _point_in_obs_footprint(float(ox), float(oy), px, py, pyaw, bounds, margin_m)
+            if ic:
+                hit_core = True
+                break
+            if im:
+                hit_marg = True
+        if hit_core:
+            core_hits += 1
+            marg_cells.add((int(math.floor(ox * 2.0)), int(math.floor(oy * 2.0))))
+        elif hit_marg:
+            marg_cells.add((int(math.floor(ox * 2.0)), int(math.floor(oy * 2.0))))
+
+    if core_hits >= 1 or len(marg_cells) >= 3:
+        st = "OBSERVED_BLOCKED"
+    elif relevant == 0:
+        st = "NO_RETURNS_OBSERVED"
+    elif len(marg_cells) >= 1:
+        st = "OBSERVED_PARTIAL"
+    else:
+        st = "OBSERVED_FREE"
+    return {"obs_status": st, "core_hits": core_hits, "margin_cells": len(marg_cells), "relevant_pts": relevant}
+
+
+def _check_route_connectivity(
+    fmap: TerrainFeatureMap, polygon: list[tuple[float, float]],
+    ex: float, ey: float, eyaw: float, tx: float, ty: float,
+    *, cfg: RouteEvalConfig,
+) -> bool:
+    """Verify primitive endpoint connects cleanly toward route target (fixes Task 59 P0.20)."""
+    dx, dy = tx - ex, ty - ey
+    d = math.hypot(dx, dy)
+    if d < 0.25:
+        return footprint_in_polygon(ex, ey, eyaw, polygon, bounds=cfg.footprint_bounds)
+    step_d = min(d, 4.0)
+    cx = ex + (dx / d) * step_d
+    cy = ey + (dy / d) * step_d
+    cyaw = math.atan2(dy, dx)
+    if not (footprint_in_polygon(ex, ey, eyaw, polygon, bounds=cfg.footprint_bounds)
+            and footprint_in_polygon(cx, cy, cyaw, polygon, bounds=cfg.footprint_bounds)):
+        return False
+    cells, oob = swept_footprint_cells(
+        ex, ey, cx, cy, cyaw,
+        origin_x=fmap.origin_x, origin_y=fmap.origin_y,
+        res=fmap.res, h=fmap.h, w=fmap.w, flip_y=fmap.flip_y,
+        bounds=cfg.footprint_bounds, boundary_touch_is_hit=cfg.boundary_touch_is_hit,
+    )
+    if oob or not cells:
+        return False
+    for r, c in cells:
+        if not bool(fmap.valid_mask[r, c]) or not is_cost_traversable(float(fmap.cost[r, c]), cfg.trav.lethal_cost_threshold):
+            return False
+    return True
+
+
+def evaluate_departure_primitives(
+    fmap: TerrainFeatureMap,
+    polygon: list[tuple[float, float]],
+    x: float, y: float, yaw: float,
+    tx: float | None = None, ty: float | None = None,
+    *,
+    cfg: RouteEvalConfig | None = None,
+    local_obs_points_world: list[tuple[float, float]] | None = None,
+    local_obs_age_s: float | None = None,
+) -> list[dict[str, Any]]:
+    """Task 60 P6/P7: Evaluate bounded Ackermann departure primitives with exact swept
+    obstacle checking, explicit evidence statuses, and optional endpoint-to-route connectivity.
+    """
+    c = cfg or RouteEvalConfig()
+    rmin = c.min_turn_radius_m
+    specs: list[tuple[str, float, float, float, float, float]] = [
+        # (name, sgn, dphi, radius_m, straight_dist_m, direction_sign)
+        ("straight_2.5m", 0.0, 0.0, 0.0, 2.5, 1.0),
+        ("left_rmin_055", 1.0, 0.55, rmin, 0.0, 1.0),
+        ("right_rmin_055", -1.0, 0.55, rmin, 0.0, 1.0),
+        ("left_rmin_105", 1.0, 1.05, rmin, 0.0, 1.0),
+        ("right_rmin_105", -1.0, 1.05, rmin, 0.0, 1.0),
+        ("left_wide_055", 1.0, 0.55, 1.5 * rmin, 0.0, 1.0),
+        ("right_wide_055", -1.0, 0.55, 1.5 * rmin, 0.0, 1.0),
+    ]
+    if tx is not None and ty is not None and math.hypot(tx - x, ty - y) > 0.5:
+        seg_yaw = math.atan2(ty - y, tx - x)
+        turn = _angle_diff(seg_yaw, yaw)
+        if abs(turn) > 0.25:
+            sgn = 1.0 if turn >= 0.0 else -1.0
+            dphi = min(abs(turn), math.pi / 2.0)
+            specs.insert(0, ("target_arc", sgn, dphi, rmin, 0.0, 1.0))
+            specs.append(("wide_target_arc", sgn, dphi, 1.5 * rmin, 0.0, 1.0))
+    if c.allow_reverse_departure:
+        specs.extend([
+            ("rev_straight_2m", 0.0, 0.0, 0.0, -2.0, -1.0),
+            ("rev_left_045", 1.0, -0.45, rmin, 0.0, -1.0),
+            ("rev_right_045", -1.0, -0.45, rmin, 0.0, -1.0),
+        ])
+
+    results: list[dict[str, Any]] = []
+    for name, sgn, dphi, rad, sdist, dsign in specs:
+        poses = _sample_primitive_poses(x, y, yaw, sgn=sgn, dphi=dphi, radius_m=rad, straight_dist_m=sdist)
+        ex, ey, eyaw = poses[-1]
+        # 1. Swept terrain & polygon check
+        terr_ok = True
+        min_dtl = float("inf")
+        for k in range(1, len(poses)):
+            px, py, pyaw = poses[k - 1]
+            nx, ny, nyaw = poses[k]
+            if not footprint_in_polygon(nx, ny, nyaw, polygon, bounds=c.footprint_bounds):
+                terr_ok = False
+                break
+            seg_y = math.atan2(ny - py, nx - px) if dsign > 0 else math.atan2(py - ny, px - nx)
+            cells, oob = swept_footprint_cells(
+                px, py, nx, ny, seg_y,
+                origin_x=fmap.origin_x, origin_y=fmap.origin_y,
+                res=fmap.res, h=fmap.h, w=fmap.w, flip_y=fmap.flip_y,
+                bounds=c.footprint_bounds, boundary_touch_is_hit=c.boundary_touch_is_hit,
+            )
+            if oob or not cells:
+                terr_ok = False
+                break
+            for r, col in cells:
+                if not bool(fmap.valid_mask[r, col]) or not is_cost_traversable(float(fmap.cost[r, col]), c.trav.lethal_cost_threshold):
+                    terr_ok = False
+                    break
+                min_dtl = min(min_dtl, float(fmap.dist_to_lethal_m[r, col]))
+            if not terr_ok:
+                break
+        clr = min_dtl if (terr_ok and math.isfinite(min_dtl)) else 0.0
+
+        # 2. Endpoint-to-route connectivity check (when target specified)
+        conn_ok = True
+        if terr_ok and tx is not None and ty is not None:
+            conn_ok = _check_route_connectivity(fmap, polygon, ex, ey, eyaw, tx, ty, cfg=c)
+
+        # 3. Live local obstacle check along the ACTUAL curved swept poses!
+        if c.enable_local_obs_overlay or local_obs_points_world is not None:
+            obs_res = _check_obs_along_poses(
+                poses, local_obs_points_world,
+                local_obs_age_s=local_obs_age_s,
+                stale_timeout_s=c.obs_stale_timeout_s,
+                bounds=c.footprint_bounds,
+                margin_m=c.obs_clearance_margin_m,
+                direction_sign=dsign,
+            )
+        else:
+            obs_res = {"obs_status": "UNAVAILABLE", "core_hits": 0, "margin_cells": 0, "relevant_pts": 0}
+
+        ost = obs_res["obs_status"]
+        if not terr_ok:
+            status = "TERRAIN_BLOCKED"
+            ok = False
+        elif not conn_ok:
+            status = "ROUTE_DISCONNECTED"
+            ok = False
+        elif ost == "OBSERVED_BLOCKED":
+            status = "OBSERVED_BLOCKED"
+            ok = False
+        elif ost == "OBSERVED_FREE":
+            status = "VERIFIED_FEASIBLE"
+            ok = True
+        elif ost == "OBSERVED_PARTIAL":
+            status = "FEASIBLE_WITH_UNCERTAINTY"
+            ok = True
+        else:
+            status = "INSUFFICIENT_EVIDENCE"
+            ok = True  # Terrain & connectivity pass, but live obstacle evidence is missing/stale/non-relevant
+
+        results.append({
+            "name": name,
+            "direction": "reverse" if dsign < 0 else "forward",
+            "ok": bool(ok),
+            "status": status,
+            "obs_status": ost,
+            "terrain_ok": bool(terr_ok),
+            "route_connected": bool(conn_ok),
+            "clearance_m": round(clr, 4),
+            "end_xy": [round(ex, 4), round(ey, 4)],
+            "end_yaw_rad": round(eyaw, 5),
+            "core_hits": int(obs_res["core_hits"]),
+            "margin_cells": int(obs_res["margin_cells"]),
+            "relevant_pts": int(obs_res["relevant_pts"]),
+        })
+    return results
 
 
 def _arc_swept_ok(
@@ -289,13 +563,83 @@ def evaluate_route(
         return {"eligible": False, "reason": f"endpoint_{ep_res['reason']}", "risk": 1.0, "class": ep_res["class"], "n_cells": len(all_cells)}
     ep_cls = ep_res["class"] if ep_res["class"] != CLASS_INF else CLASS_HIGH
 
-    # 3. Ackermann-compatible swept approach primitives (P5.1)
+    # 3. Ackermann-compatible swept approach primitives (P5.1 + Task 60 P6 manoeuvre-aware upgrade)
     turn_rad = abs(_angle_diff(seg_yaw, yaw))
     approach_feasible = True
     approach_clearance = min_dtl if math.isfinite(min_dtl) else 0.0
     approach_r = max(0.0, min(1.0, turn_rad / max(1e-6, c.ref_approach_turn_rad)))
     departure_primitives: list[dict[str, Any]] = []
-    if c.enable_kinematic_approach and turn_rad > 0.25 and dist > 0.5:
+    ma_start_feas: str | None = None
+    ma_obs_status: str | None = None
+    if c.enable_manoeuvre_aware_departure:
+        departure_primitives = evaluate_departure_primitives(
+            fmap, polygon, x, y, yaw, tx, ty, cfg=c,
+            local_obs_points_world=local_obs_points_world,
+            local_obs_age_s=local_obs_age_s,
+        )
+        t_prim = next((p for p in departure_primitives if p["name"] == "target_arc"), None)
+        ok_prims = [p for p in departure_primitives if p["ok"]]
+        if not ok_prims:
+            return {
+                "eligible": False,
+                "reason": "NO_FEASIBLE_TESTED_DEPARTURE",
+                "risk": 1.0,
+                "class": CLASS_INF,
+                "n_cells": len(all_cells),
+                "approach_feasible": False,
+                "approach_clearance_m": 0.0,
+                "local_obs_status": "OBSERVED_BLOCKED" if any(p["status"] == "OBSERVED_BLOCKED" for p in departure_primitives) else "UNAVAILABLE",
+                "start_feasibility": "NO_FEASIBLE_TESTED_DEPARTURE",
+                "departure_primitives": departure_primitives,
+            }
+        # Prefer target_arc when available and feasible; otherwise require a connected fallback primitive.
+        if t_prim is not None and not t_prim["ok"]:
+            approach_feasible = False
+            approach_r = min(1.0, approach_r + 0.45)
+            # Use best feasible fallback primitive
+            pref = max(
+                ok_prims,
+                key=lambda p: (
+                    2 if p["status"] == "VERIFIED_FEASIBLE" else (1 if p["status"] == "FEASIBLE_WITH_UNCERTAINTY" else 0),
+                    p["clearance_m"],
+                ),
+            )
+            approach_clearance = min(approach_clearance, pref["clearance_m"]) if approach_clearance > 0 else pref["clearance_m"]
+            ma_obs_status = pref["obs_status"]
+            ma_start_feas = (
+                "FEASIBLE_WITH_UNCERTAINTY" if pref["status"] == "FEASIBLE_WITH_UNCERTAINTY" else
+                ("INSUFFICIENT_EVIDENCE" if pref["status"] == "INSUFFICIENT_EVIDENCE" else "VERIFIED_INITIAL_ARC")
+            )
+            # If target_arc was strictly OBSERVED_BLOCKED and no VERIFIED_FEASIBLE fallback exists, reject!
+            if t_prim["status"] == "OBSERVED_BLOCKED" and not any(p["status"] == "VERIFIED_FEASIBLE" for p in ok_prims):
+                return {
+                    "eligible": False,
+                    "reason": "local_obs_blocked_curved_arc",
+                    "risk": 1.0,
+                    "class": CLASS_INF,
+                    "n_cells": len(all_cells),
+                    "approach_feasible": False,
+                    "approach_clearance_m": 0.0,
+                    "local_obs_status": "OBSERVED_BLOCKED",
+                    "start_feasibility": "NO_FEASIBLE_TESTED_DEPARTURE",
+                    "departure_primitives": departure_primitives,
+                }
+        else:
+            ref_p = t_prim if t_prim is not None else max(
+                ok_prims,
+                key=lambda p: (
+                    2 if p["status"] == "VERIFIED_FEASIBLE" else (1 if p["status"] == "FEASIBLE_WITH_UNCERTAINTY" else 0),
+                    p["clearance_m"],
+                ),
+            )
+            approach_feasible = True
+            approach_clearance = min(approach_clearance, ref_p["clearance_m"]) if approach_clearance > 0 else ref_p["clearance_m"]
+            ma_obs_status = ref_p["obs_status"]
+            ma_start_feas = (
+                "VERIFIED_INITIAL_ARC" if ref_p["status"] == "VERIFIED_FEASIBLE" else
+                ("FEASIBLE_WITH_UNCERTAINTY" if ref_p["status"] == "FEASIBLE_WITH_UNCERTAINTY" else "INSUFFICIENT_EVIDENCE")
+            )
+    elif c.enable_kinematic_approach and turn_rad > 0.25 and dist > 0.5:
         sgn = 1.0 if _angle_diff(seg_yaw, yaw) >= 0.0 else -1.0
         dphi = min(turn_rad, math.pi / 2.0)
         ok_arc, arc_clr = _arc_swept_ok(fmap, x, y, yaw, sgn, c.min_turn_radius_m, dphi, cfg=c, polygon=polygon)
@@ -305,7 +649,7 @@ def evaluate_route(
             approach_r = min(1.0, approach_r + 0.45)
         if c.reject_infeasible_initial_arc:
             departure_primitives.append({"name": "target_arc", "ok": bool(ok_arc), "clearance_m": round(arc_clr, 4)})
-    if c.reject_infeasible_initial_arc and not approach_feasible:
+    if (not c.enable_manoeuvre_aware_departure) and c.reject_infeasible_initial_arc and not approach_feasible:
         # Test bounded fallback Ackermann-compatible forward departure primitives before rejecting.
         sgn = 1.0 if _angle_diff(seg_yaw, yaw) >= 0.0 else -1.0
         dphi = min(turn_rad, math.pi / 2.0)
@@ -442,15 +786,18 @@ def evaluate_route(
             if near_obs_cells >= 3:
                 return {"eligible": False, "reason": "local_obs_blocked", "risk": 1.0, "class": CLASS_INF, "local_obs_status": "OBSERVED_OCCUPIED", "near_obs_cells": near_obs_cells, "n_cells": len(all_cells)}
             if near_obs_cells == 0:
-                local_obs_status = (
-                    "NO_RETURNS_OBSERVED"
-                    if (c.reject_infeasible_initial_arc and len(local_obs_points_world) == 0)
-                    else "OBSERVED_FREE"
-                )
+                if c.enable_manoeuvre_aware_departure and ma_obs_status is not None:
+                    local_obs_status = ma_obs_status
+                elif c.reject_infeasible_initial_arc and len(local_obs_points_world) == 0:
+                    local_obs_status = "NO_RETURNS_OBSERVED"
+                else:
+                    local_obs_status = "OBSERVED_FREE"
             else:
                 local_obs_status = "OBSERVED_PARTIAL"
             # Monotonic cell-based obstacle risk (duplicate returns NEVER double-count!)
             local_obs_r = min(1.0, near_obs_cells / 3.0)
+    elif c.enable_manoeuvre_aware_departure and ma_obs_status is not None:
+        local_obs_status = ma_obs_status
 
     # 6. Combine risk components with STRICTLY MONOTONIC noisy-OR (fixes Task 56 P0.8!)
     cost_r = max(0.0, min(1.0, max_cost / max(1e-6, c.trav.lethal_cost_threshold)))
@@ -489,9 +836,10 @@ def evaluate_route(
         "roughness_risk": round(max_rough_r, 4), "terrain_cost_risk": round(cost_r, 4),
         "bottleneck_risk": round(bot_r, 4),
         "start_feasibility": (
-            "NO_FEASIBLE_INITIAL_ARC" if not approach_feasible else
+            ma_start_feas if (c.enable_manoeuvre_aware_departure and ma_start_feas is not None) else
+            ("NO_FEASIBLE_INITIAL_ARC" if not approach_feasible else
             ("INSUFFICIENT_SENSOR_EVIDENCE" if local_obs_status in ("UNAVAILABLE", "STALE", "NO_RETURNS_OBSERVED") else
-             ("POSSIBLE_WITH_UNCERTAINTY" if local_obs_status == "OBSERVED_PARTIAL" else "VERIFIED_INITIAL_ARC"))
+             ("POSSIBLE_WITH_UNCERTAINTY" if local_obs_status == "OBSERVED_PARTIAL" else "VERIFIED_INITIAL_ARC")))
         ),
         "departure_primitives": departure_primitives,
         "route_feasibility": ep_cls,
