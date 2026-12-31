@@ -1,0 +1,137 @@
+{
+  "BETA1_t59_a3": {
+    "ok": true,
+    "verifier": "task60_replay_v19.py (v19)",
+    "run_dir": "BETA1_t59_a3",
+    "counts": {
+      "expected_baseline": 0,
+      "expected_ta": 3,
+      "expected_recovery": 2,
+      "audited_ta": 3,
+      "robots_verified": 1,
+      "sensor_archives_ok": 1
+    },
+    "missing_evidence": [],
+    "errors": []
+  },
+  "BETA2_t60_a2": {
+    "ok": true,
+    "verifier": "task60_replay_v19.py (v19)",
+    "run_dir": "BETA2_t60_a2",
+    "counts": {
+      "expected_baseline": 0,
+      "expected_ta": 5,
+      "expected_recovery": 0,
+      "audited_ta": 5,
+      "robots_verified": 1,
+      "sensor_archives_ok": 1
+    },
+    "missing_evidence": [],
+    "errors": []
+  },
+  "BETA3_t60_a3": {
+    "ok": true,
+    "verifier": "task60_replay_v19.py (v19)",
+    "run_dir": "BETA3_t60_a3",
+    "counts": {
+      "expected_baseline": 0,
+      "expected_ta": 3,
+      "expected_recovery": 2,
+      "audited_ta": 3,
+      "robots_verified": 1,
+      "sensor_archives_ok": 1
+    },
+    "missing_evidence": [],
+    "errors": []
+  },
+  "J1_baseline": {
+    "ok": true,
+    "verifier": "task60_replay_v19.py (v19)",
+    "run_dir": "J1_baseline",
+    "counts": {
+      "expected_baseline": 12,
+      "expected_ta": 0,
+      "expected_recovery": 2,
+      "audited_ta": 0,
+      "robots_verified": 3,
+      "sensor_archives_ok": 3
+    },
+    "missing_evidence": [],
+    "errors": []
+  },
+  "J1_t60_a3": {
+    "ok": true,
+    "verifier": "task60_replay_v19.py (v19)",
+    "run_dir": "J1_t60_a3",
+    "counts": {
+      "expected_baseline": 0,
+      "expected_ta": 24,
+      "expected_recovery": 4,
+      "audited_ta": 24,
+      "robots_verified": 3,
+      "sensor_archives_ok": 3
+    },
+    "missing_evidence": [],
+    "errors": []
+  },
+  "J2_baseline": {
+    "ok": true,
+    "verifier": "task60_replay_v19.py (v19)",
+    "run_dir": "J2_baseline",
+    "counts": {
+      "expected_baseline": 19,
+      "expected_ta": 0,
+      "expected_recovery": 2,
+      "audited_ta": 0,
+      "robots_verified": 3,
+      "sensor_archives_ok": 3
+    },
+    "missing_evidence": [],
+    "errors": []
+  },
+  "J2_t60_a3": {
+    "ok": true,
+    "verifier": "task60_replay_v19.py (v19)",
+    "run_dir": "J2_t60_a3",
+    "counts": {
+      "expected_baseline": 0,
+      "expected_ta": 23,
+      "expected_recovery": 0,
+      "audited_ta": 23,
+      "robots_verified": 3,
+      "sensor_archives_ok": 3
+    },
+    "missing_evidence": [],
+    "errors": []
+  },
+  "J3_baseline": {
+    "ok": true,
+    "verifier": "task60_replay_v19.py (v19)",
+    "run_dir": "J3_baseline",
+    "counts": {
+      "expected_baseline": 23,
+      "expected_ta": 0,
+      "expected_recovery": 0,
+      "audited_ta": 0,
+      "robots_verified": 3,
+      "sensor_archives_ok": 3
+    },
+    "missing_evidence": [],
+    "errors": []
+  },
+  "J3_t60_a3": {
+    "ok": true,
+    "verifier": "task60_replay_v19.py (v19)",
+    "run_dir": "J3_t60_a3",
+    "counts": {
+      "expected_baseline": 0,
+      "expected_ta": 24,
+      "expected_recovery": 5,
+      "audited_ta": 24,
+      "robots_verified": 3,
+      "sensor_archives_ok": 3
+    },
+    "missing_evidence": [],
+    "errors": []
+  }
+}

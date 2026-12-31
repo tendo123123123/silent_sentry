@@ -1,0 +1,21 @@
+{
+  "schema_version": "task60_manifest_v1",
+  "code_commit": "86ebdab68778102a309cee6701189473a4ebad31",
+  "forbidden_seeds_unused": [
+    "J4 (4931/5003/5101)",
+    "J5 (5209/5303/5413)"
+  ],
+  "production_default_promoted": false,
+  "fleet_campaign_dir": "T60_campaign_20261231T041829Z",
+  "all_session_dirs": [
+    "BETA1_t59_a3",
+    "BETA2_t60_a2",
+    "BETA3_t60_a3",
+    "J1_baseline",
+    "J1_t60_a3",
+    "J2_baseline",
+    "J2_t60_a3",
+    "J3_baseline",
+    "J3_t60_a3"
+  ]
+}

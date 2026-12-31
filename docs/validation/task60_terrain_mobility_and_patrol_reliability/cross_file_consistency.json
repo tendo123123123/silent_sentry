@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "min_gt_end_violations": 0,
+  "replay_v19_sessions_total": 9,
+  "replay_v19_sessions_passed": 9,
+  "beta_diagnostic_sessions": 3,
+  "fleet_sessions": 6
+}

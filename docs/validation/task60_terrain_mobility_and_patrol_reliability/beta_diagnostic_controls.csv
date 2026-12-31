@@ -1,0 +1,4 @@
+session,group,variant,robot,mode,stoch_total,stoch_succeeded,stoch_aborted,stoch_canceled,stoch_unresolved,stoch_suc_le2m,stoch_suc_le1m,phys_path_m,phys_moving_s,phys_stationary_s,phys_unknown_s,safe_hold_s,safe_hold_entered,rec_total,rec_succeeded,cov_m2,rmse_m,crossings,speed_cap_violations,zero_motion_run,stop_v5_verified
+BETA1_t59_a3,J3,t59_a3,beta,diagnostic_single_robot,3,0,3,0,0,0,0,2.8611,27.74,152.26,0,111.79,1,2,0,204.0,0.6844,0,0,0,1
+BETA2_t60_a2,J3,t60_a2,beta,diagnostic_single_robot,5,4,0,1,0,4,1,58.9703,159.44,20.56,0,0.0,0,0,0,912.0,0.7986,0,0,0,1
+BETA3_t60_a3,J3,t60_a3,beta,diagnostic_single_robot,3,0,3,0,0,0,0,2.8688,26.16,153.84,0,112.52,1,2,0,204.0,0.6979,0,0,0,1
