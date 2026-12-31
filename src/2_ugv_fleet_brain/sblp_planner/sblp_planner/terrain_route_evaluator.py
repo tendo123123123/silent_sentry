@@ -221,15 +221,17 @@ def _check_obs_along_poses(
     Fixes Task 59 P0.18 (curved-obstacle miss) and P0.19 (behind/NaN/empty -> OBSERVED_FREE).
     """
     if obs_points_world is None or local_obs_age_s is None:
-        return {"obs_status": "UNAVAILABLE", "core_hits": 0, "margin_cells": 0, "relevant_pts": 0}
+        return {"obs_status": "UNAVAILABLE", "core_hits": 0, "margin_cells": 0, "relevant_pts": 0, "min_obs_clearance_m": None}
     if local_obs_age_s < -0.5 or local_obs_age_s > stale_timeout_s:
-        return {"obs_status": "STALE", "core_hits": 0, "margin_cells": 0, "relevant_pts": 0}
+        return {"obs_status": "STALE", "core_hits": 0, "margin_cells": 0, "relevant_pts": 0, "min_obs_clearance_m": None}
 
     sx, sy, syaw = poses[0]
     cy, sy_s = math.cos(syaw), math.sin(syaw)
+    x0, x1, y0, y1 = bounds
     relevant = 0
     core_hits = 0
     marg_cells: set[tuple[int, int]] = set()
+    min_clr = float("inf")
 
     for pt in obs_points_world:
         if len(pt) < 2:
@@ -250,11 +252,19 @@ def _check_obs_along_poses(
         hit_marg = False
         # Skip pose[0] (current resting pose) when testing swept departure clearance; check poses[1:]
         for px, py, pyaw in poses[1:]:
-            ic, im = _point_in_obs_footprint(float(ox), float(oy), px, py, pyaw, bounds, margin_m)
-            if ic:
+            pdx, pdy = float(ox) - px, float(oy) - py
+            pcy, psy = math.cos(pyaw), math.sin(pyaw)
+            lx = pcy * pdx + psy * pdy
+            ly = -psy * pdx + pcy * pdy
+            gap_x = max(x0 - lx, 0.0, lx - x1)
+            gap_y = max(y0 - ly, 0.0, ly - y1)
+            gap = math.hypot(gap_x, gap_y)
+            if gap < min_clr:
+                min_clr = gap
+            if gap <= 0.0:
                 hit_core = True
                 break
-            if im:
+            if gap <= margin_m:
                 hit_marg = True
         if hit_core:
             core_hits += 1
@@ -270,7 +280,13 @@ def _check_obs_along_poses(
         st = "OBSERVED_PARTIAL"
     else:
         st = "OBSERVED_FREE"
-    return {"obs_status": st, "core_hits": core_hits, "margin_cells": len(marg_cells), "relevant_pts": relevant}
+    return {
+        "obs_status": st,
+        "core_hits": core_hits,
+        "margin_cells": len(marg_cells),
+        "relevant_pts": relevant,
+        "min_obs_clearance_m": round(min_clr, 4) if (relevant > 0 and math.isfinite(min_clr)) else None,
+    }
 
 
 def _check_route_connectivity(
@@ -428,6 +444,7 @@ def evaluate_departure_primitives(
             "core_hits": int(obs_res["core_hits"]),
             "margin_cells": int(obs_res["margin_cells"]),
             "relevant_pts": int(obs_res["relevant_pts"]),
+            "min_obs_clearance_m": obs_res.get("min_obs_clearance_m"),
         })
     return results
 

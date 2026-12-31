@@ -536,7 +536,14 @@ class SBLPGoalGenerator(Node):
             )
             rank = {'VERIFIED_FEASIBLE': 3, 'FEASIBLE_WITH_UNCERTAINTY': 2, 'INSUFFICIENT_EVIDENCE': 1}
             good = [p for p in prims if p['ok']]
-            good.sort(key=lambda p: (rank.get(p['status'], 0), p['clearance_m']), reverse=True)
+            good.sort(
+                key=lambda p: (
+                    rank.get(p['status'], 0),
+                    float(p['min_obs_clearance_m']) if p.get('min_obs_clearance_m') is not None else -1.0,
+                    float(p['clearance_m']),
+                ),
+                reverse=True,
+            )
             for p in good:
                 ex, ey = p['end_xy']
                 eh = float(p['end_yaw_rad'])
