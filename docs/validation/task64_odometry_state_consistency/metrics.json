@@ -1,0 +1,36 @@
+{
+  "schema_version": "task64_metrics_v1",
+  "reference_commit": "a3a31b0d079c5e64e87d0dd2e9955db425f1fa50",
+  "code_commit": "2df43ff1f3d07c32375a036e3143f199aa89aa1c",
+  "orig_twist_mismatches_total": 2188,
+  "corr_twist_mismatches_total": 0,
+  "orig_b1_after_stall_int_m": 0.6,
+  "corr_b1_after_stall_int_m": 20.3215,
+  "orig_near_straight_after_stall_int_m": 0.6,
+  "corr_near_straight_after_stall_int_m": 20.3215,
+  "mode_a_consistent_4wheel_count": 0,
+  "mode_a_total": 5,
+  "mode_b_gamma_freeze_gate_active_s": 43.87,
+  "p7_all_6_streams_all_3_robots": true,
+  "p7_min_common_overlap_s": 12.14,
+  "p7_all_3_absent_verified": false,
+  "replay_v21_on_t60_fleet_only": {
+    "FAIL": 2,
+    "PARTIAL": 4
+  },
+  "replay_v21_on_t60_all9": {
+    "FAIL": 2,
+    "PARTIAL": 5,
+    "PASS": 2
+  },
+  "regression_passed": 837,
+  "regression_total": 837,
+  "figures": [
+    "01_gate_transitions_orig_vs_corr.png",
+    "02_identical_input_state_dependence.png",
+    "03_gamma_stall_gate_chronology.png",
+    "04_mode_a_individual_wheels.png",
+    "05_rest_counterexamples_before_after.png",
+    "06_overlap_and_regression_summary.png"
+  ]
+}

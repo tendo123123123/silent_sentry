@@ -136,5 +136,71 @@
         "errors": []
       }
     }
+  },
+  "BETA1_t59_a3": {
+    "verifier": "task62_replay_v21.py (v21)",
+    "overall_verdict": "PARTIAL",
+    "ok": false,
+    "verdicts": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "measurement_completeness": {
+        "status": "PARTIAL",
+        "ok": false,
+        "errors": []
+      },
+      "physical_outcome": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      }
+    }
+  },
+  "BETA2_t60_a2": {
+    "verifier": "task62_replay_v21.py (v21)",
+    "overall_verdict": "PASS",
+    "ok": true,
+    "verdicts": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "measurement_completeness": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_outcome": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      }
+    }
+  },
+  "BETA3_t60_a3": {
+    "verifier": "task62_replay_v21.py (v21)",
+    "overall_verdict": "PASS",
+    "ok": true,
+    "verdicts": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "measurement_completeness": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_outcome": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      }
+    }
   }
 }
