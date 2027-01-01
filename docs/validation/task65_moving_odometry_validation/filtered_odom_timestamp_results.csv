@@ -1,0 +1,5 @@
+config,n_robots,robot,pub_count,n_msgs,distinct_ts,dups,dup_pct,rtf,rate_wall_hz,rate_sim_hz,status
+1bot_beta,1,beta,1,780,461,319,40.9,0.5596,51.96,92.09,MEASURED
+2bot_beta_gamma,2,beta,1,774,335,439,56.72,0.4132,51.59,126.89,MEASURED
+2bot_beta_gamma,2,gamma,1,774,340,434,56.07,0.4132,51.59,126.89,MEASURED
+3bot_BLOCKED_alpha,3,alpha+beta+gamma,,0,0,0,,,,,BLOCKED_ZOMBIE_ALPHA_ACTIVE_IMU

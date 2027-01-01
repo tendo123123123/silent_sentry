@@ -1,0 +1,4 @@
+config,robot,dup_groups,A_identical,B_pose_same_twist_chg,C_pose_chg,D_cov_only,E_invalid,F_pub_conflict
+1bot_beta,beta,86,69,0,17,0,0,0
+2bot_beta_gamma,beta,62,52,0,10,0,0,0
+2bot_beta_gamma,gamma,62,57,0,5,0,0,0

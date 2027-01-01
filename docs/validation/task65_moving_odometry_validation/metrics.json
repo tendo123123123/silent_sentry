@@ -1,0 +1,41 @@
+{
+  "schema_version": "task65_metrics_v1",
+  "reference_commit": "68db932d97b5c2d866f484680518cc513ceebc45",
+  "code_commit": "6908bec56699c53b3bf34abbe4eb594563d3c66f",
+  "p1_1_orig_sup_s": 44.0,
+  "p1_1_corr_sup_s": 1.95,
+  "p1_1_corr_int_m": 19.72145,
+  "p1_1_corr_withheld_m": 0.91455,
+  "p1_2_corr_sup_s": 13.95,
+  "p1_2_corr_int_m": 14.09345,
+  "p1_3_corr_sup_s": 41.0,
+  "p4_1bot_dup_pct": 40.9,
+  "p4_2bot_beta_dup_pct": 56.72,
+  "p4_2bot_gamma_dup_pct": 56.07,
+  "p4_3bot_status": "BLOCKED_ZOMBIE_ALPHA_ACTIVE_IMU",
+  "p6_fixtures_run": 17,
+  "p6_fixtures_with_gate_active": 6,
+  "p6_total_sup_disp_m": 17.8081,
+  "p6_beta_absent_post": true,
+  "p8_j2_alpha_fl_mean_signed": -0.01142,
+  "p8_j2_alpha_fl_mean_abs": 0.10467,
+  "replay_v21_all9": {
+    "PARTIAL": 5,
+    "PASS": 2,
+    "FAIL": 2
+  },
+  "regression_passed": 839,
+  "regression_total": 839,
+  "figures": [
+    "01_stall_history_vs_suppression.png",
+    "02_orig_vs_corr_transitions.png",
+    "03_reanchor_pose_twist_consistency.png",
+    "04_filtered_odom_duplicates.png",
+    "05_rtf_vs_duplicate_fraction.png",
+    "06_historical_wheel_abs_rotation.png",
+    "07_beta_moving_trajectories.png",
+    "08_beta_error_vs_time.png",
+    "09_gate_activity_vs_motion.png",
+    "10_regression_and_rest_summary.png"
+  ]
+}
