@@ -205,9 +205,10 @@ def test_t64_p2_rest_counterexamples_fixed():
     assert r1["classification"] != "VERIFIED_REST"
     assert r1["rest_phase"] == "LATER_TELEMETRY_UNAVAILABLE"
 
-    # CE2: pose gap 20.1 -> 28.0 s
+    # CE2: pose gap 20.1 -> 28.0 s (initial pose segment is only 0.1 s < 0.5 s!)
     r2 = _mk([20.0, 20.1, 28.0, 29.0, 30.0], [20.0, 20.25, 20.5, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30])
-    assert r2["rest_phase"] == "LATER_TELEMETRY_UNAVAILABLE"
+    assert r2["verified"] is False
+    assert r2["rest_phase"] in ("LATER_TELEMETRY_UNAVAILABLE", "INSUFFICIENT_OVERLAPPING_EVIDENCE")
 
     # CE3: pose ends at 20.5 s while wheels continue to 30 s
     r3 = _mk([20.0, 20.25, 20.5], [20.0, 20.25, 20.5, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30])
@@ -224,3 +225,51 @@ def test_t64_p2_rest_counterexamples_fixed():
     assert r_ok["classification"] == "VERIFIED_REST"
     assert r_ok["rest_phase"] == "CONTINUED_STATIONARITY_VERIFIED"
     assert r_ok["earliest_rest_sim_s"] == 20.0
+
+
+def test_t65_p2_joint_rest_duration_cases():
+    """Task 65 P2: Independent contiguous duration checks for BOTH pose and wheel streams."""
+    def _eval(pt, wt, pyaw=None, wv=None):
+        dp = [{"x": 0.0, "y": 0.0, "yaw": (pyaw[i] if pyaw else 0.0)} for i in range(len(pt))]
+        ds = [int(round(t * 1e9)) for t in pt]
+        wh = [[wt[i], (wv[i] if wv else 0.0)] for i in range(len(wt))]
+        return evaluate_physical_rest_strict(dp, ds, 20_000_000_000, wh)
+
+    # P1.13 exact counterexample: short pose segment (0.1s), gap, short pose segment (0.1s)
+    r_ce = _eval([20.0, 20.1, 28.0, 28.1], [20.0, 20.25, 20.5, 21, 22, 23, 24, 25, 26, 27, 28, 28.1])
+    assert r_ce["verified"] is False
+
+    # 1. Short pose segment with long wheel segment
+    assert _eval([20.0, 20.2], [20.0 + i * 0.25 for i in range(20)])["verified"] is False
+    # 2. Long pose segment with short wheel segment
+    assert _eval([20.0 + i * 0.25 for i in range(20)], [20.0, 20.1, 20.2])["verified"] is False
+    # 3. Disjoint segments
+    assert _eval([20.0, 20.5, 21.0], [23.0, 23.5, 24.0])["verified"] is False
+    # 4. Multiple insufficient pose segments
+    assert _eval([20.0, 20.2, 24.0, 24.2, 28.0, 28.2], [20.0 + i * 0.25 for i in range(35)])["verified"] is False
+    # 5. Valid later contiguous rest (without braking evidence -> NOT OBSERVED_BRAKING_THEN_REST!)
+    r_late = _eval([23.0, 23.25, 23.5, 23.75], [23.0, 23.25, 23.5, 23.75])
+    assert r_late["verified"] is True
+    assert r_late["classification"] == "REST_AFTER_MISSING_INITIAL_TELEMETRY"
+    assert r_late["earliest_rest_sim_s"] == 23.0
+    # 6. Motion after a telemetry gap
+    r_gap_mov = _eval(
+        [20.0, 20.25, 20.5, 20.75, 25.0, 25.25],
+        [20.0, 20.25, 20.5, 20.75, 25.0, 25.25],
+        pyaw=[0.0, 0.0, 0.0, 0.0, 0.0, 1.5],
+    )
+    assert r_gap_mov["verified"] is False
+    assert r_gap_mov["rest_phase"] == "LATER_MOVEMENT_OBSERVED"
+    # 7. Excessive yaw after initial rest
+    r_yaw = _eval(
+        [20.0, 20.25, 20.5, 20.75, 21.0, 21.25],
+        [20.0, 20.25, 20.5, 20.75, 21.0, 21.25],
+        pyaw=[0.0, 0.0, 0.0, 0.0, 0.0, 0.8],
+    )
+    assert r_yaw["verified"] is False
+    # 8. Clean positive control
+    ts = [20.0 + i * 0.25 for i in range(21)]
+    r_ok = _eval(ts, ts)
+    assert r_ok["verified"] is True
+    assert r_ok["classification"] == "VERIFIED_REST"
+    assert r_ok["rest_phase"] == "CONTINUED_STATIONARITY_VERIFIED"

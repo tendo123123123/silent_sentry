@@ -1,0 +1,206 @@
+{
+  "BETA1_t59_a3": {
+    "verifier": "task62_replay_v21.py (v21)",
+    "overall_verdict": "PARTIAL",
+    "ok": false,
+    "verdicts": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "measurement_completeness": {
+        "status": "PARTIAL",
+        "ok": false,
+        "errors": []
+      },
+      "physical_outcome": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      }
+    }
+  },
+  "BETA2_t60_a2": {
+    "verifier": "task62_replay_v21.py (v21)",
+    "overall_verdict": "PASS",
+    "ok": true,
+    "verdicts": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "measurement_completeness": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_outcome": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      }
+    }
+  },
+  "BETA3_t60_a3": {
+    "verifier": "task62_replay_v21.py (v21)",
+    "overall_verdict": "PASS",
+    "ok": true,
+    "verdicts": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "measurement_completeness": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "physical_outcome": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      }
+    }
+  },
+  "J1_baseline": {
+    "verifier": "task62_replay_v21.py (v21)",
+    "overall_verdict": "FAIL",
+    "ok": false,
+    "verdicts": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "measurement_completeness": {
+        "status": "FAIL",
+        "ok": false,
+        "errors": [
+          "gamma:pose_gap_exceeds_limit:7.86s"
+        ]
+      },
+      "physical_outcome": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      }
+    }
+  },
+  "J1_t60_a3": {
+    "verifier": "task62_replay_v21.py (v21)",
+    "overall_verdict": "FAIL",
+    "ok": false,
+    "verdicts": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "measurement_completeness": {
+        "status": "FAIL",
+        "ok": false,
+        "errors": [
+          "alpha:pose_gap_exceeds_limit:40.44s",
+          "beta:pose_gap_exceeds_limit:109.67s",
+          "gamma:pose_gap_exceeds_limit:293.25s"
+        ]
+      },
+      "physical_outcome": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      }
+    }
+  },
+  "J2_baseline": {
+    "verifier": "task62_replay_v21.py (v21)",
+    "overall_verdict": "PARTIAL",
+    "ok": false,
+    "verdicts": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "measurement_completeness": {
+        "status": "PARTIAL",
+        "ok": false,
+        "errors": []
+      },
+      "physical_outcome": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      }
+    }
+  },
+  "J2_t60_a3": {
+    "verifier": "task62_replay_v21.py (v21)",
+    "overall_verdict": "PARTIAL",
+    "ok": false,
+    "verdicts": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "measurement_completeness": {
+        "status": "PARTIAL",
+        "ok": false,
+        "errors": []
+      },
+      "physical_outcome": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      }
+    }
+  },
+  "J3_baseline": {
+    "verifier": "task62_replay_v21.py (v21)",
+    "overall_verdict": "PARTIAL",
+    "ok": false,
+    "verdicts": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "measurement_completeness": {
+        "status": "PARTIAL",
+        "ok": false,
+        "errors": []
+      },
+      "physical_outcome": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      }
+    }
+  },
+  "J3_t60_a3": {
+    "verifier": "task62_replay_v21.py (v21)",
+    "overall_verdict": "PARTIAL",
+    "ok": false,
+    "verdicts": {
+      "recording_integrity": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      },
+      "measurement_completeness": {
+        "status": "PARTIAL",
+        "ok": false,
+        "errors": []
+      },
+      "physical_outcome": {
+        "status": "PASS",
+        "ok": true,
+        "errors": []
+      }
+    }
+  }
+}
