@@ -148,6 +148,14 @@ FuserNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     this->get_parameter("trn_cov_scale", trn_cov_scale_);
     this->get_parameter("max_trn_innovation_mahal", max_trn_innovation_mahal_);
     this->get_parameter("enable_wheel_spin_stall_gate", enable_wheel_spin_stall_gate_);
+    {
+        std::lock_guard<std::mutex> lock(state_mtx_);
+        stall_gate_.reset();
+        last_effective_vx_ = std::numeric_limits<double>::quiet_NaN();
+        last_imu_stamp_ns_ = 0;
+        last_stall_diag_emit_s_ = -1.0;
+        stall_diag_seq_ = 0;
+    }
     wheel_spin_stall_accum_s_ = 0.0;
     wheel_spin_stall_active_ = false;
     wheel_spin_stall_count_ = 0;
@@ -178,6 +186,7 @@ FuserNode::on_configure(const rclcpp_lifecycle::State& /*state*/)
     if (publish_diagnostics_) {
         corr_diag_pub_ = this->create_publisher<std_msgs::msg::String>("/fuser/correction_diag", 20);
         imu_stats_pub_ = this->create_publisher<std_msgs::msg::String>("/fuser/imu_stats", 10);
+        stall_diag_pub_ = this->create_publisher<std_msgs::msg::String>("/fuser/stall_gate_diag", 20);
     }
 
     // Setup TF Broadcaster
@@ -205,7 +214,15 @@ FuserNode::on_activate(const rclcpp_lifecycle::State& /*state*/)
         last_ahrs_rot_ = gtsam::Rot3();
         ahrs_yaw_offset_ = 0.0;
         last_wheel_vx_ = std::numeric_limits<double>::quiet_NaN();
+        last_effective_vx_ = std::numeric_limits<double>::quiet_NaN();
         last_imu_omega_z_ = 0.0;
+        last_imu_stamp_ns_ = 0;
+        last_stall_diag_emit_s_ = -1.0;
+        stall_diag_seq_ = 0;
+        stall_gate_.reset();
+        wheel_spin_stall_accum_s_ = 0.0;
+        wheel_spin_stall_active_ = false;
+        wheel_spin_stall_count_ = 0;
         accel_accum_.reset();
         wheel_state_.reset();
         imu_state_.reset();
@@ -221,6 +238,9 @@ FuserNode::on_activate(const rclcpp_lifecycle::State& /*state*/)
     }
     if (imu_stats_pub_) {
         imu_stats_pub_->on_activate();
+    }
+    if (stall_diag_pub_) {
+        stall_diag_pub_->on_activate();
     }
     imu_stats_tick_ = 0;
 
@@ -267,6 +287,9 @@ FuserNode::on_deactivate(const rclcpp_lifecycle::State& /*state*/)
     if (imu_stats_pub_) {
         imu_stats_pub_->on_deactivate();
     }
+    if (stall_diag_pub_) {
+        stall_diag_pub_->on_deactivate();
+    }
 
     return rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn::SUCCESS;
 }
@@ -275,10 +298,20 @@ rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn
 FuserNode::on_cleanup(const rclcpp_lifecycle::State& /*state*/)
 {
     RCLCPP_INFO(get_logger(), "FuserNode [on_cleanup]: Resetting core estimator.");
+    {
+        std::lock_guard<std::mutex> lock(state_mtx_);
+        stall_gate_.reset();
+        last_effective_vx_ = std::numeric_limits<double>::quiet_NaN();
+        last_imu_stamp_ns_ = 0;
+        wheel_spin_stall_accum_s_ = 0.0;
+        wheel_spin_stall_active_ = false;
+        wheel_spin_stall_count_ = 0;
+    }
     fuser_.reset();
     odom_pub_.reset();
     corr_diag_pub_.reset();
     imu_stats_pub_.reset();
+    stall_diag_pub_.reset();
     tf_broadcaster_.reset();
     return rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn::SUCCESS;
 }
@@ -354,9 +387,13 @@ void FuserNode::imu_callback(const sensor_msgs::msg::Imu::ConstSharedPtr msg)
         if (ir.status == SensorIngestStatus::REJECTED_CLOCK_RESET) {
             imu_initialized_ = false;
             last_imu_time_ = 0.0;
+            last_imu_stamp_ns_ = 0;
             last_imu_omega_z_ = 0.0;
+            stall_gate_.reset();
+            wheel_spin_stall_accum_s_ = 0.0;
+            wheel_spin_stall_active_ = false;
             RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
-                "FuserNode [imu_callback]: Simulation clock reset detected; invalidating IMU freshness state.");
+                "FuserNode [imu_callback]: Simulation clock reset detected; invalidating IMU freshness and stall-gate state.");
             return;
         }
         if (!ir.accepted) {
@@ -367,6 +404,9 @@ void FuserNode::imu_callback(const sensor_msgs::msg::Imu::ConstSharedPtr msg)
             return;
         }
         last_imu_time_ = imu_state_.last_valid_time_s;
+        last_imu_stamp_ns_ =
+            static_cast<int64_t>(msg->header.stamp.sec) * 1000000000LL +
+            static_cast<int64_t>(msg->header.stamp.nanosec);
         if (!ir.integrate) {
             return;
         }
@@ -426,12 +466,51 @@ void FuserNode::wheel_callback(const nav_msgs::msg::Odometry::ConstSharedPtr msg
     last_wheel_time_ = std::isfinite(wheel_state_.last_valid_time_s) ? wheel_state_.last_valid_time_s : 0.0;
     last_wheel_vx_ = wheel_state_.last_valid_value;
 
+    const int64_t src_ns =
+        static_cast<int64_t>(msg->header.stamp.sec) * 1000000000LL +
+        static_cast<int64_t>(msg->header.stamp.nanosec);
+    auto emit_stall_diag = [&](const char* evt, bool accepted, const char* reason, double dt_v,
+                               double eff_v, bool imu_f, const StallGateResult& sg, double ds_v, bool valid_v) {
+        if (!stall_diag_pub_) return;
+        const bool is_edge = (evt[0] != 's');
+        if (!is_edge && last_stall_diag_emit_s_ >= 0.0 && (timestamp - last_stall_diag_emit_s_) < 0.2) {
+            return;
+        }
+        last_stall_diag_emit_s_ = timestamp;
+        char dbuf[512];
+        std::snprintf(
+            dbuf, sizeof(dbuf),
+            "{\"seq\":%lu,\"src_ns\":%ld,\"evt\":\"%s\",\"acc\":%s,\"rsn\":\"%s\","
+            "\"dt\":%.4f,\"in_vx\":%.4f,\"eff_vx\":%.4f,\"imu_ns\":%ld,\"imu_f\":%s,"
+            "\"wk\":%.4f,\"wi\":%.4f,\"accum\":%.3f,\"act\":%s,\"ds\":%.5f,"
+            "\"sup_dur\":%.3f,\"sup_d\":%.4f,\"ox\":%.4f,\"oy\":%.4f,\"valid\":%s}",
+            static_cast<unsigned long>(++stall_diag_seq_), static_cast<long>(src_ns),
+            evt, accepted ? "true" : "false", reason,
+            dt_v, std::isfinite(vx) ? vx : 0.0, std::isfinite(eff_v) ? eff_v : 0.0,
+            static_cast<long>(last_imu_stamp_ns_), imu_f ? "true" : "false",
+            std::isfinite(omega_z) ? omega_z : 0.0, std::isfinite(last_imu_omega_z_) ? last_imu_omega_z_ : 0.0,
+            sg.accum_s, sg.active ? "true" : "false", ds_v,
+            stall_gate_.suppressed_duration_s(), stall_gate_.suppressed_displacement_m(),
+            pure_odom_to_base_.x(), pure_odom_to_base_.y(), valid_v ? "true" : "false");
+        std_msgs::msg::String dmsg;
+        dmsg.data = dbuf;
+        stall_diag_pub_->publish(dmsg);
+    };
+
     if (wr.status == SensorIngestStatus::REJECTED_CLOCK_RESET) {
+        stall_gate_.reset();
+        last_effective_vx_ = std::numeric_limits<double>::quiet_NaN();
+        wheel_spin_stall_accum_s_ = 0.0;
+        wheel_spin_stall_active_ = false;
+        emit_stall_diag("reset", false, "clock_reset", 0.0, 0.0, imu_fresh, StallGateResult{}, 0.0, false);
         RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
-            "FuserNode [wheel_callback]: Clock reset detected; clearing wheel validity state.");
+            "FuserNode [wheel_callback]: Clock reset detected; clearing wheel validity and stall-gate state.");
         return;
     }
     if (!wr.accepted) {
+        emit_stall_diag("reject", false,
+            wr.status == SensorIngestStatus::REJECTED_INVALID_PAYLOAD ? "invalid_payload" : "stale_or_nonmono",
+            0.0, 0.0, imu_fresh, StallGateResult{0.0, stall_gate_.active(), false, false, stall_gate_.accum_s()}, 0.0, false);
         if (wr.status == SensorIngestStatus::REJECTED_INVALID_PAYLOAD) {
             RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
                 "FuserNode [wheel_callback]: Rejecting stale/invalid wheel sample (vx=%g, omega_z=%g, vel_var=%g) without refreshing freshness.",
@@ -441,19 +520,20 @@ void FuserNode::wheel_callback(const nav_msgs::msg::Odometry::ConstSharedPtr msg
     }
     if (!wr.integrate) {
         // First valid sample OR valid recovery sample after blackout/gap: anchor only, do NOT jump!
+        last_effective_vx_ = vx;
+        emit_stall_diag("anchor", true, "reanchor_only", 0.0, vx, imu_fresh,
+            StallGateResult{vx, stall_gate_.active(), false, false, stall_gate_.accum_s()}, 0.0, true);
         return;
     }
 
     const double dt = wr.dt_s;
-    // Task 52 P3 / Task 53 P4.1: Physics-based wheel-vs-IMU yaw-rate stall gate (ZERO ground truth).
-    // Uses shared ugv_estimation::WheelImuStallGate so comments, thresholds, and unit tests
-    // stay 100% synchronized:
-    //   trigger: |vx| >= 0.05 m/s, |omega_kin| >= 0.015 rad/s, |omega_imu| < 0.12 * |omega_kin| for >= 3.0 s
-    //   clear:   decay at 2x when |vx| < 0.03 m/s or |omega_imu| >= 0.25 * |omega_kin| (1x when IMU stale)
-    static thread_local WheelImuStallGate stall_gate_inst;
-    const auto sg_res = stall_gate_inst.update(
+    // Task 64 P4: Instance-owned wheel-vs-IMU yaw-rate stall gate (ZERO ground truth).
+    // Ambiguous/near-straight non-stall samples decay smoothly at ambiguous_decay_rate (0.5x)
+    // to prevent indefinite historical latching.
+    const auto sg_res = stall_gate_.update(
         vx, omega_z, last_imu_omega_z_, dt, imu_fresh, enable_wheel_spin_stall_gate_);
     const double eff_vx = sg_res.effective_vx;
+    last_effective_vx_ = eff_vx;
     wheel_spin_stall_accum_s_ = sg_res.accum_s;
     wheel_spin_stall_active_ = sg_res.active;
     if (sg_res.active) {
@@ -478,6 +558,9 @@ void FuserNode::wheel_callback(const nav_msgs::msg::Odometry::ConstSharedPtr msg
     twist << 0.0, 0.0, dtheta, ds, 0.0, 0.0;
     gtsam::Pose3 delta = gtsam::Pose3::Expmap(twist);
     pure_odom_to_base_ = pure_odom_to_base_.compose(delta);
+    emit_stall_diag(
+        sg_res.transitioned_active ? "active" : (sg_res.transitioned_cleared ? "cleared" : "sample"),
+        true, "ok", dt, eff_vx, imu_fresh, sg_res, ds, true);
 
     // Compute longitudinal acceleration from validated consecutive wheel speeds
     if (std::isfinite(prev_vx)) {
@@ -756,7 +839,9 @@ void FuserNode::publish_odometry()
         wheel_delta = odom_at_last_keyframe_.between(pure_odom_to_base_);
         local_pure_odom = pure_odom_to_base_;
         if (wheel_state_.is_fresh(now_s, wheel_stale_timeout_s_)) {
-            current_vx = wheel_state_.last_valid_value;
+            // Task 64 P4: Publish the effective integrated velocity so suppressed-translation
+            // samples never emit a nonzero forward twist alongside a stationary continuous pose.
+            current_vx = std::isfinite(last_effective_vx_) ? last_effective_vx_ : 0.0;
             current_vx_var = std::isfinite(wheel_state_.last_valid_var) ? wheel_state_.last_valid_var : 0.01;
         }
         if (imu_state_.is_fresh(now_s, imu_stale_timeout_s_)) {

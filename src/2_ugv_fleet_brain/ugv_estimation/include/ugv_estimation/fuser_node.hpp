@@ -10,6 +10,7 @@
 
 #include "ugv_estimation/fuser_stats.hpp"
 #include "ugv_estimation/se3_fuser_core.hpp"
+#include "ugv_estimation/stall_gate.hpp"
 
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp_lifecycle/lifecycle_node.hpp>
@@ -135,7 +136,11 @@ private:
     rclcpp_lifecycle::LifecyclePublisher<nav_msgs::msg::Odometry>::SharedPtr odom_pub_; ///< Odometry publisher
     rclcpp_lifecycle::LifecyclePublisher<std_msgs::msg::String>::SharedPtr corr_diag_pub_; ///< Optional correction diagnostic publisher
     rclcpp_lifecycle::LifecyclePublisher<std_msgs::msg::String>::SharedPtr imu_stats_pub_; ///< Optional read-only IMU integration stats publisher
+    rclcpp_lifecycle::LifecyclePublisher<std_msgs::msg::String>::SharedPtr stall_diag_pub_; ///< Optional read-only stall-gate diagnostic publisher
     uint64_t imu_stats_tick_ = 0;
+    uint64_t stall_diag_seq_ = 0;
+    double last_stall_diag_emit_s_ = -1.0;
+    int64_t last_imu_stamp_ns_ = 0;
     bool publish_diagnostics_ = false;
     bool enable_trn_factors_ = true;
     bool use_trn_z_prior_ = true;
@@ -170,9 +175,11 @@ private:
     double ahrs_yaw_offset_;                  ///< Initial yaw offset to align AHRS with Factor Graph
 
     // Acceleration statistics for the slip-gating filter
-    double last_wheel_vx_;                     ///< Last wheel speed measurement
+    double last_wheel_vx_;                     ///< Last validated raw wheel speed measurement
+    double last_effective_vx_ = std::numeric_limits<double>::quiet_NaN(); ///< Last gated speed actually integrated into pure_odom_to_base_
     double last_imu_omega_z_;                  ///< Last finite IMU yaw rate
     bool enable_wheel_spin_stall_gate_ = true; ///< Task 52 P3: physics wheel-vs-IMU yaw stall gate
+    WheelImuStallGate stall_gate_;             ///< Task 64 P4: instance-owned gate state (protected by state_mtx_)
     double wheel_spin_stall_accum_s_ = 0.0;    ///< Sustained yaw-rate disagreement accumulator (s)
     bool wheel_spin_stall_active_ = false;     ///< True when phantom wheel-spin translation suppressed
     uint64_t wheel_spin_stall_count_ = 0;      ///< Number of suppressed wheel-spin integration steps

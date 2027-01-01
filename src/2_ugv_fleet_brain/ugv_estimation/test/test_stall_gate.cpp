@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <limits>
 #include "ugv_estimation/stall_gate.hpp"
 
 using ugv_estimation::WheelImuStallGate;
@@ -79,4 +80,96 @@ TEST(StallGate, P41_StaleImuInterruptAndDuplicateDtAndResumedMotion) {
     g.reset();
     EXPECT_FALSE(g.active());
     EXPECT_DOUBLE_EQ(g.accum_s(), 0.0);
+}
+
+TEST(StallGate, T64_GentleTurnAfterConfirmedStallClearsInFiniteTime) {
+    // P1.1 ExpA vs ExpB: identical B1 gentle-turn input must NOT latch indefinitely after a stall.
+    WheelImuStallGate g_fresh, g_primed;
+    auto r_fresh = stepN(g_fresh, 880, 0.469, -0.0208, -0.0048, 0.05, true);
+    EXPECT_FALSE(r_fresh.active);
+    EXPECT_EQ(g_fresh.active_steps(), 0u);
+
+    stepN(g_primed, 80, 0.20, 0.04, 0.001, 0.05, true);  // prime accum=4.0s
+    ASSERT_TRUE(g_primed.active());
+    int sup = 0;
+    double int_d = 0.0;
+    ugv_estimation::StallGateResult r;
+    for (int i = 0; i < 880; ++i) {
+        r = g_primed.update(0.469, -0.0208, -0.0048, 0.05, true);
+        if (r.active) ++sup;
+        int_d += r.effective_vx * 0.05;
+    }
+    EXPECT_FALSE(r.active);
+    EXPECT_DOUBLE_EQ(r.accum_s, 0.0);
+    EXPECT_LT(sup, 60);        // clears in ~41 steps (2.05s) at 0.5x ambiguous decay
+    EXPECT_GT(int_d, 19.0);    // integrates >19 m out of 20.636 m instead of 0.000 m!
+}
+
+TEST(StallGate, T64_NearStraightAfterConfirmedStallClearsInFiniteTime) {
+    // P1.2: near-straight cruising after a confirmed stall must clear in finite time.
+    WheelImuStallGate g;
+    stepN(g, 80, 0.20, 0.04, 0.001, 0.05, true);
+    ASSERT_TRUE(g.active());
+    int sup = 0;
+    ugv_estimation::StallGateResult r;
+    for (int i = 0; i < 880; ++i) {
+        r = g.update(0.469, 0.002, 0.0, 0.05, true);
+        if (r.active) ++sup;
+    }
+    EXPECT_FALSE(r.active);
+    EXPECT_DOUBLE_EQ(r.accum_s, 0.0);
+    EXPECT_LT(sup, 60);
+}
+
+TEST(StallGate, T64_ReactivationAfterClearingAndDisableReenable) {
+    WheelImuStallGate g;
+    stepN(g, 80, 0.20, 0.04, 0.001, 0.05, true);
+    ASSERT_TRUE(g.active());
+    // Clear via ambiguous gentle turn
+    auto rc = stepN(g, 200, 0.469, -0.0208, -0.0048, 0.05, true);
+    EXPECT_FALSE(rc.active);
+    // Re-trigger confirmed stall
+    auto ra = stepN(g, 80, 0.20, 0.04, 0.001, 0.05, true);
+    EXPECT_TRUE(ra.active);
+    EXPECT_EQ(g.activations(), 2u);
+    // Disable clears active state & accumulator immediately and passes vx through
+    auto rd = g.update(0.40, 0.04, 0.001, 0.05, true, false);
+    EXPECT_FALSE(rd.active);
+    EXPECT_TRUE(rd.transitioned_cleared);
+    EXPECT_DOUBLE_EQ(rd.accum_s, 0.0);
+    EXPECT_DOUBLE_EQ(rd.effective_vx, 0.40);
+    // Re-enable starts cleanly unprimed
+    auto re = g.update(0.40, 0.04, 0.001, 0.05, true, true);
+    EXPECT_FALSE(re.active);
+    EXPECT_DOUBLE_EQ(re.effective_vx, 0.40);
+}
+
+TEST(StallGate, T64_IndependentInstancesAndNonFiniteInputs) {
+    WheelImuStallGate ga, gb;
+    stepN(ga, 80, 0.20, 0.04, 0.001, 0.05, true);
+    EXPECT_TRUE(ga.active());
+    EXPECT_FALSE(gb.active());
+    // Invalid / non-finite / negative dt must not mutate state
+    auto r_nan = ga.update(std::numeric_limits<double>::quiet_NaN(), 0.04, 0.001, 0.05, true);
+    EXPECT_TRUE(r_nan.active);
+    auto r_neg = ga.update(0.20, 0.04, 0.001, -0.05, true);
+    EXPECT_TRUE(r_neg.active);
+    // Diagnostic counters track suppressed duration and displacement accurately
+    EXPECT_GT(ga.suppressed_duration_s(), 0.5);
+    EXPECT_GT(ga.suppressed_displacement_m(), 0.1);
+}
+
+TEST(StallGate, T64_ReverseVelocityStaleAndPoseTwistConsistency) {
+    WheelImuStallGate g;
+    // Reverse cruising with matching yaw stays inactive and passes negative velocity
+    auto rr = stepN(g, 100, -0.20, -0.04, -0.038, 0.05, true);
+    EXPECT_FALSE(rr.active);
+    EXPECT_DOUBLE_EQ(rr.effective_vx, -0.20);
+    // Sustained reverse stall triggers and zeroes effective_vx (pose/twist consistent)
+    auto rs = stepN(g, 80, -0.20, -0.04, 0.0, 0.05, true);
+    EXPECT_TRUE(rs.active);
+    EXPECT_DOUBLE_EQ(rs.effective_vx, 0.0);
+    // Every single step satisfies active == (effective_vx == 0.0)
+    auto r_stale = g.update(-0.20, -0.04, 0.0, 0.05, false);
+    EXPECT_EQ(r_stale.active, (r_stale.effective_vx == 0.0));
 }
