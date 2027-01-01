@@ -221,11 +221,13 @@ def evaluate_physical_rest_strict(
         why = "ok" if ok else ("yaw_motion" if max_yaw > max_yaw_excursion_rad else ("pos_excursion" if max_exc > max_pos_excursion_m else "wheel_motion"))
         return {"ok": ok, "why": why, "max_exc_m": round(max_exc, 6), "net_disp_m": round(net_d, 6), "max_yaw_rad": round(max_yaw, 6), "max_w": round(max_w, 6), "max_gap_s": round(max_gap_ns * 1e-9, 4)}
 
-    # Helper to verify continued stationarity across the ENTIRE remaining post-rest pose/wheel record!
+    # Helper to verify continued stationarity across the ENTIRE remaining jointly supported post-rest record!
     def _check_continued(rest_t0: int) -> tuple[str, str]:
         p_rem = [(s, p) for s, p in p_post if s >= rest_t0]
-        if len(p_rem) < 2:
-            return "LATER_TELEMETRY_UNAVAILABLE", "no_later_pose"
+        w_rem = [(t, v) for t, v in w_post if t >= rest_t0]
+        if len(p_rem) < 2 or len(w_rem) < min_wheel_samples:
+            return "LATER_TELEMETRY_UNAVAILABLE", "insufficient_later_samples"
+        # First preserve any actually observed later movement!
         x0, y0, yaw0 = float(p_rem[0][1]["x"]), float(p_rem[0][1]["y"]), float(p_rem[0][1]["yaw"])
         max_exc = max(math.hypot(float(p["x"]) - x0, float(p["y"]) - y0) for _, p in p_rem)
         max_yaw = max(abs(wrap_angle_rad(float(p["yaw"]) - yaw0)) for _, p in p_rem)
@@ -233,9 +235,22 @@ def evaluate_physical_rest_strict(
             return "LATER_MOVEMENT_OBSERVED", f"late_yaw_excursion:{max_yaw:.4f}rad"
         if max_exc > max_pos_excursion_m:
             return "LATER_MOVEMENT_OBSERVED", f"late_pos_excursion:{max_exc:.4f}m"
-        w_rem = [(t, v) for t, v in w_post if t >= rest_t0]
         if any(v > max_wheel_rad_s for _, v in w_rem):
             return "LATER_MOVEMENT_OBSERVED", "late_wheel_motion"
+        # Next check contiguous coverage in BOTH streams through the full post-stop observation horizon!
+        max_p_gap = max((p_rem[i][0] - p_rem[i - 1][0] for i in range(1, len(p_rem))), default=0)
+        max_w_gap = max((w_rem[i][0] - w_rem[i - 1][0] for i in range(1, len(w_rem))), default=0)
+        if max_p_gap > max_sample_gap_ns:
+            return "LATER_TELEMETRY_UNAVAILABLE", f"pose_gap:{max_p_gap*1e-9:.3f}s"
+        if max_w_gap > max_sample_gap_ns:
+            return "LATER_TELEMETRY_UNAVAILABLE", f"wheel_gap:{max_w_gap*1e-9:.3f}s"
+        horizon_end = max(p_post[-1][0], w_post[-1][0])
+        if (horizon_end - p_rem[-1][0]) > max_sample_gap_ns:
+            return "LATER_TELEMETRY_UNAVAILABLE", f"pose_ends_early:{(horizon_end - p_rem[-1][0])*1e-9:.3f}s"
+        if (horizon_end - w_rem[-1][0]) > max_sample_gap_ns:
+            return "LATER_TELEMETRY_UNAVAILABLE", f"wheel_ends_early:{(horizon_end - w_rem[-1][0])*1e-9:.3f}s"
+        if (p_rem[0][0] - rest_t0) > max_sample_gap_ns or (w_rem[0][0] - rest_t0) > max_sample_gap_ns:
+            return "LATER_TELEMETRY_UNAVAILABLE", "initial_gap_after_rest_t0"
         return "CONTINUED_STATIONARITY_VERIFIED", "ok"
 
     # Find continuous contiguous post-stop wheel segment starting at w_post[0]
@@ -247,23 +262,32 @@ def evaluate_physical_rest_strict(
             break
         seg_end = w_post[i][0]
 
-    # 1. Check immediate sustained rest from stop_req over first contiguous segment
-    w_imm = _check_window(stop_req_ns, min(seg_end, stop_req_ns + 5_000_000_000))
+    # Jointly supported start time (NEVER backdate before supporting observations exist!)
+    joint_start_ns = max(stop_req_ns, w_post[0][0], p_post[0][0])
+    start_unobserved_gap = (joint_start_ns - stop_req_ns) > max_sample_gap_ns
+
+    # 1. Check immediate sustained rest from joint_start_ns over first contiguous segment
+    w_imm = _check_window(joint_start_ns, min(seg_end, joint_start_ns + 5_000_000_000))
     if w_imm["ok"]:
-        cont_state, cont_why = _check_continued(stop_req_ns)
+        cont_state, cont_why = _check_continued(joint_start_ns)
         if cont_state == "LATER_MOVEMENT_OBSERVED":
             return {
                 "verified": False, "classification": "PERSISTENT_MOTION_OBSERVED", "reason": cont_why,
-                "rest_phase": cont_state, "earliest_rest_sim_s": round(stop_req_ns * 1e-9, 4),
+                "rest_phase": cont_state, "earliest_rest_sim_s": round(joint_start_ns * 1e-9, 4),
                 "post_wheel_samples": len(w_post), "contiguous_end_s": round(seg_end * 1e-9, 4),
-                "had_later_wheel_gap": had_truncation, **w_imm,
+                "had_later_wheel_gap": had_truncation, "start_gap_s": round((joint_start_ns - stop_req_ns) * 1e-9, 4), **w_imm,
             }
+        # Never claim CONTINUED_STATIONARITY_VERIFIED when initial evidence started late after an unobserved gap
+        final_phase = "LATER_TELEMETRY_UNAVAILABLE" if (had_truncation or start_unobserved_gap or cont_state != "CONTINUED_STATIONARITY_VERIFIED") else cont_state
+        cls = "VERIFIED_REST" if not start_unobserved_gap else "OBSERVED_BRAKING_THEN_REST"
         return {
-            "verified": True, "classification": "VERIFIED_REST", "reason": "ok",
-            "rest_phase": "LATER_TELEMETRY_UNAVAILABLE" if had_truncation else cont_state,
-            "earliest_rest_sim_s": round(stop_req_ns * 1e-9, 4),
+            "verified": True, "classification": cls,
+            "reason": "ok" if not start_unobserved_gap else f"rest_observed_after_unobserved_gap:{(joint_start_ns - stop_req_ns)*1e-9:.3f}s",
+            "rest_phase": final_phase,
+            "earliest_rest_sim_s": round(joint_start_ns * 1e-9, 4),
             "post_wheel_samples": len(w_post), "contiguous_end_s": round(seg_end * 1e-9, 4),
-            "had_later_wheel_gap": had_truncation, **w_imm,
+            "had_later_wheel_gap": had_truncation, "start_gap_s": round((joint_start_ns - stop_req_ns) * 1e-9, 4),
+            "continued_reason": cont_why, **w_imm,
         }
 
     # 2. Check for braking transient -> sustained rest within braking_grace_ns on the contiguous segment
@@ -276,6 +300,8 @@ def evaluate_physical_rest_strict(
                 rest_start = t
         else:
             rest_start = None
+    if rest_start is not None:
+        rest_start = max(rest_start, p_post[0][0])
     if rest_start is not None and (seg_end - rest_start) >= min_sustained_ns:
         w_br = _check_window(rest_start, min(seg_end, rest_start + 5_000_000_000))
         if w_br["ok"]:
@@ -292,7 +318,7 @@ def evaluate_physical_rest_strict(
                 "rest_phase": "LATER_TELEMETRY_UNAVAILABLE" if had_truncation else cont_state,
                 "earliest_rest_sim_s": round(rest_start * 1e-9, 4),
                 "post_wheel_samples": len(w_post), "contiguous_end_s": round(seg_end * 1e-9, 4),
-                "had_later_wheel_gap": had_truncation, **w_br,
+                "had_later_wheel_gap": had_truncation, "continued_reason": cont_why, **w_br,
             }
         # If failed strictly on yaw/pos/wheel excursion inside contiguous window:
         if w_br["why"] in ("yaw_motion", "pos_excursion", "wheel_motion"):

@@ -189,3 +189,38 @@ def test_v21_rejects_all_counterexamples_and_corruptions(tmp_path: Path, case: s
     res = verify_session_v21(rd)
     assert res["overall_verdict"] == "FAIL", f"{case} passed unexpectedly: {res}"
     assert res["ok"] is False
+
+
+def test_t64_p2_rest_counterexamples_fixed():
+    """Task 64 P2: Never backdate rest or certify continued stationarity across gaps/truncation."""
+    def _mk(pt, wt):
+        dp = [{"x": 0.0, "y": 0.0, "yaw": 0.0} for _ in pt]
+        ds = [int(round(t * 1e9)) for t in pt]
+        wh = [[t, 0.0] for t in wt]
+        return evaluate_physical_rest_strict(dp, ds, 20_000_000_000, wh)
+
+    # CE1: poses & wheels start at 23.0 s (must NEVER backdate earliest_rest_sim_s to 20.0 s)
+    r1 = _mk([23.0, 23.25, 23.5], [23.0, 23.25, 23.5])
+    assert r1["earliest_rest_sim_s"] == 23.0
+    assert r1["classification"] != "VERIFIED_REST"
+    assert r1["rest_phase"] == "LATER_TELEMETRY_UNAVAILABLE"
+
+    # CE2: pose gap 20.1 -> 28.0 s
+    r2 = _mk([20.0, 20.1, 28.0, 29.0, 30.0], [20.0, 20.25, 20.5, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30])
+    assert r2["rest_phase"] == "LATER_TELEMETRY_UNAVAILABLE"
+
+    # CE3: pose ends at 20.5 s while wheels continue to 30 s
+    r3 = _mk([20.0, 20.25, 20.5], [20.0, 20.25, 20.5, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30])
+    assert r3["rest_phase"] == "LATER_TELEMETRY_UNAVAILABLE"
+
+    # CE4: pose gap 25 -> 29 s
+    r4 = _mk([20.0, 20.25, 20.5, 21, 22, 23, 24, 25, 29, 30], [20.0, 20.25, 20.5, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30])
+    assert r4["rest_phase"] == "LATER_TELEMETRY_UNAVAILABLE"
+
+    # Positive control: continuous overlapping pose & wheel through 30 s -> CONTINUED_STATIONARITY_VERIFIED
+    ts = [20.0 + i * 0.25 for i in range(41)]
+    r_ok = _mk(ts, ts)
+    assert r_ok["verified"] is True
+    assert r_ok["classification"] == "VERIFIED_REST"
+    assert r_ok["rest_phase"] == "CONTINUED_STATIONARITY_VERIFIED"
+    assert r_ok["earliest_rest_sim_s"] == 20.0
