@@ -1,0 +1,4 @@
+config,robot,dup_groups,A_identical,B_pose_same_twist_chg,C_pose_chg,D_cov_only,E_invalid,max_pos_diff_m,max_ori_diff_deg,max_twist_diff,max_cov_diff
+1bot_beta,beta,97,65,0,32,0,0,0.0,0.000261,0.00042993,0.0
+2bot_beta_gamma,beta,64,49,0,15,0,0,0.0,0.000165,0.00030692,0.0
+2bot_beta_gamma,gamma,64,49,0,15,0,0,0.0,0.001252,0.00049132,0.0

@@ -1,0 +1,8 @@
+tag,stage,topic,n,distinct_ts,dup_msgs,dup_groups,dup_identical,dup_conflicting,revs_total,revs_intra_gid,revs_cross_gid,clock_resets,n_gids,gids,max_mult,frame_ids,span_s,max_gap_s,rate_sim_hz
+before_cleanup_cyclone,1_native_gz_imu,/beta/imu,740,740,0,0,0,0,0,0,0,0,1,gz_native,1,,7.39,0.01,100.0
+before_cleanup_cyclone,2_ros_raw_imu,/beta/imu,1358,679,679,679,679,0,6,6,0,0,2,01.10.9d.9f.fa.ca.8d.15.f2.69.e0.23.00.00.1a.03|01.10.db.dd.ac.d1.b2.8a.49.d4.69.1c.00.00.18.03,2,imu_link,6.78,0.01,100.0
+before_cleanup_cyclone,3_ros_filtered_imu,/beta/imu/data_filtered,1358,679,679,679,662,17,6,6,0,0,1,01.10.18.3c.ce.41.46.34.d1.66.e1.fb.00.00.26.03,2,imu_link,6.78,0.01,100.0
+after_cleanup,1_native_gz_imu,/beta/imu,926,926,0,0,0,0,0,0,0,0,1,gz_native,1,,9.25,0.01,100.0
+after_cleanup,2_ros_raw_imu,/beta/imu,858,858,0,0,0,0,0,0,0,0,1,01.10.f3.f5.77.a0.f3.22.3f.35.6f.b1.00.00.18.03,1,imu_link,8.57,0.01,100.0
+after_cleanup,3_ros_filtered_imu,/beta/imu/data_filtered,858,858,0,0,0,0,0,0,0,0,1,01.10.cb.6c.06.4d.87.ed.05.8a.f1.cd.00.00.26.03,1,imu_link,8.57,0.01,100.0
+after_cleanup,4_fuser_imu_stats,/beta/fuser/imu_stats,821,821,0,-1,-1,-1,0,-1,-1,0,-1,sum_dt=8.210|inv=0,-1,imu_link,8.21,-1,100.0

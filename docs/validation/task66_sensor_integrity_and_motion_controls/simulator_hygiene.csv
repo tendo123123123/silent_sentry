@@ -1,0 +1,22 @@
+category,subject,status,detail
+world_stats,thar_desert,HEALTHY_ADVANCING,sim_s=470440;iters=47043998->47044008;rtf=0.99941154648143171;step_s=0.01
+dynamic_pose_entity,alpha,PRESENT_ZOMBIE,entity_id=34116
+dynamic_pose_entity,beta,ABSENT,not_present
+dynamic_pose_entity,gamma,ABSENT,not_present
+native_imu,/alpha/imu,ACTIVE_ZOMBIE_EMISSION,pubs=1;subs=0;active_emit=True
+native_navsat,/alpha/navsat,STALE_PUB_REGISTRATIONS,pubs=371;subs=0
+native_imu,/beta/imu,SUB_ONLY_NO_PUB,pubs=0;subs=1;active_emit=False
+native_navsat,/beta/navsat,STALE_PUB_REGISTRATIONS,pubs=268;subs=1
+native_imu,/gamma/imu,CLEAN_NO_PUB,pubs=0;subs=0;active_emit=False
+native_navsat,/gamma/navsat,STALE_PUB_REGISTRATIONS,pubs=167;subs=0
+persistent_world,pid_375434,RUNNING_PRESERVED,cpu=0.0%;mem=0.0%;etime=6-00:27:53;cmd=bash -c cd <HOME>/silent_sentry && source /opt/ros/jazzy/setup.bash && source install/setup.bash && \ mkdir -p docs/validation/task42_produc
+persistent_world,pid_375475,RUNNING_PRESERVED,cpu=0.0%;mem=0.0%;etime=6-00:27:52;cmd=/usr/bin/python3 /opt/ros/jazzy/bin/ros2 launch base_station_bringup world_only.launch.xml
+persistent_world,pid_375767,RUNNING_PRESERVED,cpu=151%;mem=20.1%;etime=6-00:27:51;cmd=gz sim -s -r <REPO>/install/base_station_bringup/share/base_station_bringup/worlds/thar_desert.sdf
+leftover_task_process,pid_2641902,LEFTOVER_ORPHAN,cpu=0.0%;mem=0.0%;etime=06:03:48;cmd=/usr/bin/python3 /opt/ros/jazzy/bin/ros2 run ros_gz_sim create -world thar_desert -file docs/validation/task64_odometry_state_consistency/ru
+leftover_task_process,pid_2642115,LEFTOVER_ORPHAN,cpu=13.0%;mem=0.0%;etime=06:03:48;cmd=/opt/ros/jazzy/lib/ros_gz_sim/create -world thar_desert -file docs/validation/task64_odometry_state_consistency/runs/P7_simultaneous_overlap
+leftover_task_process,pid_4023414,LEFTOVER_ORPHAN,cpu=0.0%;mem=0.0%;etime=02:03:53;cmd=/usr/bin/python3 /opt/ros/jazzy/bin/ros2 run robot_state_publisher robot_state_publisher --ros-args -r __ns:=/beta -r /tf:=tf -r /tf_static:
+leftover_task_process,pid_4023415,LEFTOVER_ORPHAN,cpu=0.0%;mem=0.0%;etime=02:03:53;cmd=/usr/bin/python3 /opt/ros/jazzy/bin/ros2 run ros_gz_bridge parameter_bridge --ros-args -r __ns:=/beta -r /tf:=tf -r /tf_static:=tf_static -p
+leftover_task_process,pid_4023445,LEFTOVER_ORPHAN,cpu=0.1%;mem=0.0%;etime=02:03:52;cmd=/opt/ros/jazzy/lib/robot_state_publisher/robot_state_publisher --ros-args -r __ns:=/beta -r /tf:=tf -r /tf_static:=tf_static --params-file d
+leftover_task_process,pid_4023450,LEFTOVER_ORPHAN,cpu=26.5%;mem=0.0%;etime=02:03:52;cmd=/opt/ros/jazzy/lib/ros_gz_bridge/parameter_bridge --ros-args -r __ns:=/beta -r /tf:=tf -r /tf_static:=tf_static -p config_file:=docs/validat
+host_isolation,unrelated_gz_servers,NOT_TOUCHED,count=4
+restart_authorization,thar_desert,NOT_AUTHORIZED_DEFERRED,Task 66 prompt requires explicit user authorization for maintenance restart; world preserved running.
