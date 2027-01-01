@@ -448,6 +448,7 @@ def generate_launch_description():
                 ('/odometry/filtered', 'odometry/filtered'),
                 ('/fuser/correction_diag', 'fuser/correction_diag'),
                 ('/fuser/imu_stats', 'fuser/imu_stats'),
+                ('/fuser/stall_gate_diag', 'fuser/stall_gate_diag'),
                 ('/imu/data_filtered', 'imu/data_filtered'),
                 ('/terramechanic_odom', 'terramechanic_odom'),
                 ('/trn/global_correction', 'trn/global_correction'),
