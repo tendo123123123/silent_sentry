@@ -520,9 +520,11 @@ void FuserNode::wheel_callback(const nav_msgs::msg::Odometry::ConstSharedPtr msg
     }
     if (!wr.integrate) {
         // First valid sample OR valid recovery sample after blackout/gap: anchor only, do NOT jump!
-        last_effective_vx_ = vx;
-        emit_stall_diag("anchor", true, "reanchor_only", 0.0, vx, imu_fresh,
-            StallGateResult{vx, stall_gate_.active(), false, false, stall_gate_.accum_s()}, 0.0, true);
+        // Task 65 P1.5/P3: if stall gate is active, never leak raw vx into last_effective_vx_ / published twist.
+        const double anchor_eff_vx = stall_gate_.active() ? 0.0 : vx;
+        last_effective_vx_ = anchor_eff_vx;
+        emit_stall_diag("anchor", true, "reanchor_only", 0.0, anchor_eff_vx, imu_fresh,
+            StallGateResult{anchor_eff_vx, stall_gate_.active(), false, false, stall_gate_.accum_s()}, 0.0, true);
         return;
     }
 
