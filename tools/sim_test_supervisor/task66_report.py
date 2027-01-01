@@ -108,10 +108,15 @@ def main() -> int:
     confs = [max(0, int(r["dup_conflicting"])) for r in imu_rows]
     x = np.arange(len(stages))
     cols = [C_BAD if "before" in r["tag"] and int(r["dup_msgs"]) > 0 else C_OK for r in imu_rows]
-    a1.bar(x, dups, color=cols, label="Duplicate msgs")
-    a1.bar(x, confs, color=C_PURP, label="Conflicting dup groups")
+    a1.bar(x, dups, color=cols)
+    a1.bar(x, confs, color=C_PURP)
+    a1.legend(handles=[
+        mpatches.Patch(color=C_BAD, label="Duplicate msgs (>0)"),
+        mpatches.Patch(color=C_OK, label="Clean (0 dups)"),
+        mpatches.Patch(color=C_PURP, label="Conflicting dup groups"),
+    ], fontsize=8)
     a1.set_xticks(x); a1.set_xticklabels(stages, fontsize=7.0, rotation=20, ha="right")
-    a1.set_ylabel("Count"); a1.set_title("Duplicate & Conflicting IMU Messages"); a1.legend(fontsize=8); a1.grid(axis="y", alpha=0.25)
+    a1.set_ylabel("Count"); a1.set_title("Duplicate & Conflicting IMU Messages"); a1.grid(axis="y", alpha=0.25)
     a2.bar(x, revs, color=[C_BAD if v > 0 else C_OK for v in revs])
     a2.set_xticks(x); a2.set_xticklabels(stages, fontsize=7.0, rotation=20, ha="right")
     a2.set_ylabel("Reversals"); a2.set_title("Timestamp Reversals"); a2.grid(axis="y", alpha=0.25)
@@ -282,13 +287,17 @@ def main() -> int:
     _save(fig, "11_immobilization_and_false_suppression.png", saved)
 
     # 12. Three-robot measurement completeness
-    fig, ax = plt.subplots(figsize=(10.2, 4.1))
+    import textwrap
+    fig, ax = plt.subplots(figsize=(11.8, 4.4))
     ax.axis("off")
     if tr_rows:
-        lines = ["Robot | Pipeline Status | Native IMU Pubs | Dynamic Pose | Blocker / Notes"]
+        lines = ["Robot | Pipeline Status                | Native IMU | Pose    | Blocker / Notes", "-" * 112]
         for r in tr_rows:
-            lines.append(f"{r['robot']} | {r['status']} | {r['native_imu_pubs']} | {r['dynamic_pose']} | {r['note']}")
-        ax.text(0.03, 0.85, "\n".join(lines), family="monospace", fontsize=8.4, va="top",
+            wrapped = textwrap.wrap(r["note"], width=54) or [""]
+            lines.append(f"{r['robot']:5s} | {r['status']:30s} | {str(r['native_imu_pubs']):10s} | {r['dynamic_pose']:7s} | {wrapped[0]}")
+            for cont in wrapped[1:]:
+                lines.append(f"{'':5s} | {'':30s} | {'':10s} | {'':7s} | {cont}")
+        ax.text(0.02, 0.88, "\n".join(lines), family="monospace", fontsize=8.0, va="top",
                 bbox=dict(boxstyle="round,pad=0.45", facecolor="#f7f7f7", edgecolor="#bbb"))
     ax.set_title("12 — Three-Robot Measurement Pipeline Completeness & Authorized-Restart Blocker", fontsize=11)
     _save(fig, "12_three_robot_measurement_completeness.png", saved)
@@ -319,7 +328,8 @@ def main() -> int:
         ax.bar(x, sp, color=C_OK, label="Passed")
         ax.bar(x, sf, bottom=sp, color=C_BAD, label="Failed/Error")
         for i, v in enumerate(sp):
-            ax.text(i, v + 5, str(v), ha="center", va="bottom", fontsize=8)
+            ax.text(i, v + max(sp) * 0.02, str(v), ha="center", va="bottom", fontsize=8.5)
+        ax.set_ylim(0, max(sp + [1]) * 1.16)
         ax.set_xticks(x); ax.set_xticklabels(sn, fontsize=8, rotation=25, ha="right")
         ax.set_ylabel("Tests")
         ax.set_title(f"14 — XML-Backed Regression Matrix (Total: {reg.get('total_passed', 0)}/{reg.get('total_tests', 0)} passed)")

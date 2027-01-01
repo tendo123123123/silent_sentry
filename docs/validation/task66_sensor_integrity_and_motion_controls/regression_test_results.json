@@ -1,0 +1,195 @@
+{
+  "schema_version": "task66_regression_v1",
+  "code_commit": "e82dfffdb0cffaf8ce600ded03ba0031ea2fb3bf",
+  "ros_domain_id": 99,
+  "xml_backed": true,
+  "task65_baseline_passed": 839,
+  "task66_new_tests": 11,
+  "note": "Fresh XML-backed runs across all 10 suites with zero stale XMLs and zero duplicate counting.",
+  "suites": [
+    {
+      "suite": "ugv_estimation",
+      "kind": "gtest",
+      "total": 44,
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "xml_count": 3,
+      "xml_digests": [
+        {
+          "file": "ugv_estimation__test_frame_geometry.gtest.xml",
+          "sha256": "ae079160c7fd4b97d860393d7e58cb9644f6feb4a49df63150ee073e7650629b"
+        },
+        {
+          "file": "ugv_estimation__test_fuser_stats.gtest.xml",
+          "sha256": "8a478c215384d1ccaec4ce077b928e40ddf215e64734131dd25b462f0192ba54"
+        },
+        {
+          "file": "ugv_estimation__test_stall_gate.gtest.xml",
+          "sha256": "10a7953032f579cec408b3f85863805d259b7a181b92ca429b1cc896c1d25f75"
+        }
+      ],
+      "rc": 0
+    },
+    {
+      "suite": "ugv_local_dem",
+      "kind": "gtest",
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "xml_count": 1,
+      "xml_digests": [
+        {
+          "file": "ugv_local_dem__test_dem_builder_core.gtest.xml",
+          "sha256": "368d0e0ab8ccd86ec676ef3d286b810886bed04ceaa2f138de54eca4a2ac6a21"
+        }
+      ],
+      "rc": 0
+    },
+    {
+      "suite": "ugv_obstacle",
+      "kind": "gtest",
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "xml_count": 1,
+      "xml_digests": [
+        {
+          "file": "ugv_obstacle__test_obstacle_core.gtest.xml",
+          "sha256": "5def3f827d41d0cdd76aa116ec763c1b0a577def169cb4fb12150d279d48257c"
+        }
+      ],
+      "rc": 0
+    },
+    {
+      "suite": "ugv_trn",
+      "kind": "gtest",
+      "total": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "xml_count": 1,
+      "xml_digests": [
+        {
+          "file": "ugv_trn__test_trn_core.gtest.xml",
+          "sha256": "a745e8893cb71681394994892a14e1feed2a05b5e267cea280ca341cee022bba"
+        }
+      ],
+      "rc": 0
+    },
+    {
+      "suite": "bot_navigation",
+      "kind": "gtest",
+      "total": 29,
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "xml_count": 3,
+      "xml_digests": [
+        {
+          "file": "bot_navigation__test_ackermann_avoidance.gtest.xml",
+          "sha256": "04f270850d76be1844fd609eba9059d8b8d61c46853f28d47979168de9667c96"
+        },
+        {
+          "file": "bot_navigation__test_apf_controller.gtest.xml",
+          "sha256": "59c4679a54ce1538f3cec25e17fb533bfb16a8ec8c59c1af0810551c172a7157"
+        },
+        {
+          "file": "bot_navigation__test_geofence_supervisor.gtest.xml",
+          "sha256": "a32b11c8a891b66d5d84dd77582f8a043d34f2bbb9b10b5036a6acc78f8a651f"
+        }
+      ],
+      "rc": 0
+    },
+    {
+      "suite": "emcon_hardware_interface",
+      "kind": "gtest",
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "xml_count": 2,
+      "xml_digests": [
+        {
+          "file": "emcon_hardware_interface__test_actuation_health.gtest.xml",
+          "sha256": "f6c872a257619213630fa36ac0ebc3a6396bdaee5209f8795f707828dc442465"
+        },
+        {
+          "file": "emcon_hardware_interface__test_feedback_health.gtest.xml",
+          "sha256": "12ff27ca08d73c27e7699d98f8be46c650332623e4304943cca120a4d317f1f5"
+        }
+      ],
+      "rc": 0
+    },
+    {
+      "suite": "sim_test_supervisor",
+      "kind": "pytest",
+      "total": 595,
+      "passed": 595,
+      "failed": 0,
+      "skipped": 0,
+      "xml_count": 1,
+      "xml_digests": [
+        {
+          "file": "sim_test_supervisor.junit.xml",
+          "sha256": "b01304f2614af9240ccc83f00c1a6729bebf673bb21a5c978e5e0f2198ba4a01"
+        }
+      ],
+      "rc": 0
+    },
+    {
+      "suite": "sblp_planner",
+      "kind": "pytest",
+      "total": 90,
+      "passed": 90,
+      "failed": 0,
+      "skipped": 0,
+      "xml_count": 1,
+      "xml_digests": [
+        {
+          "file": "sblp_planner.junit.xml",
+          "sha256": "93d25d1f83c8f1b58ee34b20958fd2fc650e338fde5f4abf61db6390352d5bc8"
+        }
+      ],
+      "rc": 0
+    },
+    {
+      "suite": "silent_sentry_eval",
+      "kind": "pytest",
+      "total": 24,
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "xml_count": 1,
+      "xml_digests": [
+        {
+          "file": "silent_sentry_eval.junit.xml",
+          "sha256": "38eaa946e87daa987a8969643a03ad763e099598489937ccd36748a9b6f16492"
+        }
+      ],
+      "rc": 0
+    },
+    {
+      "suite": "silent_sentry_recorder",
+      "kind": "pytest",
+      "total": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "xml_count": 1,
+      "xml_digests": [
+        {
+          "file": "silent_sentry_recorder.junit.xml",
+          "sha256": "026033f2b64ba05878ef0b327cba8fe35d010670a5544061f5455c989a38a630"
+        }
+      ],
+      "rc": 0
+    }
+  ],
+  "total_tests": 850,
+  "total_passed": 850,
+  "total_failed": 0,
+  "total_skipped": 0
+}

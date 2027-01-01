@@ -1,0 +1,4 @@
+robot,status,native_imu_pubs,dynamic_pose,ros_imu_clean,odom_ts_measured,note
+alpha,BLOCKED_ZOMBIE_ORPHAN,1,PRESENT,BLOCKED,False,Orphan entity id=34116 persists with active /alpha/imu emission; authorized thar_desert restart required.
+beta,VERIFIED_CLEAN_SINGLE_AND_DUAL,0,ABSENT,True (0 dup / 0 rev after PID 4023450 cleanup),True (P3 1bot & 2bot),Completed 33 independent H0-H10 trials post-cleanup; absent post-run.
+gamma,VERIFIED_CLEAN_DUAL_ONLY,0,ABSENT,True (clean in 2bot_beta_gamma P3),True (P3 2bot),3-robot simultaneous control deferred pending authorized thar_desert restart clearing alpha.
