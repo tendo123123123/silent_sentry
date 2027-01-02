@@ -1,0 +1,4 @@
+session,robot,service_true,entity_state_post,imu_status_post,lidar_status_post,navsat_pubs_post,absent_and_silent
+J1_r1,alpha,True,ABSENT,ABSENT_AND_SILENT,ABSENT_AND_SILENT,2,True
+J1_r1,beta,True,ABSENT,ABSENT_AND_SILENT,ABSENT_AND_SILENT,15,True
+J1_r1,gamma,True,ABSENT,ABSENT_AND_SILENT,ABSENT_AND_SILENT,2,True

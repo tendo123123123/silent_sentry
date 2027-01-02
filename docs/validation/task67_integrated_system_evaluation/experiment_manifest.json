@@ -1,0 +1,16 @@
+{
+  "campaign_dir": "docs/validation/task67_integrated_system_evaluation/runs/p4_integrated/T67_campaign_20270102T071402Z",
+  "code_commit": "f2ad88f0ad9d354755394d6217816ae012de339d",
+  "variant": "baseline",
+  "target_sim_s": 600.0,
+  "sessions": [
+    {
+      "session": "J1_r1",
+      "group": "J1",
+      "status": "FAILED",
+      "error": "RuntimeError: ACTUATION_UNAVAILABLE: gamma failed synchronized preflight after 3 restarts",
+      "wall_elapsed_s": 277.5,
+      "post_clean": true
+    }
+  ]
+}

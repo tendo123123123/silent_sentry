@@ -8,3 +8,4 @@ C5_sustained_right,beta,True,True,866200000000,0,442,29.684,0,True,True,CLEAN
 C6_reverse,beta,True,True,916500000000,0,449,28.649,0,True,True,CLEAN
 C7_start_stop,beta,True,True,964800000000,0,440,29.875,0,True,True,CLEAN
 3BOT_short_motion,alpha|beta|gamma,True,True,1038300000000,0,1338,86.653,0,False,False,CLEAN
+J1_r1,alpha|beta|gamma,True,True,,,,66.89,0,True,True,CLEAN

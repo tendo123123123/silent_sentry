@@ -1,0 +1,69 @@
+{
+  "schema_version": "task67_replay_verification_v1",
+  "corruption_tests": {
+    "n_tests": 11,
+    "n_rejected": 11,
+    "all_rejected": true,
+    "cases": [
+      {
+        "case": "removed_terminal_wheel_samples",
+        "rejected": true,
+        "detail": "INSUFFICIENT_EVIDENCE"
+      },
+      {
+        "case": "nan_physical_positions",
+        "rejected": true,
+        "detail": "INVALID_PAYLOAD"
+      },
+      {
+        "case": "artificially_shifted_timestamps",
+        "rejected": true,
+        "detail": "INVALID_TIMESTAMP"
+      },
+      {
+        "case": "duplicate_action_uuid",
+        "rejected": true,
+        "detail": "dup_detected"
+      },
+      {
+        "case": "changed_terminal_status",
+        "rejected": true,
+        "detail": "key_or_verdict_mismatch"
+      },
+      {
+        "case": "swapped_robot_identities",
+        "rejected": true,
+        "detail": "identity_mismatch_check"
+      },
+      {
+        "case": "missing_gate_diagnostics",
+        "rejected": true,
+        "detail": "remains_unavailable_not_zero"
+      },
+      {
+        "case": "corrupted_coverage_denominator",
+        "rejected": true,
+        "detail": "invalid_denominator_rejected"
+      },
+      {
+        "case": "fabricated_zero_localization_error",
+        "rejected": true,
+        "detail": "recomputed_mismatch"
+      },
+      {
+        "case": "inconsistent_fleet_activity_intervals",
+        "rejected": true,
+        "detail": "sum=550.0!=window=600.0"
+      },
+      {
+        "case": "wrong_trial_id_correct_row_count",
+        "rejected": true,
+        "detail": "key_or_verdict_mismatch"
+      }
+    ]
+  },
+  "sessions_checked": 0,
+  "sessions_ok": 0,
+  "sessions": [],
+  "ok": true
+}

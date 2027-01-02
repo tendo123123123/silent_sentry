@@ -1,0 +1,53 @@
+{
+  "task": "task67_integrated_system_evaluation",
+  "base_commit": "620e36b246cf0998bc955aeee87fe86d199c934c",
+  "m1_commit": "63431be7754192f8f6b3176d0e852c8c5a39d947",
+  "m2_commit": "f2ad88f0ad9d354755394d6217816ae012de339d",
+  "p0_reproduced": 15,
+  "p0_total": 15,
+  "maintenance_restart_clean": true,
+  "pre_restart_navsat_pubs": {
+    "alpha": 371,
+    "beta": 274,
+    "gamma": 168
+  },
+  "post_restart_navsat_pubs": {
+    "alpha": 0,
+    "beta": 0,
+    "gamma": 0
+  },
+  "post_restart_imu_statuses": {
+    "alpha": "ABSENT_AND_SILENT",
+    "beta": "ABSENT_AND_SILENT",
+    "gamma": "ABSENT_AND_SILENT"
+  },
+  "p2_single_controls_total": 8,
+  "p2_single_controls_valid": 8,
+  "p2_single_rest_verified": 8,
+  "p2_single_wheel_ok": 8,
+  "p2_single_raw_imu_dups": 0,
+  "p2_single_raw_imu_revs": 0,
+  "p2_moving_max_odom_same_stamp_pos_diff_m": 0.007946,
+  "p2_moving_max_odom_same_stamp_ori_diff_deg": 0.129077,
+  "p2_3bot_robots_clean_imu": 3,
+  "p2_3bot_rest_verified": 3,
+  "p2_3bot_gt_paths_m": {
+    "alpha": 0.044,
+    "beta": 0.0216,
+    "gamma": 0.0211
+  },
+  "p4_planned_sessions": 6,
+  "p4_attempted_sessions": 1,
+  "p4_completed_sessions": 0,
+  "p4_j1_r1_outcome": "RuntimeError: ACTUATION_UNAVAILABLE: gamma failed synchronized preflight after 3 restarts",
+  "p4_blocker": "Shared-host CPU contention (load 124.7-141.8, 6 unrelated Context_Aware_Bot gz sim servers)",
+  "hygiene_checks_total": 10,
+  "hygiene_checks_clean": 10,
+  "replay_corruptions_rejected": 11,
+  "replay_corruptions_total": 11,
+  "regression_total_passed": 877,
+  "regression_total_tests": 877,
+  "regression_task67_new_tests": 27,
+  "j4_j5_untouched": true,
+  "task68_decision": "NO-GO_UNTIL_UNCONTENDED_HOST_COMPLETES_6X600S_J1_J3"
+}
