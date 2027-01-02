@@ -1,0 +1,9 @@
+phase,pid,ppid,pgid,sid,user,cpu_pct,mem_pct,etime,cmd_sanitized,ros_domain_id,cyclonedds_uri,gz_partition,is_persistent_world
+pre_restart,254159,253992,3288,3288,sailesh,0.4,0.3,6-16:13:59,<HOME>/.gemini/bin/agy --hub --hub-port=42699 --app_data_dir=antigravity --add-dir=<HOME>/silent_sentry,,,,False
+pre_restart,254221,253992,3288,3288,sailesh,0.0,0.0,6-16:13:57,/usr/share/code-insiders/code-insiders /usr/share/code-insiders/resources/app/extensions/json-language-features/server/dist/node/jsonServerMain --node-ipc --clientProcessId=253992,,,,False
+pre_restart,375434,254159,375434,375434,sailesh,0.0,0.0,6-15:41:47,bash -c cd <HOME>/silent_sentry && source /opt/ros/jazzy/setup.bash && source install/setup.bash && \ mkdir -p docs/validation/task42_production_sblp_and_geofence/runs && \ ros2 la,,,,True
+pre_restart,375475,375434,375434,375434,sailesh,0.0,0.0,6-15:41:46,/usr/bin/python3 /opt/ros/jazzy/bin/ros2 launch base_station_bringup world_only.launch.xml,,,,True
+pre_restart,375767,375475,375434,375434,sailesh,165,20.1,6-15:41:45,gz sim -s -r <HOME>/silent_sentry/install/base_station_bringup/share/base_station_bringup/worlds/thar_desert.sdf,,,,True
+pre_restart,398887,253992,3288,3288,sailesh,0.0,0.0,6-15:35:45,/usr/share/code-insiders/code-insiders /usr/share/code-insiders/resources/app/extensions/markdown-language-features/dist/serverWorkerMain --node-ipc --clientProcessId=253992,,,,False
+post_restart,1764601,1759693,1764601,1764601,sailesh,0.2,0.0,10:03,/usr/bin/python3 /opt/ros/jazzy/bin/ros2 launch base_station_bringup world_only.launch.xml,,,,True
+post_restart,1764796,1764601,1764601,1764601,sailesh,77.8,13.6,10:01,gz sim -s -r <HOME>/silent_sentry/install/base_station_bringup/share/base_station_bringup/worlds/thar_desert.sdf,,,,True

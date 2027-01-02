@@ -1,0 +1,16 @@
+audit_id,topic,verdict,evidence,source_ref
+P0.1,verify_terminal_rest_sampling_rate_dependence,CONFIRMED,"0.25m/s zero-wheels: 20Hz=False(0.0125m) 50Hz=VERIFIED_REST(0.005m) 100Hz=VERIFIED_REST(0.0025m)",tools/sim_test_supervisor/task66_measurement_checks.py
+P0.2,verify_terminal_rest_0p5ms_100hz_false_pass,CONFIRMED,"0.5m/s @ 100Hz zero wheels -> VERIFIED_REST(1.0s)",tools/sim_test_supervisor/task66_measurement_checks.py
+P0.3,verify_terminal_rest_nan_pose_false_pass,CONFIRMED,"NaN pose coordinates -> VERIFIED_REST(1.1s) because hypot(nan,nan)>0.01 is False",tools/sim_test_supervisor/task66_measurement_checks.py
+P0.4,verify_terminal_rest_moving_initial_wheel_backdated,CONFIRMED,"w[0]=2.0 rad/s + 0.8s stationary -> VERIFIED_REST(1.1s) because loop skipped index 0",tools/sim_test_supervisor/task66_measurement_checks.py
+P0.5,audit_wheel_channels_single_sample_valid_true,CONFIRMED,"1 JointState sample -> overall valid=True while all 4 wheels report valid=False insufficient_samples",tools/sim_test_supervisor/task66_measurement_checks.py
+P0.6,H0_stationary_wheel_valid_false,CONFIRMED,"All 3 H0 stationary trials reported wheel_valid=False due to frozen check without stationary class",docs/validation/task66_sensor_integrity_and_motion_controls/independent_motion_controls.csv
+P0.7,H7_start_stop_r2_imu_raw_pubs_zero,CONFIRMED,"imu_raw_pubs=0 imu_raw_n=1148 imu_filt_pubs=1 odom_pubs=1; single-shot query with no motion gate",docs/validation/task66_sensor_integrity_and_motion_controls/independent_motion_controls.csv
+P0.8,task66_kill_pg_parent_exit_risk,CONFIRMED,"_kill_pg() waits only on leader Popen without checking list_pgid_pids() for surviving descendants",tools/sim_test_supervisor/task66_motion_controls.py
+P0.9,dynamic_pose_has_false_on_exception,CONFIRMED,"_dynamic_pose_has() returns False on any exception instead of three-state UNKNOWN",tools/sim_test_supervisor/task66_motion_controls.py
+P0.10,turning_and_reverse_impaired_progress,CONFIRMED,"H3_r3:0.5764/1.5670(end=1.0156,yaw=0.1953);H5_r2:1.2002/2.5012(end=1.2960,yaw=0.2940);H5_r3:0.5861/2.3412(end=1.7891,yaw=0.1923);H8_r3:0.2496/0.9796",docs/validation/task66_sensor_integrity_and_motion_controls/independent_motion_controls.csv
+P0.11,enable_trn_false_not_global_map_rmse,CONFIRMED,"enable_trn defaults to False and callers never pass True; RMSE is spawn-aligned continuous odometry RMSE",tools/sim_test_supervisor/task66_motion_controls.py
+P0.12,trial_compact_json_downsampled_missing_streams,CONFIRMED,"gt/terra/odom sliced ::2; js and imu_raw omitted from trial_compact.json",tools/sim_test_supervisor/task66_motion_controls.py
+P0.13,cross_file_consistency_row_count_only,CONFIRMED,"mc_vs_rest_match compares len(mc_rows)==len(pr_rows) only; swapped trial IDs or verdicts pass",tools/sim_test_supervisor/task66_report.py
+P0.14,three_robot_stream_integrity_manual_strings,CONFIRMED,"gamma status/ros_imu_clean/odom_ts_measured written as literal strings in task66_aggregate_live.py",tools/sim_test_supervisor/task66_aggregate_live.py
+P0.15,missing_diagnostics_zero_defaulting,CONFIRMED,"Missing dg_mot/errs_sq default to 0.0 instead of unavailable sentinel",tools/sim_test_supervisor/task66_motion_controls.py
