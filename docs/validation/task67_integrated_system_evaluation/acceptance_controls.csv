@@ -1,0 +1,12 @@
+trial_id,robot,kind,enable_trn,gt_path_m,gt_yaw_signed_rad,terra_path_m,odom_path_m,odom_dups,odom_dup_groups,odom_max_pos_diff_m,odom_max_ori_diff_deg,imu_raw_n,imu_raw_dups,imu_raw_revs,imu_filt_n,imu_filt_dups,imu_filt_revs,wheel_valid,wheel_status,gate_act_n,sup_m,rest_verified,rest_status,rest_dur_s,valid,classification
+C0_stationary,beta,stationary,False,0.0001,-0.0,0.0,0.0,1630,41,0.0,0.000228,800,0,0,800,0,0,True,OK,0,0.0,True,VERIFIED_REST,2.48,True,VALID_STATIONARY
+C1_normal_straight,beta,straight,False,1.9531,-0.0081,1.8713,1.8713,2122,51,0.007625,0.002817,900,0,0,900,0,0,True,OK,0,0.0,True,VERIFIED_REST,2.3,True,VALID_HEALTHY_MOTION
+C2_gentle_left,beta,gentle_left,False,1.4777,0.3597,1.8692,1.8692,2157,51,0.007646,0.075798,900,0,0,900,0,0,True,OK,0,0.0,True,VERIFIED_REST,2.44,True,VALID_HEALTHY_MOTION
+C3_gentle_right,beta,gentle_right,False,1.9481,-0.498,1.8639,1.8639,2082,51,0.007646,0.11358,900,0,0,900,0,0,True,OK,0,0.0,True,VERIFIED_REST,2.15,True,VALID_HEALTHY_MOTION
+C4_sustained_left,beta,sustained_left,False,1.482,0.3557,2.2549,2.2549,2536,61,0.007946,0.117997,1000,0,0,1000,0,0,True,OK,0,0.0,True,VERIFIED_REST,2.44,True,VALID_HEALTHY_MOTION
+C5_sustained_right,beta,sustained_right,False,2.3362,-0.5991,2.2517,2.2517,2530,61,0.007933,0.129077,1000,0,0,1000,0,0,True,OK,0,0.0,True,VERIFIED_REST,2.08,True,VALID_HEALTHY_MOTION
+C6_reverse,beta,reverse,False,1.1779,-0.002,1.1193,1.1193,1675,41,0.005734,0.000485,800,0,0,800,0,0,True,OK,0,0.0,True,VERIFIED_REST,2.24,True,VALID_HEALTHY_MOTION
+C7_start_stop,beta,start_stop,False,2.3469,-0.0113,2.2659,2.2659,3367,81,0.007931,0.010702,1200,0,0,1200,0,0,True,OK,0,0.0,True,VERIFIED_REST,2.31,True,VALID_HEALTHY_MOTION
+3BOT_short_motion,alpha,straight,True,0.044,0.0006,0.0363,0.0363,6780,51,0.0,0.000266,900,0,0,900,0,0,True,OK,0,0.0,True,VERIFIED_REST,2.48,False,PARTIAL_IMMOBILIZATION
+3BOT_short_motion,beta,straight,True,0.0216,-0.0005,0.0363,0.0363,6781,51,0.0,0.000345,900,0,0,900,0,0,True,OK,0,0.0,True,VERIFIED_REST,2.48,False,PARTIAL_IMMOBILIZATION
+3BOT_short_motion,gamma,straight,True,0.0211,-0.0006,0.0363,0.0363,6776,51,0.0,0.00053,900,0,0,900,0,0,True,OK,0,0.0,True,VERIFIED_REST,2.48,False,PARTIAL_IMMOBILIZATION

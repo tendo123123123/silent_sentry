@@ -1,0 +1,10 @@
+trial_id,bots,preflight_clean,post_clean,epoch_sim_ns,drained_cb,rejected_stale,cleanup_s,residual_pids,entities_absent,native_imu_silent,verdict
+C0_stationary,beta,True,True,617400000000,0,454,33.154,0,False,False,CLEAN
+C1_normal_straight,beta,True,True,670400000000,0,449,29.693,0,True,True,CLEAN
+C2_gentle_left,beta,True,True,720100000000,0,464,29.02,0,True,True,CLEAN
+C3_gentle_right,beta,True,True,768700000000,0,458,27.809,0,True,True,CLEAN
+C4_sustained_left,beta,True,True,815800000000,0,463,28.582,0,True,True,CLEAN
+C5_sustained_right,beta,True,True,866200000000,0,442,29.684,0,True,True,CLEAN
+C6_reverse,beta,True,True,916500000000,0,449,28.649,0,True,True,CLEAN
+C7_start_stop,beta,True,True,964800000000,0,440,29.875,0,True,True,CLEAN
+3BOT_short_motion,alpha|beta|gamma,True,True,1038300000000,0,1338,86.653,0,False,False,CLEAN

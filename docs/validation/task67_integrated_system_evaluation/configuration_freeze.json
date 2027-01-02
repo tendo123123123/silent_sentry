@@ -1,0 +1,178 @@
+{
+  "schema_version": "task67_configuration_freeze_v1",
+  "git_commit": "63431be7754192f8f6b3176d0e852c8c5a39d947",
+  "selected_navigation_variant": "baseline",
+  "variant_rationale": "Task 60 integrated whole-map comparison showed frozen baseline (A0) achieved higher physical <=2m arrival per dispatched (33/54 = 61.1% vs t60_a3 35/71 = 49.3%), higher <=2m per succeeded (33/35 = 94.3% vs 35/51 = 68.6%), lower SAFE_HOLD duration (562.27 s vs 876.90 s), and greater sensor coverage (14948 vs 12888 m^2). Task 60 A3 is NOT promoted.",
+  "fleet": {
+    "max_robots": 3,
+    "robots": [
+      "alpha",
+      "beta",
+      "gamma"
+    ],
+    "partition_type": "static_non_overlapping_three_fixed_regions",
+    "regions": {
+      "alpha": {
+        "label": "Region A (West)",
+        "polygon": [
+          [
+            -450.0,
+            -150.0
+          ],
+          [
+            -150.0,
+            -150.0
+          ],
+          [
+            -150.0,
+            150.0
+          ],
+          [
+            -450.0,
+            150.0
+          ]
+        ],
+        "spawn_xy": [
+          -335.0,
+          0.0
+        ],
+        "spawn_yaw_rad": 0.0
+      },
+      "beta": {
+        "label": "Region B (Center)",
+        "polygon": [
+          [
+            -150.0,
+            -150.0
+          ],
+          [
+            150.0,
+            -150.0
+          ],
+          [
+            150.0,
+            150.0
+          ],
+          [
+            -150.0,
+            150.0
+          ]
+        ],
+        "spawn_xy": [
+          5.0,
+          0.0
+        ],
+        "spawn_yaw_rad": 0.0
+      },
+      "gamma": {
+        "label": "Region C (East)",
+        "polygon": [
+          [
+            150.0,
+            -150.0
+          ],
+          [
+            450.0,
+            -150.0
+          ],
+          [
+            450.0,
+            150.0
+          ],
+          [
+            150.0,
+            150.0
+          ]
+        ],
+        "spawn_xy": [
+          300.0,
+          5.0
+        ],
+        "spawn_yaw_rad": 0.0
+      }
+    }
+  },
+  "localization": {
+    "localization_profile": "task24",
+    "enable_trn_factors": true,
+    "zero_delta_debounce_s": 0.1,
+    "publish_diagnostics": true,
+    "stall_gate_frozen_from_task64": true,
+    "reanchor_fix_frozen_from_task65_m2": true,
+    "ambiguous_decay_rate": 0.5,
+    "stall_accum_threshold_s": 3.0,
+    "omega_kin_threshold_rad_s": 0.015,
+    "odom_pub_timer_wall_ms": 20,
+    "odom_pub_timer_note": "Unchanged in Task 67 comparative freeze; same-stamp pose diffs monitored explicitly."
+  },
+  "experiments": {
+    "session_order": [
+      "J1_r1",
+      "J2_r1",
+      "J3_r1",
+      "J3_r2",
+      "J2_r2",
+      "J1_r2"
+    ],
+    "seeds": {
+      "J1": {
+        "alpha": 4001,
+        "beta": 4111,
+        "gamma": 4211
+      },
+      "J2": {
+        "alpha": 4327,
+        "beta": 4421,
+        "gamma": 4513
+      },
+      "J3": {
+        "alpha": 4621,
+        "beta": 4721,
+        "gamma": 4813
+      }
+    },
+    "forbidden_held_out": [
+      "J4",
+      "J5"
+    ],
+    "mission_duration_sim_s": 600.0,
+    "planned_sessions": 6,
+    "planned_robot_runs": 18,
+    "planned_fleet_sim_s": 3600.0,
+    "planned_robot_sim_s": 10800.0,
+    "no_localization_resets_during_mission": true,
+    "no_teleports_during_mission": true,
+    "no_manual_rescue": true
+  },
+  "measurement_tolerances": {
+    "rest_min_continuous_s": 1.0,
+    "rest_max_gap_s": 0.25,
+    "rest_max_chassis_speed_mps": 0.02,
+    "rest_max_chassis_yaw_rad_s": 0.03,
+    "rest_max_cum_disp_m": 0.02,
+    "rest_max_wheel_rad_s": 0.02,
+    "arrival_thresholds_m": [
+      1.0,
+      2.0
+    ]
+  },
+  "asset_sha256": {
+    "src/1_base_station_env/base_station_bringup/worlds/thar_desert.sdf": "59c73b291cca62c593f279429f90fb0c9585c594919768d29d359e0c13d9bab4",
+    "src/2_ugv_fleet_brain/bot_description/urdf/bot.urdf.xacro": "f3861ca4490fac15b3f999da9cfcd7962b3bb77f335d6b32506920cf5e22b39f",
+    "src/2_ugv_fleet_brain/bot_navigation/maps/synthetic_dem.bin": "e04c265cc7a40248a1fd4545f8b29c586d5daaf652424f1fd276b43d5ef9fe57",
+    "src/2_ugv_fleet_brain/bot_navigation/maps/continuous_planner_map.pgm": "6b548fbee7b7ccc77b8443eaf6c6b385801fb18bbcb48ad854f2ef5a0ed2deba",
+    "src/2_ugv_fleet_brain/bot_navigation/maps/terrain_costmap.yaml": "bcbd002763c155eb6dae38cccad51c451fd590b375e322146cec2ab239433399",
+    "src/2_ugv_fleet_brain/ugv_localization/config/factor_graph.yaml": "1384f35dfe4ff545d4a0dcb5f75b91999572468c9f8772af7f01cf0df3b0bb76",
+    "src/2_ugv_fleet_brain/ugv_localization/config/terramechanic_odometry.yaml": "b0477c45fab22598c3afa80bd0a05def984e313d6912220b9419a7edf80ebe1a",
+    "src/2_ugv_fleet_brain/ugv_localization/config/trn_slam.yaml": "625812b51172680c79e8e239a997f8528edc0ed2acd442d3e49c31a7ccd69a6e",
+    "src/2_ugv_fleet_brain/bot_controller/config/bot_controller.yaml": "aa75c289bd03ad21ba3e18222057659188f8e43079d19db0702e80062ee4f2d3"
+  },
+  "environment": {
+    "ros_distro": "jazzy",
+    "rmw_implementation": "rmw_cyclonedds_cpp",
+    "cyclonedds_uri": "file:///tmp/ss_cyclone_fleet3.xml",
+    "python_version": "3.12.3",
+    "kernel": "6.8.0-155-generic",
+    "cpu_count": 80
+  }
+}

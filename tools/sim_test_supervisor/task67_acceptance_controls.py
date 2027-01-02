@@ -183,8 +183,19 @@ def _run_fleet_control(
     tdir.mkdir(parents=True, exist_ok=True)
     bots = tuple(b[0] for b in bots_cfg)
 
-    # 1. Preflight cleanliness gate
-    pre = el.preflight_environment_check(env, bots=bots, world=WORLD, allow_world_pgid=world_pgid)
+    # 1. Preflight cleanliness gate (bounded 3-attempt retry on transient Gazebo query UNKNOWN)
+    pre: dict[str, Any] = {}
+    for _att in range(3):
+        pre = el.preflight_environment_check(env, bots=bots, world=WORLD, allow_world_pgid=world_pgid)
+        if pre["clean"]:
+            break
+        only_unknown = (
+            pre["failed_checks"] == ["ALL_PREVIOUS_ROBOT_ENTITIES_ABSENT"]
+            and all(pre["entities"][b]["state"] == "UNKNOWN" for b in bots)
+        )
+        if not only_unknown or _att == 2:
+            break
+        time.sleep(1.5)
     if not pre["clean"]:
         raise RuntimeError(f"[{trial_id}] Preflight cleanliness FAILED: {pre['failed_checks']}")
 
@@ -334,11 +345,18 @@ def _run_fleet_control(
             node.create_subscription(String, f"/{b}/fuser/stall_gate_diag", _mk_str(b, "diag"), 200)
             node.create_subscription(String, f"/{b}/fuser/imu_stats", _mk_str(b, "stats"), 50)
 
-        # Wait for cmd_vel subscribers + clock advancing
+        # Wait for cmd_vel subscribers + clock advancing (90 s timeout with diagnostics)
         t_wait = time.monotonic()
-        while time.monotonic() - t_wait < 60.0:
+        last_dbg = 0.0
+        while time.monotonic() - t_wait < 90.0:
             rclpy.spin_once(node, timeout_sec=0.05)
             sim_now = node.get_clock().now().nanoseconds
+            if time.monotonic() - last_dbg >= 5.0:
+                last_dbg = time.monotonic()
+                csubs = {b: node.count_subscribers(f"/{b}/cmd_vel") for b in bots}
+                ipubs = {b: node.count_publishers(f"/{b}/imu") for b in bots}
+                opubs = {b: node.count_publishers(f"/{b}/odometry/filtered") for b in bots}
+                print(f"  [{trial_id} wait {time.monotonic()-t_wait:.1f}s] sim={sim_now*1e-9:.2f}s cmd_subs={csubs} imu_pubs={ipubs} odom_pubs={opubs}", flush=True)
             if sim_now > 1_000_000_000 and all(node.count_subscribers(f"/{b}/cmd_vel") >= 1 for b in bots):
                 break
         else:
@@ -476,6 +494,7 @@ def main() -> int:
     ap.add_argument("--world-pgid", type=int, default=1764601)
     ap.add_argument("--skip-3bot", action="store_true")
     ap.add_argument("--only", default="")
+    ap.add_argument("--append", action="store_true")
     args = ap.parse_args()
 
     os.environ["ROS_LOCALHOST_ONLY"] = "1"
@@ -492,6 +511,14 @@ def main() -> int:
             continue
         r, h = _run_fleet_control(cid, kind, [("beta", 5.0, 0.0, 9.15)], segs, esign, env, args.world_pgid, enable_trn=False)
         all_rows.extend(r); hyg_rows.append(h)
+        # Flush per-trial incrementally so partial progress is never lost
+        for csv_path, rows_one in ((OUT / "acceptance_controls.csv", r), (OUT / "inter_trial_cleanliness.csv", [h])):
+            hdr = not csv_path.exists()
+            with open(csv_path, "a", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=list(rows_one[0].keys()))
+                if hdr:
+                    w.writeheader()
+                w.writerows(rows_one)
 
     if not args.skip_3bot and (not only_set or "3BOT" in only_set):
         r, h = _run_fleet_control(
@@ -501,16 +528,14 @@ def main() -> int:
             [(5.0, 0.35, 0.0)], 0, env, args.world_pgid, enable_trn=True,
         )
         all_rows.extend(r); hyg_rows.append(h)
+        for csv_path, rows_one in ((OUT / "acceptance_controls.csv", r), (OUT / "inter_trial_cleanliness.csv", [h])):
+            hdr = not csv_path.exists()
+            with open(csv_path, "a", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=list(rows_one[0].keys()))
+                if hdr:
+                    w.writeheader()
+                w.writerows(rows_one)
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    if all_rows:
-        p = OUT / "acceptance_controls.csv"
-        with open(p, "w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=list(all_rows[0].keys())); w.writeheader(); w.writerows(all_rows)
-    if hyg_rows:
-        p = OUT / "inter_trial_cleanliness.csv"
-        with open(p, "w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=list(hyg_rows[0].keys())); w.writeheader(); w.writerows(hyg_rows)
     print(f"P2 done: {len(all_rows)} robot-trials, {len(hyg_rows)} hygiene checks")
     return 0
 

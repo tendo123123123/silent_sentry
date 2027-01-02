@@ -46,6 +46,7 @@ FORBIDDEN_MARKERS = (
     ".gemini/bin/agy",
     "jsonServerMain",
     "serverWorkerMain",
+    "ros2cli.daemon",
 )
 
 
